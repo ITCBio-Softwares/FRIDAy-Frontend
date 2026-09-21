@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+
+  --color-navy: #1e3a8a;
+  --color-sidebar: #0f172a;
+  --color-app-bg: #f8fafc;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  background-color: var(--color-app-bg);
+}
