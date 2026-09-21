@@ -1,35 +1,45 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { UiProvider } from './context/UiContext'
 import AppLayout from './layouts/AppLayout'
 import AuthLayout from './layouts/AuthLayout'
 import Login from './pages/Login'
+import Inicio from './pages/Inicio'
 import Dashboard from './pages/Dashboard'
 import Projetos from './pages/Projetos'
 import ProjetoDetalhe from './pages/ProjetoDetalhe'
 import Financiadores from './pages/Financiadores'
-import Relatorios from './pages/Relatorios'
+import Produtos from './pages/Produtos'
+import Cronograma from './pages/Cronograma'
+import NovoElemento from './pages/NovoElemento'
 import Usuarios from './pages/Usuarios'
 import Alertas from './pages/Alertas'
 
 export default function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route element={<AuthLayout />}>
-          <Route path="/login" element={<Login />} />
-        </Route>
+      <UiProvider>
+        <Routes>
+          <Route element={<AuthLayout />}>
+            <Route path="/login" element={<Login />} />
+          </Route>
 
-        <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/projetos" element={<Projetos />} />
-          <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
-          <Route path="/financiadores" element={<Financiadores />} />
-          <Route path="/relatorios" element={<Relatorios />} />
-          <Route path="/usuarios" element={<Usuarios />} />
-          <Route path="/alertas" element={<Alertas />} />
-        </Route>
+          <Route path="/inicio" element={<Inicio />} />
 
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      </Routes>
+          <Route element={<AppLayout />}>
+            <Route path="/dashboard" element={<Dashboard />} />
+            <Route path="/usuarios" element={<Usuarios />} />
+            <Route path="/financiadores" element={<Financiadores />} />
+            <Route path="/projetos" element={<Projetos />} />
+            <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
+            <Route path="/produtos" element={<Produtos />} />
+            <Route path="/cronograma" element={<Cronograma />} />
+            <Route path="/novo" element={<NovoElemento />} />
+            <Route path="/alertas" element={<Alertas />} />
+          </Route>
+
+          <Route path="/" element={<Navigate to="/login" replace />} />
+        </Routes>
+      </UiProvider>
     </BrowserRouter>
   )
 }

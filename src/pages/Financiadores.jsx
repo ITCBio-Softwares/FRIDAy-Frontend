@@ -1,36 +1,103 @@
-import PageHeader from '../components/PageHeader'
+import { useState } from 'react'
+import { financiadores } from '../data/mock'
+import { useUi } from '../context/UiContext'
 
 export default function Financiadores() {
+  const [idx, setIdx] = useState(0)
+  const ui = useUi()
+  const n = financiadores.length
+
+  const at = (k) => financiadores[((k % n) + n) % n]
+  const atual = at(idx)
+
   return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <PageHeader
-          title="Financiadores"
-          description="Órgãos e empresas financiadoras dos projetos."
-        />
-        <button className="rounded-md bg-navy px-4 py-2 text-sm font-medium text-white hover:opacity-90">
-          Novo financiador
+    <div className="mx-auto max-w-[1600px]">
+      <div className="relative mb-6 flex items-center justify-center gap-3.5">
+        <h2 className="text-[26px] font-semibold">Financiadores</h2>
+        <button
+          onClick={() => ui.openForm('financiador')}
+          title="Novo financiador"
+          className="absolute right-0 flex h-[34px] w-[34px] items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+        >
+          +
         </button>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-slate-50 text-slate-600">
-            <tr>
-              <th className="px-4 py-3 font-medium">Sigla</th>
-              <th className="px-4 py-3 font-medium">Razão social</th>
-              <th className="px-4 py-3 font-medium">CNPJ</th>
-              <th className="px-4 py-3 font-medium">Tipo</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr className="border-t border-slate-100">
-              <td className="px-4 py-6 text-slate-400" colSpan={4}>
-                Nenhum dado ainda — lista será carregada da API.
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div className="flex items-center justify-center gap-2.5">
+        <button
+          onClick={() => setIdx((i) => i - 1)}
+          className="text-2xl text-[var(--color-muted-3)]"
+          title="Anterior"
+        >
+          ‹
+        </button>
+
+        <div className="flex items-center gap-2">
+          <div className="hidden h-[210px] w-14 items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-white opacity-50 sm:flex">
+            <span className="text-xs text-[var(--color-muted-3)]" style={{ writingMode: 'vertical-rl' }}>
+              {at(idx - 2).nome}
+            </span>
+          </div>
+          <button
+            onClick={() => setIdx((i) => i - 1)}
+            className="hidden h-[230px] w-[70px] items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-white opacity-75 sm:flex"
+          >
+            <span className="text-sm text-[var(--color-muted-2)]" style={{ writingMode: 'vertical-rl' }}>
+              {at(idx - 1).nome}
+            </span>
+          </button>
+
+          <div className="w-[min(280px,70vw)] rounded-xl border border-[var(--color-border)] bg-white p-[18px] text-left shadow-sm">
+            <div className="mb-3.5 flex items-center gap-3">
+              <div
+                className="h-11 w-11 rounded-lg border border-[var(--color-border-soft)]"
+                style={{ background: 'repeating-linear-gradient(45deg, var(--color-app-bg) 0 6px, var(--color-accent-soft) 6px 12px)' }}
+              />
+              <div>
+                <div className="text-[17px] font-semibold">{atual.nome}</div>
+                <div className="text-xs text-[var(--color-muted-4)]">{atual.sigla}</div>
+              </div>
+            </div>
+            <div className="mb-2 text-[var(--color-muted-2)]">Descrição:</div>
+            <div className="mb-1.5 h-2.5 w-[96%] rounded bg-[var(--color-border)]" />
+            <div className="mb-1.5 h-2.5 w-[78%] rounded bg-[var(--color-border)]" />
+            <div className="mb-1.5 h-2.5 w-[90%] rounded bg-[var(--color-border)]" />
+            <div className="h-2.5 w-[64%] rounded bg-[var(--color-border)]" />
+          </div>
+
+          <button
+            onClick={() => setIdx((i) => i + 1)}
+            className="hidden h-[230px] w-[70px] items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-white opacity-75 sm:flex"
+          >
+            <span className="text-sm text-[var(--color-muted-2)]" style={{ writingMode: 'vertical-rl' }}>
+              {at(idx + 1).nome}
+            </span>
+          </button>
+          <div className="hidden h-[210px] w-14 items-center justify-center rounded-[10px] border border-[var(--color-border)] bg-white opacity-50 sm:flex">
+            <span className="text-xs text-[var(--color-muted-3)]" style={{ writingMode: 'vertical-rl' }}>
+              {at(idx + 2).nome}
+            </span>
+          </div>
+        </div>
+
+        <button
+          onClick={() => setIdx((i) => i + 1)}
+          className="text-2xl text-[var(--color-muted-3)]"
+          title="Próximo"
+        >
+          ›
+        </button>
+      </div>
+
+      <div className="mt-5 flex justify-center gap-1.5">
+        {financiadores.map((f, i) => (
+          <button
+            key={f.nome}
+            onClick={() => setIdx(i)}
+            className="h-2.5 w-2.5 rounded-full"
+            style={{ background: i === ((idx % n) + n) % n ? 'var(--color-accent)' : 'var(--color-border)' }}
+          />
+        ))}
       </div>
     </div>
   )

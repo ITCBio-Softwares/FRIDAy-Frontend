@@ -4,7 +4,7 @@ import Topbar from '../components/Topbar'
 
 export default function AppLayout() {
   return (
-    <div className="flex h-screen bg-app-bg">
+    <div className="flex h-screen bg-[var(--color-app-bg)]">
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Topbar />
