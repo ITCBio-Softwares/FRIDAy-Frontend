@@ -14,8 +14,7 @@ SIGPRO-Frontend/
 ├── .gitignore
 ├── README.md
 ├── public/
-│   ├── favicon.svg
-│   └── icons.svg
+│   └── favicon.svg
 └── src/
     ├── main.jsx
     ├── App.jsx
@@ -34,7 +33,7 @@ SIGPRO-Frontend/
 2. `main.jsx` monta o componente `App` (de `src/App.jsx`) dentro da `<div id="root">`.
 3. `App.jsx` define todas as **rotas** (com `react-router-dom`): cada URL (`/login`, `/dashboard`, etc.) aponta para um componente de `src/pages/`.
 4. Cada rota é envolvida por um **layout** (`src/layouts/`), que desenha a moldura repetida da tela (ex: sidebar + topbar) e encaixa a página no meio.
-5. A página usa **componentes** (`src/components/`) para pedaços reutilizáveis, **dados fictícios** (`src/data/mock.js`) para preencher a tela, e o **contexto de UI** (`src/context/UiContext.jsx`) quando precisa abrir um modal ou mostrar um toast.
+5. A página usa **componentes** (`src/components/`) para pedaços reutilizáveis, os **dados** (`src/data/dados.js`) para listar registros, e o **contexto de UI** (`src/context/UiContext.jsx`) quando precisa abrir um modal ou mostrar um toast.
 
 ## Arquivos na raiz
 
@@ -55,7 +54,6 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | Arquivo | Para que serve |
 |---|---|
 | `favicon.svg` | Ícone que aparece na aba do navegador. |
-| `icons.svg` | Sobra do template inicial do Vite — não é usado em nenhuma tela hoje. Pode ser removido com segurança quando quiser. |
 
 ## `src/`
 
@@ -69,7 +67,7 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 
 ### `src/assets/`
 
-Imagens/ícones importados diretamente no código React (diferente de `public/`, que são arquivos soltos). Hoje só tem `vite.svg`, também uma sobra do template inicial, sem uso atual.
+Imagens/ícones importados diretamente no código React (diferente de `public/`, que são arquivos soltos). Hoje só tem `vite.svg`, uma sobra do template inicial do Vite, sem uso atual — pode ser removida com segurança quando quiser.
 
 ### `src/components/`
 
@@ -91,7 +89,7 @@ Pedaços de interface reutilizados em várias telas.
 
 | Arquivo | Para que serve |
 |---|---|
-| `mock.js` | Dados fictícios (projetos, financiadores, alertas, usuários, produtos, cronograma) usados para preencher as telas enquanto o backend ainda não tem endpoints prontos. Quando a API estiver pronta, esses dados vão sendo trocados por chamadas reais, tela por tela. |
+| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (ex: `useEffect` + `fetch`) para a tela correspondente passar a mostrar dados de verdade. Também guarda os mapas de cor por status/prioridade (`corPorcentagem`, `corPrioridade`), que não são dado nenhum — são regra visual e podem ficar como estão. |
 
 ### `src/layouts/`
 
@@ -124,4 +122,4 @@ Uma página por tela do sistema — é aqui que fica a maior parte do conteúdo 
 
 - **Nomes de arquivo de componente/página**: `PascalCase.jsx` (ex: `Sidebar.jsx`), igual ao nome do componente exportado.
 - **Cores**: nunca usar um código hexadecimal direto no meio de uma página — sempre `var(--color-algo)`, definido em `src/index.css`. Assim, trocar a paleta inteira do site é uma mudança em um arquivo só.
-- **Dados fictícios**: ficam centralizados em `src/data/mock.js`, não espalhados dentro de cada página.
+- **Dados**: ficam centralizados em `src/data/dados.js`, não espalhados dentro de cada página. Toda tela já trata o caso de lista vazia com uma mensagem tipo "Nenhum projeto cadastrado ainda." — não precisa (e não deveria) inventar dado de exemplo direto na página.
