@@ -14,18 +14,20 @@ SIGPRO-Frontend/
 ├── .gitignore
 ├── README.md
 ├── public/
-│   └── favicon.svg
+│   ├── favicon.svg
+│   └── (ícones das páginas — ver tabela abaixo)
 └── src/
     ├── main.jsx
     ├── App.jsx
     ├── index.css
-    ├── assets/
     ├── components/
     ├── context/
     ├── data/
     ├── layouts/
     └── pages/
 ```
+
+`src/assets/` existe mas está vazia hoje — é reservada para imagens/ícones que algum dia sejam **importados diretamente no código** (`import logo from './assets/logo.svg'`), diferente dos ícones de página, que ficam em `public/` (veja o porquê logo abaixo). Pastas vazias não aparecem no Git, então ela só volta a existir no repositório quando alguém colocar um arquivo dentro.
 
 ## Como tudo se conecta (do zero até a tela)
 
@@ -51,9 +53,13 @@ SIGPRO-Frontend/
 
 Arquivos servidos exatamente como estão, sem passar pelo processo de build do React. São referenciados por caminho absoluto (ex: `/favicon.svg`).
 
+É aqui, e não em `src/assets/`, que ficam os ícones das páginas — porque o `Icon.jsx` (veja abaixo) monta o caminho do arquivo como uma string em tempo de execução (`` /${name}.svg ``). Isso só funciona com arquivos de `public/`, servidos num caminho fixo e previsível. Arquivos de `src/assets/` são processados pelo Vite através de `import`, que precisa saber o nome do arquivo em tempo de build — não dá pra "adivinhar" o nome a partir de uma variável.
+
 | Arquivo | Para que serve |
 |---|---|
 | `favicon.svg` | Ícone que aparece na aba do navegador. |
+| `dashboard.svg`, `usuarios.svg`, `financiadores.svg`, `projetos.svg`, `produtos.svg`, `cronograma.svg`, `novo.svg`, `alertas.svg` | Ícone de cada módulo, usados nos cards da tela `/inicio` e na sidebar. |
+| `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `download.svg` | Ícones de interface (não representam uma página): botão de início, hambúrguer da sidebar, alertas e usuário na topbar, filtro em Projetos, exportar em Usuários. |
 
 ## `src/`
 
@@ -65,17 +71,13 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL) e envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela). |
 | `index.css` | Tema visual do projeto: cores, fontes e espaçamentos, definidos como variáveis (`--color-accent`, `--font-serif`, etc.) dentro do bloco `@theme`. Mudar uma cor aqui muda em todas as telas que a usam. |
 
-### `src/assets/`
-
-Imagens/ícones importados diretamente no código React (diferente de `public/`, que são arquivos soltos). Hoje só tem `vite.svg`, uma sobra do template inicial do Vite, sem uso atual — pode ser removida com segurança quando quiser.
-
 ### `src/components/`
 
 Pedaços de interface reutilizados em várias telas.
 
 | Arquivo | Para que serve |
 |---|---|
-| `Icon.jsx` | Um único componente de ícone que desenha o SVG certo a partir de um nome (`<Icon name="dashboard" />`). Todos os ícones do menu e da topbar vêm daqui. |
+| `Icon.jsx` | Um único componente de ícone: recebe um nome (`<Icon name="dashboard" />`) e carrega `public/dashboard.svg` como imagem. Todos os ícones do menu, da topbar e da tela inicial vêm daqui. |
 | `Sidebar.jsx` | Menu lateral recolhível, com os links de navegação entre os módulos. |
 | `Topbar.jsx` | Barra superior: título da tela, botão de início, sino de alertas e menu do usuário. |
 
