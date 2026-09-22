@@ -1,4 +1,8 @@
 import { createContext, useContext, useState } from 'react'
+import { financiadores, projetos, rubricas, cronogramaProjeto } from '../data/dados'
+
+const metas = cronogramaProjeto.filter((n) => n.tipo === 'meta').map((n) => n.rotulo)
+const etapas = cronogramaProjeto.filter((n) => n.tipo === 'etapa').map((n) => n.rotulo)
 
 const FORM_SPECS = {
   financiador: {
@@ -14,7 +18,7 @@ const FORM_SPECS = {
     titulo: 'Novo Projeto',
     campos: [
       { rotulo: 'Nome do projeto', tipo: 'texto' },
-      { rotulo: 'Financiador', tipo: 'select', opcoes: ['Financiador-01', 'Financiador-02', 'Financiador-03'] },
+      { rotulo: 'Financiador', tipo: 'select', opcoes: financiadores.map((f) => f.nome) },
       { rotulo: 'Escopo', tipo: 'select', opcoes: ['UFPE', 'INTERNO ITCBIO'] },
       { rotulo: 'Responsável', tipo: 'texto' },
       { rotulo: 'Data de início', tipo: 'data' },
@@ -26,7 +30,7 @@ const FORM_SPECS = {
   rubrica: {
     titulo: 'Nova Rubrica',
     campos: [
-      { rotulo: 'Projeto associado', tipo: 'select', opcoes: ['PROJ-01', 'PROJ-02', 'PROJ-03'] },
+      { rotulo: 'Projeto associado', tipo: 'select', opcoes: projetos.map((p) => p.id) },
       { rotulo: 'Nome da rubrica', tipo: 'texto' },
       { rotulo: 'Valor previsto', tipo: 'texto' },
       { rotulo: 'Observação', tipo: 'area' },
@@ -35,7 +39,7 @@ const FORM_SPECS = {
   deducao: {
     titulo: 'Nova Dedução',
     campos: [
-      { rotulo: 'Rubrica associada', tipo: 'select', opcoes: ['Rubrica 1', 'Rubrica 2', 'Rubrica 3'] },
+      { rotulo: 'Rubrica associada', tipo: 'select', opcoes: rubricas.map((r) => r.nome) },
       { rotulo: 'Competência (AAAA-MM)', tipo: 'texto' },
       { rotulo: 'Valor', tipo: 'texto' },
       { rotulo: 'Observação', tipo: 'area' },
@@ -44,7 +48,7 @@ const FORM_SPECS = {
   meta: {
     titulo: 'Nova Meta',
     campos: [
-      { rotulo: 'Projeto associado', tipo: 'select', opcoes: ['PROJ-01', 'PROJ-02', 'PROJ-03'] },
+      { rotulo: 'Projeto associado', tipo: 'select', opcoes: projetos.map((p) => p.id) },
       { rotulo: 'Nome da meta', tipo: 'texto' },
       { rotulo: 'Objetivo', tipo: 'area' },
     ],
@@ -52,7 +56,7 @@ const FORM_SPECS = {
   etapa: {
     titulo: 'Nova Etapa',
     campos: [
-      { rotulo: 'Meta associada', tipo: 'select', opcoes: ['Meta 01', 'Meta 02', 'Meta 03'] },
+      { rotulo: 'Meta associada', tipo: 'select', opcoes: metas },
       { rotulo: 'Nome da etapa', tipo: 'texto' },
       { rotulo: 'Responsável', tipo: 'texto' },
       { rotulo: 'Data de início prevista', tipo: 'data' },
@@ -62,8 +66,8 @@ const FORM_SPECS = {
   produto: {
     titulo: 'Novo Produto',
     campos: [
-      { rotulo: 'Meta associada', tipo: 'select', opcoes: ['Meta 01', 'Meta 02', 'Meta 03'] },
-      { rotulo: 'Etapa associada (opcional)', tipo: 'select', opcoes: ['Etapa 01', 'Etapa 02'] },
+      { rotulo: 'Meta associada', tipo: 'select', opcoes: metas },
+      { rotulo: 'Etapa associada (opcional)', tipo: 'select', opcoes: etapas },
       { rotulo: 'Nome do produto', tipo: 'texto' },
       { rotulo: 'Data de entrega prevista', tipo: 'data' },
     ],

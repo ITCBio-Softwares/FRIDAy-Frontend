@@ -1,10 +1,13 @@
 import { useState } from 'react'
-import { alertas as alertasIniciais, corPorcentagem } from '../data/mock'
+import { alertas as alertasIniciais, corPorcentagem } from '../data/dados'
 
 function Coluna({ titulo, itens, lidos, marcar }) {
   return (
     <section>
       <div className="mb-3 text-center text-[17px] text-[var(--color-muted-2)]">{titulo}</div>
+      {itens.length === 0 ? (
+        <p className="text-center text-sm text-[var(--color-muted-4)]">Nenhum alerta nesta categoria.</p>
+      ) : (
       <div className="flex flex-col gap-2.5">
         {itens.map((a) => {
           const lido = lidos.includes(a.id)
@@ -40,6 +43,7 @@ function Coluna({ titulo, itens, lidos, marcar }) {
           )
         })}
       </div>
+      )}
     </section>
   )
 }

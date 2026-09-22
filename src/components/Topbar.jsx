@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from './Icon'
+import { alertas } from '../data/dados'
 
 const titulos = {
   '/dashboard': ['SIGPRO - Dashboard Executivo', 'sigpro.itcbio.org/dashboard/'],
@@ -43,9 +44,11 @@ export default function Topbar() {
           className="relative flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
         >
           <Icon name="sino" size={18} />
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--color-critical)] px-1 text-[10px] font-bold text-white">
-            3
-          </span>
+          {alertas.length > 0 && (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--color-critical)] px-1 text-[10px] font-bold text-white">
+              {alertas.length}
+            </span>
+          )}
         </button>
         <button
           onClick={() => setUserMenu((v) => !v)}
@@ -61,8 +64,8 @@ export default function Topbar() {
               Menu do Usuário
             </div>
             <div className="border-b border-[var(--color-border-faint)] px-3 py-2.5">
-              <div className="font-semibold">Maria Andrade</div>
-              <div className="text-xs text-[var(--color-muted-4)]">maria@itcbio.org</div>
+              <div className="font-semibold">—</div>
+              <div className="text-xs text-[var(--color-muted-4)]">—</div>
             </div>
             <button
               onClick={() => navigate('/login')}

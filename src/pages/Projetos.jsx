@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { projetos, financiadores, corPorcentagem } from '../data/mock'
+import { projetos, financiadores, corPorcentagem } from '../data/dados'
 import { useUi } from '../context/UiContext'
 import Icon from '../components/Icon'
 
@@ -113,13 +113,14 @@ export default function Projetos() {
             </div>
             <div className="mb-3 text-xs text-[var(--color-muted-4)]">do saldo consumido</div>
             <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
-            <div className="mb-1.5 h-2.5 w-[88%] rounded bg-[var(--color-border)]" />
-            <div className="h-2.5 w-[62%] rounded bg-[var(--color-border)]" />
+            <p className="text-sm text-[var(--color-muted-3)]">{p.descricao || 'Sem descrição.'}</p>
           </div>
         ))}
       </div>
       {filtrados.length === 0 && (
-        <div className="p-[18px] text-[var(--color-muted-3)]">Nenhum projeto corresponde ao filtro.</div>
+        <div className="p-[18px] text-[var(--color-muted-3)]">
+          {projetos.length === 0 ? 'Nenhum projeto cadastrado ainda.' : 'Nenhum projeto corresponde ao filtro.'}
+        </div>
       )}
     </div>
   )

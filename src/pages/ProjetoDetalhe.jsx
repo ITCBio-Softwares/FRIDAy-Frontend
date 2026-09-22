@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { projetos, rubricas, cronogramaProjeto } from '../data/mock'
+import { projetos, rubricas, cronogramaProjeto } from '../data/dados'
 import { useUi } from '../context/UiContext'
 
 const corRubrica = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
@@ -91,30 +91,32 @@ export default function ProjetoDetalhe() {
                 Responsável: <span className="text-[var(--color-ink)]">{projeto.responsavel}</span>
               </div>
               <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
-              <div className="mb-1.5 h-2.5 w-[92%] rounded bg-[var(--color-border)]" />
-              <div className="mb-1.5 h-2.5 w-[80%] rounded bg-[var(--color-border)]" />
-              <div className="h-2.5 w-[58%] rounded bg-[var(--color-border)]" />
+              <p className="text-sm text-[var(--color-muted-3)]">{projeto.descricao || 'Sem descrição.'}</p>
             </div>
 
             <div>
               <div className="mb-3 text-lg font-semibold">Rubricas</div>
-              <div className="rounded-[9px] border border-[var(--color-border)] p-2">
-                {rubricas.map((r) => (
-                  <div key={r.nome} className="flex items-center gap-2.5 rounded-md p-2 hover:bg-[var(--color-app-bg)]">
-                    <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />
-                    <span>{r.nome}</span>
-                    <span className="ml-auto text-xs font-bold" style={{ color: corRubrica[r.status] }}>
-                      {r.status}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              {rubricas.length === 0 ? (
+                <p className="text-sm text-[var(--color-muted-4)]">Nenhuma rubrica cadastrada.</p>
+              ) : (
+                <div className="rounded-[9px] border border-[var(--color-border)] p-2">
+                  {rubricas.map((r) => (
+                    <div key={r.nome} className="flex items-center gap-2.5 rounded-md p-2 hover:bg-[var(--color-app-bg)]">
+                      <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />
+                      <span>{r.nome}</span>
+                      <span className="ml-auto text-xs font-bold" style={{ color: corRubrica[r.status] }}>
+                        {r.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <div className="flex flex-col items-start gap-4">
               <div className="text-lg font-semibold">Painel de Risco</div>
-              <Gauge valor="62%" sufixo="consumo" rotulo="Orçamento" angulo={16} />
-              <Gauge valor="1,4" sufixo="meses atraso" rotulo="Cronograma" angulo={-18} />
+              <Gauge valor="—" sufixo="consumo" rotulo="Orçamento" angulo={0} />
+              <Gauge valor="—" sufixo="meses atraso" rotulo="Cronograma" angulo={0} />
             </div>
           </div>
         </section>
@@ -123,7 +125,7 @@ export default function ProjetoDetalhe() {
       {aba === 'financeiro' && (
         <div>
           <div className="mb-4 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center font-medium">
-            Saldo total a alocar: <span className="font-mono">R$ 000.000.000,00</span>
+            Saldo total a alocar: <span className="font-mono">—</span>
           </div>
           <div className="mb-4 flex items-center gap-3">
             <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
@@ -138,29 +140,38 @@ export default function ProjetoDetalhe() {
               +
             </button>
           </div>
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
-            {rubricas.map((r) => (
-              <div key={r.nome} className="rounded-xl border border-[var(--color-border)] bg-white p-4">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[22px] font-semibold">{r.nome}</span>
+          {rubricas.length === 0 ? (
+            <p className="text-sm text-[var(--color-muted-4)]">Nenhuma rubrica cadastrada.</p>
+          ) : (
+            <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+              {rubricas.map((r) => (
+                <div key={r.nome} className="rounded-xl border border-[var(--color-border)] bg-white p-4">
+                  <div className="mb-2 flex items-center justify-between">
+                    <span className="text-[22px] font-semibold">{r.nome}</span>
+                  </div>
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <span className="text-[13px] text-[var(--color-muted-2)]">Valor Previsto:</span>
+                    <span className="font-mono text-sm">{r.valorPrevisto || '—'}</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs text-[var(--color-muted-4)]">
+                      Criado em: {r.criadoEm || '—'}
+                    </span>
+                    <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />
+                  </div>
                 </div>
-                <div className="mb-1.5 flex items-center gap-2">
-                  <span className="text-[13px] text-[var(--color-muted-2)]">Valor Previsto:</span>
-                  <span className="h-2.5 flex-1 rounded bg-[var(--color-border)]" />
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-xs text-[var(--color-muted-4)]">Criado em: 00/00/0000</span>
-                  <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
       {aba === 'plano' && (
         <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
           <div className="flex max-w-[760px] flex-col gap-0.5">
+            {cronogramaProjeto.length === 0 && (
+              <p className="mb-2 text-sm text-[var(--color-muted-4)]">Nenhuma meta cadastrada ainda.</p>
+            )}
             {cronogramaProjeto.map((n) => (
               <div
                 key={n.id}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { usuarios as usuariosIniciais } from '../data/mock'
+import { usuarios as usuariosIniciais } from '../data/dados'
 import { useUi } from '../context/UiContext'
 import Icon from '../components/Icon'
 
@@ -39,39 +39,45 @@ export default function Usuarios() {
           <div className="px-3.5 py-3">Status</div>
           <div className="px-3.5 py-3" />
         </div>
-        {usuarios.map((u, i) => (
-          <div
-            key={u.nome}
-            className="grid grid-cols-[1.4fr_1.8fr_112px_130px] items-center border-b border-[var(--color-border-faint)]"
-            style={{ background: i % 2 === 1 ? 'var(--color-app-bg)' : '#fff' }}
-          >
-            <div className="px-3.5 py-2.5">{u.nome}</div>
-            <div className="px-3.5 py-2.5 text-[var(--color-muted-1)]">{u.email}</div>
-            <div className="px-3.5 py-2.5">
-              <span
-                className="inline-block min-w-[66px] rounded-full px-2.5 py-0.5 text-center text-xs font-semibold"
-                style={{
-                  background: u.status === 'Ativo' ? '#e9f3ed' : 'var(--color-app-bg)',
-                  color: u.status === 'Ativo' ? 'var(--color-ok)' : 'var(--color-muted-3)',
-                }}
-              >
-                {u.status}
-              </span>
-            </div>
-            <div className="flex gap-2.5 px-3.5 py-2.5 text-[var(--color-muted-3)]">
-              <button title="Editar" className="text-[var(--color-accent)]">
-                ✎
-              </button>
-              <button
-                onClick={() => alternar(u.nome)}
-                title={u.status === 'Ativo' ? 'Inativar' : 'Reativar'}
-                style={{ color: u.status === 'Ativo' ? 'var(--color-critical)' : 'var(--color-ok)' }}
-              >
-                ⊘
-              </button>
-            </div>
+        {usuarios.length === 0 ? (
+          <div className="px-3.5 py-6 text-sm text-[var(--color-muted-4)]">
+            Nenhum usuário cadastrado ainda.
           </div>
-        ))}
+        ) : (
+          usuarios.map((u, i) => (
+            <div
+              key={u.nome}
+              className="grid grid-cols-[1.4fr_1.8fr_112px_130px] items-center border-b border-[var(--color-border-faint)]"
+              style={{ background: i % 2 === 1 ? 'var(--color-app-bg)' : '#fff' }}
+            >
+              <div className="px-3.5 py-2.5">{u.nome}</div>
+              <div className="px-3.5 py-2.5 text-[var(--color-muted-1)]">{u.email}</div>
+              <div className="px-3.5 py-2.5">
+                <span
+                  className="inline-block min-w-[66px] rounded-full px-2.5 py-0.5 text-center text-xs font-semibold"
+                  style={{
+                    background: u.status === 'Ativo' ? '#e9f3ed' : 'var(--color-app-bg)',
+                    color: u.status === 'Ativo' ? 'var(--color-ok)' : 'var(--color-muted-3)',
+                  }}
+                >
+                  {u.status}
+                </span>
+              </div>
+              <div className="flex gap-2.5 px-3.5 py-2.5 text-[var(--color-muted-3)]">
+                <button title="Editar" className="text-[var(--color-accent)]">
+                  ✎
+                </button>
+                <button
+                  onClick={() => alternar(u.nome)}
+                  title={u.status === 'Ativo' ? 'Inativar' : 'Reativar'}
+                  style={{ color: u.status === 'Ativo' ? 'var(--color-critical)' : 'var(--color-ok)' }}
+                >
+                  ⊘
+                </button>
+              </div>
+            </div>
+          ))
+        )}
       </div>
     </div>
   )

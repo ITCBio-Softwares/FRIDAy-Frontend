@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { produtos, corPrioridade } from '../data/mock'
+import { produtos, corPrioridade } from '../data/dados'
 
 const STATUS = [
   ['Planejado', 'var(--color-muted-2)', '□'],
@@ -34,6 +34,9 @@ export default function Produtos() {
       </div>
 
       <div className="flex-1 overflow-y-auto rounded-b-xl rounded-tr-xl border border-[var(--color-border)] bg-white p-[18px]">
+        {produtos.length === 0 ? (
+          <p className="text-sm text-[var(--color-muted-4)]">Nenhum produto cadastrado ainda.</p>
+        ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {produtos.map((p, i) => {
             const real = aba === 'real'
@@ -61,7 +64,7 @@ export default function Produtos() {
                   {p.projeto}
                 </span>
                 <span className="text-xs text-[var(--color-muted-2)]">
-                  {real ? 'Início: — · Entrega: —' : '00/00/0000 – 00/00/0000'}
+                  {real ? 'Início: — · Entrega: —' : 'Prazo: —'}
                 </span>
 
                 {menuAberto === i && (
@@ -92,6 +95,7 @@ export default function Produtos() {
             )
           })}
         </div>
+        )}
       </div>
     </div>
   )
