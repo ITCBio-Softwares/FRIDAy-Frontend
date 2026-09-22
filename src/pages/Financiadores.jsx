@@ -13,7 +13,7 @@ export default function Financiadores() {
   return (
     <div className="mx-auto max-w-[1600px]">
       <div className="relative mb-6 flex items-center justify-center gap-3.5">
-        <h2 className="text-[26px] font-semibold">Financiadores</h2>
+        <h2 className="font-serif text-[26px] font-semibold">Financiadores</h2>
         <button
           onClick={() => ui.openForm('financiador')}
           title="Novo financiador"

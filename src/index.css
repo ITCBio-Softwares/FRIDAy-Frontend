@@ -2,29 +2,32 @@
 
 @theme {
   --font-sans: "Archivo", system-ui, sans-serif;
+  --font-serif: "Simonetta", Georgia, serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
-  --color-app-bg: #f4f6f5;
-  --color-ink: #16201e;
+  --color-app-bg: #f5f4f2;
+  --color-ink: #5b5a5a;
 
-  --color-accent: #0e6560;
-  --color-accent-hover: #0a4a46;
-  --color-accent-soft: #e4efed;
+  --color-accent: #488399;
+  --color-accent-hover: #396b7d;
+  --color-accent-soft: #e9f0f3;
+  --color-accent-tint: #9abac6;
+  --color-highlight: #7ed957;
 
-  --color-border: #dde3e1;
-  --color-border-soft: #e3e8e6;
-  --color-border-faint: #eef2f1;
+  --color-border: #d8d8d8;
+  --color-border-soft: #e2e2e2;
+  --color-border-faint: #ececec;
 
-  --color-muted-1: #3a4745;
-  --color-muted-2: #5d6b68;
-  --color-muted-3: #6b7a77;
-  --color-muted-4: #8b9895;
-  --color-muted-5: #9aa8a5;
+  --color-muted-1: #5b5a5a;
+  --color-muted-2: #706f6f;
+  --color-muted-3: #8a8988;
+  --color-muted-4: #a4a3a2;
+  --color-muted-5: #bebdbc;
 
-  --color-ok: #2f8f5b;
+  --color-ok: #48995f;
   --color-warn: #c2860f;
   --color-critical: #c0392b;
-  --color-info: #4f958f;
+  --color-info: #488399;
 }
 
 body {

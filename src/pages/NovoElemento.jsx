@@ -16,7 +16,7 @@ export default function NovoElemento() {
 
   return (
     <div className="mx-auto max-w-[760px]">
-      <h2 className="mb-1 text-2xl font-semibold">Novo elemento</h2>
+      <h2 className="mb-1 font-serif text-2xl font-semibold">Novo elemento</h2>
       <p className="mb-5 text-[var(--color-muted-3)]">Escolha o tipo de registro a cadastrar.</p>
       <div className="flex flex-col gap-2">
         {opcoes.map(([key, label]) => (

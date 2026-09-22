@@ -75,7 +75,7 @@ export default function Cronograma() {
                   <div className="relative h-[9px]">
                     <div
                       className="absolute h-[9px] rounded"
-                      style={{ left: `${l.realL}%`, width: `${l.realW}%`, background: '#9ec6c1' }}
+                      style={{ left: `${l.realL}%`, width: `${l.realW}%`, background: 'var(--color-accent-tint)' }}
                     />
                     {l.atrasoW && (
                       <div
@@ -95,7 +95,7 @@ export default function Cronograma() {
             <span className="block h-[9px] w-[18px] rounded border-[1.3px] border-[var(--color-muted-5)] bg-white" /> Planejado
           </span>
           <span className="flex items-center gap-2">
-            <span className="block h-[9px] w-[18px] rounded" style={{ background: '#9ec6c1' }} /> Realizado
+            <span className="block h-[9px] w-[18px] rounded" style={{ background: 'var(--color-accent-tint)' }} /> Realizado
           </span>
           <span className="flex items-center gap-2">
             <span className="block h-[9px] w-[18px] rounded bg-[var(--color-critical)]" /> Atraso

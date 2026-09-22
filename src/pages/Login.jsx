@@ -10,7 +10,7 @@ export default function Login() {
 
   return (
     <div className="w-full max-w-md rounded-2xl border border-[var(--color-border)] bg-white p-11 text-center shadow-sm">
-      <div className="mb-8 text-3xl font-semibold tracking-tight">
+      <div className="mb-8 font-serif text-3xl font-semibold tracking-tight">
         SIGPRO <span className="text-[var(--color-accent)]">- ITCBio</span>
       </div>
       <form onSubmit={entrar} className="mb-5 grid grid-cols-[auto_1fr] items-center gap-x-3.5 gap-y-3 text-right">

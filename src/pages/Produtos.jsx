@@ -15,7 +15,7 @@ export default function Produtos() {
 
   return (
     <div className="mx-auto flex h-full max-w-[1600px] flex-col">
-      <h2 className="mb-3.5 text-center text-[26px] font-semibold">Produtos</h2>
+      <h2 className="mb-3.5 text-center font-serif text-[26px] font-semibold">Produtos</h2>
       <div className="mb-4 flex gap-0.5">
         {[
           ['planejado', 'Planejado'],

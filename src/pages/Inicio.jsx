@@ -20,7 +20,7 @@ export default function Inicio() {
       <div className="mx-auto max-w-[1440px]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-3xl font-semibold tracking-tight">
+            <div className="font-serif text-3xl font-semibold tracking-tight">
               SIGPRO <span className="text-[var(--color-accent)]">- ITCBio</span>
             </div>
             <p className="mt-1.5 text-[var(--color-muted-3)]">Selecione um módulo.</p>

@@ -76,7 +76,7 @@ export default function ProjetoDetalhe() {
         <section className="rounded-xl border border-[var(--color-border)] bg-white p-6">
           <div className="grid grid-cols-1 gap-[26px] lg:grid-cols-3">
             <div>
-              <div className="text-[34px] font-semibold tracking-tight">{projeto.id}</div>
+              <div className="font-serif text-[34px] font-semibold tracking-tight">{projeto.id}</div>
               <div className="text-[var(--color-muted-1)]">{projeto.financiador}</div>
               <div className="mb-3 font-mono text-xs text-[var(--color-muted-4)]">
                 {projeto.inicio} - {projeto.fim}

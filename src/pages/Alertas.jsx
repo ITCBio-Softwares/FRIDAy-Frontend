@@ -53,7 +53,7 @@ export default function Alertas() {
 
   return (
     <div className="mx-auto max-w-[1600px]">
-      <h2 className="mb-5 text-2xl font-semibold">Alertas</h2>
+      <h2 className="mb-5 font-serif text-2xl font-semibold">Alertas</h2>
       <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <Coluna titulo="Cronograma" itens={cronograma} lidos={lidos} marcar={marcar} />
         <Coluna titulo="Orçamento" itens={orcamento} lidos={lidos} marcar={marcar} />

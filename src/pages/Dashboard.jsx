@@ -29,7 +29,7 @@ export default function Dashboard() {
         <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
           <div className="mb-3.5 flex items-start justify-between gap-3">
             <div>
-              <h2 className="text-[22px] font-semibold">Projetos</h2>
+              <h2 className="font-serif text-[22px] font-semibold">Projetos</h2>
               <p className="mt-0.5 text-[var(--color-muted-3)]">Prévia da listagem de projetos.</p>
             </div>
             <button
@@ -70,7 +70,7 @@ export default function Dashboard() {
 
         <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-[22px] font-semibold">Alertas</h2>
+            <h2 className="font-serif text-[22px] font-semibold">Alertas</h2>
             <button
               onClick={() => navigate('/alertas')}
               className="rounded-lg border border-[var(--color-border-soft)] px-3 py-1.5 font-medium text-[var(--color-accent)] hover:bg-[var(--color-app-bg)]"
@@ -119,17 +119,17 @@ export default function Dashboard() {
             className="h-[150px] w-[150px] rounded-full"
             style={{
               background:
-                'conic-gradient(var(--color-accent) 0 42%, var(--color-info) 42% 68%, #9ec6c1 68% 86%, var(--color-border) 86% 100%)',
+                'conic-gradient(var(--color-accent) 0 42%, var(--color-ok) 42% 68%, var(--color-highlight) 68% 86%, var(--color-border) 86% 100%)',
             }}
           />
           <div className="text-center">
-            <div className="font-semibold">Orçamento por financiador</div>
+            <div className="font-serif font-semibold">Orçamento por financiador</div>
             <div className="text-xs text-[var(--color-muted-4)]">(legenda)</div>
           </div>
         </section>
 
         <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
-          <div className="mb-[18px] text-center font-semibold">Orçado vs. Executado</div>
+          <div className="mb-[18px] text-center font-serif font-semibold">Orçado vs. Executado</div>
           <div className="flex items-end justify-around gap-3 px-2" style={{ height: 190 }}>
             {[
               [52, 44],
@@ -161,16 +161,16 @@ export default function Dashboard() {
       </div>
 
       <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
-        <div className="mb-3.5 font-semibold">Evolução Financeira</div>
+        <div className="mb-3.5 font-serif font-semibold">Evolução Financeira</div>
         <svg viewBox="0 0 600 180" preserveAspectRatio="none" style={{ width: '100%', height: 190 }}>
           <line x1="30" y1="10" x2="30" y2="160" stroke="var(--color-border)" strokeWidth="2" />
           <line x1="30" y1="160" x2="590" y2="160" stroke="var(--color-border)" strokeWidth="2" />
-          <polyline points="40,140 140,120 240,70 340,95 440,45 540,30" fill="none" stroke="#9ec6c1" strokeWidth="3" />
+          <polyline points="40,140 140,120 240,70 340,95 440,45 540,30" fill="none" stroke="var(--color-accent-tint)" strokeWidth="3" />
           <polyline points="40,150 140,132 240,108 340,60 440,80 540,62" fill="none" stroke="var(--color-accent)" strokeWidth="3" />
         </svg>
         <div className="mt-1.5 flex gap-5 text-sm text-[var(--color-muted-2)]">
           <span className="flex items-center gap-1.5">
-            <span className="block h-[3px] w-3.5" style={{ background: '#9ec6c1' }} /> Orçado
+            <span className="block h-[3px] w-3.5" style={{ background: 'var(--color-accent-tint)' }} /> Orçado
           </span>
           <span className="flex items-center gap-1.5">
             <span className="block h-[3px] w-3.5" style={{ background: 'var(--color-accent)' }} /> Executado
