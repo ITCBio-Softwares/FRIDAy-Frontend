@@ -108,8 +108,7 @@ export default function Projetos() {
                   ui.openForm('projeto', {
                     nome: p.id,
                     financiador: p.financiador,
-                    escopo: p.escopo,
-                    responsavel: p.responsavel,
+                    coordenador: p.coordenador,
                     descricao: p.descricao,
                   })
                 }}

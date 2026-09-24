@@ -54,7 +54,7 @@ export default function ProjetoDetalhe() {
   const projeto = projetos.find((p) => p.id === id) || {
     id,
     financiador: '—',
-    responsavel: '—',
+    coordenador: '—',
     escopo: '—',
     inicio: '—',
     fim: '—',
@@ -104,7 +104,7 @@ export default function ProjetoDetalhe() {
                 </span>
               </div>
               <div className="mb-4 text-[var(--color-muted-2)]">
-                Responsável: <span className="text-[var(--color-ink)]">{projeto.responsavel}</span>
+                Coordenador: <span className="text-[var(--color-ink)]">{projeto.coordenador}</span>
               </div>
               <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
               <p className="text-sm text-[var(--color-muted-3)]">{projeto.descricao || 'Sem descrição.'}</p>

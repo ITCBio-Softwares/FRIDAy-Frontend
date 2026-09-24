@@ -101,7 +101,7 @@ export default function Dashboard() {
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{p.id}</span>
                     <span className="block text-sm text-[var(--color-muted-2)]">
-                      {p.financiador} · {p.responsavel}
+                      {p.financiador} · {p.coordenador}
                     </span>
                     <span className="mt-1.5 flex items-center gap-2">
                       <span className="h-1.5 flex-1 rounded bg-[var(--color-border-faint)]">
