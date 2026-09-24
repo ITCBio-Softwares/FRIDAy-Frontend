@@ -9,6 +9,9 @@ export const corPrioridade = {
   Altíssima: 'var(--color-critical)',
 }
 
+export const formatarMoeda = (valor) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+
 export const financiadores = []
 
 export const projetos = []
@@ -21,8 +24,9 @@ export const usuarios = []
 
 export const produtos = []
 
-// [{ id, name, start: '2026-01-01', end: '2026-01-31', progress: 0, dependencies: '' }]
-// — alimenta o Gantt de Cronograma (biblioteca frappe-gantt); start/end aceitam string 'AAAA-MM-DD' ou Date
+// [{ id, name, start: '2026-01-01', end: '2026-01-31', progress: 0, dependencies: '', projetoId: 'PROJ-01' }]
+// — alimenta o Gantt de Cronograma (biblioteca frappe-gantt); start/end aceitam string 'AAAA-MM-DD' ou Date;
+// projetoId é o que liga cada tarefa ao projeto, pros chips de seleção filtrarem o gráfico
 export const gantt = []
 
 export const cronogramaProjeto = []
@@ -35,3 +39,7 @@ export const execucaoTrimestral = []
 
 // [{ competencia: '2026-01', orcado: 0, executado: 0 }] — alimenta a linha "Evolução Financeira" do Dashboard
 export const evolucaoFinanceira = []
+
+// número (R$) — KPIs do Dashboard; null enquanto não houver cálculo real vindo do backend
+export const saldoGlobal = null
+export const totalExecutado = null

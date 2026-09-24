@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import Topbar from '../components/Topbar'
+import { encerrarSessao } from '../auth/sessao'
 
 const modulos = [
   { n: '01', icon: 'dashboard', titulo: 'Dashboard Executivo', desc: 'Indicadores, alertas e prévia dos projetos', to: '/dashboard' },
@@ -26,7 +27,10 @@ export default function Inicio() {
               <p className="mt-1.5 text-[var(--color-muted-3)]">Selecione um módulo.</p>
             </div>
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => {
+                encerrarSessao()
+                navigate('/login')
+              }}
               className="rounded-lg border border-[var(--color-border)] bg-white px-4 py-2 font-medium text-[var(--color-critical)] hover:bg-red-50"
             >
               Log out

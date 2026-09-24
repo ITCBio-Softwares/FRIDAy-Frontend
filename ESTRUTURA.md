@@ -22,9 +22,11 @@ SIGPRO-Frontend/
     ├── App.jsx
     ├── index.css
     ├── api/
+    ├── auth/
     ├── components/
     ├── context/
     ├── data/
+    ├── hooks/
     ├── layouts/
     └── pages/
 ```
@@ -72,14 +74,26 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | Arquivo | Para que serve |
 |---|---|
 | `main.jsx` | Ponto de entrada da aplicação React. Só monta o `<App />` na página — normalmente não precisa mexer aqui. |
-| `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL) e envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela). |
+| `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL), envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela) e protege as rotas autenticadas com `RotaProtegida`. |
 | `index.css` | Tema visual do projeto: cores, fontes e espaçamentos, definidos como variáveis (`--color-accent`, `--font-serif`, etc.) dentro do bloco `@theme`. Mudar uma cor aqui muda em todas as telas que a usam. |
+
+### `src/hooks/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `useModalAcessivel.js` | Hook usado pelos dois modais de `UiContext.jsx`: ao abrir, manda o foco pro modal; enquanto aberto, prende o Tab dentro dele (não deixa vazar pro conteúdo por trás); ao fechar, devolve o foco pra quem estava focado antes. |
 
 ### `src/api/`
 
 | Arquivo | Para que serve |
 |---|---|
 | `client.js` | Cliente HTTP central (`api.get`, `api.post`, `api.put`, `api.del`). Aponta para `VITE_API_URL` (ou `http://localhost:8000` se essa variável não estiver definida). Ainda não é usado para nada além do `GET /health` no Dashboard (só pra testar a conexão) — é aqui que futuras chamadas reais à API do backend devem ser adicionadas. |
+
+### `src/auth/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `sessao.js` | Sessão "de mentira", só no navegador: `iniciarSessao()`/`encerrarSessao()`/`sessaoAtiva()` leem e escrevem um flag em `localStorage` (`integrabio_sessao`). Não existe `/auth/login` no backend ainda, então isso é o que faz a guarda de rota funcionar por enquanto. Quando o login real existir, o certo é trocar isso por guardar o token JWT (e provavelmente decodificar/validar validade), não só um flag `"1"`. |
 
 ### `src/components/`
 
@@ -92,18 +106,19 @@ Pedaços de interface reutilizados em várias telas.
 | `Topbar.jsx` | Barra superior: título da tela, botão de início (escondido só em `/inicio`, via prop `mostrarHome={false}` — é a única página sem `Sidebar`, então não faz sentido mostrar "voltar ao início" nela), sino de alertas e menu do usuário. Usada pelo `AppLayout` e também renderizada direto em `Inicio.jsx`. |
 | `AlertasPeek.jsx` | Conteúdo da tela de Alertas (colunas de Cronograma/Orçamento), renderizado dentro de um modal centralizado pelo `UiContext.jsx` — não é uma página própria. Aberto pelo sino na `Topbar` ou pelo botão "Ver todos" do card de Alertas no Dashboard, via `useUi().openAlertas()`. |
 | `GanttChart.jsx` | Wrapper em volta da biblioteca `frappe-gantt` (que não é feita pra React — é uma classe JS que desenha um SVG dentro de um elemento). Usa `useRef` + `useEffect` pra montar o gráfico manualmente. Usado hoje só em `Cronograma.jsx`. |
+| `RotaProtegida.jsx` | Guarda de rota: se `sessaoAtiva()` (de `src/auth/sessao.js`) for falso, redireciona pra `/login`; senão, renderiza a rota normalmente (`<Outlet />`). Envolve `/inicio` e todo o grupo de rotas do `AppLayout` em `App.jsx`. |
 
 ### `src/context/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+" de Novo Projeto, Nova Rubrica, etc.), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos do formulário já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. |
+| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+"/"✎" de cada tela), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos do formulário já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. `openForm(chave, valoresIniciais)` aceita um segundo argumento opcional: se vier preenchido, o modal abre em **modo edição** (título vira "Editar X", pré-preenche os campos, e a mensagem final diz "atualizado" em vez de "salvo"). Os dois modais fecham com **Esc** ou clicando fora (no fundo escurecido), além do botão ✕/Cancelar; também têm `role="dialog"`/`aria-modal`/`aria-labelledby` e prendem o foco enquanto abertos, via `useModalAcessivel` (`src/hooks/`). |
 
 ### `src/data/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, o `gantt` que alimenta o `GanttChart.jsx`, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. Também guarda os mapas de cor por status/prioridade (`corPorcentagem`, `corPrioridade`), que não são dado nenhum — são regra visual e podem ficar como estão. |
+| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, o `gantt` que alimenta o `GanttChart.jsx` — cada tarefa tem um `projetoId` pra ligar com os chips de projeto em `Cronograma.jsx` —, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. `saldoGlobal`/`totalExecutado` são `null` pelo mesmo motivo (viram número quando o backend calcular). Também guarda funções que não são dado nenhum — são regra visual/formatação e podem ficar como estão: `corPorcentagem`, `corPrioridade` (cor por status/prioridade) e `formatarMoeda` (formata número como R$ no padrão brasileiro). |
 
 ### `src/layouts/`
 
@@ -127,8 +142,8 @@ Uma página por tela do sistema — é aqui que fica a maior parte do conteúdo 
 | `Financiadores.jsx` | `/financiadores` | Carrossel dos financiadores cadastrados. |
 | `Projetos.jsx` | `/projetos` | Lista de projetos com busca, filtro e cards de progresso. |
 | `ProjetoDetalhe.jsx` | `/projetos/:id` | Detalhe de um projeto: abas de visão geral, execução financeira e planejamento físico. |
-| `Produtos.jsx` | `/produtos` | Acompanhamento de produtos, com abas Planejado/Real. |
-| `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt de verdade (via `GanttChart.jsx`/`frappe-gantt`), com zoom, arrastar pra redimensionar e linha de "hoje" nativos da biblioteca. |
+| `Produtos.jsx` | `/produtos` | Acompanhamento de produtos, com abas Planejado (mostra todos) e Real (só os que já tiveram um status marcado pelo menu do card). |
+| `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt de verdade (via `GanttChart.jsx`/`frappe-gantt`), com zoom, arrastar pra redimensionar e linha de "hoje" nativos da biblioteca. Os chips de projeto no topo filtram as tarefas mostradas (por `projetoId`). |
 | `NovoElemento.jsx` | `/novo` | Hub central com atalhos para cadastrar qualquer tipo de registro. |
 
 Alertas **não é mais uma página/rota própria** — virou um "center peek" (modal centralizado sobre a tela atual). Veja `AlertasPeek.jsx` em `src/components/`.

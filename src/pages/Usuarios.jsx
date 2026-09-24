@@ -19,6 +19,7 @@ export default function Usuarios() {
         <button
           onClick={() => ui.openForm('usuario')}
           title="Novo usuário"
+          aria-label="Novo usuário"
           className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
         >
           +
@@ -26,6 +27,7 @@ export default function Usuarios() {
         <button
           onClick={() => ui.showToast('Fazendo download da relação de usuários')}
           title="Exportar relação de usuários"
+          aria-label="Exportar relação de usuários"
           className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
         >
           <Icon name="download" size={17} />
@@ -65,8 +67,9 @@ export default function Usuarios() {
               </div>
               <div className="flex gap-2.5 px-3.5 py-2.5 text-[var(--color-muted-3)]">
                 <button
-                  onClick={() => ui.openForm('usuario')}
+                  onClick={() => ui.openForm('usuario', { nome: u.nome, email: u.email })}
                   title="Editar"
+                  aria-label={`Editar ${u.nome}`}
                   className="text-[var(--color-accent)]"
                 >
                   ✎
@@ -74,6 +77,7 @@ export default function Usuarios() {
                 <button
                   onClick={() => alternar(u.nome)}
                   title={u.status === 'Ativo' ? 'Inativar' : 'Reativar'}
+                  aria-label={`${u.status === 'Ativo' ? 'Inativar' : 'Reativar'} ${u.nome}`}
                   style={{ color: u.status === 'Ativo' ? 'var(--color-critical)' : 'var(--color-ok)' }}
                 >
                   ⊘
