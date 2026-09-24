@@ -24,3 +24,12 @@ export const produtos = []
 export const gantt = { hoje: null, linhas: [] }
 
 export const cronogramaProjeto = []
+
+// [{ nome: 'BNB', valor: 1000000 }] — alimenta o donut "Orçamento por financiador" no Dashboard
+export const distribuicaoFinanciadores = []
+
+// [{ trimestre: '1º tri', orcado: 0, executado: 0 }] — alimenta o gráfico de barras do Dashboard
+export const execucaoTrimestral = []
+
+// [{ competencia: '2026-01', orcado: 0, executado: 0 }] — alimenta a linha "Evolução Financeira" do Dashboard
+export const evolucaoFinanceira = []
