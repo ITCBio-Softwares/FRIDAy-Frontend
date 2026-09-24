@@ -1,6 +1,6 @@
-# SIGPRO - ITCBio (Front-end)
+# INTEGRABIO (Front-end)
 
-Front-end do SIGPRO, sistema de gestão física e financeira de convênios/TEDs de pesquisa. Construído com React + Vite + Tailwind CSS.
+Front-end do INTEGRABIO, sistema de gestão física e financeira de convênios/TEDs de pesquisa. Construído com React + Vite + Tailwind CSS.
 
 Novo no projeto? Veja [ESTRUTURA.md](./ESTRUTURA.md) para um guia de cada pasta e arquivo do repositório.
 

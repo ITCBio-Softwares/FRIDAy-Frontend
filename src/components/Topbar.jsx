@@ -5,13 +5,13 @@ import { alertas } from '../data/dados'
 import { useUi } from '../context/UiContext'
 
 const titulos = {
-  '/dashboard': ['SIGPRO - Dashboard Executivo', 'sigpro.itcbio.org/dashboard/'],
-  '/usuarios': ['Usuários e Auditoria', 'sigpro.itcbio.org/usuarios/'],
-  '/financiadores': ['Financiadores', 'sigpro.itcbio.org/financiadores/'],
-  '/projetos': ['SIGPRO - Listagem de Projetos', 'sigpro.itcbio.org/projetos/'],
-  '/produtos': ['SIGPRO - Acompanhamento de Produtos', 'sigpro.itcbio.org/produtos/'],
-  '/cronograma': ['Cronograma', 'sigpro.itcbio.org/cronograma/'],
-  '/novo': ['SIGPRO - Novo elemento', 'sigpro.itcbio.org/novo/'],
+  '/dashboard': 'INTEGRABIO - Dashboard Executivo',
+  '/usuarios': 'Usuários e Auditoria',
+  '/financiadores': 'Financiadores',
+  '/projetos': 'INTEGRABIO - Listagem de Projetos',
+  '/produtos': 'INTEGRABIO - Acompanhamento de Produtos',
+  '/cronograma': 'Cronograma',
+  '/novo': 'INTEGRABIO - Novo elemento',
 }
 
 export default function Topbar() {
@@ -20,15 +20,14 @@ export default function Topbar() {
   const navigate = useNavigate()
   const ui = useUi()
 
-  const base = location.pathname.startsWith('/projetos/') && location.pathname !== '/projetos'
-    ? ['Detalhe do Projeto', `sigpro.itcbio.org${location.pathname}/`]
-    : titulos[location.pathname] || ['SIGPRO', '']
+  const titulo = location.pathname.startsWith('/projetos/') && location.pathname !== '/projetos'
+    ? 'Detalhe do Projeto'
+    : titulos[location.pathname] || 'INTEGRABIO'
 
   return (
     <header className="flex h-[62px] shrink-0 items-center justify-between gap-4 border-b border-[var(--color-border)] bg-white px-6">
       <div className="flex min-w-0 items-baseline gap-2.5">
-        <span className="truncate font-semibold">{base[0]}</span>
-        <span className="truncate font-mono text-xs text-[var(--color-muted-4)]">{base[1]}</span>
+        <span className="truncate font-semibold">{titulo}</span>
       </div>
 
       <div className="relative flex items-center gap-2.5">

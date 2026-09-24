@@ -70,7 +70,7 @@ export default function Sidebar() {
       </nav>
 
       {aberto && (
-        <div className="p-2 font-mono text-[11px] text-[var(--color-muted-4)]">SIGPRO · ITCBio</div>
+        <div className="p-2 font-mono text-[11px] text-[var(--color-muted-4)]">INTEGRABIO</div>
       )}
     </aside>
   )

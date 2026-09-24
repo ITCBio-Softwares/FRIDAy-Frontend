@@ -89,7 +89,7 @@ Pedaços de interface reutilizados em várias telas.
 |---|---|
 | `Icon.jsx` | Um único componente de ícone: recebe um nome (`<Icon name="dashboard" />`) e carrega `public/dashboard.svg` como imagem. Todos os ícones do menu, da topbar e da tela inicial vêm daqui. |
 | `Sidebar.jsx` | Menu lateral recolhível, com os links de navegação entre os módulos. |
-| `Topbar.jsx` | Barra superior: título da tela, botão de início, sino de alertas e menu do usuário. |
+| `Topbar.jsx` | Barra superior: título da tela, botão de início, sino de alertas e menu do usuário. Usada pelo `AppLayout` e também renderizada direto em `Inicio.jsx` (que não passa pelo `AppLayout`, então não tem `Sidebar`). |
 | `AlertasPeek.jsx` | Conteúdo da tela de Alertas (colunas de Cronograma/Orçamento), renderizado dentro de um modal centralizado pelo `UiContext.jsx` — não é uma página própria. Aberto pelo sino na `Topbar` ou pelo botão "Ver todos" do card de Alertas no Dashboard, via `useUi().openAlertas()`. |
 
 ### `src/context/`
