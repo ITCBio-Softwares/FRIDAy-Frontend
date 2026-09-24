@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NavLink, useNavigate } from 'react-router-dom'
+import { NavLink, useLocation } from 'react-router-dom'
 import Icon from './Icon'
 
 const links = [
@@ -14,7 +14,13 @@ const links = [
 
 export default function Sidebar() {
   const [aberto, setAberto] = useState(true)
-  const navigate = useNavigate()
+  const location = useLocation()
+
+  const linksVisiveis = links.filter((link) =>
+    link.to === '/projetos'
+      ? !location.pathname.startsWith('/projetos')
+      : location.pathname !== link.to
+  )
 
   return (
     <aside
@@ -22,15 +28,6 @@ export default function Sidebar() {
       style={{ width: aberto ? '246px' : '74px' }}
     >
       <div className="mb-2.5 flex items-center gap-2">
-        {aberto && (
-          <button
-            onClick={() => navigate('/inicio')}
-            title="Menu inicial"
-            className="flex h-10 w-10 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] bg-white text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
-          >
-            <Icon name="home" size={19} />
-          </button>
-        )}
         <button
           onClick={() => setAberto((a) => !a)}
           title="Menu"
@@ -41,7 +38,7 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex flex-1 flex-col gap-1">
-        {links.map((link) => (
+        {linksVisiveis.map((link) => (
           <NavLink
             key={link.to}
             to={link.to}
