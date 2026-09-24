@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from './Icon'
 import { alertas } from '../data/dados'
 import { useUi } from '../context/UiContext'
+import { encerrarSessao } from '../auth/sessao'
 
 const titulos = {
   '/dashboard': 'INTEGRABIO - Dashboard Executivo',
@@ -70,7 +71,10 @@ export default function Topbar({ mostrarHome = true }) {
               <div className="text-xs text-[var(--color-muted-4)]">—</div>
             </div>
             <button
-              onClick={() => navigate('/login')}
+              onClick={() => {
+                encerrarSessao()
+                navigate('/login')
+              }}
               className="block w-full px-3 py-2.5 text-left font-medium text-[var(--color-critical)] hover:bg-red-50"
             >
               Log out

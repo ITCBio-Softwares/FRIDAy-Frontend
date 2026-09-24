@@ -22,6 +22,7 @@ SIGPRO-Frontend/
     ├── App.jsx
     ├── index.css
     ├── api/
+    ├── auth/
     ├── components/
     ├── context/
     ├── data/
@@ -72,7 +73,7 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | Arquivo | Para que serve |
 |---|---|
 | `main.jsx` | Ponto de entrada da aplicação React. Só monta o `<App />` na página — normalmente não precisa mexer aqui. |
-| `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL) e envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela). |
+| `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL), envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela) e protege as rotas autenticadas com `RotaProtegida`. |
 | `index.css` | Tema visual do projeto: cores, fontes e espaçamentos, definidos como variáveis (`--color-accent`, `--font-serif`, etc.) dentro do bloco `@theme`. Mudar uma cor aqui muda em todas as telas que a usam. |
 
 ### `src/api/`
@@ -80,6 +81,12 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | Arquivo | Para que serve |
 |---|---|
 | `client.js` | Cliente HTTP central (`api.get`, `api.post`, `api.put`, `api.del`). Aponta para `VITE_API_URL` (ou `http://localhost:8000` se essa variável não estiver definida). Ainda não é usado para nada além do `GET /health` no Dashboard (só pra testar a conexão) — é aqui que futuras chamadas reais à API do backend devem ser adicionadas. |
+
+### `src/auth/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `sessao.js` | Sessão "de mentira", só no navegador: `iniciarSessao()`/`encerrarSessao()`/`sessaoAtiva()` leem e escrevem um flag em `localStorage` (`integrabio_sessao`). Não existe `/auth/login` no backend ainda, então isso é o que faz a guarda de rota funcionar por enquanto. Quando o login real existir, o certo é trocar isso por guardar o token JWT (e provavelmente decodificar/validar validade), não só um flag `"1"`. |
 
 ### `src/components/`
 
@@ -92,6 +99,7 @@ Pedaços de interface reutilizados em várias telas.
 | `Topbar.jsx` | Barra superior: título da tela, botão de início (escondido só em `/inicio`, via prop `mostrarHome={false}` — é a única página sem `Sidebar`, então não faz sentido mostrar "voltar ao início" nela), sino de alertas e menu do usuário. Usada pelo `AppLayout` e também renderizada direto em `Inicio.jsx`. |
 | `AlertasPeek.jsx` | Conteúdo da tela de Alertas (colunas de Cronograma/Orçamento), renderizado dentro de um modal centralizado pelo `UiContext.jsx` — não é uma página própria. Aberto pelo sino na `Topbar` ou pelo botão "Ver todos" do card de Alertas no Dashboard, via `useUi().openAlertas()`. |
 | `GanttChart.jsx` | Wrapper em volta da biblioteca `frappe-gantt` (que não é feita pra React — é uma classe JS que desenha um SVG dentro de um elemento). Usa `useRef` + `useEffect` pra montar o gráfico manualmente. Usado hoje só em `Cronograma.jsx`. |
+| `RotaProtegida.jsx` | Guarda de rota: se `sessaoAtiva()` (de `src/auth/sessao.js`) for falso, redireciona pra `/login`; senão, renderiza a rota normalmente (`<Outlet />`). Envolve `/inicio` e todo o grupo de rotas do `AppLayout` em `App.jsx`. |
 
 ### `src/context/`
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { iniciarSessao } from '../auth/sessao'
 
 export default function Login() {
   const navigate = useNavigate()
@@ -13,8 +14,10 @@ export default function Login() {
       setErro('Preencha login e senha.')
       return
     }
-    // Ainda não existe POST /auth/login no backend — por enquanto só navega.
-    // Quando a rota existir, é aqui que entra a chamada real via src/api/client.js.
+    // Ainda não existe POST /auth/login no backend — por enquanto só marca a
+    // sessão como ativa no localStorage. Quando a rota existir, é aqui que
+    // entra a chamada real via src/api/client.js (guardando o token, não um flag).
+    iniciarSessao()
     navigate('/inicio')
   }
 
