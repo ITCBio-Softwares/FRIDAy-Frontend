@@ -26,6 +26,7 @@ SIGPRO-Frontend/
     ├── components/
     ├── context/
     ├── data/
+    ├── hooks/
     ├── layouts/
     └── pages/
 ```
@@ -76,6 +77,12 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL), envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela) e protege as rotas autenticadas com `RotaProtegida`. |
 | `index.css` | Tema visual do projeto: cores, fontes e espaçamentos, definidos como variáveis (`--color-accent`, `--font-serif`, etc.) dentro do bloco `@theme`. Mudar uma cor aqui muda em todas as telas que a usam. |
 
+### `src/hooks/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `useModalAcessivel.js` | Hook usado pelos dois modais de `UiContext.jsx`: ao abrir, manda o foco pro modal; enquanto aberto, prende o Tab dentro dele (não deixa vazar pro conteúdo por trás); ao fechar, devolve o foco pra quem estava focado antes. |
+
 ### `src/api/`
 
 | Arquivo | Para que serve |
@@ -105,7 +112,7 @@ Pedaços de interface reutilizados em várias telas.
 
 | Arquivo | Para que serve |
 |---|---|
-| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+"/"✎" de cada tela), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos do formulário já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. `openForm(chave, valoresIniciais)` aceita um segundo argumento opcional: se vier preenchido, o modal abre em **modo edição** (título vira "Editar X", pré-preenche os campos, e a mensagem final diz "atualizado" em vez de "salvo"). Os dois modais fecham com **Esc** ou clicando fora (no fundo escurecido), além do botão ✕/Cancelar. |
+| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+"/"✎" de cada tela), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos do formulário já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. `openForm(chave, valoresIniciais)` aceita um segundo argumento opcional: se vier preenchido, o modal abre em **modo edição** (título vira "Editar X", pré-preenche os campos, e a mensagem final diz "atualizado" em vez de "salvo"). Os dois modais fecham com **Esc** ou clicando fora (no fundo escurecido), além do botão ✕/Cancelar; também têm `role="dialog"`/`aria-modal`/`aria-labelledby` e prendem o foco enquanto abertos, via `useModalAcessivel` (`src/hooks/`). |
 
 ### `src/data/`
 

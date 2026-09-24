@@ -63,6 +63,10 @@ export default function Produtos() {
                   <span className="text-[19px] font-semibold">{p.nome}</span>
                   <button
                     onClick={() => setMenuAberto(menuAberto === p.nome ? null : p.nome)}
+                    title={real ? 'Alterar status' : 'Alterar prioridade'}
+                    aria-label={`${real ? 'Alterar status' : 'Alterar prioridade'} de ${p.nome}`}
+                    aria-haspopup="true"
+                    aria-expanded={menuAberto === p.nome}
                     className="flex h-[26px] w-[26px] shrink-0 items-center justify-center"
                     style={{ color: cor }}
                   >

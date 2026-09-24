@@ -27,20 +27,26 @@ export default function Login() {
         INTEGRABIO
       </div>
       <form onSubmit={entrar} className="mb-5 grid grid-cols-[auto_1fr] items-center gap-x-3.5 gap-y-3 text-right">
-        <label className="text-[var(--color-muted-3)]">Login</label>
+        <label htmlFor="campo-login" className="text-[var(--color-muted-3)]">Login</label>
         <input
+          id="campo-login"
           value={login}
           onChange={(e) => setLogin(e.target.value)}
           className="w-full rounded-md border border-[var(--color-border)] px-3 py-2 outline-none focus:border-[var(--color-accent)]"
         />
-        <label className="text-[var(--color-muted-3)]">Senha</label>
+        <label htmlFor="campo-senha" className="text-[var(--color-muted-3)]">Senha</label>
         <input
+          id="campo-senha"
           type="password"
           value={senha}
           onChange={(e) => setSenha(e.target.value)}
           className="w-full rounded-md border border-[var(--color-border)] px-3 py-2 outline-none focus:border-[var(--color-accent)]"
         />
-        {erro && <p className="col-span-2 text-left text-sm text-[var(--color-critical)]">{erro}</p>}
+        {erro && (
+          <p role="alert" className="col-span-2 text-left text-sm text-[var(--color-critical)]">
+            {erro}
+          </p>
+        )}
         <div className="col-span-2 mt-2">
           <button
             type="submit"

@@ -36,6 +36,7 @@ export default function Topbar({ mostrarHome = true }) {
           <button
             onClick={() => navigate('/inicio')}
             title="Menu inicial"
+            aria-label="Menu inicial"
             className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
           >
             <Icon name="home" size={18} />
@@ -44,6 +45,7 @@ export default function Topbar({ mostrarHome = true }) {
         <button
           onClick={ui.openAlertas}
           title="Alertas"
+          aria-label={alertas.length > 0 ? `Alertas, ${alertas.length} não lidos` : 'Alertas'}
           className="relative flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
         >
           <Icon name="sino" size={18} />
@@ -56,13 +58,16 @@ export default function Topbar({ mostrarHome = true }) {
         <button
           onClick={() => setUserMenu((v) => !v)}
           title="Menu do Usuário"
+          aria-label="Menu do Usuário"
+          aria-haspopup="true"
+          aria-expanded={userMenu}
           className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
         >
           <Icon name="usuario" size={18} />
         </button>
 
         {userMenu && (
-          <div className="absolute right-0 top-11 z-40 w-52 overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-white shadow-lg">
+          <div role="menu" className="absolute right-0 top-11 z-40 w-52 overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-white shadow-lg">
             <div className="border-b border-[var(--color-border-soft)] bg-[var(--color-app-bg)] px-3 py-2.5 text-xs text-[var(--color-muted-3)]">
               Menu do Usuário
             </div>

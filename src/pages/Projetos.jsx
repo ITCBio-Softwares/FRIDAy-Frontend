@@ -26,12 +26,14 @@ export default function Projetos() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="buscar por código"
+            aria-label="Buscar projeto por código"
             className="flex-1 border-none bg-transparent outline-none"
           />
         </div>
         <button
           onClick={() => ui.openForm('projeto')}
           title="Novo projeto"
+          aria-label="Novo projeto"
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
         >
           +
@@ -40,6 +42,8 @@ export default function Projetos() {
           <button
             onClick={() => setFiltroAberto((v) => !v)}
             title="Filtrar"
+            aria-label="Filtrar"
+            aria-expanded={filtroAberto}
             className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)]"
             style={{ background: filtroAberto ? 'var(--color-accent-soft)' : '#fff' }}
           >
@@ -47,8 +51,9 @@ export default function Projetos() {
           </button>
           {filtroAberto && (
             <div className="absolute right-0 top-11 z-30 w-[min(300px,86vw)] rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-lg">
-              <div className="mb-1.5 text-[var(--color-muted-2)]">Financiador:</div>
+              <label htmlFor="filtro-financiador" className="mb-1.5 block text-[var(--color-muted-2)]">Financiador:</label>
               <select
+                id="filtro-financiador"
                 value={filtroFinanciador}
                 onChange={(e) => setFiltroFinanciador(e.target.value)}
                 className="w-full rounded-md border border-[var(--color-border)] bg-white px-2.5 py-2"
@@ -84,7 +89,16 @@ export default function Projetos() {
           <div
             key={p.id}
             onClick={() => navigate(`/projetos/${p.id}`)}
-            className="cursor-pointer rounded-xl border border-[var(--color-border)] bg-white p-[18px] hover:border-[var(--color-accent)]"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault()
+                navigate(`/projetos/${p.id}`)
+              }
+            }}
+            role="button"
+            tabIndex={0}
+            aria-label={`Ver detalhes do projeto ${p.id}`}
+            className="cursor-pointer rounded-xl border border-[var(--color-border)] bg-white p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="text-2xl font-semibold">{p.id}</div>
@@ -100,6 +114,7 @@ export default function Projetos() {
                   })
                 }}
                 title="Editar"
+                aria-label={`Editar ${p.id}`}
                 className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
               >
                 ✎

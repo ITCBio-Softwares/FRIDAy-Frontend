@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import { financiadores, projetos, rubricas, cronogramaProjeto } from '../data/dados'
 import AlertasPeek from '../components/AlertasPeek'
+import { useModalAcessivel } from '../hooks/useModalAcessivel'
 
 const metas = cronogramaProjeto.filter((n) => n.tipo === 'meta').map((n) => n.rotulo)
 const etapas = cronogramaProjeto.filter((n) => n.tipo === 'etapa').map((n) => n.rotulo)
@@ -138,6 +139,9 @@ export function UiProvider({ children }) {
     if (e.target === e.currentTarget) fechar()
   }
 
+  const refModalAlertas = useModalAcessivel(alertasAberto)
+  const refModalForm = useModalAcessivel(!!spec)
+
   return (
     <UiContext.Provider value={{ openForm, showToast, openAlertas }}>
       {children}
@@ -147,10 +151,22 @@ export function UiProvider({ children }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6"
           onClick={fecharAoClicarFora(closeAlertas)}
         >
-          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+          <div
+            ref={refModalAlertas}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-peek-alertas"
+            className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+          >
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="font-serif text-lg font-semibold">Alertas</h2>
-              <button onClick={closeAlertas} className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]">
+              <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
+                Alertas
+              </h2>
+              <button
+                onClick={closeAlertas}
+                aria-label="Fechar"
+                className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]"
+              >
                 ✕
               </button>
             </div>
@@ -164,21 +180,36 @@ export function UiProvider({ children }) {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6"
           onClick={fecharAoClicarFora(closeForm)}
         >
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+          <div
+            ref={refModalForm}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="titulo-modal-formulario"
+            className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
+          >
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{tituloModal}</h2>
-              <button onClick={closeForm} className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]">
+              <h2 id="titulo-modal-formulario" className="text-lg font-semibold">
+                {tituloModal}
+              </h2>
+              <button
+                onClick={closeForm}
+                aria-label="Fechar"
+                className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]"
+              >
                 ✕
               </button>
             </div>
             <div className="flex flex-col gap-4">
-              {spec.campos.map((campo) => (
+              {spec.campos.map((campo) => {
+                const idCampo = `campo-${campo.chave}`
+                return (
                 <div key={campo.chave}>
-                  <label className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
+                  <label htmlFor={idCampo} className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
                     {campo.rotulo}
                   </label>
                   {campo.tipo === 'texto' && (
                     <input
+                      id={idCampo}
                       value={formData[campo.chave] || ''}
                       onChange={setCampo(campo.chave)}
                       className="w-full rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)]"
@@ -186,6 +217,7 @@ export function UiProvider({ children }) {
                   )}
                   {campo.tipo === 'data' && (
                     <input
+                      id={idCampo}
                       type="date"
                       value={formData[campo.chave] || ''}
                       onChange={setCampo(campo.chave)}
@@ -194,6 +226,7 @@ export function UiProvider({ children }) {
                   )}
                   {campo.tipo === 'area' && (
                     <textarea
+                      id={idCampo}
                       rows={3}
                       value={formData[campo.chave] || ''}
                       onChange={setCampo(campo.chave)}
@@ -202,6 +235,7 @@ export function UiProvider({ children }) {
                   )}
                   {campo.tipo === 'select' && (
                     <select
+                      id={idCampo}
                       value={formData[campo.chave] || ''}
                       onChange={setCampo(campo.chave)}
                       className="w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)]"
@@ -213,7 +247,8 @@ export function UiProvider({ children }) {
                     </select>
                   )}
                 </div>
-              ))}
+                )
+              })}
             </div>
             <div className="mt-6 flex justify-end gap-2">
               <button
@@ -234,7 +269,11 @@ export function UiProvider({ children }) {
       )}
 
       {toastMsg && (
-        <div className="fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-medium text-white">
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[var(--color-ink)] px-5 py-2.5 text-sm font-medium text-white"
+        >
           {toastMsg}
         </div>
       )}

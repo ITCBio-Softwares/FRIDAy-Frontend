@@ -24,6 +24,7 @@ function Coluna({ titulo, itens, lidos, marcar }) {
                     <button
                       onClick={() => marcar(a.id)}
                       title={lido ? 'Marcar como não lido' : 'Marcar como lido'}
+                      aria-label={`${lido ? 'Marcar como não lido' : 'Marcar como lido'}: ${a.titulo}`}
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--color-border-soft)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
                     >
                       ✓

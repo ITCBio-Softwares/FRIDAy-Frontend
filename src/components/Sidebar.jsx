@@ -28,6 +28,8 @@ export default function Sidebar() {
         <button
           onClick={() => setAberto((a) => !a)}
           title="Menu"
+          aria-label={aberto ? 'Recolher menu' : 'Expandir menu'}
+          aria-expanded={aberto}
           className="flex h-10 w-10 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] bg-white text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
         >
           <Icon name="menu" size={17} />
@@ -40,7 +42,8 @@ export default function Sidebar() {
             return (
               <div
                 key={link.to}
-                aria-disabled="true"
+                aria-current="page"
+                aria-label={link.label}
                 className="flex cursor-default items-center gap-3 rounded-[9px] p-2 text-left text-[var(--color-muted-1)] opacity-40"
               >
                 <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--color-app-bg)] text-[var(--color-muted-2)]">
@@ -55,6 +58,7 @@ export default function Sidebar() {
             <NavLink
               key={link.to}
               to={link.to}
+              aria-label={link.label}
               className="flex items-center gap-3 rounded-[9px] p-2 text-left text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
             >
               <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--color-app-bg)] text-[var(--color-muted-2)]">

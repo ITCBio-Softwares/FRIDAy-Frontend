@@ -158,12 +158,14 @@ export default function ProjetoDetalhe() {
                 value={buscaRubrica}
                 onChange={(e) => setBuscaRubrica(e.target.value)}
                 placeholder="buscar rubrica"
+                aria-label="Buscar rubrica"
                 className="flex-1 border-none bg-transparent outline-none"
               />
             </div>
             <button
               onClick={() => ui.openForm('rubrica')}
               title="Nova rubrica"
+              aria-label="Nova rubrica"
               className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
             >
               +
