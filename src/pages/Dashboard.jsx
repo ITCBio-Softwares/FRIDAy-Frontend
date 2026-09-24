@@ -16,6 +16,7 @@ import {
 } from 'recharts'
 import { alertas, projetos, corPorcentagem, distribuicaoFinanciadores, execucaoTrimestral, evolucaoFinanceira } from '../data/dados'
 import { api } from '../api/client'
+import { useUi } from '../context/UiContext'
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro
 // e nem todo navegador resolve var(--...) num atributo fill de biblioteca externa.
@@ -49,6 +50,7 @@ function StatusBackend() {
 export default function Dashboard() {
   const [escopo, setEscopo] = useState('UFPE')
   const navigate = useNavigate()
+  const ui = useUi()
 
   const previewProjetos = projetos.filter((p) => p.escopo === escopo).slice(0, 5)
   const previewAlertas = alertas.slice(0, 3)
@@ -123,7 +125,7 @@ export default function Dashboard() {
           <div className="mb-4 flex items-center justify-between">
             <h2 className="font-serif text-[22px] font-semibold">Alertas</h2>
             <button
-              onClick={() => navigate('/alertas')}
+              onClick={ui.openAlertas}
               className="rounded-lg border border-[var(--color-border-soft)] px-3 py-1.5 font-medium text-[var(--color-accent)] hover:bg-[var(--color-app-bg)]"
             >
               Ver todos

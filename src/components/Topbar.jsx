@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from './Icon'
 import { alertas } from '../data/dados'
+import { useUi } from '../context/UiContext'
 
 const titulos = {
   '/dashboard': ['SIGPRO - Dashboard Executivo', 'sigpro.itcbio.org/dashboard/'],
@@ -11,13 +12,13 @@ const titulos = {
   '/produtos': ['SIGPRO - Acompanhamento de Produtos', 'sigpro.itcbio.org/produtos/'],
   '/cronograma': ['Cronograma', 'sigpro.itcbio.org/cronograma/'],
   '/novo': ['SIGPRO - Novo elemento', 'sigpro.itcbio.org/novo/'],
-  '/alertas': ['SIGPRO - Alertas', 'sigpro.itcbio.org/alertas/'],
 }
 
 export default function Topbar() {
   const [userMenu, setUserMenu] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const ui = useUi()
 
   const base = location.pathname.startsWith('/projetos/') && location.pathname !== '/projetos'
     ? ['Detalhe do Projeto', `sigpro.itcbio.org${location.pathname}/`]
@@ -39,7 +40,7 @@ export default function Topbar() {
           <Icon name="home" size={18} />
         </button>
         <button
-          onClick={() => navigate('/alertas')}
+          onClick={ui.openAlertas}
           title="Alertas"
           className="relative flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
         >

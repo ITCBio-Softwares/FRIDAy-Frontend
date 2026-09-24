@@ -61,8 +61,9 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | Arquivo | Para que serve |
 |---|---|
 | `favicon.svg` | Ícone que aparece na aba do navegador. |
-| `dashboard.svg`, `usuarios.svg`, `financiadores.svg`, `projetos.svg`, `produtos.svg`, `cronograma.svg`, `novo.svg`, `alertas.svg` | Ícone de cada módulo, usados nos cards da tela `/inicio` e na sidebar. |
+| `dashboard.svg`, `usuarios.svg`, `financiadores.svg`, `projetos.svg`, `produtos.svg`, `cronograma.svg`, `novo.svg` | Ícone de cada módulo, usados nos cards da tela `/inicio` e na sidebar. |
 | `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `download.svg` | Ícones de interface (não representam uma página): botão de início, hambúrguer da sidebar, alertas e usuário na topbar, filtro em Projetos, exportar em Usuários. |
+| `alertas.svg` | Sem uso hoje — Alertas saiu da grade de módulos e virou um peek (veja `AlertasPeek.jsx`), que não usa esse ícone. Pode ser removido, ou reaproveitado no cabeçalho do peek se quiser um ícone lá. |
 
 ## `src/`
 
@@ -89,12 +90,13 @@ Pedaços de interface reutilizados em várias telas.
 | `Icon.jsx` | Um único componente de ícone: recebe um nome (`<Icon name="dashboard" />`) e carrega `public/dashboard.svg` como imagem. Todos os ícones do menu, da topbar e da tela inicial vêm daqui. |
 | `Sidebar.jsx` | Menu lateral recolhível, com os links de navegação entre os módulos. |
 | `Topbar.jsx` | Barra superior: título da tela, botão de início, sino de alertas e menu do usuário. |
+| `AlertasPeek.jsx` | Conteúdo da tela de Alertas (colunas de Cronograma/Orçamento), renderizado dentro de um modal centralizado pelo `UiContext.jsx` — não é uma página própria. Aberto pelo sino na `Topbar` ou pelo botão "Ver todos" do card de Alertas no Dashboard, via `useUi().openAlertas()`. |
 
 ### `src/context/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+" de Novo Projeto, Nova Rubrica, etc.) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário ou mostrar um aviso. Os campos já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. |
+| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+" de Novo Projeto, Nova Rubrica, etc.), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos do formulário já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. |
 
 ### `src/data/`
 
@@ -127,7 +129,8 @@ Uma página por tela do sistema — é aqui que fica a maior parte do conteúdo 
 | `Produtos.jsx` | `/produtos` | Acompanhamento de produtos, com abas Planejado/Real. |
 | `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt (planejado x realizado) por projeto. |
 | `NovoElemento.jsx` | `/novo` | Hub central com atalhos para cadastrar qualquer tipo de registro. |
-| `Alertas.jsx` | `/alertas` | Lista de alertas de orçamento e cronograma. |
+
+Alertas **não é mais uma página/rota própria** — virou um "center peek" (modal centralizado sobre a tela atual). Veja `AlertasPeek.jsx` em `src/components/`.
 
 ## Convenções que valem seguir
 

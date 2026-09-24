@@ -12,7 +12,6 @@ import Produtos from './pages/Produtos'
 import Cronograma from './pages/Cronograma'
 import NovoElemento from './pages/NovoElemento'
 import Usuarios from './pages/Usuarios'
-import Alertas from './pages/Alertas'
 
 export default function App() {
   return (
@@ -34,7 +33,6 @@ export default function App() {
             <Route path="/produtos" element={<Produtos />} />
             <Route path="/cronograma" element={<Cronograma />} />
             <Route path="/novo" element={<NovoElemento />} />
-            <Route path="/alertas" element={<Alertas />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/login" replace />} />

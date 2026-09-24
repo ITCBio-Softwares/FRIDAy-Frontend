@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react'
 import { financiadores, projetos, rubricas, cronogramaProjeto } from '../data/dados'
+import AlertasPeek from '../components/AlertasPeek'
 
 const metas = cronogramaProjeto.filter((n) => n.tipo === 'meta').map((n) => n.rotulo)
 const etapas = cronogramaProjeto.filter((n) => n.tipo === 'etapa').map((n) => n.rotulo)
@@ -88,12 +89,16 @@ export function UiProvider({ children }) {
   const [formKey, setFormKey] = useState(null)
   const [formData, setFormData] = useState({})
   const [toastMsg, setToastMsg] = useState(null)
+  const [alertasAberto, setAlertasAberto] = useState(false)
 
   const openForm = (key) => {
     setFormKey(key)
     setFormData({})
   }
   const closeForm = () => setFormKey(null)
+
+  const openAlertas = () => setAlertasAberto(true)
+  const closeAlertas = () => setAlertasAberto(false)
 
   const setCampo = (chave) => (e) => {
     const valor = e.target.value
@@ -117,8 +122,22 @@ export function UiProvider({ children }) {
   const spec = formKey ? FORM_SPECS[formKey] : null
 
   return (
-    <UiContext.Provider value={{ openForm, showToast }}>
+    <UiContext.Provider value={{ openForm, showToast, openAlertas }}>
       {children}
+
+      {alertasAberto && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6">
+          <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+            <div className="mb-5 flex items-center justify-between">
+              <h2 className="font-serif text-lg font-semibold">Alertas</h2>
+              <button onClick={closeAlertas} className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]">
+                ✕
+              </button>
+            </div>
+            <AlertasPeek />
+          </div>
+        </div>
+      )}
 
       {spec && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6">

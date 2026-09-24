@@ -9,7 +9,6 @@ const modulos = [
   { n: '05', icon: 'produtos', titulo: 'Produtos', desc: 'Acompanhamento planejado e real dos produtos', to: '/produtos' },
   { n: '06', icon: 'cronograma', titulo: 'Cronograma Gantt', desc: 'Planejado versus realizado por projeto', to: '/cronograma' },
   { n: '07', icon: 'novo', titulo: 'Novo elemento', desc: 'Cadastro de registros do sistema', to: '/novo' },
-  { n: '08', icon: 'alertas', titulo: 'Alertas', desc: 'Cronograma e orçamento fora do previsto', to: '/alertas' },
 ]
 
 export default function Inicio() {
