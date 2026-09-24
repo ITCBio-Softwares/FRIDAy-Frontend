@@ -4,8 +4,11 @@ import AlertasPeek from '../components/AlertasPeek'
 import { useModalAcessivel } from '../hooks/useModalAcessivel'
 
 const metas = cronogramaProjeto.filter((n) => n.tipo === 'meta').map((n) => n.rotulo)
-const etapas = cronogramaProjeto.filter((n) => n.tipo === 'etapa').map((n) => n.rotulo)
 
+// Selects vazios (opcoes: []) são enums que ainda não existem no backend — os nomes
+// exatos das opções (status, categorias, naturezas, prioridades...) só chegam quando
+// o backend estiver pronto. O <select> já fica pronto pra receber essas opções,
+// só não inventa valor nenhum por enquanto.
 const FORM_SPECS = {
   financiador: {
     titulo: 'Novo Financiador',
@@ -19,67 +22,110 @@ const FORM_SPECS = {
   projeto: {
     titulo: 'Novo Projeto',
     campos: [
-      { chave: 'nome', rotulo: 'Nome do projeto', tipo: 'texto' },
-      { chave: 'financiador', rotulo: 'Financiador', tipo: 'select', opcoes: financiadores.map((f) => f.nome) },
-      { chave: 'escopo', rotulo: 'Escopo', tipo: 'select', opcoes: ['UFPE', 'INTERNO ITCBIO'] },
-      { chave: 'responsavel', rotulo: 'Responsável', tipo: 'texto' },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
+      { chave: 'apelido', rotulo: 'Apelido', tipo: 'texto' },
+      { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'texto' },
+      { chave: 'financiador', rotulo: 'Financiador', tipo: 'select', opcoes: financiadores.map((f) => f.nome), editavelEmEdicao: false },
       { chave: 'dataInicio', rotulo: 'Data de início', tipo: 'data' },
-      { chave: 'dataEntrega', rotulo: 'Data de entrega', tipo: 'data' },
-      { chave: 'valorOrcado', rotulo: 'Valor orçado', tipo: 'texto' },
+      { chave: 'dataConclusao', rotulo: 'Data de conclusão', tipo: 'data' },
+      { chave: 'valorOrcado', rotulo: 'Valor orçado', tipo: 'float' },
+      { chave: 'status', rotulo: 'Status', tipo: 'multiSelect', opcoes: [], editavelEmEdicao: false },
+      { chave: 'linkPasta', rotulo: 'Link da pasta compartilhada', tipo: 'texto' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
+      { chave: 'limiarAtencaoOrcamento', rotulo: 'Limiar de atenção orçamento (%)', tipo: 'inteiro' },
+      { chave: 'limiarCriticoOrcamento', rotulo: 'Limiar crítico orçamento (%)', tipo: 'inteiro' },
+      { chave: 'limiarAtencaoCronograma', rotulo: 'Limiar de atenção cronograma (meses)', tipo: 'inteiro' },
+      { chave: 'limiarCriticoCronograma', rotulo: 'Limiar crítico cronograma (meses)', tipo: 'inteiro' },
     ],
   },
   rubrica: {
     titulo: 'Nova Rubrica',
     campos: [
-      { chave: 'projeto', rotulo: 'Projeto associado', tipo: 'select', opcoes: projetos.map((p) => p.id) },
-      { chave: 'nome', rotulo: 'Nome da rubrica', tipo: 'texto' },
-      { chave: 'valorPrevisto', rotulo: 'Valor previsto', tipo: 'texto' },
-      { chave: 'observacao', rotulo: 'Observação', tipo: 'area' },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
+      { chave: 'projeto', rotulo: 'Projeto', tipo: 'select', opcoes: projetos.map((p) => p.id), editavelEmEdicao: false },
+      { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'natureza', rotulo: 'Natureza', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'dataInicio', rotulo: 'Data de início', tipo: 'data' },
+      { chave: 'dataConclusao', rotulo: 'Data de conclusão', tipo: 'data' },
+      { chave: 'valorPrevisto', rotulo: 'Valor previsto', tipo: 'float' },
+      { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema', tipo: 'float' },
+      { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     ],
   },
   deducao: {
     titulo: 'Nova Dedução',
     campos: [
-      { chave: 'rubrica', rotulo: 'Rubrica associada', tipo: 'select', opcoes: rubricas.map((r) => r.nome) },
-      { chave: 'competencia', rotulo: 'Competência (AAAA-MM)', tipo: 'texto' },
-      { chave: 'valor', rotulo: 'Valor', tipo: 'texto' },
-      { chave: 'observacao', rotulo: 'Observação', tipo: 'area' },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
+      { chave: 'rubrica', rotulo: 'Rubrica', tipo: 'select', opcoes: rubricas.map((r) => r.nome), editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'natureza', rotulo: 'Natureza', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'competencia', rotulo: 'Competência', tipo: 'data' },
+      { chave: 'numeroNotaFiscal', rotulo: 'Número da nota fiscal', tipo: 'inteiro' },
+      { chave: 'valor', rotulo: 'Valor', tipo: 'float' },
+      { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     ],
   },
   meta: {
     titulo: 'Nova Meta',
     campos: [
-      { chave: 'projeto', rotulo: 'Projeto associado', tipo: 'select', opcoes: projetos.map((p) => p.id) },
-      { chave: 'nome', rotulo: 'Nome da meta', tipo: 'texto' },
-      { chave: 'objetivo', rotulo: 'Objetivo', tipo: 'area' },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
+      { chave: 'projeto', rotulo: 'Projeto', tipo: 'select', opcoes: projetos.map((p) => p.id), editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'dataInicio', rotulo: 'Data de início', tipo: 'data' },
+      { chave: 'dataConclusao', rotulo: 'Data de conclusão', tipo: 'data' },
+      { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     ],
   },
   etapa: {
     titulo: 'Nova Etapa',
     campos: [
-      { chave: 'meta', rotulo: 'Meta associada', tipo: 'select', opcoes: metas },
-      { chave: 'nome', rotulo: 'Nome da etapa', tipo: 'texto' },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
       { chave: 'responsavel', rotulo: 'Responsável', tipo: 'texto' },
+      { chave: 'meta', rotulo: 'Meta', tipo: 'select', opcoes: metas, editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
       { chave: 'dataInicioPrevista', rotulo: 'Data de início prevista', tipo: 'data' },
-      { chave: 'dataEntregaPrevista', rotulo: 'Data de entrega prevista', tipo: 'data' },
+      { chave: 'dataConclusaoPrevista', rotulo: 'Data de conclusão prevista', tipo: 'data' },
+      { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
+      { chave: 'dataConclusaoReal', rotulo: 'Data de conclusão real', tipo: 'data' },
+      { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     ],
   },
   produto: {
     titulo: 'Novo Produto',
     campos: [
-      { chave: 'meta', rotulo: 'Meta associada', tipo: 'select', opcoes: metas },
-      { chave: 'etapa', rotulo: 'Etapa associada (opcional)', tipo: 'select', opcoes: etapas },
-      { chave: 'nome', rotulo: 'Nome do produto', tipo: 'texto' },
-      { chave: 'dataEntregaPrevista', rotulo: 'Data de entrega prevista', tipo: 'data' },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
+      { chave: 'prioridade', rotulo: 'Prioridade', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'associacaoTipo', rotulo: 'Produto do projeto ou da meta?', tipo: 'select', opcoes: ['Projeto', 'Meta'], editavelEmEdicao: false },
+      {
+        chave: 'projetoAssociado',
+        rotulo: 'Projeto',
+        tipo: 'select',
+        opcoes: projetos.map((p) => p.id),
+        editavelEmEdicao: false,
+        mostrarSe: (d) => d.associacaoTipo === 'Projeto',
+      },
+      {
+        chave: 'metaAssociada',
+        rotulo: 'Meta',
+        tipo: 'select',
+        opcoes: metas,
+        editavelEmEdicao: false,
+        mostrarSe: (d) => d.associacaoTipo === 'Meta',
+      },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'dataInicioPrevista', rotulo: 'Data de início prevista', tipo: 'data' },
+      { chave: 'dataConclusaoPrevista', rotulo: 'Data de conclusão prevista', tipo: 'data' },
+      { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
+      { chave: 'dataConclusaoReal', rotulo: 'Data de conclusão real', tipo: 'data' },
+      { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     ],
   },
   usuario: {
     titulo: 'Novo Usuário',
     campos: [
-      { chave: 'nome', rotulo: 'Nome do usuário', tipo: 'texto' },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
       { chave: 'email', rotulo: 'E-mail', tipo: 'texto' },
-      { chave: 'senha', rotulo: 'Senha', tipo: 'texto' },
+      { chave: 'senha', rotulo: 'Senha', tipo: 'senha', editavelEmEdicao: false },
     ],
   },
 }
@@ -119,6 +165,11 @@ export function UiProvider({ children }) {
     setFormData((dados) => ({ ...dados, [chave]: valor }))
   }
 
+  const setCampoMultiplo = (chave) => (e) => {
+    const valores = Array.from(e.target.selectedOptions).map((o) => o.value)
+    setFormData((dados) => ({ ...dados, [chave]: valores }))
+  }
+
   const showToast = (msg) => {
     setToastMsg(msg)
     setTimeout(() => setToastMsg(null), 2200)
@@ -126,6 +177,7 @@ export function UiProvider({ children }) {
 
   const spec = formKey ? FORM_SPECS[formKey] : null
   const tituloModal = spec ? (modoEdicao ? spec.titulo.replace(/^(Novo|Nova) /, 'Editar ') : spec.titulo) : ''
+  const camposVisiveis = spec ? spec.campos.filter((c) => !c.mostrarSe || c.mostrarSe(formData)) : []
 
   const salvar = () => {
     // Ainda não há endpoint no backend para receber isso — por enquanto só
@@ -200,53 +252,101 @@ export function UiProvider({ children }) {
               </button>
             </div>
             <div className="flex flex-col gap-4">
-              {spec.campos.map((campo) => {
+              {camposVisiveis.map((campo) => {
                 const idCampo = `campo-${campo.chave}`
+                const semOpcoes = (campo.tipo === 'select' || campo.tipo === 'multiSelect') && campo.opcoes.length === 0
+                const desabilitado = semOpcoes || (modoEdicao && campo.editavelEmEdicao === false)
+                const classeInput =
+                  'w-full rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)] disabled:bg-[var(--color-app-bg)] disabled:text-[var(--color-muted-3)]'
+
                 return (
-                <div key={campo.chave}>
-                  <label htmlFor={idCampo} className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
-                    {campo.rotulo}
-                  </label>
-                  {campo.tipo === 'texto' && (
-                    <input
-                      id={idCampo}
-                      value={formData[campo.chave] || ''}
-                      onChange={setCampo(campo.chave)}
-                      className="w-full rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)]"
-                    />
-                  )}
-                  {campo.tipo === 'data' && (
-                    <input
-                      id={idCampo}
-                      type="date"
-                      value={formData[campo.chave] || ''}
-                      onChange={setCampo(campo.chave)}
-                      className="rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)]"
-                    />
-                  )}
-                  {campo.tipo === 'area' && (
-                    <textarea
-                      id={idCampo}
-                      rows={3}
-                      value={formData[campo.chave] || ''}
-                      onChange={setCampo(campo.chave)}
-                      className="w-full resize-y rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)]"
-                    />
-                  )}
-                  {campo.tipo === 'select' && (
-                    <select
-                      id={idCampo}
-                      value={formData[campo.chave] || ''}
-                      onChange={setCampo(campo.chave)}
-                      className="w-full rounded-md border border-[var(--color-border)] bg-white px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)]"
-                    >
-                      <option value="">Selecione…</option>
-                      {campo.opcoes.map((o) => (
-                        <option key={o}>{o}</option>
-                      ))}
-                    </select>
-                  )}
-                </div>
+                  <div key={campo.chave}>
+                    <label htmlFor={idCampo} className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
+                      {campo.rotulo}
+                    </label>
+                    {campo.tipo === 'texto' && (
+                      <input
+                        id={idCampo}
+                        value={formData[campo.chave] || ''}
+                        onChange={setCampo(campo.chave)}
+                        disabled={desabilitado}
+                        className={classeInput}
+                      />
+                    )}
+                    {campo.tipo === 'senha' && (
+                      <input
+                        id={idCampo}
+                        type={modoEdicao ? 'text' : 'password'}
+                        value={formData[campo.chave] || ''}
+                        onChange={setCampo(campo.chave)}
+                        disabled={desabilitado}
+                        className={classeInput}
+                      />
+                    )}
+                    {(campo.tipo === 'float' || campo.tipo === 'inteiro') && (
+                      <input
+                        id={idCampo}
+                        type="number"
+                        step={campo.tipo === 'float' ? '0.01' : '1'}
+                        value={formData[campo.chave] || ''}
+                        onChange={setCampo(campo.chave)}
+                        disabled={desabilitado}
+                        className={classeInput}
+                      />
+                    )}
+                    {campo.tipo === 'data' && (
+                      <input
+                        id={idCampo}
+                        type="date"
+                        value={formData[campo.chave] || ''}
+                        onChange={setCampo(campo.chave)}
+                        disabled={desabilitado}
+                        className={classeInput}
+                      />
+                    )}
+                    {campo.tipo === 'area' && (
+                      <textarea
+                        id={idCampo}
+                        rows={3}
+                        value={formData[campo.chave] || ''}
+                        onChange={setCampo(campo.chave)}
+                        disabled={desabilitado}
+                        className={`${classeInput} resize-y`}
+                      />
+                    )}
+                    {campo.tipo === 'select' && (
+                      <select
+                        id={idCampo}
+                        value={formData[campo.chave] || ''}
+                        onChange={setCampo(campo.chave)}
+                        disabled={desabilitado}
+                        className={`${classeInput} bg-white`}
+                      >
+                        <option value="">{semOpcoes ? 'Sem opções ainda' : 'Selecione…'}</option>
+                        {campo.opcoes.map((o) => (
+                          <option key={o}>{o}</option>
+                        ))}
+                      </select>
+                    )}
+                    {campo.tipo === 'multiSelect' && (
+                      <select
+                        id={idCampo}
+                        multiple
+                        value={formData[campo.chave] || []}
+                        onChange={setCampoMultiplo(campo.chave)}
+                        disabled={desabilitado}
+                        size={3}
+                        className={`${classeInput} bg-white`}
+                      >
+                        {semOpcoes && <option disabled>Sem opções ainda</option>}
+                        {campo.opcoes.map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
                 )
               })}
             </div>
