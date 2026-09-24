@@ -21,7 +21,9 @@ export const usuarios = []
 
 export const produtos = []
 
-export const gantt = { hoje: null, linhas: [] }
+// [{ id, name, start: '2026-01-01', end: '2026-01-31', progress: 0, dependencies: '' }]
+// — alimenta o Gantt de Cronograma (biblioteca frappe-gantt); start/end aceitam string 'AAAA-MM-DD' ou Date
+export const gantt = []
 
 export const cronogramaProjeto = []
 

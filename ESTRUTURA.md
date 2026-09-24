@@ -46,7 +46,7 @@ SIGPRO-Frontend/
 | `index.html` | Página HTML real que o navegador carrega. Tem o `<div id="root">` onde o React "planta" a aplicação, e os links das fontes do Google Fonts (Archivo, IBM Plex Mono, Simonetta). |
 | `package.json` | Lista as dependências do projeto (React, React Router, Tailwind...) e os comandos disponíveis: `npm run dev` (servidor local), `npm run build` (gera a versão de produção em `dist/`), `npm run lint`, `npm run preview`. |
 | `package-lock.json` | Gerado automaticamente pelo `npm` para travar as versões exatas das dependências. Nunca precisa editar isso na mão. |
-| `vite.config.js` | Configuração do Vite (a ferramenta que roda e empacota o projeto). Aqui é onde os plugins do React e do Tailwind CSS são ligados. |
+| `vite.config.js` | Configuração do Vite (a ferramenta que roda e empacota o projeto). Aqui é onde os plugins do React e do Tailwind CSS são ligados. Também tem um `resolve.alias` para o CSS da `frappe-gantt` — essa biblioteca não declara esse arquivo no `exports` do `package.json` dela, então o Vite recusa importar direto sem esse atalho. |
 | `.oxlintrc.json` | Configuração do linter (`oxlint`), que aponta erros comuns de código. |
 | `.gitignore` | Lista o que o Git deve ignorar — principalmente `node_modules/` (dependências baixadas), `dist/` (build gerado) e `.env` (variáveis de ambiente locais, nunca commitadas). |
 | `.env.example` | Modelo das variáveis de ambiente que o projeto usa (hoje só `VITE_API_URL`, a URL base da API do backend). Para usar de verdade, copie para um arquivo `.env` (que o Git ignora) e ajuste o valor. |
@@ -91,6 +91,7 @@ Pedaços de interface reutilizados em várias telas.
 | `Sidebar.jsx` | Menu lateral recolhível, com os links de navegação entre os módulos. O item da página em que você já está fica visível mas com opacidade reduzida e sem clique (em vez de sumir da lista). Não tem botão de início — isso fica só na `Topbar`. |
 | `Topbar.jsx` | Barra superior: título da tela, botão de início (escondido só em `/inicio`, via prop `mostrarHome={false}` — é a única página sem `Sidebar`, então não faz sentido mostrar "voltar ao início" nela), sino de alertas e menu do usuário. Usada pelo `AppLayout` e também renderizada direto em `Inicio.jsx`. |
 | `AlertasPeek.jsx` | Conteúdo da tela de Alertas (colunas de Cronograma/Orçamento), renderizado dentro de um modal centralizado pelo `UiContext.jsx` — não é uma página própria. Aberto pelo sino na `Topbar` ou pelo botão "Ver todos" do card de Alertas no Dashboard, via `useUi().openAlertas()`. |
+| `GanttChart.jsx` | Wrapper em volta da biblioteca `frappe-gantt` (que não é feita pra React — é uma classe JS que desenha um SVG dentro de um elemento). Usa `useRef` + `useEffect` pra montar o gráfico manualmente. Usado hoje só em `Cronograma.jsx`. |
 
 ### `src/context/`
 
@@ -102,7 +103,7 @@ Pedaços de interface reutilizados em várias telas.
 
 | Arquivo | Para que serve |
 |---|---|
-| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. Também guarda os mapas de cor por status/prioridade (`corPorcentagem`, `corPrioridade`), que não são dado nenhum — são regra visual e podem ficar como estão. |
+| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, o `gantt` que alimenta o `GanttChart.jsx`, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. Também guarda os mapas de cor por status/prioridade (`corPorcentagem`, `corPrioridade`), que não são dado nenhum — são regra visual e podem ficar como estão. |
 
 ### `src/layouts/`
 
@@ -127,7 +128,7 @@ Uma página por tela do sistema — é aqui que fica a maior parte do conteúdo 
 | `Projetos.jsx` | `/projetos` | Lista de projetos com busca, filtro e cards de progresso. |
 | `ProjetoDetalhe.jsx` | `/projetos/:id` | Detalhe de um projeto: abas de visão geral, execução financeira e planejamento físico. |
 | `Produtos.jsx` | `/produtos` | Acompanhamento de produtos, com abas Planejado/Real. |
-| `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt (planejado x realizado) por projeto. |
+| `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt de verdade (via `GanttChart.jsx`/`frappe-gantt`), com zoom, arrastar pra redimensionar e linha de "hoje" nativos da biblioteca. |
 | `NovoElemento.jsx` | `/novo` | Hub central com atalhos para cadastrar qualquer tipo de registro. |
 
 Alertas **não é mais uma página/rota própria** — virou um "center peek" (modal centralizado sobre a tela atual). Veja `AlertasPeek.jsx` em `src/components/`.
