@@ -4,6 +4,7 @@ import GanttChart from '../components/GanttChart'
 
 export default function Cronograma() {
   const [projetoAtivo, setProjetoAtivo] = useState(projetos[0]?.id ?? null)
+  const tarefas = gantt.filter((t) => t.projetoId === projetoAtivo)
 
   return (
     <div className="mx-auto max-w-[1600px]">
@@ -28,10 +29,14 @@ export default function Cronograma() {
       )}
 
       <section className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-white p-5">
-        {gantt.length === 0 ? (
-          <p className="text-sm text-[var(--color-muted-4)]">Nenhuma meta ou etapa cadastrada ainda.</p>
+        {tarefas.length === 0 ? (
+          <p className="text-sm text-[var(--color-muted-4)]">
+            {gantt.length === 0
+              ? 'Nenhuma meta ou etapa cadastrada ainda.'
+              : 'Nenhuma meta ou etapa cadastrada para este projeto.'}
+          </p>
         ) : (
-          <GanttChart tasks={gantt} />
+          <GanttChart tasks={tarefas} />
         )}
       </section>
     </div>

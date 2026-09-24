@@ -17,6 +17,7 @@ export default function Financiadores() {
         <button
           onClick={() => ui.openForm('financiador')}
           title="Novo financiador"
+          aria-label="Novo financiador"
           className="absolute right-0 flex h-[34px] w-[34px] items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
         >
           +
@@ -32,6 +33,7 @@ export default function Financiadores() {
               onClick={() => setIdx((i) => i - 1)}
               className="text-2xl text-[var(--color-muted-3)]"
               title="Anterior"
+              aria-label="Financiador anterior"
             >
               ‹
             </button>
@@ -82,6 +84,7 @@ export default function Financiadores() {
               onClick={() => setIdx((i) => i + 1)}
               className="text-2xl text-[var(--color-muted-3)]"
               title="Próximo"
+              aria-label="Próximo financiador"
             >
               ›
             </button>
@@ -92,6 +95,8 @@ export default function Financiadores() {
               <button
                 key={f.nome}
                 onClick={() => setIdx(i)}
+                aria-label={`Ir para ${f.nome}`}
+                aria-current={i === ((idx % n) + n) % n ? 'true' : undefined}
                 className="h-2.5 w-2.5 rounded-full"
                 style={{ background: i === ((idx % n) + n) % n ? 'var(--color-accent)' : 'var(--color-border)' }}
               />

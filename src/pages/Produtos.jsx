@@ -34,12 +34,27 @@ export default function Produtos() {
       </div>
 
       <div className="flex-1 overflow-y-auto rounded-b-xl rounded-tr-xl border border-[var(--color-border)] bg-white p-[18px]">
-        {produtos.length === 0 ? (
-          <p className="text-sm text-[var(--color-muted-4)]">Nenhum produto cadastrado ainda.</p>
-        ) : (
+        {(() => {
+          const real = aba === 'real'
+          // Na aba "Real" só mostramos produtos que já tiveram um status marcado
+          // (via o menu de cada card) — "Planejado" continua mostrando todos.
+          const produtosExibidos = real
+            ? produtos.filter((p) => statusPorProduto[p.nome] !== undefined)
+            : produtos
+
+          if (produtosExibidos.length === 0) {
+            return (
+              <p className="text-sm text-[var(--color-muted-4)]">
+                {produtos.length === 0
+                  ? 'Nenhum produto cadastrado ainda.'
+                  : 'Nenhum produto com status registrado ainda — marque um pelo menu do card na aba Planejado.'}
+              </p>
+            )
+          }
+
+          return (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-          {produtos.map((p) => {
-            const real = aba === 'real'
+          {produtosExibidos.map((p) => {
             const st = STATUS[statusPorProduto[p.nome] ?? 0]
             const cor = real ? st[1] : corPrioridade[p.prioridade]
             return (
@@ -48,6 +63,10 @@ export default function Produtos() {
                   <span className="text-[19px] font-semibold">{p.nome}</span>
                   <button
                     onClick={() => setMenuAberto(menuAberto === p.nome ? null : p.nome)}
+                    title={real ? 'Alterar status' : 'Alterar prioridade'}
+                    aria-label={`${real ? 'Alterar status' : 'Alterar prioridade'} de ${p.nome}`}
+                    aria-haspopup="true"
+                    aria-expanded={menuAberto === p.nome}
                     className="flex h-[26px] w-[26px] shrink-0 items-center justify-center"
                     style={{ color: cor }}
                   >
@@ -95,7 +114,8 @@ export default function Produtos() {
             )
           })}
         </div>
-        )}
+          )
+        })()}
       </div>
     </div>
   )
