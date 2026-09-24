@@ -14,7 +14,7 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts'
-import { alertas, projetos, corPorcentagem, distribuicaoFinanciadores, execucaoTrimestral, evolucaoFinanceira } from '../data/dados'
+import { alertas, projetos, corPorcentagem, distribuicaoFinanciadores, execucaoTrimestral, evolucaoFinanceira, saldoGlobal, totalExecutado, formatarMoeda } from '../data/dados'
 import { api } from '../api/client'
 import { useUi } from '../context/UiContext'
 
@@ -159,12 +159,16 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div className="rounded-xl border border-[var(--color-border)] bg-white p-[18px]">
-          <div className="font-mono text-2xl font-medium text-[var(--color-muted-4)]">—</div>
-          <div className="mt-1 text-xs text-[var(--color-muted-4)]">Saldo global (R$)</div>
+          <div className={`font-mono text-2xl font-medium ${saldoGlobal == null ? 'text-[var(--color-muted-4)]' : ''}`}>
+            {saldoGlobal == null ? '—' : formatarMoeda(saldoGlobal)}
+          </div>
+          <div className="mt-1 text-xs text-[var(--color-muted-4)]">Saldo global</div>
         </div>
         <div className="rounded-xl border border-[var(--color-border)] bg-white p-[18px]">
-          <div className="font-mono text-2xl font-medium text-[var(--color-muted-4)]">—</div>
-          <div className="mt-1 text-xs text-[var(--color-muted-4)]">Total executado (R$)</div>
+          <div className={`font-mono text-2xl font-medium ${totalExecutado == null ? 'text-[var(--color-muted-4)]' : ''}`}>
+            {totalExecutado == null ? '—' : formatarMoeda(totalExecutado)}
+          </div>
+          <div className="mt-1 text-xs text-[var(--color-muted-4)]">Total executado</div>
         </div>
       </div>
 

@@ -105,13 +105,13 @@ Pedaços de interface reutilizados em várias telas.
 
 | Arquivo | Para que serve |
 |---|---|
-| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+" de Novo Projeto, Nova Rubrica, etc.), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos do formulário já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. |
+| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+"/"✎" de cada tela), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos do formulário já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. `openForm(chave, valoresIniciais)` aceita um segundo argumento opcional: se vier preenchido, o modal abre em **modo edição** (título vira "Editar X", pré-preenche os campos, e a mensagem final diz "atualizado" em vez de "salvo"). Os dois modais fecham com **Esc** ou clicando fora (no fundo escurecido), além do botão ✕/Cancelar. |
 
 ### `src/data/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, o `gantt` que alimenta o `GanttChart.jsx`, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. Também guarda os mapas de cor por status/prioridade (`corPorcentagem`, `corPrioridade`), que não são dado nenhum — são regra visual e podem ficar como estão. |
+| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, o `gantt` que alimenta o `GanttChart.jsx` — cada tarefa tem um `projetoId` pra ligar com os chips de projeto em `Cronograma.jsx` —, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. `saldoGlobal`/`totalExecutado` são `null` pelo mesmo motivo (viram número quando o backend calcular). Também guarda funções que não são dado nenhum — são regra visual/formatação e podem ficar como estão: `corPorcentagem`, `corPrioridade` (cor por status/prioridade) e `formatarMoeda` (formata número como R$ no padrão brasileiro). |
 
 ### `src/layouts/`
 
@@ -135,8 +135,8 @@ Uma página por tela do sistema — é aqui que fica a maior parte do conteúdo 
 | `Financiadores.jsx` | `/financiadores` | Carrossel dos financiadores cadastrados. |
 | `Projetos.jsx` | `/projetos` | Lista de projetos com busca, filtro e cards de progresso. |
 | `ProjetoDetalhe.jsx` | `/projetos/:id` | Detalhe de um projeto: abas de visão geral, execução financeira e planejamento físico. |
-| `Produtos.jsx` | `/produtos` | Acompanhamento de produtos, com abas Planejado/Real. |
-| `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt de verdade (via `GanttChart.jsx`/`frappe-gantt`), com zoom, arrastar pra redimensionar e linha de "hoje" nativos da biblioteca. |
+| `Produtos.jsx` | `/produtos` | Acompanhamento de produtos, com abas Planejado (mostra todos) e Real (só os que já tiveram um status marcado pelo menu do card). |
+| `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt de verdade (via `GanttChart.jsx`/`frappe-gantt`), com zoom, arrastar pra redimensionar e linha de "hoje" nativos da biblioteca. Os chips de projeto no topo filtram as tarefas mostradas (por `projetoId`). |
 | `NovoElemento.jsx` | `/novo` | Hub central com atalhos para cadastrar qualquer tipo de registro. |
 
 Alertas **não é mais uma página/rota própria** — virou um "center peek" (modal centralizado sobre a tela atual). Veja `AlertasPeek.jsx` em `src/components/`.

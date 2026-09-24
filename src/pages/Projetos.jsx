@@ -91,7 +91,13 @@ export default function Projetos() {
               <button
                 onClick={(e) => {
                   e.stopPropagation()
-                  navigate(`/projetos/${p.id}`)
+                  ui.openForm('projeto', {
+                    nome: p.id,
+                    financiador: p.financiador,
+                    escopo: p.escopo,
+                    responsavel: p.responsavel,
+                    descricao: p.descricao,
+                  })
                 }}
                 title="Editar"
                 className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"

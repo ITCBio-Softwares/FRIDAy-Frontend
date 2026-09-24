@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react'
+import { createContext, useContext, useEffect, useState } from 'react'
 import { financiadores, projetos, rubricas, cronogramaProjeto } from '../data/dados'
 import AlertasPeek from '../components/AlertasPeek'
 
@@ -88,17 +88,30 @@ const UiContext = createContext(null)
 export function UiProvider({ children }) {
   const [formKey, setFormKey] = useState(null)
   const [formData, setFormData] = useState({})
+  const [modoEdicao, setModoEdicao] = useState(false)
   const [toastMsg, setToastMsg] = useState(null)
   const [alertasAberto, setAlertasAberto] = useState(false)
 
-  const openForm = (key) => {
+  const openForm = (key, valoresIniciais = null) => {
     setFormKey(key)
-    setFormData({})
+    setFormData(valoresIniciais || {})
+    setModoEdicao(!!valoresIniciais)
   }
   const closeForm = () => setFormKey(null)
 
   const openAlertas = () => setAlertasAberto(true)
   const closeAlertas = () => setAlertasAberto(false)
+
+  useEffect(() => {
+    const aoTeclar = (e) => {
+      if (e.key === 'Escape') {
+        closeForm()
+        closeAlertas()
+      }
+    }
+    window.addEventListener('keydown', aoTeclar)
+    return () => window.removeEventListener('keydown', aoTeclar)
+  }, [])
 
   const setCampo = (chave) => (e) => {
     const valor = e.target.value
@@ -110,23 +123,30 @@ export function UiProvider({ children }) {
     setTimeout(() => setToastMsg(null), 2200)
   }
 
+  const spec = formKey ? FORM_SPECS[formKey] : null
+  const tituloModal = spec ? (modoEdicao ? spec.titulo.replace(/^(Novo|Nova) /, 'Editar ') : spec.titulo) : ''
+
   const salvar = () => {
-    const titulo = formKey ? FORM_SPECS[formKey]?.titulo : ''
     // Ainda não há endpoint no backend para receber isso — por enquanto só
     // confirmamos que os dados do formulário estão sendo capturados de verdade.
-    console.log(`[${titulo}] dados prontos para envio quando a API existir:`, formData)
+    console.log(`[${tituloModal}] dados prontos para envio quando a API existir:`, formData)
     closeForm()
-    showToast(`${titulo} — registro salvo`)
+    showToast(`${tituloModal} — registro ${modoEdicao ? 'atualizado' : 'salvo'}`)
   }
 
-  const spec = formKey ? FORM_SPECS[formKey] : null
+  const fecharAoClicarFora = (fechar) => (e) => {
+    if (e.target === e.currentTarget) fechar()
+  }
 
   return (
     <UiContext.Provider value={{ openForm, showToast, openAlertas }}>
       {children}
 
       {alertasAberto && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6"
+          onClick={fecharAoClicarFora(closeAlertas)}
+        >
           <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="font-serif text-lg font-semibold">Alertas</h2>
@@ -140,10 +160,13 @@ export function UiProvider({ children }) {
       )}
 
       {spec && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6"
+          onClick={fecharAoClicarFora(closeForm)}
+        >
           <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
             <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{spec.titulo}</h2>
+              <h2 className="text-lg font-semibold">{tituloModal}</h2>
               <button onClick={closeForm} className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]">
                 ✕
               </button>

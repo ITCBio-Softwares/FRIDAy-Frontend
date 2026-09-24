@@ -6,13 +6,13 @@ import { useUi } from '../context/UiContext'
 import { encerrarSessao } from '../auth/sessao'
 
 const titulos = {
-  '/dashboard': 'INTEGRABIO - Dashboard Executivo',
+  '/dashboard': 'Dashboard Executivo',
   '/usuarios': 'Usuários e Auditoria',
   '/financiadores': 'Financiadores',
-  '/projetos': 'INTEGRABIO - Listagem de Projetos',
-  '/produtos': 'INTEGRABIO - Acompanhamento de Produtos',
+  '/projetos': 'Listagem de Projetos',
+  '/produtos': 'Acompanhamento de Produtos',
   '/cronograma': 'Cronograma',
-  '/novo': 'INTEGRABIO - Novo elemento',
+  '/novo': 'Novo elemento',
 }
 
 export default function Topbar({ mostrarHome = true }) {

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { useParams } from 'react-router-dom'
-import { projetos, rubricas, cronogramaProjeto } from '../data/dados'
+import { projetos, rubricas, cronogramaProjeto, formatarMoeda } from '../data/dados'
 import { useUi } from '../context/UiContext'
 
 const corRubrica = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
 
-function Gauge({ valor, sufixo, rotulo, angulo }) {
+function Gauge({ percentual, valor, sufixo, rotulo }) {
+  const angulo = percentual == null ? 0 : 225 + (percentual / 100) * 243
+
   return (
     <div className="flex items-center gap-4">
       <div
@@ -47,8 +49,22 @@ function Gauge({ valor, sufixo, rotulo, angulo }) {
 export default function ProjetoDetalhe() {
   const { id } = useParams()
   const [aba, setAba] = useState('geral')
+  const [buscaRubrica, setBuscaRubrica] = useState('')
   const ui = useUi()
-  const projeto = projetos.find((p) => p.id === id) || { id, financiador: '—', responsavel: '—', escopo: '—', inicio: '—', fim: '—' }
+  const projeto = projetos.find((p) => p.id === id) || {
+    id,
+    financiador: '—',
+    responsavel: '—',
+    escopo: '—',
+    inicio: '—',
+    fim: '—',
+    consumo: null,
+    saldoTotal: null,
+  }
+
+  const rubricasFiltradas = rubricas.filter((r) =>
+    r.nome.toLowerCase().includes(buscaRubrica.toLowerCase())
+  )
 
   const abas = [
     ['geral', 'Visão Geral'],
@@ -115,8 +131,13 @@ export default function ProjetoDetalhe() {
 
             <div className="flex flex-col items-start gap-4">
               <div className="text-lg font-semibold">Painel de Risco</div>
-              <Gauge valor="—" sufixo="consumo" rotulo="Orçamento" angulo={0} />
-              <Gauge valor="—" sufixo="meses atraso" rotulo="Cronograma" angulo={0} />
+              <Gauge
+                percentual={projeto.consumo}
+                valor={projeto.consumo != null ? `${projeto.consumo}%` : '—'}
+                sufixo="consumo"
+                rotulo="Orçamento"
+              />
+              <Gauge percentual={null} valor="—" sufixo="meses atraso" rotulo="Cronograma" />
             </div>
           </div>
         </section>
@@ -125,12 +146,20 @@ export default function ProjetoDetalhe() {
       {aba === 'financeiro' && (
         <div>
           <div className="mb-4 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center font-medium">
-            Saldo total a alocar: <span className="font-mono">—</span>
+            Saldo total a alocar:{' '}
+            <span className="font-mono">
+              {projeto.saldoTotal != null ? formatarMoeda(projeto.saldoTotal) : '—'}
+            </span>
           </div>
           <div className="mb-4 flex items-center gap-3">
             <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
               <span className="text-[var(--color-muted-4)]">⌕</span>
-              <input placeholder="buscar rubrica" className="flex-1 border-none bg-transparent outline-none" />
+              <input
+                value={buscaRubrica}
+                onChange={(e) => setBuscaRubrica(e.target.value)}
+                placeholder="buscar rubrica"
+                className="flex-1 border-none bg-transparent outline-none"
+              />
             </div>
             <button
               onClick={() => ui.openForm('rubrica')}
@@ -140,11 +169,13 @@ export default function ProjetoDetalhe() {
               +
             </button>
           </div>
-          {rubricas.length === 0 ? (
-            <p className="text-sm text-[var(--color-muted-4)]">Nenhuma rubrica cadastrada.</p>
+          {rubricasFiltradas.length === 0 ? (
+            <p className="text-sm text-[var(--color-muted-4)]">
+              {rubricas.length === 0 ? 'Nenhuma rubrica cadastrada.' : 'Nenhuma rubrica corresponde à busca.'}
+            </p>
           ) : (
             <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
-              {rubricas.map((r) => (
+              {rubricasFiltradas.map((r) => (
                 <div key={r.nome} className="rounded-xl border border-[var(--color-border)] bg-white p-4">
                   <div className="mb-2 flex items-center justify-between">
                     <span className="text-[22px] font-semibold">{r.nome}</span>

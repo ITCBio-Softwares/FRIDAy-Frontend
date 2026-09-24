@@ -65,7 +65,7 @@ export default function Usuarios() {
               </div>
               <div className="flex gap-2.5 px-3.5 py-2.5 text-[var(--color-muted-3)]">
                 <button
-                  onClick={() => ui.openForm('usuario')}
+                  onClick={() => ui.openForm('usuario', { nome: u.nome, email: u.email })}
                   title="Editar"
                   className="text-[var(--color-accent)]"
                 >
