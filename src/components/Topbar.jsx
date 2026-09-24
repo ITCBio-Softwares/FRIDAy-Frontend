@@ -14,7 +14,7 @@ const titulos = {
   '/novo': 'INTEGRABIO - Novo elemento',
 }
 
-export default function Topbar() {
+export default function Topbar({ mostrarHome = true }) {
   const [userMenu, setUserMenu] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
@@ -31,13 +31,15 @@ export default function Topbar() {
       </div>
 
       <div className="relative flex items-center gap-2.5">
-        <button
-          onClick={() => navigate('/inicio')}
-          title="Menu inicial"
-          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
-        >
-          <Icon name="home" size={18} />
-        </button>
+        {mostrarHome && (
+          <button
+            onClick={() => navigate('/inicio')}
+            title="Menu inicial"
+            className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+          >
+            <Icon name="home" size={18} />
+          </button>
+        )}
         <button
           onClick={ui.openAlertas}
           title="Alertas"

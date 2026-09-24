@@ -17,7 +17,7 @@ export default function Inicio() {
 
   return (
     <div className="flex h-screen flex-col bg-[var(--color-app-bg)]">
-      <Topbar />
+      <Topbar mostrarHome={false} />
       <div className="flex-1 overflow-y-auto px-7 py-14">
         <div className="mx-auto max-w-[1440px]">
           <div className="flex items-start justify-between gap-4">
