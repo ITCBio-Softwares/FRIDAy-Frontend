@@ -1,10 +1,20 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 export default function Login() {
   const navigate = useNavigate()
+  const [login, setLogin] = useState('')
+  const [senha, setSenha] = useState('')
+  const [erro, setErro] = useState('')
 
   const entrar = (e) => {
     e.preventDefault()
+    if (!login.trim() || !senha.trim()) {
+      setErro('Preencha login e senha.')
+      return
+    }
+    // Ainda não existe POST /auth/login no backend — por enquanto só navega.
+    // Quando a rota existir, é aqui que entra a chamada real via src/api/client.js.
     navigate('/inicio')
   }
 
@@ -15,12 +25,19 @@ export default function Login() {
       </div>
       <form onSubmit={entrar} className="mb-5 grid grid-cols-[auto_1fr] items-center gap-x-3.5 gap-y-3 text-right">
         <label className="text-[var(--color-muted-3)]">Login</label>
-        <input className="w-full rounded-md border border-[var(--color-border)] px-3 py-2 outline-none focus:border-[var(--color-accent)]" />
+        <input
+          value={login}
+          onChange={(e) => setLogin(e.target.value)}
+          className="w-full rounded-md border border-[var(--color-border)] px-3 py-2 outline-none focus:border-[var(--color-accent)]"
+        />
         <label className="text-[var(--color-muted-3)]">Senha</label>
         <input
           type="password"
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
           className="w-full rounded-md border border-[var(--color-border)] px-3 py-2 outline-none focus:border-[var(--color-accent)]"
         />
+        {erro && <p className="col-span-2 text-left text-sm text-[var(--color-critical)]">{erro}</p>}
         <div className="col-span-2 mt-2">
           <button
             type="submit"

@@ -38,16 +38,16 @@ export default function Produtos() {
           <p className="text-sm text-[var(--color-muted-4)]">Nenhum produto cadastrado ainda.</p>
         ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-          {produtos.map((p, i) => {
+          {produtos.map((p) => {
             const real = aba === 'real'
-            const st = STATUS[statusPorProduto[i] ?? 0]
+            const st = STATUS[statusPorProduto[p.nome] ?? 0]
             const cor = real ? st[1] : corPrioridade[p.prioridade]
             return (
               <div key={p.nome} className="relative flex min-h-[132px] flex-col gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4">
                 <div className="flex items-start justify-between gap-2.5">
                   <span className="text-[19px] font-semibold">{p.nome}</span>
                   <button
-                    onClick={() => setMenuAberto(menuAberto === i ? null : i)}
+                    onClick={() => setMenuAberto(menuAberto === p.nome ? null : p.nome)}
                     className="flex h-[26px] w-[26px] shrink-0 items-center justify-center"
                     style={{ color: cor }}
                   >
@@ -67,7 +67,7 @@ export default function Produtos() {
                   {real ? 'Início: — · Entrega: —' : 'Prazo: —'}
                 </span>
 
-                {menuAberto === i && (
+                {menuAberto === p.nome && (
                   <div className="absolute right-3 top-[34px] z-10 w-48 overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-white shadow-lg">
                     <div className="border-b border-[var(--color-border-soft)] bg-[var(--color-app-bg)] px-3 py-2 text-xs text-[var(--color-muted-3)]">
                       {real ? 'Status' : 'Prioridade'}
@@ -79,7 +79,7 @@ export default function Produtos() {
                         <button
                           key={label}
                           onClick={() => {
-                            setStatusPorProduto((m) => ({ ...m, [i]: j }))
+                            setStatusPorProduto((m) => ({ ...m, [p.nome]: j }))
                             setMenuAberto(null)
                           }}
                           className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[var(--color-app-bg)]"
