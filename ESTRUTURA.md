@@ -12,6 +12,7 @@ SIGPRO-Frontend/
 ├── vite.config.js
 ├── .oxlintrc.json
 ├── .gitignore
+├── .env.example
 ├── README.md
 ├── public/
 │   ├── favicon.svg
@@ -20,6 +21,7 @@ SIGPRO-Frontend/
     ├── main.jsx
     ├── App.jsx
     ├── index.css
+    ├── api/
     ├── components/
     ├── context/
     ├── data/
@@ -46,7 +48,8 @@ SIGPRO-Frontend/
 | `package-lock.json` | Gerado automaticamente pelo `npm` para travar as versões exatas das dependências. Nunca precisa editar isso na mão. |
 | `vite.config.js` | Configuração do Vite (a ferramenta que roda e empacota o projeto). Aqui é onde os plugins do React e do Tailwind CSS são ligados. |
 | `.oxlintrc.json` | Configuração do linter (`oxlint`), que aponta erros comuns de código. |
-| `.gitignore` | Lista o que o Git deve ignorar — principalmente `node_modules/` (dependências baixadas) e `dist/` (build gerado). |
+| `.gitignore` | Lista o que o Git deve ignorar — principalmente `node_modules/` (dependências baixadas), `dist/` (build gerado) e `.env` (variáveis de ambiente locais, nunca commitadas). |
+| `.env.example` | Modelo das variáveis de ambiente que o projeto usa (hoje só `VITE_API_URL`, a URL base da API do backend). Para usar de verdade, copie para um arquivo `.env` (que o Git ignora) e ajuste o valor. |
 | `README.md` | Primeira página que alguém vê ao abrir o repositório. |
 
 ## `public/`
@@ -71,6 +74,12 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 | `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL) e envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela). |
 | `index.css` | Tema visual do projeto: cores, fontes e espaçamentos, definidos como variáveis (`--color-accent`, `--font-serif`, etc.) dentro do bloco `@theme`. Mudar uma cor aqui muda em todas as telas que a usam. |
 
+### `src/api/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `client.js` | Cliente HTTP central (`api.get`, `api.post`, `api.put`, `api.del`). Aponta para `VITE_API_URL` (ou `http://localhost:8000` se essa variável não estiver definida). Ainda não é usado para nada além do `GET /health` no Dashboard (só pra testar a conexão) — é aqui que futuras chamadas reais à API do backend devem ser adicionadas. |
+
 ### `src/components/`
 
 Pedaços de interface reutilizados em várias telas.
@@ -85,13 +94,13 @@ Pedaços de interface reutilizados em várias telas.
 
 | Arquivo | Para que serve |
 |---|---|
-| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+" de Novo Projeto, Nova Rubrica, etc.) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário ou mostrar um aviso. |
+| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+" de Novo Projeto, Nova Rubrica, etc.) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário ou mostrar um aviso. Os campos já capturam o que a pessoa digita (`useState` por formulário) — hoje isso só cai no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. |
 
 ### `src/data/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (ex: `useEffect` + `fetch`) para a tela correspondente passar a mostrar dados de verdade. Também guarda os mapas de cor por status/prioridade (`corPorcentagem`, `corPrioridade`), que não são dado nenhum — são regra visual e podem ficar como estão. |
+| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. Também guarda os mapas de cor por status/prioridade (`corPorcentagem`, `corPrioridade`), que não são dado nenhum — são regra visual e podem ficar como estão. |
 
 ### `src/layouts/`
 
