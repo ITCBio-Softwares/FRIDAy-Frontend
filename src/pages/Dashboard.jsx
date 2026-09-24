@@ -170,6 +170,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <section className="flex flex-col items-center gap-3.5 rounded-xl border border-[var(--color-border)] bg-white p-5">
+          <div className="text-center font-serif font-semibold">Orçamento por financiador</div>
           {distribuicaoFinanciadores.length === 0 ? (
             <div className="flex h-[150px] w-[150px] items-center justify-center rounded-full border border-[var(--color-border)]">
               <span className="px-3 text-center text-xs text-[var(--color-muted-4)]">Sem dados ainda</span>
@@ -186,9 +187,6 @@ export default function Dashboard() {
               </PieChart>
             </ResponsiveContainer>
           )}
-          <div className="text-center">
-            <div className="font-serif font-semibold">Orçamento por financiador</div>
-          </div>
         </section>
 
         <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">

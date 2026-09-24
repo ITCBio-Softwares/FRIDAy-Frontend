@@ -16,11 +16,8 @@ export default function Sidebar() {
   const [aberto, setAberto] = useState(true)
   const location = useLocation()
 
-  const linksVisiveis = links.filter((link) =>
-    link.to === '/projetos'
-      ? !location.pathname.startsWith('/projetos')
-      : location.pathname !== link.to
-  )
+  const ehAtiva = (to) =>
+    to === '/projetos' ? location.pathname.startsWith('/projetos') : location.pathname === to
 
   return (
     <aside
@@ -38,32 +35,35 @@ export default function Sidebar() {
       </div>
 
       <nav className="flex flex-1 flex-col gap-1">
-        {linksVisiveis.map((link) => (
-          <NavLink
-            key={link.to}
-            to={link.to}
-            className={({ isActive }) =>
-              `flex items-center gap-3 rounded-[9px] p-2 text-left ${
-                isActive ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-hover)]' : 'text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <span
-                  className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px]"
-                  style={{
-                    background: isActive ? 'var(--color-accent)' : 'var(--color-app-bg)',
-                    color: isActive ? '#fff' : 'var(--color-muted-2)',
-                  }}
-                >
+        {links.map((link) => {
+          if (ehAtiva(link.to)) {
+            return (
+              <div
+                key={link.to}
+                aria-disabled="true"
+                className="flex cursor-default items-center gap-3 rounded-[9px] p-2 text-left text-[var(--color-muted-1)] opacity-40"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--color-app-bg)] text-[var(--color-muted-2)]">
                   <Icon name={link.icon} size={16} />
                 </span>
                 {aberto && <span className="whitespace-nowrap font-medium">{link.label}</span>}
-              </>
-            )}
-          </NavLink>
-        ))}
+              </div>
+            )
+          }
+
+          return (
+            <NavLink
+              key={link.to}
+              to={link.to}
+              className="flex items-center gap-3 rounded-[9px] p-2 text-left text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+            >
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--color-app-bg)] text-[var(--color-muted-2)]">
+                <Icon name={link.icon} size={16} />
+              </span>
+              {aberto && <span className="whitespace-nowrap font-medium">{link.label}</span>}
+            </NavLink>
+          )
+        })}
       </nav>
 
       {aberto && (
