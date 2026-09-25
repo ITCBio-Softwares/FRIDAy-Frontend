@@ -74,6 +74,7 @@ const FORM_SPECS = {
       { chave: 'dataInicio', rotulo: 'Data de início', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Data de conclusão', tipo: 'data' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
+      { chave: 'limiaresPersonalizados', rotulo: 'Limiares personalizados', tipo: 'listaLimiares' },
     ],
   },
   etapa: {
@@ -88,6 +89,7 @@ const FORM_SPECS = {
       { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
       { chave: 'dataConclusaoReal', rotulo: 'Data de conclusão real', tipo: 'data' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
+      { chave: 'limiaresPersonalizados', rotulo: 'Limiares personalizados', tipo: 'listaLimiares' },
     ],
   },
   produto: {
@@ -118,6 +120,7 @@ const FORM_SPECS = {
       { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
       { chave: 'dataConclusaoReal', rotulo: 'Data de conclusão real', tipo: 'data' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
+      { chave: 'limiaresPersonalizados', rotulo: 'Limiares personalizados', tipo: 'listaLimiares' },
     ],
   },
   usuario: {
@@ -168,6 +171,23 @@ export function UiProvider({ children }) {
   const setCampoMultiplo = (chave) => (e) => {
     const valores = Array.from(e.target.selectedOptions).map((o) => o.value)
     setFormData((dados) => ({ ...dados, [chave]: valores }))
+  }
+
+  const adicionarLimiar = (chave) => () => {
+    setFormData((dados) => ({ ...dados, [chave]: [...(dados[chave] || []), { nome: '', valor: '' }] }))
+  }
+
+  const setCampoLimiar = (chave, indice, subcampo) => (e) => {
+    const valor = e.target.value
+    setFormData((dados) => {
+      const lista = [...(dados[chave] || [])]
+      lista[indice] = { ...lista[indice], [subcampo]: valor }
+      return { ...dados, [chave]: lista }
+    })
+  }
+
+  const removerLimiar = (chave, indice) => () => {
+    setFormData((dados) => ({ ...dados, [chave]: (dados[chave] || []).filter((_, i) => i !== indice) }))
   }
 
   const showToast = (msg) => {
@@ -345,6 +365,48 @@ export function UiProvider({ children }) {
                           </option>
                         ))}
                       </select>
+                    )}
+                    {campo.tipo === 'listaLimiares' && (
+                      <div className="flex flex-col gap-2">
+                        {(formData[campo.chave] || []).map((limiar, indice) => (
+                          <div key={indice} className="flex items-center gap-2">
+                            <input
+                              value={limiar.nome}
+                              onChange={setCampoLimiar(campo.chave, indice, 'nome')}
+                              disabled={desabilitado}
+                              placeholder="Nome do limiar"
+                              aria-label="Nome do limiar personalizado"
+                              className={classeInput}
+                            />
+                            <input
+                              type="number"
+                              value={limiar.valor}
+                              onChange={setCampoLimiar(campo.chave, indice, 'valor')}
+                              disabled={desabilitado}
+                              placeholder="Valor"
+                              aria-label="Valor do limiar personalizado"
+                              className={`${classeInput} w-28`}
+                            />
+                            <button
+                              type="button"
+                              onClick={removerLimiar(campo.chave, indice)}
+                              disabled={desabilitado}
+                              aria-label="Remover limiar personalizado"
+                              className="shrink-0 text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)] disabled:opacity-40"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={adicionarLimiar(campo.chave)}
+                          disabled={desabilitado}
+                          className="self-start rounded-md border border-dashed border-[var(--color-border)] px-3 py-1.5 text-sm text-[var(--color-accent)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+                        >
+                          + Adicionar limiar personalizado
+                        </button>
+                      </div>
                     )}
                   </div>
                 )
