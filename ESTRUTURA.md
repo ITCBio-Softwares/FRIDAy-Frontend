@@ -87,13 +87,13 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 
 | Arquivo | Para que serve |
 |---|---|
-| `client.js` | Cliente HTTP central (`api.get`, `api.post`, `api.put`, `api.del`). Aponta para `VITE_API_URL` (ou `http://localhost:8000` se essa variável não estiver definida). Ainda não é usado para nada além do `GET /health` no Dashboard (só pra testar a conexão) — é aqui que futuras chamadas reais à API do backend devem ser adicionadas. |
+| `client.js` | Cliente HTTP central (`api.get`, `api.post`, `api.put`, `api.del`). Aponta para `VITE_API_URL` (ou `http://localhost:8000` se essa variável não estiver definida). Anexa `Authorization: Bearer <token>` automaticamente em toda chamada quando `obterToken()` (de `src/auth/sessao.js`) retorna algo; se a API responder `401`, chama `encerrarSessao()` (o próximo render de `RotaProtegida` já manda pro `/login` sozinho). Ainda não é usado para nada além do `GET /health` no Dashboard (só pra testar a conexão) — é aqui que futuras chamadas reais à API do backend devem ser adicionadas. |
 
 ### `src/auth/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `sessao.js` | Sessão "de mentira", só no navegador: `iniciarSessao()`/`encerrarSessao()`/`sessaoAtiva()` leem e escrevem um flag em `localStorage` (`integrabio_sessao`). Não existe `/auth/login` no backend ainda, então isso é o que faz a guarda de rota funcionar por enquanto. Quando o login real existir, o certo é trocar isso por guardar o token JWT (e provavelmente decodificar/validar validade), não só um flag `"1"`. |
+| `sessao.js` | Controla duas coisas separadas em `localStorage`: se a pessoa passou pela tela de login (`sessaoAtiva()`, flag `integrabio_sessao`, usado pela guarda de rota) e um token JWT de verdade opcional (`obterToken()`, chave `integrabio_token`, usado por `client.js` pra montar o header `Authorization`). Não existe `/auth/login` no backend ainda, então hoje `iniciarSessao()` é chamado sem argumento (`Login.jsx`) e só marca a sessão como ativa, sem token nenhum. Quando o login real existir, basta `Login.jsx` chamar `iniciarSessao(tokenRecebidoDaApi)` — o resto (guarda de rota, header automático) já funciona sem mudar mais nada. |
 
 ### `src/components/`
 
