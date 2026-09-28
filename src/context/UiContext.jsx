@@ -101,7 +101,6 @@ const FORM_SPECS = {
       { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
       { chave: 'dataConclusaoReal', rotulo: 'Data de conclusão real', tipo: 'data' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
-      { chave: 'limiaresPersonalizados', rotulo: 'Limiares personalizados', tipo: 'listaLimiares' },
     ],
   },
   produto: {
@@ -132,7 +131,6 @@ const FORM_SPECS = {
       { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
       { chave: 'dataConclusaoReal', rotulo: 'Data de conclusão real', tipo: 'data' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
-      { chave: 'limiaresPersonalizados', rotulo: 'Limiares personalizados', tipo: 'listaLimiares' },
     ],
   },
   usuario: {
