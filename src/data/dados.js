@@ -9,6 +9,61 @@ export const corPrioridade = {
   Altíssima: 'var(--color-critical)',
 }
 
+// Opções de select traduzidas de src/models/enums.py do backend (commits de 27/09/2026).
+// Os valores brutos do enum (ex: EM_PROCESSO) não aparecem aqui — só o rótulo em
+// português — porque ainda não existe API pra combinar rótulo de exibição com o
+// valor que o backend espera receber. Quando o schema/endpoint existir, isso vira
+// uma lista de { valor, rotulo } em vez de string solta.
+export const statusProjetoOpcoes = [
+  'Em Processo',
+  'Em Execução',
+  'Apostilamento',
+  'Finalizado',
+  'Prestação de Contas Parcial',
+  'Prestação de Contas Final',
+  'Pendente',
+  'Em Termo Aditivo',
+]
+
+export const statusFinanceiroOpcoes = [
+  'A Pagar',
+  'Pago',
+  'A Receber',
+  'Recebido',
+  'Pedido Feito',
+  'Entregue',
+  'Aguardando Nota Fiscal',
+  'Aguardando CC',
+]
+
+export const categoriaRubricaOpcoes = ['Material Permanente', 'Material de Consumo', 'Serviço de Terceiro', 'Outros']
+
+export const naturezaDespesaOpcoes = [
+  'Equipamento',
+  'Insumos Laboratoriais',
+  'Consumíveis de Expediente',
+  'Consumíveis de EPI',
+  'Consumíveis Alimentícios',
+  'Consumíveis de Limpeza',
+  'Locação Veicular',
+  'Designer',
+  'Comunicação',
+  'Diárias',
+  'Passagens Aéreas',
+  'Combustíveis',
+  'Análises',
+  'Jurídico',
+  'Manutenção',
+  'Materiais Gráficos',
+  'Alimentação para Capacitação',
+  'Outros',
+]
+
+// StatusMeta e StatusEtapa têm exatamente os mesmos três valores no backend.
+export const statusMetaOuEtapaOpcoes = ['A Iniciar', 'Em Andamento', 'Concluída']
+
+export const statusProdutoOpcoes = ['Planejado', 'Em Andamento', 'Concluído', 'Entregue', 'Cancelado']
+
 export const formatarMoeda = (valor) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
 
