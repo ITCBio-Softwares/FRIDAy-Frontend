@@ -1,14 +1,26 @@
 import { createContext, useContext, useEffect, useState } from 'react'
-import { financiadores, projetos, rubricas, cronogramaProjeto } from '../data/dados'
+import {
+  financiadores,
+  projetos,
+  rubricas,
+  cronogramaProjeto,
+  corPrioridade,
+  statusProjetoOpcoes,
+  statusFinanceiroOpcoes,
+  categoriaRubricaOpcoes,
+  naturezaDespesaOpcoes,
+  statusMetaOuEtapaOpcoes,
+  statusProdutoOpcoes,
+} from '../data/dados'
 import AlertasPeek from '../components/AlertasPeek'
 import { useModalAcessivel } from '../hooks/useModalAcessivel'
 
 const metas = cronogramaProjeto.filter((n) => n.tipo === 'meta').map((n) => n.rotulo)
 
-// Selects vazios (opcoes: []) são enums que ainda não existem no backend — os nomes
-// exatos das opções (status, categorias, naturezas, prioridades...) só chegam quando
-// o backend estiver pronto. O <select> já fica pronto pra receber essas opções,
-// só não inventa valor nenhum por enquanto.
+// Selects com opcoes: [] ainda são estrutura pendente de alinhar com o backend
+// (ex: o vínculo de Produto com Projeto/Meta) — não é só falta de valores de enum.
+// Os selects de enum (status, categoria, natureza, prioridade) já usam os valores
+// reais de src/models/enums.py do backend, traduzidos em src/data/dados.js.
 const FORM_SPECS = {
   financiador: {
     titulo: 'Novo Financiador',
@@ -29,7 +41,7 @@ const FORM_SPECS = {
       { chave: 'dataInicio', rotulo: 'Data de início', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Data de conclusão', tipo: 'data' },
       { chave: 'valorOrcado', rotulo: 'Valor orçado', tipo: 'float' },
-      { chave: 'status', rotulo: 'Status', tipo: 'multiSelect', opcoes: [], editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'multiSelect', opcoes: statusProjetoOpcoes, editavelEmEdicao: false },
       { chave: 'linkPasta', rotulo: 'Link da pasta compartilhada', tipo: 'texto' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
       { chave: 'limiarAtencaoOrcamento', rotulo: 'Limiar de atenção orçamento (%)', tipo: 'inteiro' },
@@ -43,8 +55,8 @@ const FORM_SPECS = {
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
       { chave: 'projeto', rotulo: 'Projeto', tipo: 'select', opcoes: projetos.map((p) => p.id), editavelEmEdicao: false },
-      { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: [], editavelEmEdicao: false },
-      { chave: 'natureza', rotulo: 'Natureza', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: categoriaRubricaOpcoes, editavelEmEdicao: false },
+      { chave: 'natureza', rotulo: 'Natureza', tipo: 'select', opcoes: naturezaDespesaOpcoes, editavelEmEdicao: false },
       { chave: 'dataInicio', rotulo: 'Data de início', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Data de conclusão', tipo: 'data' },
       { chave: 'valorPrevisto', rotulo: 'Valor previsto', tipo: 'float' },
@@ -57,8 +69,8 @@ const FORM_SPECS = {
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
       { chave: 'rubrica', rotulo: 'Rubrica', tipo: 'select', opcoes: rubricas.map((r) => r.nome), editavelEmEdicao: false },
-      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
-      { chave: 'natureza', rotulo: 'Natureza', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusFinanceiroOpcoes, editavelEmEdicao: false },
+      { chave: 'natureza', rotulo: 'Natureza', tipo: 'select', opcoes: naturezaDespesaOpcoes, editavelEmEdicao: false },
       { chave: 'competencia', rotulo: 'Competência', tipo: 'data' },
       { chave: 'numeroNotaFiscal', rotulo: 'Número da nota fiscal', tipo: 'inteiro' },
       { chave: 'valor', rotulo: 'Valor', tipo: 'float' },
@@ -70,7 +82,7 @@ const FORM_SPECS = {
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
       { chave: 'projeto', rotulo: 'Projeto', tipo: 'select', opcoes: projetos.map((p) => p.id), editavelEmEdicao: false },
-      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusMetaOuEtapaOpcoes, editavelEmEdicao: false },
       { chave: 'dataInicio', rotulo: 'Data de início', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Data de conclusão', tipo: 'data' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
@@ -83,7 +95,7 @@ const FORM_SPECS = {
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
       { chave: 'responsavel', rotulo: 'Responsável', tipo: 'texto' },
       { chave: 'meta', rotulo: 'Meta', tipo: 'select', opcoes: metas, editavelEmEdicao: false },
-      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusMetaOuEtapaOpcoes, editavelEmEdicao: false },
       { chave: 'dataInicioPrevista', rotulo: 'Data de início prevista', tipo: 'data' },
       { chave: 'dataConclusaoPrevista', rotulo: 'Data de conclusão prevista', tipo: 'data' },
       { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
@@ -96,7 +108,7 @@ const FORM_SPECS = {
     titulo: 'Novo Produto',
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto' },
-      { chave: 'prioridade', rotulo: 'Prioridade', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'prioridade', rotulo: 'Prioridade', tipo: 'select', opcoes: Object.keys(corPrioridade), editavelEmEdicao: false },
       { chave: 'associacaoTipo', rotulo: 'Produto do projeto ou da meta?', tipo: 'select', opcoes: ['Projeto', 'Meta'], editavelEmEdicao: false },
       {
         chave: 'projetoAssociado',
@@ -114,7 +126,7 @@ const FORM_SPECS = {
         editavelEmEdicao: false,
         mostrarSe: (d) => d.associacaoTipo === 'Meta',
       },
-      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: [], editavelEmEdicao: false },
+      { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusProdutoOpcoes, editavelEmEdicao: false },
       { chave: 'dataInicioPrevista', rotulo: 'Data de início prevista', tipo: 'data' },
       { chave: 'dataConclusaoPrevista', rotulo: 'Data de conclusão prevista', tipo: 'data' },
       { chave: 'dataInicioReal', rotulo: 'Data de início real', tipo: 'data' },
