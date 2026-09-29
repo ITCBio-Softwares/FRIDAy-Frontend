@@ -6,9 +6,14 @@ export default function GanttChart({ tasks, viewMode = 'Month' }) {
   const containerRef = useRef(null)
 
   useEffect(() => {
-    if (!containerRef.current || tasks.length === 0) return
-    containerRef.current.innerHTML = ''
-    new Gantt(containerRef.current, tasks, { view_mode: viewMode })
+    const container = containerRef.current
+    if (!container) return
+    container.innerHTML = ''
+    if (tasks.length > 0) new Gantt(container, tasks, { view_mode: viewMode })
+    // frappe-gantt não tem destroy(): limpar o DOM evita gráfico antigo sobrando
+    return () => {
+      container.innerHTML = ''
+    }
   }, [tasks, viewMode])
 
   return <div ref={containerRef} />

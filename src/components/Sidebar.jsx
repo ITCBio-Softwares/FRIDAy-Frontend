@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Icon from './Icon'
+import { RECURSOS } from '../config/recursos'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard Executivo', icon: 'dashboard' },
@@ -8,16 +9,16 @@ const links = [
   { to: '/financiadores', label: 'Financiadores', icon: 'financiadores' },
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/produtos', label: 'Produtos', icon: 'produtos' },
-  { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma' },
+  { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
   { to: '/novo', label: 'Novo elemento', icon: 'novo' },
-]
+].filter((link) => !link.recurso || RECURSOS[link.recurso])
 
 export default function Sidebar() {
   const [aberto, setAberto] = useState(true)
   const location = useLocation()
 
-  const ehAtiva = (to) =>
-    to === '/projetos' ? location.pathname.startsWith('/projetos') : location.pathname === to
+  // O item da tela em que você está fica sem clique; nas subtelas (detalhe, formulários) o item continua clicável.
+  const ehAtiva = (to) => location.pathname === to
 
   return (
     <aside
