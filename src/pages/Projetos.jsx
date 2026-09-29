@@ -1,35 +1,77 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { projetos, financiadores, corPorcentagem } from '../data/dados'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import { corPorcentagem, formatarData, formatarMoeda, rotuloProjeto } from '../data/dados'
+import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
-import Icon from '../components/Icon'
+import { Carregando, ErroCarga } from '../components/Estados'
+import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
 
 export default function Projetos() {
-  const [busca, setBusca] = useState('')
-  const [filtroAberto, setFiltroAberto] = useState(false)
-  const [filtroFinanciador, setFiltroFinanciador] = useState('')
+  // Busca e filtro ficam na URL (?q=...&financiador=...): sobrevivem ao F5 e podem ser compartilhados.
+  const [params, setParams] = useSearchParams()
+  const busca = params.get('q') ?? ''
+  const filtroFinanciador = params.get('financiador') ?? ''
   const navigate = useNavigate()
   const ui = useUi()
+  const projetosQ = useProjetos()
+  const financiadoresQ = useFinanciadores()
+  const projetos = projetosQ.data ?? []
+  const financiadores = financiadoresQ.data ?? []
 
-  const filtrados = projetos.filter(
-    (p) =>
-      p.id.toLowerCase().includes(busca.toLowerCase()) &&
-      (!filtroFinanciador || p.financiador === filtroFinanciador)
-  )
+  const definir = (chave, valor) => {
+    const proximo = new URLSearchParams(params)
+    if (valor) proximo.set(chave, valor)
+    else proximo.delete(chave)
+    setParams(proximo, { replace: true })
+  }
+
+  const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
+  const contagem = (id) => projetos.filter((p) => (id === FILTRO_SEM_FINANCIADOR ? !p.financiadorId : p.financiadorId === id)).length
+  const semFinanciador = contagem(FILTRO_SEM_FINANCIADOR)
+  const filtroAtivo = !!(busca || filtroFinanciador)
 
   return (
     <div className="mx-auto max-w-[1600px]">
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
-          <span className="text-[var(--color-muted-4)]">⌕</span>
+      <div className="mb-3 flex flex-wrap items-center gap-3">
+        <form
+          role="search"
+          aria-label="Filtrar projetos"
+          onSubmit={(e) => e.preventDefault()}
+          className="flex min-w-[220px] flex-1 flex-wrap items-center gap-3"
+        >
+        <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
+          <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
           <input
+            type="search"
             value={busca}
-            onChange={(e) => setBusca(e.target.value)}
-            placeholder="buscar por código"
-            aria-label="Buscar projeto por código"
+            onChange={(e) => definir('q', e.target.value)}
+            placeholder="buscar por nome ou código"
+            aria-label="Buscar projeto por nome ou código"
             className="flex-1 border-none bg-transparent outline-none"
           />
         </div>
+
+        <div className="flex items-center gap-2">
+          <label htmlFor="filtro-financiador" className="text-sm text-[var(--color-muted-2)]">
+            Financiador
+          </label>
+          <select
+            id="filtro-financiador"
+            value={filtroFinanciador}
+            onChange={(e) => definir('financiador', e.target.value)}
+            className="max-w-[260px] rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            style={filtroFinanciador ? { borderColor: 'var(--color-accent)', background: 'var(--color-accent-soft)' } : undefined}
+          >
+            <option value="">Todos ({projetos.length})</option>
+            {financiadores.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.sigla || f.nome} ({contagem(f.id)})
+              </option>
+            ))}
+            {semFinanciador > 0 && <option value={FILTRO_SEM_FINANCIADOR}>Sem financiador ({semFinanciador})</option>}
+          </select>
+        </div>
+        </form>
+
         <button
           onClick={() => ui.openForm('projeto')}
           title="Novo projeto"
@@ -38,51 +80,26 @@ export default function Projetos() {
         >
           +
         </button>
-        <div className="relative shrink-0">
-          <button
-            onClick={() => setFiltroAberto((v) => !v)}
-            title="Filtrar"
-            aria-label="Filtrar"
-            aria-expanded={filtroAberto}
-            className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)]"
-            style={{ background: filtroAberto ? 'var(--color-accent-soft)' : '#fff' }}
-          >
-            <Icon name="filtro" size={17} />
-          </button>
-          {filtroAberto && (
-            <div className="absolute right-0 top-11 z-30 w-[min(300px,86vw)] rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-lg">
-              <label htmlFor="filtro-financiador" className="mb-1.5 block text-[var(--color-muted-2)]">Financiador:</label>
-              <select
-                id="filtro-financiador"
-                value={filtroFinanciador}
-                onChange={(e) => setFiltroFinanciador(e.target.value)}
-                className="w-full rounded-md border border-[var(--color-border)] bg-white px-2.5 py-2"
-              >
-                <option value="">Todos</option>
-                {financiadores.map((f) => (
-                  <option key={f.nome} value={f.nome}>
-                    {f.nome}
-                  </option>
-                ))}
-              </select>
-              <div className="mt-3.5 flex justify-end gap-2.5">
-                <button
-                  onClick={() => setFiltroFinanciador('')}
-                  className="rounded-lg border border-[var(--color-border)] px-4 py-2 hover:bg-[var(--color-app-bg)]"
-                >
-                  Limpar
-                </button>
-                <button
-                  onClick={() => setFiltroAberto(false)}
-                  className="rounded-lg bg-[var(--color-accent)] px-4 py-2 font-medium text-white hover:bg-[var(--color-accent-hover)]"
-                >
-                  Aplicar
-                </button>
-              </div>
-            </div>
+      </div>
+
+      {projetosQ.isSuccess && (
+        <div className="mb-4 flex items-center gap-3 text-sm text-[var(--color-muted-3)]" aria-live="polite">
+          <span>
+            {filtrados.length} de {projetos.length} projetos
+          </span>
+          {filtroAtivo && (
+            <button
+              onClick={() => setParams({}, { replace: true })}
+              className="font-medium text-[var(--color-accent)] hover:underline"
+            >
+              Limpar filtros
+            </button>
           )}
         </div>
-      </div>
+      )}
+
+      {projetosQ.isPending && <Carregando texto="Carregando projetos…" />}
+      {projetosQ.isError && <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
         {filtrados.map((p) => (
@@ -90,6 +107,7 @@ export default function Projetos() {
             key={p.id}
             onClick={() => navigate(`/projetos/${p.id}`)}
             onKeyDown={(e) => {
+              if (e.target !== e.currentTarget) return
               if (e.key === 'Enter' || e.key === ' ') {
                 e.preventDefault()
                 navigate(`/projetos/${p.id}`)
@@ -97,23 +115,18 @@ export default function Projetos() {
             }}
             role="button"
             tabIndex={0}
-            aria-label={`Ver detalhes do projeto ${p.id}`}
+            aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
             className="cursor-pointer rounded-xl border border-[var(--color-border)] bg-white p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
-              <div className="text-2xl font-semibold">{p.id}</div>
+              <div className="text-2xl font-semibold">{rotuloProjeto(p)}</div>
               <button
                 onClick={(e) => {
                   e.stopPropagation()
-                  ui.openForm('projeto', {
-                    nome: p.id,
-                    financiador: p.financiador,
-                    coordenador: p.coordenador,
-                    descricao: p.descricao,
-                  })
+                  ui.openForm('projeto', p)
                 }}
                 title="Editar"
-                aria-label={`Editar ${p.id}`}
+                aria-label={`Editar ${rotuloProjeto(p)}`}
                 className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
               >
                 ✎
@@ -121,23 +134,31 @@ export default function Projetos() {
             </div>
             <div className="text-[var(--color-muted-1)]">{p.financiador}</div>
             <div className="mb-2.5 font-mono text-xs text-[var(--color-muted-4)]">
-              {p.inicio} - {p.fim}
+              {formatarData(p.dataInicio)} - {formatarData(p.dataFim)}
             </div>
-            <div className="mb-1 flex items-center gap-2">
-              <div className="h-2 flex-1 rounded bg-[var(--color-border-faint)]">
-                <div className="h-2 rounded" style={{ width: `${p.consumo}%`, background: corPorcentagem(p.consumo) }} />
+            {p.consumo != null ? (
+              <>
+                <div className="mb-1 flex items-center gap-2">
+                  <div className="h-2 flex-1 rounded bg-[var(--color-border-faint)]">
+                    <div className="h-2 rounded" style={{ width: `${p.consumo}%`, background: corPorcentagem(p.consumo) }} />
+                  </div>
+                  <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(p.consumo) }}>
+                    {p.consumo}%
+                  </span>
+                </div>
+                <div className="mb-3 text-xs text-[var(--color-muted-4)]">do saldo consumido</div>
+              </>
+            ) : (
+              <div className="mb-3 text-xs text-[var(--color-muted-4)]">
+                {p.valorOrcado != null ? `Orçado: ${formatarMoeda(p.valorOrcado)}` : 'Consumo ainda não calculado'}
               </div>
-              <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(p.consumo) }}>
-                {p.consumo}%
-              </span>
-            </div>
-            <div className="mb-3 text-xs text-[var(--color-muted-4)]">do saldo consumido</div>
+            )}
             <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
             <p className="text-sm text-[var(--color-muted-3)]">{p.descricao || 'Sem descrição.'}</p>
           </div>
         ))}
       </div>
-      {filtrados.length === 0 && (
+      {projetosQ.isSuccess && filtrados.length === 0 && (
         <div className="p-[18px] text-[var(--color-muted-3)]">
           {projetos.length === 0 ? 'Nenhum projeto cadastrado ainda.' : 'Nenhum projeto corresponde ao filtro.'}
         </div>
