@@ -1,0 +1,89 @@
+import { describe, expect, it } from 'vitest'
+import { FORM_SPECS, listasNecessarias, resolverOpcoes, valorPadrao } from './formSpecs'
+import { caminhoEdicao, caminhoNovo, prefillDaUrl } from './rotas'
+
+describe('FORM_SPECS', () => {
+  it('cada formulário tem recurso, tela de origem, ajuda e campos com chave única', () => {
+    for (const [chave, spec] of Object.entries(FORM_SPECS)) {
+      expect(spec.recurso, `${chave}: recurso`).toBeTruthy()
+      expect(spec.lista?.startsWith('/'), `${chave}: lista`).toBe(true)
+      expect(spec.ajuda, `${chave}: ajuda`).toBeTruthy()
+      const chaves = spec.campos.map((c) => c.chave)
+      expect(new Set(chaves).size, `${chave}: chaves repetidas`).toBe(chaves.length)
+    }
+  })
+
+  it('selects de lista fixa usam { valor, rotulo } com valores únicos', () => {
+    for (const spec of Object.values(FORM_SPECS)) {
+      for (const campo of spec.campos.filter((c) => Array.isArray(c.opcoes))) {
+        const valores = campo.opcoes.map((o) => o.valor)
+        expect(new Set(valores).size).toBe(valores.length)
+        expect(campo.opcoes.every((o) => o.valor && o.rotulo)).toBe(true)
+      }
+    }
+  })
+
+  it('valores dos enums são os do backend (amostras do enums.py)', () => {
+    const valores = (chave, campo) => FORM_SPECS[chave].campos.find((c) => c.chave === campo).opcoes.map((o) => o.valor)
+    expect(valores('projeto', 'status')).toContain('PRESTACAO_CONTAS_PARCIAL')
+    expect(valores('deducao', 'statusFinanceiro')).toContain('AGUARDANDO_NF')
+    expect(valores('rubrica', 'categoria')).toContain('MATERIAL_CONSUMO')
+    expect(valores('rubrica', 'naturezaDespesa')).toContain('CONSUMIVEIS_EXPEDIENTE')
+    expect(valores('produto', 'prioridade')).toEqual(['DESEJAVEL', 'BAIXA', 'MEDIA', 'ALTA', 'ALTISSIMA'])
+  })
+
+  it('só o usuário não tem exclusão', () => {
+    const semExclusao = Object.entries(FORM_SPECS).filter(([, s]) => s.excluir === false).map(([k]) => k)
+    expect(semExclusao).toEqual(['usuario'])
+  })
+
+  it('o Gantt está escondido: a etapa volta para a listagem de projetos', () => {
+    expect(FORM_SPECS.etapa.lista).toBe('/projetos')
+  })
+
+  it('valorPadrao aceita valor e função', () => {
+    expect(valorPadrao({ padrao: 'A_INICIAR' })).toBe('A_INICIAR')
+    expect(valorPadrao({ padrao: () => '2026-01-01' })).toBe('2026-01-01')
+    expect(valorPadrao({})).toBeUndefined()
+    const dataHoje = valorPadrao(FORM_SPECS.deducao.campos.find((c) => c.chave === 'dataLancamento'))
+    expect(dataHoje).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+  })
+
+  it('voltarPara leva ao projeto certo', () => {
+    expect(FORM_SPECS.rubrica.voltarPara({ projetoId: 'p1' })).toBe('/projetos/p1?aba=financeiro')
+    expect(FORM_SPECS.meta.voltarPara({ projetoId: 'p1' })).toBe('/projetos/p1?aba=plano')
+    expect(FORM_SPECS.limiar.voltarPara({ projetoId: 'p1' })).toBe('/projetos/p1')
+    expect(FORM_SPECS.projeto.voltarPara({}, 'p9')).toBe('/projetos/p9')
+    expect(FORM_SPECS.projeto.voltarPara({}, undefined)).toBe('/projetos')
+  })
+})
+
+describe('opções relacionais', () => {
+  it('resolverOpcoes monta { valor, rotulo } a partir das listas da API', () => {
+    const listas = { financiadores: [{ id: 'f1', nome: 'Banco', sigla: 'BNB' }], projetos: undefined }
+    expect(resolverOpcoes({ opcoes: 'financiadores' }, listas)).toEqual({
+      opcoes: [{ valor: 'f1', rotulo: 'BNB — Banco' }],
+      carregando: false,
+    })
+    expect(resolverOpcoes({ opcoes: 'projetos' }, listas).carregando).toBe(true)
+  })
+
+  it('listasNecessarias devolve só as listas que o formulário usa', () => {
+    expect(listasNecessarias(FORM_SPECS.produto).sort()).toEqual(['etapas', 'metas'])
+    expect(listasNecessarias(FORM_SPECS.financiador)).toEqual([])
+  })
+})
+
+describe('rotas dos formulários', () => {
+  it('monta as URLs de criação e edição', () => {
+    expect(caminhoNovo('financiador')).toBe('/financiadores/novo')
+    expect(caminhoNovo('rubrica', { projetoId: 'p1', objeto: { x: 1 }, vazio: undefined })).toBe('/rubricas/novo?projetoId=p1')
+    expect(caminhoEdicao('deducao', 'd1')).toBe('/deducoes/d1/editar')
+    expect(caminhoEdicao('escopo', 's1')).toBe('/escopos/s1/editar')
+  })
+
+  it('lê o pré-preenchimento da URL só para campos que existem', () => {
+    expect(prefillDaUrl(FORM_SPECS.rubrica, new URLSearchParams('projetoId=p1&naoExiste=x'))).toEqual({ projetoId: 'p1' })
+    expect(prefillDaUrl(FORM_SPECS.financiador, new URLSearchParams('ativo=false'))).toEqual({ ativo: false })
+  })
+})
