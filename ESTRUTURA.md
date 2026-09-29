@@ -8,64 +8,81 @@ Guia rápido de cada pasta e arquivo do projeto, para você se localizar sozinha
 SIGPRO-Frontend/
 ├── index.html
 ├── package.json
-├── package-lock.json
 ├── vite.config.js
 ├── .oxlintrc.json
-├── .gitignore
-├── .env.example
+├── .env.example       (modelo das variáveis de ambiente)
 ├── README.md
-├── public/
-│   ├── favicon.svg
-│   └── (ícones das páginas — ver tabela abaixo)
+├── ESTRUTURA.md
+├── vercel.json        (redirect de rotas para a Vercel)
+├── docs/              (contrato de envio, diagnóstico, TO-DO)
+├── scripts/           (contrato e validação contra o backend)
+├── deploy/            (exemplo de configuração do Nginx)
+├── public/            (ícones — ver tabela abaixo)
 └── src/
     ├── main.jsx
     ├── App.jsx
     ├── index.css
-    ├── api/
-    ├── auth/
+    ├── a11y/          (testes de roles: table, form, search)
+    ├── api/           (cliente HTTP, rotas do backend, backend falso)
+    │   └── mock/
     ├── components/
+    ├── config/        (chaves de recursos, ex.: Gantt escondido)
     ├── context/
     ├── data/
+    ├── deploy/        (testes da configuração de redirect)
+    ├── forms/
     ├── hooks/
     ├── layouts/
-    └── pages/
+    ├── pages/
+    └── testes/        (setup e utilitários dos testes)
 ```
-
-`src/assets/` existe mas está vazia hoje — é reservada para imagens/ícones que algum dia sejam **importados diretamente no código** (`import logo from './assets/logo.svg'`), diferente dos ícones de página, que ficam em `public/` (veja o porquê logo abaixo). Pastas vazias não aparecem no Git, então ela só volta a existir no repositório quando alguém colocar um arquivo dentro.
 
 ## Como tudo se conecta (do zero até a tela)
 
-1. O navegador abre `index.html`, que carrega `src/main.jsx`.
-2. `main.jsx` monta o componente `App` (de `src/App.jsx`) dentro da `<div id="root">`.
-3. `App.jsx` define todas as **rotas** (com `react-router-dom`): cada URL (`/login`, `/dashboard`, etc.) aponta para um componente de `src/pages/`.
-4. Cada rota é envolvida por um **layout** (`src/layouts/`), que desenha a moldura repetida da tela (ex: sidebar + topbar) e encaixa a página no meio.
-5. A página usa **componentes** (`src/components/`) para pedaços reutilizáveis, os **dados** (`src/data/dados.js`) para listar registros, e o **contexto de UI** (`src/context/UiContext.jsx`) quando precisa abrir um modal ou mostrar um toast.
+1. O navegador abre `index.html`, que carrega `src/main.jsx`, que monta `App`.
+2. `App.jsx` monta os provedores (`ErrorBoundary` → React Query → Router → `UiProvider`) e define as **rotas**. Cada página é carregada sob demanda (`React.lazy`).
+3. **Não há login nem guarda de rota por enquanto**: todas as rotas são abertas, `/` vai para `/inicio` e `*` mostra a página 404. A autenticação será implementada depois (veja `docs/TODO.md`).
+4. Uma **página** (`src/pages/`) pede dados com um **hook** de `src/hooks/useDados.js` (React Query), que chama `src/api/servicos.js`, que usa o `src/api/client.js` para falar com o backend (ou com `src/api/mock` se `VITE_USE_MOCKS=true`).
+5. A página trata os três estados: carregando / erro (com "Tentar novamente") / vazio, usando `src/components/Estados.jsx`.
+6. Botões "+" e "✎" chamam `useUi().openForm(...)`, que **navega** para a tela do formulário: `/{recurso}/novo` ou `/{recurso}/:id/editar` (`src/pages/PaginaFormulario.jsx`, montada a partir de `src/forms/formSpecs.js`). A tela de edição carrega o registro por `GET /recurso/{id}` e tem **Excluir** (`DELETE`) com confirmação. Ao salvar ou excluir, o cache do React Query é invalidado e a pessoa volta à tela de origem.
 
 ## Arquivos na raiz
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | Página HTML real que o navegador carrega. Tem o `<div id="root">` onde o React "planta" a aplicação, e os links das fontes do Google Fonts (Archivo, IBM Plex Mono, Simonetta). |
-| `package.json` | Lista as dependências do projeto (React, React Router, Tailwind...) e os comandos disponíveis: `npm run dev` (servidor local), `npm run build` (gera a versão de produção em `dist/`), `npm run lint`, `npm run preview`. |
-| `package-lock.json` | Gerado automaticamente pelo `npm` para travar as versões exatas das dependências. Nunca precisa editar isso na mão. |
-| `vite.config.js` | Configuração do Vite (a ferramenta que roda e empacota o projeto). Aqui é onde os plugins do React e do Tailwind CSS são ligados. Também tem um `resolve.alias` para o CSS da `frappe-gantt` — essa biblioteca não declara esse arquivo no `exports` do `package.json` dela, então o Vite recusa importar direto sem esse atalho. |
-| `.oxlintrc.json` | Configuração do linter (`oxlint`), que aponta erros comuns de código. |
-| `.gitignore` | Lista o que o Git deve ignorar — principalmente `node_modules/` (dependências baixadas), `dist/` (build gerado) e `.env` (variáveis de ambiente locais, nunca commitadas). |
-| `.env.example` | Modelo das variáveis de ambiente que o projeto usa (hoje só `VITE_API_URL`, a URL base da API do backend). Para usar de verdade, copie para um arquivo `.env` (que o Git ignora) e ajuste o valor. |
-| `README.md` | Primeira página que alguém vê ao abrir o repositório. |
+| `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">` e as fontes do Google Fonts (Archivo, IBM Plex Mono, Simonetta). |
+| `package.json` | Dependências (React, React Router, TanStack Query, Tailwind, Recharts, frappe-gantt) e comandos: `npm run dev`, `build`, `lint`, `preview`, `test`, `test:watch`, `contrato` e `validar-backend`. Dev: Vitest, Testing Library e jsdom. |
+| `vite.config.js` | Configuração do Vite: plugins do React e do Tailwind, um `resolve.alias` para o CSS da `frappe-gantt` (que não o declara em `exports`) e a seção `test` do Vitest (ambiente jsdom, arquivo de setup, backend falso sem latência e ambiente fixado para não depender do `.env` de quem roda). |
+| `vercel.json` | Redirect de rotas para o `index.html` na Vercel (ver seção Deploy do `README.md`). |
+| `deploy/nginx.conf.example` | Exemplo de servidor Nginx: `try_files` com fallback para o `index.html` e cache dos assets. Não é usado pelo build; é para copiar e ajustar. |
+| `.oxlintrc.json` | Configuração do linter (`oxlint`). |
+| `.env.example` | Modelo das variáveis de ambiente (`VITE_API_URL`, `VITE_USE_MOCKS`, `VITE_API_CASE`, `VITE_RECURSO_GANTT` e `VITE_MOCK_LATENCIA_MS`), explicadas no `README.md`. Copie para `.env` (ignorado pelo Git). |
+| `scripts/gerar-contrato.mjs` | `npm run contrato`: lê `src/forms/formSpecs.js` e gera `docs/CONTRATO_API.md`, o contrato de envio dos formulários para o backend. Nunca edite o `.md` à mão. |
+| `scripts/validar-backend.mjs` | `npm run validar-backend`: lê `enums.py`, `schemas/*.py` e `models/*.py` do repositório do backend (pasta vizinha `../SIGPRO---Backend` ou `BACKEND_PATH`, **somente leitura**) e confere enums, campos, obrigatoriedade e limites de cada formulário. Lista erros do front, avisos, inconsistências do próprio backend e o que o front **adiantou** (propostas, como os escopos, que dependem do backend). |
+| `README.md` | Como rodar, variáveis de ambiente, como conectar ao backend, como fazer deploy (com os redirects por hospedagem) e como rodar os testes. |
+| `ESTRUTURA.md` | Este arquivo. |
 
-## `public/`
-
-Arquivos servidos exatamente como estão, sem passar pelo processo de build do React. São referenciados por caminho absoluto (ex: `/favicon.svg`).
-
-É aqui, e não em `src/assets/`, que ficam os ícones das páginas — porque o `Icon.jsx` (veja abaixo) monta o caminho do arquivo como uma string em tempo de execução (`` /${name}.svg ``). Isso só funciona com arquivos de `public/`, servidos num caminho fixo e previsível. Arquivos de `src/assets/` são processados pelo Vite através de `import`, que precisa saber o nome do arquivo em tempo de build — não dá pra "adivinhar" o nome a partir de uma variável.
+## `docs/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `favicon.svg` | Ícone que aparece na aba do navegador. |
-| `dashboard.svg`, `usuarios.svg`, `financiadores.svg`, `projetos.svg`, `produtos.svg`, `cronograma.svg`, `novo.svg` | Ícone de cada módulo, usados nos cards da tela `/inicio` e na sidebar. |
-| `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `download.svg` | Ícones de interface (não representam uma página): botão de início, hambúrguer da sidebar, alertas e usuário na topbar, filtro em Projetos, exportar em Usuários. |
-| `alertas.svg` | Sem uso hoje — Alertas saiu da grade de módulos e virou um peek (veja `AlertasPeek.jsx`), que não usa esse ícone. Pode ser removido, ou reaproveitado no cabeçalho do peek se quiser um ícone lá. |
+| `CONTRATO_API.md` | **Gerado** por `npm run contrato`. O que cada formulário envia ao backend: rotas, campos em snake_case, tipos, obrigatoriedade, o que fica travado na edição e valores de enum. É o documento para entregar à equipe do backend. Não edite à mão. |
+| `DIAGNOSTICO.md` | Diagnóstico do que ainda falta para o front ser funcional (sem contar a lógica de negócios do backend), com o estado de cada item. Serve de lista de pendências. |
+| `TODO.md` | Lista viva de funcionalidades a adicionar ou modificar, com IDs, prioridade, dependências (do backend e entre itens) e decisões pendentes. Inclui o plano para reimplementar a autenticação, que foi retirada por enquanto. |
+| `VALIDACAO_BACKEND.md` | Resultado da validação do front contra o repositório do backend: o que estava errado e foi corrigido, os defeitos e lacunas do **backend** (que não foi alterado) e o que continua pendente. Entregar à equipe do backend. |
+
+## `public/`
+
+Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.svg`). Os ícones das páginas ficam aqui, e não em `src/assets/`, porque `Icon.jsx` monta o caminho como string em tempo de execução (`/${name}.svg`).
+
+| Arquivo | Para que serve |
+|---|---|
+| `favicon.svg` | Ícone da aba do navegador. |
+| `dashboard.svg`, `usuarios.svg`, `financiadores.svg`, `projetos.svg`, `produtos.svg`, `cronograma.svg`, `novo.svg` | Ícone de cada módulo (tela `/inicio` e sidebar). |
+| `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `download.svg` | Ícones de interface (topbar, sidebar, filtro de Projetos, exportar Usuários). |
+| `alertas.svg` | Sem uso hoje. Pode ser removido. |
+| `_redirects` | Redirect de rotas para o `index.html` (Netlify e Cloudflare Pages). O Vite copia `public/` para o `dist/` no build. |
+| `.htaccess` | O mesmo para Apache/Hostgator/cPanel (`mod_rewrite`). Arquivo oculto: fica na raiz do `dist/` e precisa ir junto no upload. |
 
 ## `src/`
 
@@ -73,83 +90,115 @@ Arquivos servidos exatamente como estão, sem passar pelo processo de build do R
 
 | Arquivo | Para que serve |
 |---|---|
-| `main.jsx` | Ponto de entrada da aplicação React. Só monta o `<App />` na página — normalmente não precisa mexer aqui. |
-| `App.jsx` | Define todas as rotas do app (qual componente aparece em cada URL), envolve tudo no `UiProvider` (para os modais/toasts funcionarem em qualquer tela) e protege as rotas autenticadas com `RotaProtegida`. |
-| `index.css` | Tema visual do projeto: cores, fontes e espaçamentos, definidos como variáveis (`--color-accent`, `--font-serif`, etc.) dentro do bloco `@theme`. Mudar uma cor aqui muda em todas as telas que a usam. |
-
-### `src/hooks/`
-
-| Arquivo | Para que serve |
-|---|---|
-| `useModalAcessivel.js` | Hook usado pelos dois modais de `UiContext.jsx`: ao abrir, manda o foco pro modal; enquanto aberto, prende o Tab dentro dele (não deixa vazar pro conteúdo por trás); ao fechar, devolve o foco pra quem estava focado antes. |
+| `main.jsx` | Ponto de entrada. Só monta o `<App />`. |
+| `App.jsx` | Provedores, `QueryClient` (não tenta de novo erros 4xx), rotas com `lazy` (todas abertas, sem login), geração das duas rotas de cada formulário a partir de `FORM_SPECS`, redirect de `/cronograma` enquanto o Gantt está escondido e a página 404. |
+| `index.css` | Tema visual: cores, fontes e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. |
 
 ### `src/api/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `client.js` | Cliente HTTP central (`api.get`, `api.post`, `api.put`, `api.del`). Aponta para `VITE_API_URL` (ou `http://localhost:8000` se essa variável não estiver definida). Anexa `Authorization: Bearer <token>` automaticamente em toda chamada quando `obterToken()` (de `src/auth/sessao.js`) retorna algo; se a API responder `401`, chama `encerrarSessao()` (o próximo render de `RotaProtegida` já manda pro `/login` sozinho). Ainda não é usado para nada além do `GET /health` no Dashboard (só pra testar a conexão) — é aqui que futuras chamadas reais à API do backend devem ser adicionadas. |
-
-### `src/auth/`
-
-| Arquivo | Para que serve |
-|---|---|
-| `sessao.js` | Controla duas coisas separadas em `localStorage`: se a pessoa passou pela tela de login (`sessaoAtiva()`, flag `integrabio_sessao`, usado pela guarda de rota) e um token JWT de verdade opcional (`obterToken()`, chave `integrabio_token`, usado por `client.js` pra montar o header `Authorization`). Não existe `/auth/login` no backend ainda, então hoje `iniciarSessao()` é chamado sem argumento (`Login.jsx`) e só marca a sessão como ativa, sem token nenhum. Quando o login real existir, basta `Login.jsx` chamar `iniciarSessao(tokenRecebidoDaApi)` — o resto (guarda de rota, header automático) já funciona sem mudar mais nada. |
-
-### `src/components/`
-
-Pedaços de interface reutilizados em várias telas.
-
-| Arquivo | Para que serve |
-|---|---|
-| `Icon.jsx` | Um único componente de ícone: recebe um nome (`<Icon name="dashboard" />`) e carrega `public/dashboard.svg` como imagem. Todos os ícones do menu, da topbar e da tela inicial vêm daqui. |
-| `Sidebar.jsx` | Menu lateral recolhível, com os links de navegação entre os módulos. O item da página em que você já está fica visível mas com opacidade reduzida e sem clique (em vez de sumir da lista). Não tem botão de início — isso fica só na `Topbar`. |
-| `Topbar.jsx` | Barra superior: título da tela, botão de início (escondido só em `/inicio`, via prop `mostrarHome={false}` — é a única página sem `Sidebar`, então não faz sentido mostrar "voltar ao início" nela), sino de alertas e menu do usuário. Usada pelo `AppLayout` e também renderizada direto em `Inicio.jsx`. |
-| `AlertasPeek.jsx` | Conteúdo da tela de Alertas (colunas de Cronograma/Orçamento), renderizado dentro de um modal centralizado pelo `UiContext.jsx` — não é uma página própria. Aberto pelo sino na `Topbar` ou pelo botão "Ver todos" do card de Alertas no Dashboard, via `useUi().openAlertas()`. |
-| `GanttChart.jsx` | Wrapper em volta da biblioteca `frappe-gantt` (que não é feita pra React — é uma classe JS que desenha um SVG dentro de um elemento). Usa `useRef` + `useEffect` pra montar o gráfico manualmente. Usado hoje só em `Cronograma.jsx`. |
-| `RotaProtegida.jsx` | Guarda de rota: se `sessaoAtiva()` (de `src/auth/sessao.js`) for falso, redireciona pra `/login`; senão, renderiza a rota normalmente (`<Outlet />`). Envolve `/inicio` e todo o grupo de rotas do `AppLayout` em `App.jsx`. |
+| `client.js` | Cliente HTTP (`api.get/post/put/patch/del` e `api.baixar` para arquivos). Não envia token (autenticação retirada por enquanto), tem timeout de 15 s, converte chaves camelCase ⇄ snake_case (`VITE_API_CASE`), interpreta erros (`ApiError` com `status`, `message` e `campos` por campo, incluindo o 422 do FastAPI). `baixar()` lê o nome do arquivo do header `Content-Disposition`. Converte as datas da API (`DD/MM/AAAA`, `DD/MM/AAAA HH:MM:SS`) para ISO e traduz o `429` do limite de tentativas. Com `VITE_USE_MOCKS=true` desvia tudo para `mock/`. |
+| `servicos.js` | **Único** lugar com as URLs do backend, agrupadas por recurso (`servicos.projetos.listar()`, `.criar()`, `.parcial()`, `servicos.usuarios.exportar()`...). Também **adapta** as respostas ao que as telas usam: junta todas as páginas (`fastapi-pagination`), troca ids por nomes (financiador do projeto, projeto da rubrica/meta/produto), monta o cronograma e o Gantt a partir de metas e etapas, agrupa alertas pelo `tipo` e normaliza o dashboard. Editar é `PATCH`. Os comentários do topo dizem o que o backend já define e o que ainda é suposição. |
+| `mock/fixtures.js` | Dados fictícios no formato dos schemas do backend (`titulo` da meta, `data_fim` do projeto, `status_financeiro`...). Não têm consumo nem saldo, porque o backend não os expõe. Incluem os **escopos** (abas do Dashboard, proposta) e o `escopo_id` dos projetos. |
+| `mock/handler.js` | Backend falso em memória que imita as regras dos schemas: só aceita os campos conhecidos (o Pydantic descarta o resto), numera metas e etapas sozinho, valida (422), devolve 409 para duplicados, lista paginada, datas `DD/MM/AAAA`, `Decimal` como texto, `GET /projetos/{id}` detalhado (com financiador e limiares), a exportação de usuários, o cadastro de escopos (excluir um escopo solta os projetos) e o dashboard filtrado por `?escopo_id=`. A latência simulada é 300 ms (`VITE_MOCK_LATENCIA_MS`) e `reiniciarMock()` volta ao estado das fixtures (usado pelos testes). Só entra no bundle quando os mocks estão ligados (import dinâmico). |
 
 ### `src/context/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `UiContext.jsx` | Um "contexto" do React (estado compartilhado por toda a aplicação) que controla o **modal de formulário** (usado nos botões "+"/"✎" de cada tela), o **peek de Alertas** (`AlertasPeek.jsx`, aberto via `openAlertas()`) e o **toast** (aviso que aparece embaixo, tipo "registro salvo"). Qualquer página chama `useUi()` para abrir um formulário, abrir os alertas ou mostrar um aviso. Os campos de cada formulário (`FORM_SPECS`) seguem o dicionário "Campos de Formulário" fornecido pela equipe — inclui campos numéricos (`float`/`inteiro`), campo de senha (mascarado só ao criar; "visualizável" e travado ao editar), multi-select (`status` do projeto), e um campo condicional (Produto pergunta se é vinculado a Projeto ou Meta, e só mostra o select correspondente — via `mostrarSe`). Campos marcados `editavelEmEdicao: false` ficam travados quando o modal abre em modo edição, mesmo com valor preenchido — é assim que o dicionário marca campos relacionais (Financiador, Projeto, Rubrica, Meta, Status, Categoria, Natureza) como não-editáveis depois de criados. Selects de enum do banco (`status`, `categoria`, `natureza`, `prioridade`...) ficam com `opcoes: []` até o backend existir — não inventamos os valores. Os campos capturados hoje só caem no console do navegador ao salvar, porque ainda não existe endpoint pra enviar; quando existir, é só trocar o `console.log` da função `salvar()` por uma chamada `api.post(...)`. `openForm(chave, valoresIniciais)` aceita um segundo argumento opcional: se vier preenchido, o modal abre em **modo edição** (título vira "Editar X", pré-preenche os campos, e a mensagem final diz "atualizado" em vez de "salvo"). Os dois modais fecham com **Esc** ou clicando fora (no fundo escurecido), além do botão ✕/Cancelar; também têm `role="dialog"`/`aria-modal`/`aria-labelledby` e prendem o foco enquanto abertos, via `useModalAcessivel` (`src/hooks/`). |
+| `UiContext.jsx` | Estado de interface: `openForm` (navega para a tela do formulário: `openForm(chave)` → `/x/novo`; `openForm(chave, registro)` → `/x/{id}/editar` se o registro tiver `id`; `openForm(chave, { projetoId })`, sem `id`, → `/x/novo?projetoId=...` já preenchido; a tela de origem vai em `state.voltar`), o peek de alertas (`openAlertas`), o toast (`showToast`) e guarda quais alertas foram lidos (no `localStorage`, o backend não guarda isso). |
+
+### `src/forms/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `formSpecs.js` | Descrição declarativa dos 10 formulários (`FORM_SPECS`: financiador, projeto, limiar, rubrica, dedução, meta, etapa, produto, escopo (**proposto**, ainda sem tabela no backend) e usuário): campos, tipos (incluindo `mes` e `booleano`), obrigatoriedade, limites de tamanho/valor iguais aos dos schemas do backend, valor inicial (`padrao`), regras entre campos o recurso da API onde cada um grava e metadados de tela (`lista`, `ajuda`, `voltarPara`, `excluir`, `proposto`/`pendenteBackend`). Selects relacionais (`opcoes: 'projetos'`) são resolvidos com dados **da API** em tempo de renderização. Os campos seguem o `schema.dbml` do backend (notas `[FRONT - FORMULÁRIO]`); `npm run validar-backend` confere isso. |
+| `rotas.js` | `caminhoNovo`, `caminhoEdicao` e `prefillDaUrl`: as URLs das telas de formulário e o pré-preenchimento por parâmetros. |
+| `validacao.js` | `validarFormulario` (obrigatórios, tamanhos, e-mail, URL, mês, números, regras cruzadas) e `montarPayload` (converte texto em número, omite vazios, remove campos travados na edição e campos escondidos). Recebem também as listas carregadas da API, para campos que só aparecem quando há opções (ex.: Escopo do projeto). |
+
+### `src/hooks/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `useDados.js` | Um hook por dado (`useProjetos`, `useProjeto(id)`, `useAlertas`, `useDashboard(escopoId)`, `useEscopos`...), `useRegistro(recurso, id)` (carrega um registro para editar), `useDeducoes`, mais `useSalvarRegistro`, `useAtualizarParcial` e `useExcluirRegistro` (gravam/excluem e invalidam o cache). |
+| `useModalAcessivel.js` | Foco preso no modal enquanto aberto e devolvido ao fechar. |
+
+### `src/components/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `Icon.jsx` | Ícone por nome (`<Icon name="dashboard" />` → `public/dashboard.svg`). |
+| `Sidebar.jsx` | Menu lateral recolhível, com os links dos módulos; o item da tela atual fica sem link (`aria-current`), e módulos com chave desligada em `config/recursos.js` (Gantt) não aparecem. |
+| `Topbar.jsx` | Título da tela (inclui as telas de formulário), botão de início e sino (conta só os **não lidos**). O menu do usuário (nome, e-mail, logout) foi retirado junto com a autenticação. |
+| `CampoFormulario.jsx` | Um campo de formulário dirigido por uma entrada de `FORM_SPECS` (texto, número, data, mês, select, multi-select, checkbox), com erro associado (`aria-invalid`). |
+| `DialogoConfirmacao.jsx` | Diálogo de confirmação acessível (`alertdialog`, foco preso, Esc), usado para excluir, para descartar alterações e para **confirmar trocas de status** (produtos e usuários). |
+| `AlertasModal.jsx` / `AlertasPeek.jsx` | Modal de alertas e seu conteúdo (colunas Cronograma/Orçamento). Cada modal fecha com Esc/clique fora sem afetar o outro. |
+| `GanttChart.jsx` | Wrapper da `frappe-gantt`; limpa o gráfico ao trocar de tarefas ou desmontar. |
+| `Estados.jsx` | `Carregando` e `ErroCarga` (com "Tentar novamente"). |
+| `ErrorBoundary.jsx` | Evita a tela em branco quando algo lança erro ao renderizar. |
 
 ### `src/data/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `dados.js` | Onde os dados reais (projetos, financiadores, alertas, usuários, produtos, cronograma, o `gantt` que alimenta o `GanttChart.jsx` — cada tarefa tem um `projetoId` pra ligar com os chips de projeto em `Cronograma.jsx` —, e os três conjuntos que alimentam os gráficos do Dashboard: `distribuicaoFinanciadores`, `execucaoTrimestral`, `evolucaoFinanceira`) vão entrar quando o backend tiver os endpoints prontos. Hoje exporta listas vazias (`[]`) — é só trocar cada `export const x = []` por uma chamada real à API (usando `src/api/client.js`) para a tela correspondente passar a mostrar dados de verdade. `saldoGlobal`/`totalExecutado` são `null` pelo mesmo motivo (viram número quando o backend calcular). Também guarda funções que não são dado nenhum — são regra visual/formatação e podem ficar como estão: `corPorcentagem`, `corPrioridade` (cor por status/prioridade) e `formatarMoeda` (formata número como R$ no padrão brasileiro). As listas `*Opcoes` (`statusProjetoOpcoes`, `statusFinanceiroOpcoes`, `categoriaRubricaOpcoes`, `naturezaDespesaOpcoes`, `statusMetaOuEtapaOpcoes`, `statusProdutoOpcoes`) são os valores reais dos enums do backend (`src/models/enums.py`), traduzidos pra português — usadas pelos selects em `UiContext.jsx`. Se o backend mudar esses enums, é aqui que atualiza. |
+| `dados.js` | **Só constantes e formatadores**, nenhum registro: `corPorcentagem`, `formatarMoeda`, `formatarData`, `rotuloProjeto`, cores de prioridade/status e os enums do backend como `{ valor, rotulo }` (`statusProjetoOpcoes`, `prioridadeOpcoes`...). O `valor` é **exatamente** o do `enums.py` do backend (escrito à mão, não derivado); `npm run validar-backend` detecta qualquer divergência. Inclui também `formatarMoeda` (aceita o `Decimal` em texto), `rotuloMeta`/`rotuloEtapa` e as cores de nível de alerta. |
+| `filtros.js` | `normalizar` (minúsculas, sem acentos), `filtrarProjetos` (texto + financiador), `FILTRO_SEM_FINANCIADOR` e `filtrarFinanciadores` (nome, sigla, site e descrição; cada palavra digitada precisa aparecer). |
 
-### `src/layouts/`
-
-Layouts são a "moldura" que se repete ao redor de várias páginas.
+### `src/config/`
 
 | Arquivo | Para que serve |
 |---|---|
-| `AppLayout.jsx` | Layout das telas autenticadas: desenha a `Sidebar` e a `Topbar` ao redor do conteúdo da página. |
-| `AuthLayout.jsx` | Layout simples e centralizado, usado só na tela de login. |
+| `recursos.js` | Chaves de recursos: telas prontas mas escondidas do usuário. Hoje só `RECURSOS.gantt` (desligada por padrão; `VITE_RECURSO_GANTT=true` reativa). Sidebar, tela inicial, a rota `/cronograma` e a tela de origem da etapa consultam esta chave. |
+
+### Testes (`npm test`)
+
+Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend falso (sem latência) e são reiniciados a cada teste, então não precisam de rede nem do backend. Os arquivos `*.test.js(x)` ficam **ao lado do que testam**.
+
+| Arquivo | O que cobre |
+|---|---|
+| `src/testes/setup.js`, `utilitarios.jsx`, `LocalAtual.jsx` | Preparação comum: `jest-dom`, polyfills do jsdom, limpeza e reinício do backend falso entre testes; `renderizarNaRota` monta uma página com roteador, React Query e `UiProvider`. |
+| `src/forms/validacao.test.js`, `formSpecs.test.js` | Validação (obrigatório, tamanhos, e-mail, URL, mês, números, datas, campos condicionais), montagem do payload, integridade das specs, valores de enum do backend, rotas e pré-preenchimento. |
+| `src/data/dados.test.js` | Formatadores, rótulos e os filtros (projetos e financiadores). |
+| `src/api/http.test.js` | Cliente HTTP e serviços contra um **servidor HTTP de mentira** (sem mocks): snake/camel, datas, 422 do FastAPI, mensagens por status, download, erro de rede, paginação, `/escopos` ausente (404), `PATCH`, `?escopo_id`. |
+| `src/api/servicos.mock.test.js` | Serviços com o backend falso: adaptadores, criação, edição, validações (422/409) e exclusão com travas e cascatas. |
+| `src/pages/*.test.jsx` | Telas: Financiadores (busca, carrossel), Projetos (filtro por financiador), Produtos e Usuários (confirmação de status), Dashboard (abas de escopo), Detalhe do projeto e as telas de formulário (criar, editar, excluir, erros). |
+| `src/a11y/roles.test.jsx` | Roles: `table` (usuários), `search` (buscas) e `form` (todos os formulários têm nome acessível e campos rotulados). |
+| `src/App.test.jsx` | Rotas do app: raiz, 404, precedência de `/projetos/novo`, **Gantt escondido** (menu, tela inicial, redirect) e reativação pela chave. |
+| `src/deploy/redirects.test.js` | Conteúdo dos arquivos de redirect (`_redirects`, `.htaccess`, `vercel.json`, exemplo do Nginx). |
+
+### `src/layouts/`
+
+| Arquivo | Para que serve |
+|---|---|
+| `AppLayout.jsx` | Sidebar + Topbar ao redor da página (com `Suspense` para o carregamento das páginas). |
 
 ### `src/pages/`
 
-Uma página por tela do sistema — é aqui que fica a maior parte do conteúdo específico de cada módulo.
-
 | Arquivo | Rota | Para que serve |
 |---|---|---|
-| `Login.jsx` | `/login` | Tela de entrada (login/senha). |
-| `Inicio.jsx` | `/inicio` | Grade de seleção de módulo, mostrada depois do login. |
-| `Dashboard.jsx` | `/dashboard` | Painel executivo: KPIs, prévia de projetos/alertas, gráficos. |
-| `Usuarios.jsx` | `/usuarios` | Lista de usuários e status (ativo/inativo). |
-| `Financiadores.jsx` | `/financiadores` | Carrossel dos financiadores cadastrados. |
-| `Projetos.jsx` | `/projetos` | Lista de projetos com busca, filtro e cards de progresso. |
-| `ProjetoDetalhe.jsx` | `/projetos/:id` | Detalhe de um projeto: abas de visão geral, execução financeira e planejamento físico. |
-| `Produtos.jsx` | `/produtos` | Acompanhamento de produtos, com abas Planejado (mostra todos) e Real (só os que já tiveram um status marcado pelo menu do card). |
-| `Cronograma.jsx` | `/cronograma` | Gráfico de Gantt de verdade (via `GanttChart.jsx`/`frappe-gantt`), com zoom, arrastar pra redimensionar e linha de "hoje" nativos da biblioteca. Os chips de projeto no topo filtram as tarefas mostradas (por `projetoId`). |
-| `NovoElemento.jsx` | `/novo` | Hub central com atalhos para cadastrar qualquer tipo de registro. |
-
-Alertas **não é mais uma página/rota própria** — virou um "center peek" (modal centralizado sobre a tela atual). Veja `AlertasPeek.jsx` em `src/components/`.
+| `Inicio.jsx` | `/inicio` | Grade de módulos (sem o Gantt, com numeração contínua); é a página inicial (`/` redireciona para cá). |
+| `Dashboard.jsx` | `/dashboard` | **As abas de escopo vêm do banco** (`GET /escopos`): "Todos" + uma aba por escopo ativo; trocar de aba filtra a prévia de projetos e pede os números ao servidor (`/dashboard?escopo_id=`). Botões **+** (novo escopo) e ✎ (editar o escopo da aba). Sem escopos cadastrados, ou sem a rota no backend, não há abas. KPIs, prévia de projetos/alertas e gráficos, cada bloco com seu carregando/erro. O indicador de backend só aparece em dev (ou "modo demonstração" com mocks). |
+| `Usuarios.jsx` | `/usuarios` | **Tabela de verdade** (`<table>` com legenda, `<th scope>` e nome da linha como `rowheader`), criar/editar, ativar/inativar (`PATCH { status }`) e exportar CSV por `GET /usuarios/exportar` (se o endpoint não existir, gera o CSV no navegador). Inativar e reativar pedem **confirmação** em diálogo. |
+| `Financiadores.jsx` | `/financiadores` | **Busca** (`role="search"`; nome, sigla, site, descrição; na URL: `?q=`) e **carrossel** com rolagem por encaixe, setas e teclado, cujos cartões crescem para preencher a largura (poucos financiadores ocupam a página; muitos rolam). Cada cartão mostra iniciais, descrição, site, número de projetos e total orçado, **Ver projetos** (abre a listagem já filtrada por aquele financiador) e ✎. |
+| `Projetos.jsx` | `/projetos` | Cards com busca por nome/código e **filtro por financiador visível**, dentro de um `<form role="search">` (com contagem por financiador e a opção "Sem financiador"), contador "N de M projetos" e "Limpar filtros". Busca e filtro ficam na URL (`?q=...&financiador=...`), então sobrevivem ao F5. |
+| `ProjetoDetalhe.jsx` | `/projetos/:id` | Abas de visão geral, execução financeira e planejamento físico. Id inexistente mostra "Projeto não encontrado". Tem os atalhos de criação já vinculados: nova rubrica e nova meta (projeto), "+ etapa" em cada meta e "+ dedução" em cada rubrica; a rubrica também tem edição. Botão **Editar** do projeto, ✎ em cada meta e etapa, e as **deduções listadas dentro de cada rubrica** (com ✎). A aba fica na URL (`?aba=financeiro`), para voltar do formulário ao lugar certo. Mostra "Saldo a alocar" (orçado − Σ rubricas) e o painel de **limiares de alerta** do projeto (criar e editar). |
+| `Produtos.jsx` | `/produtos` | Aba Planejado (altera prioridade) e Real (altera status); as mudanças só são gravadas depois de **confirmar** em um diálogo (mostra "de X para Y"; escolher o valor atual não faz nada). Cada card tem edição (o produto pertence a uma meta; o projeto vem dela). |
+| `Cronograma.jsx` | `/cronograma` | Gantt por projeto. **Escondido por enquanto** (`config/recursos.js`): a URL redireciona para `/inicio` e a página some do menu. O código está pronto; reative com `VITE_RECURSO_GANTT=true`. |
+| `PaginaFormulario.jsx` | `/{recurso}/novo`, `/{recurso}/:id/editar` | **Uma tela por formulário** (dez: financiador, projeto, limiar, rubrica, dedução, meta, etapa, produto, escopo (proposto) e usuário; as rotas são geradas de `FORM_SPECS` em `App.jsx`). Título, migalhas de pão, texto de ajuda, campos, validação, "Salvando…", erro da API por campo, aviso ao sair com alterações e botão **Excluir** (não existe para usuário: a conta é inativada). Pré-preenche campos pela URL. |
+| `NovoElemento.jsx` | `/novo` | Atalhos para cadastrar qualquer tipo de registro. |
+| `NaoEncontrado.jsx` | `*` | Página 404. |
 
 ## Convenções que valem seguir
 
-- **Nomes de arquivo de componente/página**: `PascalCase.jsx` (ex: `Sidebar.jsx`), igual ao nome do componente exportado.
-- **Cores**: nunca usar um código hexadecimal direto no meio de uma página — sempre `var(--color-algo)`, definido em `src/index.css`. Assim, trocar a paleta inteira do site é uma mudança em um arquivo só.
-- **Dados**: ficam centralizados em `src/data/dados.js`, não espalhados dentro de cada página. Toda tela já trata o caso de lista vazia com uma mensagem tipo "Nenhum projeto cadastrado ainda." — não precisa (e não deveria) inventar dado de exemplo direto na página.
+- **Nomes de arquivo de componente/página**: `PascalCase.jsx`; hooks `useAlgo.js`.
+- **Cores**: sempre `var(--color-algo)`, definido em `src/index.css`.
+- **Dados**: nenhuma tela importa registro de arquivo local. Dados vêm de um hook de `useDados.js`; a tela trata carregando, erro e vazio. Dados de exemplo só existem em `src/api/mock/fixtures.js`.
+- **Nova chamada de API**: adicione em `servicos.js`, crie o hook em `useDados.js` e use na página. Nunca use `fetch` direto.
+- **Novo campo de formulário**: adicione em `formSpecs.js`; validação e envio já seguem a spec. Depois rode `npm run validar-backend` (o campo precisa existir no schema do backend) e `npm run contrato`, e entregue o `docs/CONTRATO_API.md` atualizado ao backend.
+- **Nomes de campo e valores de enum**: sempre os do backend (`src/schemas`, `src/models/enums.py`, `docs/diagrams/schema.dbml`). Não invente nem derive; um nome errado é descartado em silêncio pelo Pydantic.
+- **Identificadores**: use `id` (não o nome) como valor de selects e como `key` de listas.
+- **Tela escondida do usuário**: não apague o código; ponha uma chave em `src/config/recursos.js` (lida da variável `VITE_RECURSO_*`) e faça menu, tela inicial e rota a consultarem. Assim ela volta sem mexer no código.
+- **Publicar**: as rotas são resolvidas no navegador; a hospedagem precisa do redirect para o `index.html` (`public/_redirects`, `public/.htaccess`, `vercel.json` ou `deploy/nginx.conf.example`).
+- **Testes**: mudou um comportamento? Rode `npm test` e atualize/adicione o teste ao lado do arquivo. Novo formulário ou tela: acrescente-o aos testes de `formSpecs`/`roles`. Tela nova com tabela ou busca: use `<table>` e `<form role="search">`.
+- **Pendências conhecidas**: veja `docs/TODO.md` (o que fazer, com dependências) e `docs/DIAGNOSTICO.md` (estado atual) antes de começar algo novo; ao concluir um item, atualize os dois.
