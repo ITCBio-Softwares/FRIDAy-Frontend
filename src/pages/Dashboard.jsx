@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import {
   ResponsiveContainer,
@@ -14,24 +14,27 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts'
-import { alertas, projetos, corPorcentagem, distribuicaoFinanciadores, execucaoTrimestral, evolucaoFinanceira, saldoGlobal, totalExecutado, formatarMoeda } from '../data/dados'
-import { api } from '../api/client'
+import { corNivelAlerta, corPorcentagem, formatarMoeda, nivelAlertaOpcoes, rotuloDe, rotuloProjeto } from '../data/dados'
+import { USAR_MOCKS } from '../api/client'
+import { useAlertas, useDashboard, useEscopos, useProjetos, useSaudeDaApi } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
+import { Carregando, ErroCarga } from '../components/Estados'
+
+const TODOS = 'todos' // aba "Todos os escopos"
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro
 // e nem todo navegador resolve var(--...) num atributo fill de biblioteca externa.
 const CORES_GRAFICO = ['#488399', '#48995F', '#7ED957', '#9abac6', '#d8d8d8']
 
+// Indicador de desenvolvimento: só aparece em `npm run dev` ou com dados de demonstração.
 function StatusBackend() {
-  const [status, setStatus] = useState('verificando')
+  const saude = useSaudeDaApi()
+  if (USAR_MOCKS) {
+    return <div className="text-xs text-[var(--color-muted-3)]">Modo demonstração: dados fictícios</div>
+  }
+  if (!import.meta.env.DEV) return null
 
-  useEffect(() => {
-    api
-      .get('/health')
-      .then(() => setStatus('online'))
-      .catch(() => setStatus('offline'))
-  }, [])
-
+  const status = saude.isPending ? 'verificando' : saude.isError ? 'offline' : 'online'
   const cor = status === 'online' ? 'var(--color-ok)' : status === 'offline' ? 'var(--color-critical)' : 'var(--color-muted-4)'
   const texto = {
     online: 'Backend conectado',
@@ -46,30 +49,84 @@ function StatusBackend() {
     </div>
   )
 }
-
 export default function Dashboard() {
-  const [escopo, setEscopo] = useState('UFPE')
+  const [escolhido, setEscolhido] = useState(TODOS)
   const navigate = useNavigate()
   const ui = useUi()
+  const projetosQ = useProjetos()
+  const alertasQ = useAlertas()
+  const escoposQ = useEscopos()
 
-  const previewProjetos = projetos.filter((p) => p.escopo === escopo).slice(0, 5)
-  const previewAlertas = alertas.slice(0, 3)
+  // As abas vêm do cadastro de escopos no banco (GET /escopos): aba "Todos" + uma por escopo ativo.
+  // Sem escopos cadastrados (ou sem a rota no backend), não há abas e o painel mostra tudo.
+  const escopos = (escoposQ.data ?? []).filter((e) => e.ativo !== false)
+  const escopoAtivo = escopos.find((e) => e.id === escolhido) ?? null
+  const dashQ = useDashboard(escopoAtivo?.id)
+
+  const previewProjetos = (projetosQ.data ?? [])
+    .filter((p) => !escopoAtivo || p.escopoId === escopoAtivo.id)
+    .slice(0, 5)
+  const previewAlertas = (alertasQ.data ?? []).slice(0, 3)
+  const dash = dashQ.data
+  const saldoGlobal = dash?.saldoGlobal
+  const totalExecutado = dash?.totalExecutado
+  const distribuicaoFinanciadores = dash?.distribuicaoFinanciadores ?? []
+  const execucaoTrimestral = dash?.execucaoTrimestral ?? []
+  const evolucaoFinanceira = dash?.evolucaoFinanceira ?? []
 
   return (
     <div className="mx-auto flex max-w-[1600px] flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
-        <div className="flex gap-0.5">
-          {['UFPE', 'INTERNO ITCBIO'].map((e) => (
-            <button
-              key={e}
-              onClick={() => setEscopo(e)}
-              className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-5 py-2.5 font-medium ${
-                escopo === e ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-3)]'
-              }`}
-            >
-              {e}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-end gap-0.5">
+          {escoposQ.isPending && <span className="px-2 py-2.5 text-sm text-[var(--color-muted-4)]">Carregando escopos…</span>}
+          {escoposQ.isError && (
+            <span role="alert" className="px-2 py-2.5 text-sm text-[var(--color-critical)]">
+              Não foi possível carregar os escopos.{' '}
+              <button type="button" onClick={() => escoposQ.refetch()} className="underline">
+                Tentar de novo
+              </button>
+            </span>
+          )}
+          {escopos.length > 0 &&
+            [{ id: TODOS, nome: 'Todos' }, ...escopos].map((e) => {
+              const ativa = (escopoAtivo?.id ?? TODOS) === e.id
+              return (
+                <button
+                  key={e.id}
+                  onClick={() => setEscolhido(e.id)}
+                  aria-pressed={ativa}
+                  className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-5 py-2.5 font-medium ${
+                    ativa ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-3)]'
+                  }`}
+                >
+                  {e.nome}
+                </button>
+              )
+            })}
+          {escoposQ.isSuccess && (
+            <>
+              <button
+                type="button"
+                onClick={() => ui.openForm('escopo')}
+                title="Novo escopo (nova aba)"
+                aria-label="Novo escopo"
+                className="ml-1.5 flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+              >
+                +
+              </button>
+              {escopoAtivo && (
+                <button
+                  type="button"
+                  onClick={() => ui.openForm('escopo', escopoAtivo)}
+                  title={`Editar o escopo ${escopoAtivo.nome}`}
+                  aria-label={`Editar o escopo ${escopoAtivo.nome}`}
+                  className="ml-1 flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                >
+                  ✎
+                </button>
+              )}
+            </>
+          )}
         </div>
         <StatusBackend />
       </div>
@@ -88,7 +145,11 @@ export default function Dashboard() {
               Ver todos
             </button>
           </div>
-          {previewProjetos.length === 0 ? (
+          {projetosQ.isPending ? (
+            <Carregando />
+          ) : projetosQ.isError ? (
+            <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />
+          ) : previewProjetos.length === 0 ? (
             <p className="text-sm text-[var(--color-muted-4)]">Nenhum projeto cadastrado ainda.</p>
           ) : (
             <div className="flex flex-col gap-2.5">
@@ -99,21 +160,23 @@ export default function Dashboard() {
                   className="flex items-center gap-3 rounded-[9px] border border-[var(--color-border-soft)] p-3 text-left hover:border-[var(--color-accent)]"
                 >
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{p.id}</span>
+                    <span className="block font-semibold">{rotuloProjeto(p)}</span>
                     <span className="block text-sm text-[var(--color-muted-2)]">
                       {p.financiador} · {p.coordenador}
                     </span>
-                    <span className="mt-1.5 flex items-center gap-2">
-                      <span className="h-1.5 flex-1 rounded bg-[var(--color-border-faint)]">
-                        <span
-                          className="block h-1.5 rounded"
-                          style={{ width: `${p.consumo}%`, background: corPorcentagem(p.consumo) }}
-                        />
+                    {p.consumo != null && (
+                      <span className="mt-1.5 flex items-center gap-2">
+                        <span className="h-1.5 flex-1 rounded bg-[var(--color-border-faint)]">
+                          <span
+                            className="block h-1.5 rounded"
+                            style={{ width: `${p.consumo}%`, background: corPorcentagem(p.consumo) }}
+                          />
+                        </span>
+                        <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(p.consumo) }}>
+                          {p.consumo}%
+                        </span>
                       </span>
-                      <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(p.consumo) }}>
-                        {p.consumo}%
-                      </span>
-                    </span>
+                    )}
                   </span>
                 </button>
               ))}
@@ -131,31 +194,31 @@ export default function Dashboard() {
               Ver todos
             </button>
           </div>
-          {previewAlertas.length === 0 ? (
+          {alertasQ.isPending ? (
+            <Carregando />
+          ) : alertasQ.isError ? (
+            <ErroCarga erro={alertasQ.error} aoTentarNovamente={alertasQ.refetch} />
+          ) : previewAlertas.length === 0 ? (
             <p className="text-sm text-[var(--color-muted-4)]">Nenhum alerta no momento.</p>
           ) : (
             <div className="flex flex-col gap-2.5">
               {previewAlertas.map((a) => (
                 <div key={a.id} className="rounded-[9px] border border-[var(--color-border-soft)] p-3">
-                  <div className="mb-1 flex justify-between gap-2 font-semibold">{a.titulo}</div>
-                  <div className="mb-2 text-[var(--color-muted-2)]">{a.contexto}</div>
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-1.5 flex-1 rounded bg-[var(--color-border-faint)]">
-                      <div
-                        className="h-1.5 rounded"
-                        style={{ width: `${a.pct}%`, background: corPorcentagem(a.pct) }}
-                      />
-                    </div>
-                    <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(a.pct) }}>
-                      {a.pct}%
+                  <div className="mb-1 flex items-start justify-between gap-2 font-semibold">
+                    <span>{a.titulo}</span>
+                    <span className="shrink-0 text-xs font-bold" style={{ color: corNivelAlerta[a.nivel] }}>
+                      {rotuloDe(nivelAlertaOpcoes, a.nivel)}
                     </span>
                   </div>
+                  <div className="text-[var(--color-muted-2)]">{a.contexto}</div>
                 </div>
               ))}
             </div>
           )}
         </section>
       </div>
+
+      {dashQ.isError && <ErroCarga erro={dashQ.error} aoTentarNovamente={dashQ.refetch} />}
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <div className="rounded-xl border border-[var(--color-border)] bg-white p-[18px]">
