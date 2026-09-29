@@ -1,0 +1,70 @@
+﻿import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { servicos } from '../api/servicos'
+
+// Um hook por dado que as telas consomem. Cada um devolve o resultado do React Query:
+// { data, isPending, isError, error, refetch }. As telas tratam carregando/erro/vazio
+// com os componentes de src/components/Estados.jsx.
+const useLista = (chave, fn, opcoes) => useQuery({ queryKey: [chave], queryFn: fn, ...opcoes })
+
+export const useFinanciadores = (opcoes) => useLista('financiadores', servicos.financiadores.listar, opcoes)
+export const useProjetos = (opcoes) => useLista('projetos', servicos.projetos.listar, opcoes)
+export const useRubricas = (opcoes) => useLista('rubricas', servicos.rubricas.listar, opcoes)
+export const useMetas = (opcoes) => useLista('metas', servicos.metas.listar, opcoes)
+export const useProdutos = (opcoes) => useLista('produtos', servicos.produtos.listar, opcoes)
+export const useUsuarios = (opcoes) => useLista('usuarios', servicos.usuarios.listar, opcoes)
+export const useAlertas = (opcoes) => useLista('alertas', servicos.alertas, opcoes)
+export const useEscopos = (opcoes) => useLista('escopos', servicos.escopos.listar, opcoes)
+// Números do painel; com `escopoId`, só do escopo escolhido na aba.
+export const useDashboard = (escopoId) =>
+  useQuery({ queryKey: ['dashboard', escopoId ?? null], queryFn: () => servicos.dashboard(escopoId) })
+export const useGantt = (opcoes) => useLista('cronograma', servicos.cronograma, opcoes)
+
+export const useDeducoes = (opcoes) => useLista('deducoes', servicos.deducoes.listar, opcoes)
+
+// Um registro qualquer, para a tela de edição (GET /recurso/{id}).
+export const useRegistro = (recurso, id) =>
+  useQuery({ queryKey: [recurso, id], queryFn: () => servicos[recurso].obter(id), enabled: !!id })
+
+export const useProjeto = (id) =>
+  useQuery({ queryKey: ['projetos', id], queryFn: () => servicos.projetos.obter(id) })
+export const useRubricasDoProjeto = (id) =>
+  useQuery({ queryKey: ['projetos', id, 'rubricas'], queryFn: () => servicos.projetos.rubricas(id) })
+export const useCronogramaDoProjeto = (id) =>
+  useQuery({ queryKey: ['projetos', id, 'cronograma'], queryFn: () => servicos.projetos.cronograma(id) })
+
+export const useSaudeDaApi = () =>
+  useQuery({ queryKey: ['saude'], queryFn: servicos.saude, retry: false, refetchInterval: 60000 })
+
+// Criar (sem id) ou atualizar (com id) um registro de qualquer recurso de servicos.js.
+// Depois de gravar, invalida o cache inteiro: várias telas mostram o mesmo dado
+// (ex.: um projeto aparece em Dashboard, Projetos, Cronograma e alertas).
+export function useSalvarRegistro() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: ({ recurso, id, dados }) =>
+      id ? servicos[recurso].atualizar(id, dados) : servicos[recurso].criar(dados),
+    onSuccess: () => cliente.invalidateQueries(),
+  })
+}
+
+// Excluir um registro (DELETE /recurso/{id}). O backend pode recusar (409/400) quando há dependências.
+export function useExcluirRegistro() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: ({ recurso, id }) => servicos[recurso].remover(id),
+    onSuccess: (_resposta, { recurso, id }) => {
+      cliente.removeQueries({ queryKey: [recurso, id] })
+      cliente.invalidateQueries()
+    },
+  })
+}
+
+// Alteração parcial (PATCH): trocar status/prioridade de um produto, ativar/inativar usuário.
+export function useAtualizarParcial(recurso) {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, dados }) => servicos[recurso].parcial(id, dados),
+    onSuccess: () => cliente.invalidateQueries(),
+  })
+}
+

@@ -1,0 +1,139 @@
+// Dados fictícios para desenvolver e demonstrar o front sem backend (VITE_USE_MOCKS=true).
+// Só é carregado por src/api/mock/handler.js; não entra no bundle quando os mocks estão desligados.
+// Os campos seguem os schemas do backend (src/schemas/*.py), em camelCase e com datas AAAA-MM-DD;
+// o handler devolve no formato do backend (datas DD/MM/AAAA, Decimal como texto).
+// Consumo, saldo e escopo NÃO existem nos schemas do backend, por isso não aparecem aqui.
+
+// Abas do Dashboard (proposta: ainda não existe no backend).
+export const escopos = [
+  { id: 's1', nome: 'UFPE', descricao: 'Projetos executados com a UFPE.', ativo: true },
+  { id: 's2', nome: 'INTERNO ITCBIO', descricao: 'Projetos internos do instituto.', ativo: true },
+]
+
+export const financiadores = [
+  {
+    id: 'f1',
+    nome: 'Banco do Nordeste do Brasil',
+    sigla: 'BNB',
+    site: 'https://www.bnb.gov.br',
+    descricao: 'Fundo de desenvolvimento regional com linhas de fomento à pesquisa aplicada.',
+    ativo: true,
+  },
+  {
+    id: 'f2',
+    nome: 'Fundação de Amparo à Ciência e Tecnologia de Pernambuco',
+    sigla: 'FACEPE',
+    site: 'https://www.facepe.br',
+    descricao: 'Agência estadual de fomento à ciência, tecnologia e inovação.',
+    ativo: true,
+  },
+  { id: 'f3', nome: 'Financiadora de Estudos e Projetos', sigla: 'FINEP', site: null, descricao: null, ativo: true },
+]
+
+export const projetos = [
+  {
+    id: 'p1',
+    nome: 'Bioprospecção de Compostos Marinhos',
+    apelido: 'PROJ-01',
+    coordenador: 'Marina Albuquerque',
+    linkPasta: null,
+    descricao: 'Triagem de extratos de organismos marinhos com potencial biotecnológico.',
+    financiadorId: 'f1',
+    escopoId: 's1',
+    dataInicio: '2025-03-01',
+    dataFim: '2027-02-28',
+    valorOrcado: 1200000,
+    status: ['EM_EXECUCAO'],
+    ativo: true,
+  },
+  {
+    id: 'p2',
+    nome: 'Biofábrica de Enzimas Industriais',
+    apelido: 'PROJ-02',
+    coordenador: 'Rafael Tavares',
+    linkPasta: null,
+    descricao: 'Produção em escala piloto de enzimas para a indústria têxtil.',
+    financiadorId: 'f2',
+    escopoId: 's1',
+    dataInicio: '2024-08-01',
+    dataFim: '2026-07-31',
+    valorOrcado: 800000,
+    status: ['EM_EXECUCAO', 'EM_TERMO_ADITIVO'],
+    ativo: true,
+  },
+  {
+    id: 'p3',
+    nome: 'Plataforma Interna de Sequenciamento',
+    apelido: 'PROJ-03',
+    coordenador: 'Helena Costa',
+    linkPasta: null,
+    descricao: null,
+    financiadorId: 'f3',
+    escopoId: 's2',
+    dataInicio: '2025-01-15',
+    dataFim: '2026-12-15',
+    valorOrcado: 450000,
+    status: ['PRESTACAO_CONTAS_PARCIAL'],
+    ativo: true,
+  },
+]
+
+export const limiares = [
+  { id: 'l1', projetoId: 'p1', tipo: 'ORCAMENTO', nivel: 'ATENCAO', diasAntecedencia: null, porcentagem: 75, entidade: null, mensagem: null, ativo: true },
+  { id: 'l2', projetoId: 'p1', tipo: 'ORCAMENTO', nivel: 'CRITICO', diasAntecedencia: null, porcentagem: 90, entidade: null, mensagem: null, ativo: true },
+  { id: 'l3', projetoId: 'p1', tipo: 'CRONOGRAMA', nivel: 'AVISO', diasAntecedencia: 30, porcentagem: null, entidade: 'ETAPA', mensagem: 'Faltam 30 dias para o prazo da etapa.', ativo: true },
+]
+
+export const rubricas = [
+  { id: 'r1', projetoId: 'p1', nome: 'Equipamentos de bancada', categoria: 'MATERIAL_PERMANENTE', naturezaDespesa: 'EQUIPAMENTO', dataInicio: null, dataConclusao: null, valorPrevisto: 400000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r2', projetoId: 'p1', nome: 'Reagentes', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorPrevisto: 250000, gastoAnterior: 12000, observacao: 'Compras acima de R$ 5.000 exigem aprovação.', ativo: true },
+  { id: 'r3', projetoId: 'p1', nome: 'Análises externas', categoria: 'SERVICO_TERCEIRO', naturezaDespesa: 'ANALISES', dataInicio: null, dataConclusao: null, valorPrevisto: 120000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r4', projetoId: 'p2', nome: 'Insumos de fermentação', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorPrevisto: 300000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r5', projetoId: 'p2', nome: 'Diárias e passagens', categoria: 'SERVICO_TERCEIRO', naturezaDespesa: 'DIARIAS', dataInicio: null, dataConclusao: null, valorPrevisto: 60000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r6', projetoId: 'p3', nome: 'Kits de sequenciamento', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorPrevisto: 280000, gastoAnterior: 0, observacao: null, ativo: true },
+]
+
+export const deducoes = [
+  { id: 'd1', rubricaId: 'r2', dataLancamento: '2025-06-10', competencia: '2025-06', valor: 48500, statusFinanceiro: 'PAGO', notaFiscal: 'NF 1234', observacao: 'Reagentes — Fornecedor Alfa Ltda.', ativo: true },
+  { id: 'd2', rubricaId: 'r4', dataLancamento: '2025-07-15', competencia: '2025-07', valor: 90000, statusFinanceiro: 'PAGO', notaFiscal: 'NF 2210', observacao: null, ativo: true },
+]
+
+export const metas = [
+  { id: 'm1', projetoId: 'p1', numero: 1, titulo: 'Coleta e triagem de amostras', objetivo: 'Reunir a coleção inicial de extratos.', status: 'CONCLUIDA' },
+  { id: 'm2', projetoId: 'p1', numero: 2, titulo: 'Caracterização dos compostos', objetivo: null, status: 'EM_ANDAMENTO' },
+  { id: 'm3', projetoId: 'p2', numero: 1, titulo: 'Escalonamento do processo', objetivo: null, status: 'EM_ANDAMENTO' },
+]
+
+export const etapas = [
+  { id: 'e1', metaId: 'm1', numero: 1, titulo: 'Expedições de coleta', responsavel: 'Marina Albuquerque', dataInicioPrevista: '2025-03-01', dataFimPrevista: '2025-06-30', dataInicioReal: '2025-03-05', dataFimReal: '2025-07-10', status: 'CONCLUIDA', descricao: null, acoes: '1. Planejar rotas\n2. Coletar amostras', justificativaAtraso: 'Chuvas atrasaram a última expedição.' },
+  { id: 'e2', metaId: 'm1', numero: 2, titulo: 'Triagem inicial', responsavel: 'Equipe de bancada', dataInicioPrevista: '2025-07-01', dataFimPrevista: '2025-09-30', dataInicioReal: null, dataFimReal: null, status: 'CONCLUIDA', descricao: null, acoes: null, justificativaAtraso: null },
+  { id: 'e3', metaId: 'm2', numero: 1, titulo: 'Ensaios de atividade', responsavel: 'Equipe de bancada', dataInicioPrevista: '2025-10-01', dataFimPrevista: '2026-04-30', dataInicioReal: null, dataFimReal: null, status: 'EM_ANDAMENTO', descricao: null, acoes: null, justificativaAtraso: null },
+  { id: 'e4', metaId: 'm3', numero: 1, titulo: 'Testes em biorreator', responsavel: 'Rafael Tavares', dataInicioPrevista: '2025-01-01', dataFimPrevista: '2026-03-31', dataInicioReal: null, dataFimReal: null, status: 'EM_ANDAMENTO', descricao: null, acoes: null, justificativaAtraso: null },
+]
+
+export const produtos = [
+  { id: 'pr1', metaId: 'm2', etapaId: 'e3', titulo: 'Relatório de bioprospecção', prioridade: 'ALTA', status: 'EM_ANDAMENTO', dataInicioPrevista: '2025-10-01', dataEntregaPrevista: '2026-08-31', dataInicioReal: '2025-10-15', dataEntregaReal: null, linkPasta: null, ativo: true },
+  { id: 'pr2', metaId: 'm1', etapaId: null, titulo: 'Protocolo de extração validado', prioridade: 'MEDIA', status: 'CONCLUIDO', dataInicioPrevista: '2025-03-01', dataEntregaPrevista: '2025-09-30', dataInicioReal: '2025-03-10', dataEntregaReal: '2025-09-20', linkPasta: 'https://drive.google.com/drive/folders/exemplo', ativo: true },
+  { id: 'pr3', metaId: 'm3', etapaId: null, titulo: 'Lote piloto de enzima', prioridade: 'ALTISSIMA', status: 'PLANEJADO', dataInicioPrevista: '2026-01-01', dataEntregaPrevista: '2026-06-30', dataInicioReal: null, dataEntregaReal: null, linkPasta: null, ativo: true },
+]
+
+export const usuarios = [
+  { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' },
+  { id: 'u2', nome: 'Rafael Tavares', email: 'rafael@exemplo.org', status: 'ATIVO' },
+  { id: 'u3', nome: 'Helena Costa', email: 'helena@exemplo.org', status: 'INATIVO' },
+]
+
+export const alertas = [
+  { id: 'a1', projetoId: 'p3', tipo: 'ORCAMENTO_CRITICO', nivel: 'CRITICO', titulo: 'PROJ-03: limiar crítico de orçamento', mensagem: 'O consumo do orçamento passou de 90%.', criadoEm: '2026-09-20T09:30:00' },
+  { id: 'a2', projetoId: 'p2', tipo: 'ORCAMENTO_ATENCAO', nivel: 'ATENCAO', titulo: 'PROJ-02: rubrica em atenção', mensagem: 'A rubrica "Insumos de fermentação" atingiu 75% do previsto.', criadoEm: '2026-09-18T14:10:00' },
+  { id: 'a3', projetoId: 'p2', tipo: 'VIGENCIA_VENCENDO', nivel: 'AVISO', titulo: 'PROJ-02: vigência termina em 30 dias', mensagem: 'A vigência do convênio termina em 31/07/2026.', criadoEm: '2026-09-15T08:00:00' },
+  { id: 'a4', projetoId: 'p1', tipo: 'PRODUTO_ATRASADO', nivel: 'CRITICO', titulo: 'PROJ-01: produto com entrega vencida', mensagem: 'O produto "Relatório de bioprospecção" passou da data prevista.', criadoEm: '2026-09-10T16:45:00' },
+]
+
+export const curvaS = [
+  { competencia: '2026-01', previstoAcum: 200000, realAcum: 150000 },
+  { competencia: '2026-02', previstoAcum: 420000, realAcum: 340000 },
+  { competencia: '2026-03', previstoAcum: 650000, realAcum: 520000 },
+  { competencia: '2026-04', previstoAcum: 900000, realAcum: 710000 },
+  { competencia: '2026-05', previstoAcum: 1150000, realAcum: 890000 },
+]
