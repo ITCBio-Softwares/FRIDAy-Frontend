@@ -1,5 +1,7 @@
-import { useState } from 'react'
-import { alertas as alertasIniciais, corPorcentagem } from '../data/dados'
+import { corNivelAlerta, formatarData, nivelAlertaOpcoes, rotuloDe } from '../data/dados'
+import { useAlertas } from '../hooks/useDados'
+import { useUi } from '../context/UiContext'
+import { Carregando, ErroCarga } from './Estados'
 
 function Coluna({ titulo, itens, lidos, marcar }) {
   return (
@@ -31,13 +33,11 @@ function Coluna({ titulo, itens, lidos, marcar }) {
                     </button>
                   </div>
                   <div className="my-0.5 mb-2 text-[var(--color-muted-2)]">{a.contexto}</div>
-                  <div className="flex items-center gap-2.5">
-                    <div className="h-1.5 flex-1 rounded bg-[var(--color-border-faint)]">
-                      <div className="h-1.5 rounded" style={{ width: `${a.pct}%`, background: corPorcentagem(a.pct) }} />
-                    </div>
-                    <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(a.pct) }}>
-                      {a.pct}%
+                  <div className="flex items-center justify-between gap-2.5 text-xs">
+                    <span className="font-bold" style={{ color: corNivelAlerta[a.nivel] }}>
+                      {rotuloDe(nivelAlertaOpcoes, a.nivel)}
                     </span>
+                    <span className="font-mono text-[var(--color-muted-4)]">{formatarData(a.criadoEm)}</span>
                   </div>
                 </div>
               </div>
@@ -50,16 +50,19 @@ function Coluna({ titulo, itens, lidos, marcar }) {
 }
 
 export default function AlertasPeek() {
-  const [lidos, setLidos] = useState([])
-  const marcar = (id) => setLidos((l) => (l.includes(id) ? l.filter((x) => x !== id) : l.concat(id)))
+  const { alertasLidos, alternarAlertaLido } = useUi()
+  const consulta = useAlertas()
 
-  const cronograma = alertasIniciais.filter((a) => a.grupo === 'cronograma')
-  const orcamento = alertasIniciais.filter((a) => a.grupo === 'orcamento')
+  if (consulta.isPending) return <Carregando texto="Carregando alertas…" />
+  if (consulta.isError) return <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />
+
+  const cronograma = consulta.data.filter((a) => a.grupo === 'cronograma')
+  const orcamento = consulta.data.filter((a) => a.grupo === 'orcamento')
 
   return (
     <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2">
-      <Coluna titulo="Cronograma" itens={cronograma} lidos={lidos} marcar={marcar} />
-      <Coluna titulo="Orçamento" itens={orcamento} lidos={lidos} marcar={marcar} />
+      <Coluna titulo="Cronograma" itens={cronograma} lidos={alertasLidos} marcar={alternarAlertaLido} />
+      <Coluna titulo="Orçamento" itens={orcamento} lidos={alertasLidos} marcar={alternarAlertaLido} />
     </div>
   )
 }
