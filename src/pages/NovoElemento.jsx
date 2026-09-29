@@ -8,6 +8,7 @@ const opcoes = [
   ['meta', 'Nova meta'],
   ['etapa', 'Nova etapa'],
   ['produto', 'Novo produto'],
+  ['limiar', 'Novo limiar de alerta'],
   ['usuario', 'Novo usuário'],
 ]
 
