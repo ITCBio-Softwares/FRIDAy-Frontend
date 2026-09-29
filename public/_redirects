@@ -1,0 +1,4 @@
+# Netlify e Cloudflare Pages: qualquer caminho que não seja um arquivo vira o index.html (código 200,
+# não 301, para a URL não mudar). O roteamento (/projetos/p1, /financiadores/novo...) é do React Router.
+# Arquivos existentes (/assets/*, /favicon.svg) continuam sendo servidos normalmente.
+/*    /index.html   200
