@@ -1,100 +1,151 @@
+// Constantes e helpers de apresentação. Nenhum registro do sistema mora aqui:
+// os dados vêm da API (src/api/servicos.js) através dos hooks de src/hooks/useDados.js.
+
 export const corPorcentagem = (n) =>
   n >= 90 ? 'var(--color-critical)' : n >= 75 ? 'var(--color-warn)' : 'var(--color-ok)'
 
-export const corPrioridade = {
-  Desejável: 'var(--color-info)',
-  Baixa: 'var(--color-ok)',
-  Média: 'var(--color-warn)',
-  Alta: '#e07b00',
-  Altíssima: 'var(--color-critical)',
+// A API devolve valores Decimal como texto ("1500000.00"); Number() cobre número e texto.
+export const formatarMoeda = (valor) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(valor))
+
+// '2026-03-01' -> '01/03/2026' (sem passar por Date, para não deslocar o dia por fuso horário).
+// O src/api/client.js já converte as datas da API (DD/MM/AAAA) para AAAA-MM-DD.
+export const formatarData = (iso) => {
+  if (!iso) return '—'
+  const [ano, mes, dia] = String(iso).slice(0, 10).split('-')
+  return dia && mes && ano ? `${dia}/${mes}/${ano}` : String(iso)
 }
 
-// Opções de select traduzidas de src/models/enums.py do backend (commits de 27/09/2026).
-// Os valores brutos do enum (ex: EM_PROCESSO) não aparecem aqui — só o rótulo em
-// português — porque ainda não existe API pra combinar rótulo de exibição com o
-// valor que o backend espera receber. Quando o schema/endpoint existir, isso vira
-// uma lista de { valor, rotulo } em vez de string solta.
+// Enums do backend (src/models/enums.py) como { valor, rotulo }. O `valor` é EXATAMENTE o que
+// o backend espera e devolve; o `rotulo` é o que a pessoa lê. `npm run validar-backend`
+// confere estas listas contra o enums.py do repositório do backend.
+const op = (valor, rotulo) => ({ valor, rotulo })
+
+export const rotuloDe = (lista, valor) => lista.find((o) => o.valor === valor)?.rotulo ?? valor ?? '—'
+
 export const statusProjetoOpcoes = [
-  'Em Processo',
-  'Em Execução',
-  'Apostilamento',
-  'Finalizado',
-  'Prestação de Contas Parcial',
-  'Prestação de Contas Final',
-  'Pendente',
-  'Em Termo Aditivo',
+  op('EM_PROCESSO', 'Em Processo'),
+  op('EM_EXECUCAO', 'Em Execução'),
+  op('APOSTILAMENTO', 'Apostilamento'),
+  op('FINALIZADO', 'Finalizado'),
+  op('PRESTACAO_CONTAS_PARCIAL', 'Prestação de Contas Parcial'),
+  op('PRESTACAO_CONTAS_FINAL', 'Prestação de Contas Final'),
+  op('PENDENTE', 'Pendente'),
+  op('EM_TERMO_ADITIVO', 'Em Termo Aditivo'),
 ]
 
 export const statusFinanceiroOpcoes = [
-  'A Pagar',
-  'Pago',
-  'A Receber',
-  'Recebido',
-  'Pedido Feito',
-  'Entregue',
-  'Aguardando Nota Fiscal',
-  'Aguardando CC',
+  op('A_PAGAR', 'A Pagar'),
+  op('PAGO', 'Pago'),
+  op('A_RECEBER', 'A Receber'),
+  op('RECEBIDO', 'Recebido'),
+  op('PEDIDO_FEITO', 'Pedido Feito'),
+  op('ENTREGUE', 'Entregue'),
+  op('AGUARDANDO_NF', 'Aguardando Nota Fiscal'),
+  op('AGUARDANDO_CC', 'Aguardando CC'),
 ]
 
-export const categoriaRubricaOpcoes = ['Material Permanente', 'Material de Consumo', 'Serviço de Terceiro', 'Outros']
+export const categoriaRubricaOpcoes = [
+  op('MATERIAL_PERMANENTE', 'Material Permanente'),
+  op('MATERIAL_CONSUMO', 'Material de Consumo'),
+  op('SERVICO_TERCEIRO', 'Serviço de Terceiro'),
+  op('OUTROS', 'Outros'),
+]
 
 export const naturezaDespesaOpcoes = [
-  'Equipamento',
-  'Insumos Laboratoriais',
-  'Consumíveis de Expediente',
-  'Consumíveis de EPI',
-  'Consumíveis Alimentícios',
-  'Consumíveis de Limpeza',
-  'Locação Veicular',
-  'Designer',
-  'Comunicação',
-  'Diárias',
-  'Passagens Aéreas',
-  'Combustíveis',
-  'Análises',
-  'Jurídico',
-  'Manutenção',
-  'Materiais Gráficos',
-  'Alimentação para Capacitação',
-  'Outros',
+  op('EQUIPAMENTO', 'Equipamento'),
+  op('INSUMOS_LABORATORIAIS', 'Insumos Laboratoriais'),
+  op('CONSUMIVEIS_EXPEDIENTE', 'Consumíveis de Expediente'),
+  op('CONSUMIVEIS_EPI', 'Consumíveis de EPI'),
+  op('CONSUMIVEIS_ALIMENTICIOS', 'Consumíveis Alimentícios'),
+  op('CONSUMIVEIS_LIMPEZA', 'Consumíveis de Limpeza'),
+  op('LOCACAO_VEICULAR', 'Locação Veicular'),
+  op('DESIGNER', 'Designer'),
+  op('COMUNICACAO', 'Comunicação'),
+  op('DIARIAS', 'Diárias'),
+  op('PASSAGENS_AEREAS', 'Passagens Aéreas'),
+  op('COMBUSTIVEIS', 'Combustíveis'),
+  op('ANALISES', 'Análises'),
+  op('JURIDICO', 'Jurídico'),
+  op('MANUTENCAO', 'Manutenção'),
+  op('MATERIAIS_GRAFICOS', 'Materiais Gráficos'),
+  op('ALIMENTACAO_CAPACITACAO', 'Alimentação para Capacitação'),
+  op('OUTROS', 'Outros'),
 ]
 
 // StatusMeta e StatusEtapa têm exatamente os mesmos três valores no backend.
-export const statusMetaOuEtapaOpcoes = ['A Iniciar', 'Em Andamento', 'Concluída']
+export const statusMetaOuEtapaOpcoes = [
+  op('A_INICIAR', 'A Iniciar'),
+  op('EM_ANDAMENTO', 'Em Andamento'),
+  op('CONCLUIDA', 'Concluída'),
+]
 
-export const statusProdutoOpcoes = ['Planejado', 'Em Andamento', 'Concluído', 'Entregue', 'Cancelado']
+export const statusProdutoOpcoes = [
+  op('PLANEJADO', 'Planejado'),
+  op('EM_ANDAMENTO', 'Em Andamento'),
+  op('CONCLUIDO', 'Concluído'),
+  op('ENTREGUE', 'Entregue'),
+  op('CANCELADO', 'Cancelado'),
+]
 
-export const formatarMoeda = (valor) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor)
+export const prioridadeOpcoes = [
+  op('DESEJAVEL', 'Desejável'),
+  op('BAIXA', 'Baixa'),
+  op('MEDIA', 'Média'),
+  op('ALTA', 'Alta'),
+  op('ALTISSIMA', 'Altíssima'),
+]
 
-export const financiadores = []
+export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo')]
 
-export const projetos = []
+export const nivelAlertaOpcoes = [op('AVISO', 'Aviso'), op('ATENCAO', 'Atenção'), op('CRITICO', 'Crítico')]
 
-export const rubricas = []
+export const tipoLimiarOpcoes = [
+  op('ORCAMENTO', 'Orçamento (% consumido)'),
+  op('CRONOGRAMA', 'Cronograma (dias de antecedência)'),
+]
 
-export const alertas = []
+export const entidadeAlertaOpcoes = [
+  op('RUBRICA', 'Rubrica'),
+  op('ETAPA', 'Etapa'),
+  op('PRODUTO', 'Produto'),
+  op('PROJETO', 'Projeto'),
+]
 
-export const usuarios = []
+// Cores indexadas pelo `valor` do enum (não pelo rótulo).
+export const corPrioridade = {
+  DESEJAVEL: 'var(--color-info)',
+  BAIXA: 'var(--color-ok)',
+  MEDIA: 'var(--color-warn)',
+  ALTA: 'var(--color-high)',
+  ALTISSIMA: 'var(--color-critical)',
+}
 
-export const produtos = []
+export const corStatusProduto = {
+  PLANEJADO: 'var(--color-muted-2)',
+  EM_ANDAMENTO: 'var(--color-warn)',
+  CONCLUIDO: 'var(--color-ok)',
+  ENTREGUE: 'var(--color-accent)',
+  CANCELADO: 'var(--color-critical)',
+}
 
-// [{ id, name, start: '2026-01-01', end: '2026-01-31', progress: 0, dependencies: '', projetoId: 'PROJ-01' }]
-// — alimenta o Gantt de Cronograma (biblioteca frappe-gantt); start/end aceitam string 'AAAA-MM-DD' ou Date;
-// projetoId é o que liga cada tarefa ao projeto, pros chips de seleção filtrarem o gráfico
-export const gantt = []
+export const iconeStatusProduto = {
+  PLANEJADO: '□',
+  EM_ANDAMENTO: '⚡',
+  CONCLUIDO: '✓',
+  ENTREGUE: '✓',
+  CANCELADO: '✕',
+}
 
-export const cronogramaProjeto = []
+export const corNivelAlerta = {
+  AVISO: 'var(--color-warn)',
+  ATENCAO: 'var(--color-warn)',
+  CRITICO: 'var(--color-critical)',
+}
 
-// [{ nome: 'BNB', valor: 1000000 }] — alimenta o donut "Orçamento por financiador" no Dashboard
-export const distribuicaoFinanciadores = []
+// Nome de exibição de um projeto: o apelido é o "código" curto (ex.: PROJ-01).
+export const rotuloProjeto = (p) => p?.apelido || p?.nome || p?.id
 
-// [{ trimestre: '1º tri', orcado: 0, executado: 0 }] — alimenta o gráfico de barras do Dashboard
-export const execucaoTrimestral = []
-
-// [{ competencia: '2026-01', orcado: 0, executado: 0 }] — alimenta a linha "Evolução Financeira" do Dashboard
-export const evolucaoFinanceira = []
-
-// número (R$) — KPIs do Dashboard; null enquanto não houver cálculo real vindo do backend
-export const saldoGlobal = null
-export const totalExecutado = null
+// Meta e etapa são numeradas dentro do pai ("Meta 1 — Título").
+export const rotuloMeta = (m) => (m?.numero != null ? `Meta ${m.numero} — ${m.titulo}` : m?.titulo)
+export const rotuloEtapa = (e) => (e?.numero != null ? `Etapa ${e.numero} — ${e.titulo}` : e?.titulo)
