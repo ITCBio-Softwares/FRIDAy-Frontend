@@ -1,7 +1,18 @@
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
-import { projetos, rubricas, cronogramaProjeto, formatarMoeda } from '../data/dados'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import {
+  corNivelAlerta,
+  formatarData,
+  formatarMoeda,
+  nivelAlertaOpcoes,
+  rotuloDe,
+  rotuloProjeto,
+  statusFinanceiroOpcoes,
+  statusProjetoOpcoes,
+} from '../data/dados'
+import { useCronogramaDoProjeto, useDeducoes, useProjeto, useRubricasDoProjeto } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
+import { Carregando, ErroCarga } from '../components/Estados'
 
 const corRubrica = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
 
@@ -48,23 +59,42 @@ function Gauge({ percentual, valor, sufixo, rotulo }) {
 
 export default function ProjetoDetalhe() {
   const { id } = useParams()
-  const [aba, setAba] = useState('geral')
+  // A aba fica na URL (?aba=financeiro): ao voltar de um formulário, cai na aba de onde a pessoa saiu.
+  const [params, setParams] = useSearchParams()
+  const aba = ['geral', 'financeiro', 'plano'].includes(params.get('aba')) ? params.get('aba') : 'geral'
+  const setAba = (nova) => setParams({ aba: nova }, { replace: true })
   const [buscaRubrica, setBuscaRubrica] = useState('')
   const ui = useUi()
-  const projeto = projetos.find((p) => p.id === id) || {
-    id,
-    financiador: '—',
-    coordenador: '—',
-    escopo: '—',
-    inicio: '—',
-    fim: '—',
-    consumo: null,
-    saldoTotal: null,
+  const projetoQ = useProjeto(id)
+  const rubricasQ = useRubricasDoProjeto(id)
+  const cronogramaQ = useCronogramaDoProjeto(id)
+  const deducoesQ = useDeducoes()
+
+  if (projetoQ.isPending) return <Carregando texto="Carregando projeto…" />
+  if (projetoQ.isError) {
+    if (projetoQ.error.status === 404) {
+      return (
+        <div className="mx-auto max-w-[600px] py-10 text-center">
+          <h2 className="mb-2 font-serif text-2xl font-semibold">Projeto não encontrado</h2>
+          <p className="mb-4 text-[var(--color-muted-2)]">Ele pode ter sido removido ou o endereço está incorreto.</p>
+          <Link to="/projetos" className="font-medium text-[var(--color-accent)] hover:underline">
+            Voltar para a listagem
+          </Link>
+        </div>
+      )
+    }
+    return <ErroCarga erro={projetoQ.error} aoTentarNovamente={projetoQ.refetch} />
   }
 
-  const rubricasFiltradas = rubricas.filter((r) =>
-    r.nome.toLowerCase().includes(buscaRubrica.toLowerCase())
-  )
+  const projeto = projetoQ.data
+  const rubricas = rubricasQ.data ?? []
+  const cronogramaProjeto = cronogramaQ.data ?? []
+  // A Alocar = valor orçado no projeto − soma das previsões das rubricas (MODULOS_E_FUNCIONALIDADES.md, módulo 3).
+  const saldoAAlocar =
+    projeto.valorOrcado != null && rubricasQ.isSuccess
+      ? Number(projeto.valorOrcado) - rubricas.reduce((s, r) => s + Number(r.valorPrevisto ?? 0), 0)
+      : null
+  const rubricasFiltradas = rubricas.filter((r) => r.nome.toLowerCase().includes(buscaRubrica.toLowerCase()))
 
   const abas = [
     ['geral', 'Visão Geral'],
@@ -92,19 +122,43 @@ export default function ProjetoDetalhe() {
         <section className="rounded-xl border border-[var(--color-border)] bg-white p-6">
           <div className="grid grid-cols-1 gap-[26px] lg:grid-cols-3">
             <div>
-              <div className="font-serif text-[34px] font-semibold tracking-tight">{projeto.id}</div>
+              <div className="flex items-start justify-between gap-2">
+                <div className="font-serif text-[34px] font-semibold tracking-tight">{rotuloProjeto(projeto)}</div>
+                <button
+                  onClick={() => ui.openForm('projeto', projeto)}
+                  title="Editar projeto"
+                  aria-label={`Editar ${rotuloProjeto(projeto)}`}
+                  className="mt-2 flex h-8 items-center gap-1.5 rounded-md border border-[var(--color-border)] px-2.5 text-sm text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                >
+                  ✎ Editar
+                </button>
+              </div>
+              {projeto.apelido && projeto.nome && (
+                <div className="text-[var(--color-muted-2)]">{projeto.nome}</div>
+              )}
               <div className="text-[var(--color-muted-1)]">{projeto.financiador}</div>
               <div className="mb-3 font-mono text-xs text-[var(--color-muted-4)]">
-                {projeto.inicio} - {projeto.fim}
+                {formatarData(projeto.dataInicio)} - {formatarData(projeto.dataFim)}
               </div>
-              <div className="mb-1.5">
-                <span className="text-[var(--color-muted-2)]">Escopo:</span>{' '}
-                <span className="rounded-md border border-[var(--color-border)] px-2 py-0.5 font-mono text-xs">
-                  {projeto.escopo}
-                </span>
-              </div>
+              {projeto.status?.length > 0 && (
+                <div className="mb-2 flex flex-wrap gap-1.5">
+                  {projeto.status.map((s) => (
+                    <span key={s} className="rounded-md border border-[var(--color-border)] px-2 py-0.5 text-xs">
+                      {rotuloDe(statusProjetoOpcoes, s)}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {projeto.escopo && (
+                <div className="mb-1.5">
+                  <span className="text-[var(--color-muted-2)]">Escopo:</span>{' '}
+                  <span className="rounded-md border border-[var(--color-border)] px-2 py-0.5 font-mono text-xs">
+                    {projeto.escopo}
+                  </span>
+                </div>
+              )}
               <div className="mb-4 text-[var(--color-muted-2)]">
-                Coordenador: <span className="text-[var(--color-ink)]">{projeto.coordenador}</span>
+                Coordenador: <span className="text-[var(--color-ink)]">{projeto.coordenador ?? '—'}</span>
               </div>
               <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
               <p className="text-sm text-[var(--color-muted-3)]">{projeto.descricao || 'Sem descrição.'}</p>
@@ -112,17 +166,27 @@ export default function ProjetoDetalhe() {
 
             <div>
               <div className="mb-3 text-lg font-semibold">Rubricas</div>
-              {rubricas.length === 0 ? (
+              {rubricasQ.isPending ? (
+                <Carregando />
+              ) : rubricasQ.isError ? (
+                <ErroCarga erro={rubricasQ.error} aoTentarNovamente={rubricasQ.refetch} />
+              ) : rubricas.length === 0 ? (
                 <p className="text-sm text-[var(--color-muted-4)]">Nenhuma rubrica cadastrada.</p>
               ) : (
                 <div className="rounded-[9px] border border-[var(--color-border)] p-2">
                   {rubricas.map((r) => (
-                    <div key={r.nome} className="flex items-center gap-2.5 rounded-md p-2 hover:bg-[var(--color-app-bg)]">
-                      <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />
+                    <div key={r.id} className="flex items-center gap-2.5 rounded-md p-2 hover:bg-[var(--color-app-bg)]">
+                      {r.status && <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />}
                       <span>{r.nome}</span>
-                      <span className="ml-auto text-xs font-bold" style={{ color: corRubrica[r.status] }}>
-                        {r.status}
-                      </span>
+                      {r.status ? (
+                        <span className="ml-auto text-xs font-bold" style={{ color: corRubrica[r.status] }}>
+                          {r.status}
+                        </span>
+                      ) : (
+                        <span className="ml-auto font-mono text-xs text-[var(--color-muted-3)]">
+                          {r.valorPrevisto != null ? formatarMoeda(r.valorPrevisto) : '—'}
+                        </span>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -132,12 +196,56 @@ export default function ProjetoDetalhe() {
             <div className="flex flex-col items-start gap-4">
               <div className="text-lg font-semibold">Painel de Risco</div>
               <Gauge
-                percentual={projeto.consumo}
+                percentual={projeto.consumo ?? null}
                 valor={projeto.consumo != null ? `${projeto.consumo}%` : '—'}
                 sufixo="consumo"
                 rotulo="Orçamento"
               />
-              <Gauge percentual={null} valor="—" sufixo="meses atraso" rotulo="Cronograma" />
+              <Gauge
+                percentual={null}
+                valor={projeto.atrasoMeses != null ? `${projeto.atrasoMeses}` : '—'}
+                sufixo="meses atraso"
+                rotulo="Cronograma"
+              />
+
+              <div className="w-full">
+                <div className="mb-2 flex items-center justify-between">
+                  <div className="font-semibold">Limiares de alerta</div>
+                  <button
+                    onClick={() => ui.openForm('limiar', { projetoId: projeto.id })}
+                    className="text-sm font-medium text-[var(--color-accent)] hover:underline"
+                  >
+                    + limiar
+                  </button>
+                </div>
+                {projeto.limiares.length === 0 ? (
+                  <p className="text-sm text-[var(--color-muted-4)]">Nenhum limiar configurado.</p>
+                ) : (
+                  <div className="flex flex-col gap-1">
+                    {projeto.limiares.map((l) => (
+                      <div
+                        key={l.id}
+                        className="flex items-center gap-2 rounded-md border border-[var(--color-border-soft)] px-2.5 py-1.5 text-sm"
+                        style={{ opacity: l.ativo ? 1 : 0.5 }}
+                      >
+                        <span className="font-bold" style={{ color: corNivelAlerta[l.nivel] }}>
+                          {rotuloDe(nivelAlertaOpcoes, l.nivel)}
+                        </span>
+                        <span className="text-[var(--color-muted-2)]">
+                          {l.tipo === 'ORCAMENTO' ? `orçamento ≥ ${Number(l.porcentagem)}%` : `${l.diasAntecedencia} dias de antecedência`}
+                        </span>
+                        <button
+                          onClick={() => ui.openForm('limiar', l)}
+                          aria-label="Editar limiar"
+                          className="ml-auto text-[var(--color-accent)]"
+                        >
+                          ✎
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </section>
@@ -146,24 +254,32 @@ export default function ProjetoDetalhe() {
       {aba === 'financeiro' && (
         <div>
           <div className="mb-4 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center font-medium">
-            Saldo total a alocar:{' '}
-            <span className="font-mono">
-              {projeto.saldoTotal != null ? formatarMoeda(projeto.saldoTotal) : '—'}
+            Saldo a alocar:{' '}
+            <span className="font-mono" style={{ color: saldoAAlocar == null || saldoAAlocar === 0 ? undefined : saldoAAlocar < 0 ? 'var(--color-critical)' : 'var(--color-warn)' }}>
+              {saldoAAlocar != null ? formatarMoeda(saldoAAlocar) : '—'}
             </span>
+            {saldoAAlocar === 0 && <span className="ml-2 text-xs text-[var(--color-ok)]">orçamento totalmente distribuído</span>}
+            {saldoAAlocar < 0 && <span className="ml-2 text-xs text-[var(--color-critical)]">as rubricas passam do orçamento</span>}
           </div>
           <div className="mb-4 flex items-center gap-3">
-            <div className="flex flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
-              <span className="text-[var(--color-muted-4)]">⌕</span>
+            <form
+              role="search"
+              aria-label="Buscar rubricas"
+              onSubmit={(e) => e.preventDefault()}
+              className="flex flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2"
+            >
+              <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
               <input
+                type="search"
                 value={buscaRubrica}
                 onChange={(e) => setBuscaRubrica(e.target.value)}
                 placeholder="buscar rubrica"
                 aria-label="Buscar rubrica"
                 className="flex-1 border-none bg-transparent outline-none"
               />
-            </div>
+            </form>
             <button
-              onClick={() => ui.openForm('rubrica')}
+              onClick={() => ui.openForm('rubrica', { projetoId: projeto.id })}
               title="Nova rubrica"
               aria-label="Nova rubrica"
               className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
@@ -171,27 +287,70 @@ export default function ProjetoDetalhe() {
               +
             </button>
           </div>
-          {rubricasFiltradas.length === 0 ? (
+          {rubricasQ.isPending ? (
+            <Carregando />
+          ) : rubricasQ.isError ? (
+            <ErroCarga erro={rubricasQ.error} aoTentarNovamente={rubricasQ.refetch} />
+          ) : rubricasFiltradas.length === 0 ? (
             <p className="text-sm text-[var(--color-muted-4)]">
               {rubricas.length === 0 ? 'Nenhuma rubrica cadastrada.' : 'Nenhuma rubrica corresponde à busca.'}
             </p>
           ) : (
             <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
               {rubricasFiltradas.map((r) => (
-                <div key={r.nome} className="rounded-xl border border-[var(--color-border)] bg-white p-4">
-                  <div className="mb-2 flex items-center justify-between">
+                <div key={r.id} className="rounded-xl border border-[var(--color-border)] bg-white p-4">
+                  <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-[22px] font-semibold">{r.nome}</span>
+                    <button
+                      onClick={() => ui.openForm('rubrica', r)}
+                      title="Editar"
+                      aria-label={`Editar ${r.nome}`}
+                      className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                    >
+                      ✎
+                    </button>
                   </div>
                   <div className="mb-1.5 flex items-center gap-2">
                     <span className="text-[13px] text-[var(--color-muted-2)]">Valor Previsto:</span>
-                    <span className="font-mono text-sm">{r.valorPrevisto || '—'}</span>
+                    <span className="font-mono text-sm">
+                      {r.valorPrevisto != null ? formatarMoeda(r.valorPrevisto) : '—'}
+                    </span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs text-[var(--color-muted-4)]">
-                      Criado em: {r.criadoEm || '—'}
+                      Criado em: {formatarData(r.criadoEm)}
                     </span>
-                    <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />
+                    {r.status && <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />}
                   </div>
+                  {(deducoesQ.data ?? [])
+                    .filter((d) => d.rubricaId === r.id)
+                    .map((d) => (
+                      <div
+                        key={d.id}
+                        className="mt-2 flex items-center gap-2 border-t border-[var(--color-border-faint)] pt-2 text-sm"
+                        style={{ opacity: d.ativo === false ? 0.5 : 1 }}
+                      >
+                        <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
+                        <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
+                          {d.notaFiscal || rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro)}
+                        </span>
+                        <span className="font-mono">{formatarMoeda(d.valor)}</span>
+                        <button
+                          onClick={() => ui.openForm('deducao', d)}
+                          aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
+                          className="text-[var(--color-accent)]"
+                        >
+                          ✎
+                        </button>
+                      </div>
+                    ))}
+                  <button
+                    onClick={() => ui.openForm('deducao', { rubricaId: r.id })}
+                    aria-label={`Nova dedução em ${r.nome}`}
+                    className="mt-2.5 text-sm font-medium text-[var(--color-accent)] hover:underline"
+                  >
+                    + dedução
+                  </button>
                 </div>
               ))}
             </div>
@@ -202,7 +361,9 @@ export default function ProjetoDetalhe() {
       {aba === 'plano' && (
         <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
           <div className="flex max-w-[760px] flex-col gap-0.5">
-            {cronogramaProjeto.length === 0 && (
+            {cronogramaQ.isPending && <Carregando />}
+            {cronogramaQ.isError && <ErroCarga erro={cronogramaQ.error} aoTentarNovamente={cronogramaQ.refetch} />}
+            {cronogramaQ.isSuccess && cronogramaProjeto.length === 0 && (
               <p className="mb-2 text-sm text-[var(--color-muted-4)]">Nenhuma meta cadastrada ainda.</p>
             )}
             {cronogramaProjeto.map((n) => (
@@ -218,10 +379,27 @@ export default function ProjetoDetalhe() {
                   <span style={{ color: n.tipo === 'meta' ? 'var(--color-accent)' : 'var(--color-muted-4)' }}>▦</span>
                   <span>{n.rotulo}</span>
                 </span>
+                {n.tipo === 'meta' && (
+                  <button
+                    onClick={() => ui.openForm('etapa', { metaId: n.id })}
+                    aria-label={`Nova etapa em ${n.rotulo}`}
+                    className="shrink-0 rounded-md px-2 py-1 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                  >
+                    + etapa
+                  </button>
+                )}
+                <button
+                  onClick={() => ui.openForm(n.tipo === 'meta' ? 'meta' : 'etapa', { id: n.id })}
+                  title="Editar"
+                  aria-label={`Editar ${n.rotulo}`}
+                  className="shrink-0 rounded-md px-2 py-1 text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                >
+                  ✎
+                </button>
               </div>
             ))}
             <button
-              onClick={() => ui.openForm('meta')}
+              onClick={() => ui.openForm('meta', { projetoId: projeto.id })}
               className="mt-2 flex w-fit items-center gap-2.5 rounded-md p-1.5 font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
             >
               <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)]">
