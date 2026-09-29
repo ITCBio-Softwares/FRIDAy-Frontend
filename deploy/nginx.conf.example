@@ -1,0 +1,25 @@
+# Exemplo para Nginx (VPS, Docker, Hugging Face Spaces com Nginx...). Copie para o servidor e ajuste
+# `server_name` e `root` (a pasta com o conteúdo de dist/, gerada por `npm run build`).
+server {
+    listen 80;
+    server_name exemplo.ufpe.br;
+
+    root /var/www/sigpro-frontend;
+    index index.html;
+
+    # Assets com hash no nome (gerados pelo Vite) podem ser guardados por muito tempo
+    location /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+    }
+
+    # O index.html nunca deve ficar em cache, senão um novo deploy não aparece
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # Qualquer outro caminho (as rotas do app) cai no index.html
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

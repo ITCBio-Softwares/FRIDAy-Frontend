@@ -1,0 +1,17 @@
+# Apache (Hostgator e hospedagens cPanel): rotas do app caem no index.html.
+# Este arquivo é copiado para a raiz do build (dist/) e precisa estar na pasta pública do site.
+# Requer o módulo mod_rewrite (ativo por padrão na maioria das hospedagens).
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Não reescreve o próprio index.html
+  RewriteRule ^index\.html$ - [L]
+
+  # Arquivos e pastas que existem de verdade (assets, favicon...) são servidos como estão
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+
+  # O resto é rota do React Router
+  RewriteRule . /index.html [L]
+</IfModule>
