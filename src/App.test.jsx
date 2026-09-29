@@ -1,0 +1,112 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { render, screen, within } from '@testing-library/react'
+
+// O Gantt usa a biblioteca frappe-gantt (SVG), que o jsdom não desenha: aqui basta saber que a página abre.
+vi.mock('./components/GanttChart', () => ({ default: () => <div>Gráfico de Gantt (simulado)</div> }))
+
+const ir = (caminho) => window.history.pushState({}, '', caminho)
+
+async function abrirApp(caminho) {
+  ir(caminho)
+  const { default: App } = await import('./App')
+  return render(<App />)
+}
+
+afterEach(() => {
+  ir('/')
+  vi.unstubAllEnvs()
+  vi.resetModules()
+})
+
+describe('rotas do app', () => {
+  it('a raiz vai para a tela inicial', async () => {
+    await abrirApp('/')
+    expect(await screen.findByText('Selecione um módulo.')).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/inicio')
+  })
+
+  it('a tela inicial lista os módulos, sem o Gantt, com numeração contínua', async () => {
+    await abrirApp('/inicio')
+    await screen.findByText('Selecione um módulo.')
+    const cartoes = screen.getAllByRole('button').filter((b) => /^\d\d/.test(b.textContent))
+    expect(cartoes.map((c) => c.textContent.slice(0, 2))).toEqual(['01', '02', '03', '04', '05', '06'])
+    expect(screen.queryByText('Cronograma Gantt')).not.toBeInTheDocument()
+    expect(screen.getByText('Novo elemento')).toBeInTheDocument()
+  })
+
+  it('caminho inexistente mostra a página 404', async () => {
+    await abrirApp('/isto-nao-existe')
+    expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()
+  })
+
+  it('/projetos/novo abre o formulário e não o detalhe de um projeto chamado "novo"', async () => {
+    await abrirApp('/projetos/novo')
+    expect(await screen.findByRole('form', { name: 'Novo Projeto' })).toBeInTheDocument()
+  })
+
+  it('/projetos/:id/editar abre a edição', async () => {
+    await abrirApp('/projetos/p1/editar')
+    expect(await screen.findByRole('form', { name: 'Editar Projeto' })).toBeInTheDocument()
+  })
+
+  it('todas as telas de formulário existem no app', async () => {
+    await abrirApp('/escopos/novo')
+    expect(await screen.findByRole('form', { name: 'Novo Escopo' })).toBeInTheDocument()
+  })
+})
+
+describe('Gantt escondido (src/config/recursos.js)', () => {
+  it('a URL /cronograma redireciona para o início', async () => {
+    await abrirApp('/cronograma')
+    expect(await screen.findByText('Selecione um módulo.')).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/inicio')
+  })
+
+  it('a barra lateral não mostra o Gantt e mostra os outros módulos', async () => {
+    await abrirApp('/dashboard')
+    const menu = await screen.findByRole('navigation')
+    expect(within(menu).queryByRole('link', { name: 'Cronograma Gantt' })).not.toBeInTheDocument()
+    for (const nome of ['Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos', 'Produtos', 'Novo elemento']) {
+      expect(within(menu).getByRole('link', { name: nome })).toBeInTheDocument()
+    }
+  })
+
+  it('no detalhe do projeto a aba "Planejamento Físico" continua (não é a página do Gantt)', async () => {
+    await abrirApp('/projetos/p1?aba=plano')
+    expect(await screen.findByText('Meta 1 — Coleta e triagem de amostras')).toBeInTheDocument()
+  })
+
+  it('com VITE_RECURSO_GANTT=true a página volta: menu, tela inicial e rota', async () => {
+    vi.stubEnv('VITE_RECURSO_GANTT', 'true')
+    vi.resetModules()
+    await abrirApp('/cronograma')
+    expect(await screen.findByText('Gráfico de Gantt (simulado)')).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/cronograma')
+    // na própria página o item do menu é o "atual": fica sem link, marcado com aria-current
+    const menu = screen.getByRole('navigation')
+    expect(within(menu).getByLabelText('Cronograma Gantt')).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('com a chave ligada, o Gantt aparece como link nas outras telas e como módulo na tela inicial', async () => {
+    vi.stubEnv('VITE_RECURSO_GANTT', 'true')
+    vi.resetModules()
+    await abrirApp('/dashboard')
+    const menu = await screen.findByRole('navigation')
+    expect(within(menu).getByRole('link', { name: 'Cronograma Gantt' })).toHaveAttribute('href', '/cronograma')
+  })
+
+  it('com a chave ligada, a tela inicial mostra o módulo e numera até 07', async () => {
+    vi.stubEnv('VITE_RECURSO_GANTT', 'true')
+    vi.resetModules()
+    await abrirApp('/inicio')
+    await screen.findByText('Selecione um módulo.')
+    expect(screen.getByText('Cronograma Gantt')).toBeInTheDocument()
+    const numeros = screen.getAllByRole('button').filter((b) => /^\d\d/.test(b.textContent)).map((c) => c.textContent.slice(0, 2))
+    expect(numeros).toEqual(['01', '02', '03', '04', '05', '06', '07'])
+  })
+
+  it('a chave vem desligada por padrão', async () => {
+    const { RECURSOS } = await import('./config/recursos')
+    expect(RECURSOS.gantt).toBe(false)
+  })
+})

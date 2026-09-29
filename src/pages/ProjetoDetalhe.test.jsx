@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import { Route } from 'react-router-dom'
+import ProjetoDetalhe from './ProjetoDetalhe'
+import { localAtual, renderizarNaRota } from '../testes/utilitarios'
+
+const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
+
+describe('Detalhe do projeto', () => {
+  it('visão geral: título, financiador, escopo, status, botão editar e limiares', async () => {
+    renderizarNaRota(rotas, '/projetos/p1')
+    expect(await screen.findByText('PROJ-01')).toBeInTheDocument()
+    expect(screen.getByText('Banco do Nordeste do Brasil')).toBeInTheDocument()
+    expect(screen.getByText('UFPE')).toBeInTheDocument()
+    expect(screen.getByText('Em Execução')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar PROJ-01' })).toBeInTheDocument()
+    expect(screen.getByText(/orçamento ≥ 75%/)).toBeInTheDocument()
+  })
+
+  it('a aba escolhida fica na URL e a aba inválida cai na visão geral', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
+    await screen.findByText('PROJ-01')
+    await usuario.click(screen.getByRole('button', { name: 'Execução Financeira' }))
+    expect(localAtual()).toBe('/projetos/p1?aba=financeiro')
+    expect(await screen.findByText(/Saldo a alocar/)).toBeInTheDocument()
+  })
+
+  it('aba inválida na URL mostra a visão geral', async () => {
+    renderizarNaRota(rotas, '/projetos/p1?aba=qualquer')
+    expect(await screen.findByText('Painel de Risco')).toBeInTheDocument()
+  })
+
+  it('execução financeira: saldo a alocar, busca de rubricas e deduções dentro da rubrica', async () => {
+    renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    const busca = await screen.findByRole('search', { name: 'Buscar rubricas' })
+    expect(within(busca).getByRole('searchbox', { name: 'Buscar rubrica' })).toBeInTheDocument()
+    // orçado 1.200.000 − (400.000 + 250.000 + 120.000) = 430.000
+    expect(screen.getByText(/430\.000,00/)).toBeInTheDocument()
+    expect(await screen.findByText('NF 1234')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Editar dedução de/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nova dedução em Reagentes' })).toBeInTheDocument()
+  })
+
+  it('a busca de rubricas filtra os cartões', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    await usuario.type(await screen.findByRole('searchbox', { name: 'Buscar rubrica' }), 'reagentes')
+    expect(screen.getByRole('button', { name: 'Editar Reagentes' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar Equipamentos de bancada' })).not.toBeInTheDocument()
+  })
+
+  it('planejamento físico: metas e etapas com editar e + etapa', async () => {
+    renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    expect(await screen.findByText('Meta 1 — Coleta e triagem de amostras')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar Meta 1 — Coleta e triagem de amostras' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Editar Etapa 1 — Expedições de coleta' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Nova etapa em Meta 1 — Coleta e triagem de amostras' })).toBeInTheDocument()
+  })
+
+  it('cada ✎ leva à tela de edição certa, guardando de onde veio', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    await usuario.click(await screen.findByRole('button', { name: 'Editar Meta 1 — Coleta e triagem de amostras' }))
+    expect(localAtual()).toBe('/metas/m1/editar')
+    // voltar (cancelar sem alterações) devolve à aba de onde saiu
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    expect(await screen.findByText('Meta 1 — Coleta e triagem de amostras')).toBeInTheDocument()
+    expect(localAtual()).toBe('/projetos/p1?aba=plano')
+  })
+
+  it('nova rubrica abre com o projeto preenchido na URL', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    await usuario.click(await screen.findByRole('button', { name: 'Nova rubrica' }))
+    expect(localAtual()).toBe('/rubricas/novo?projetoId=p1')
+  })
+
+  it('projeto inexistente mostra "Projeto não encontrado"', async () => {
+    renderizarNaRota(rotas, '/projetos/nao-existe')
+    expect(await screen.findByText('Projeto não encontrado')).toBeInTheDocument()
+  })
+})

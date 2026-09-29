@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import { Route } from 'react-router-dom'
+import { servicos } from '../api/servicos'
+import { localAtual, renderizarNaRota } from '../testes/utilitarios'
+
+// Páginas de destino simples: só importa para onde a tela de formulário manda a pessoa.
+const destinos = [
+  <Route key="fin" path="/financiadores" element={<div>Tela de financiadores</div>} />,
+  <Route key="proj" path="/projetos" element={<div>Tela de projetos</div>} />,
+  <Route key="projd" path="/projetos/:id" element={<div>Detalhe do projeto</div>} />,
+  <Route key="usr" path="/usuarios" element={<div>Tela de usuários</div>} />,
+  <Route key="dash" path="/dashboard" element={<div>Tela do dashboard</div>} />,
+]
+
+describe('tela de criação', () => {
+  it('é um formulário com nome acessível, título, ajuda e sem botão Excluir', async () => {
+    renderizarNaRota(destinos, '/financiadores/novo')
+    expect(screen.getByRole('form', { name: 'Novo Financiador' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Novo Financiador' })).toBeInTheDocument()
+    expect(screen.getByText(/não pode ser excluído/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Financiadores' })).toHaveAttribute('href', '/financiadores')
+  })
+
+  it('mostra os erros por campo e move o foco para o primeiro inválido', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/novo')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    const nome = screen.getByRole('textbox', { name: /Nome do financiador/ })
+    expect(nome).toBeInvalid()
+    expect(screen.getByText('Campo obrigatório')).toBeInTheDocument()
+    expect(nome).toHaveFocus()
+    expect(await servicos.financiadores.listar()).toHaveLength(3)
+  })
+
+  it('salva, avisa e volta para a tela de origem', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/novo')
+    await usuario.type(screen.getByRole('textbox', { name: /Nome do financiador/ }), 'Novo Parceiro')
+    await usuario.type(screen.getByRole('textbox', { name: 'Sigla' }), 'NP')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
+    expect(localAtual()).toBe('/financiadores')
+    expect(screen.getByRole('status')).toHaveTextContent('Financiador — registro salvo')
+    const criado = (await servicos.financiadores.listar()).find((f) => f.nome === 'Novo Parceiro')
+    expect(criado).toMatchObject({ sigla: 'NP', ativo: true })
+  })
+
+  it('mostra a mensagem do servidor quando ele recusa (409) e não sai da tela', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/usuarios/novo')
+    await usuario.type(screen.getByRole('textbox', { name: /Nome/ }), 'Fulano')
+    await usuario.type(screen.getByRole('textbox', { name: /E-mail/ }), 'gabriela@exemplo.org')
+    await usuario.type(screen.getByLabelText(/Senha/), '123456')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Já existe/)
+    expect(localAtual()).toBe('/usuarios/novo')
+  })
+
+  it('a URL pré-preenche campos (rubrica de um projeto)', async () => {
+    renderizarNaRota(destinos, '/rubricas/novo?projetoId=p1')
+    const projeto = screen.getByRole('combobox', { name: /Projeto/ })
+    await waitFor(() => expect(projeto).toHaveValue('p1'))
+    expect(screen.getByRole('checkbox', { name: 'Rubrica ativa' })).toBeChecked()
+  })
+
+  it('valores padrão: meta começa "A Iniciar"', async () => {
+    renderizarNaRota(destinos, '/metas/novo')
+    expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('A_INICIAR')
+  })
+
+  it('cancelar sem alterações volta direto; com alterações pede confirmação', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/novo')
+    await usuario.type(screen.getByRole('textbox', { name: /Nome do financiador/ }), 'Rascunho')
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    const dialogo = await screen.findByRole('alertdialog')
+    expect(within(dialogo).getByText('Descartar alterações?')).toBeInTheDocument()
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Continuar editando' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(localAtual()).toBe('/financiadores/novo')
+
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar' }))
+    expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
+  })
+
+  it('cancelar sem mexer em nada não pergunta', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/novo')
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
+  })
+
+  it('o campo Escopo do projeto aparece porque há escopos cadastrados', async () => {
+    renderizarNaRota(destinos, '/projetos/novo')
+    expect(await screen.findByRole('combobox', { name: /Escopo/ })).toBeInTheDocument()
+  })
+})
+
+describe('tela de edição', () => {
+  it('carrega o registro nos campos e usa "Editar" no título', async () => {
+    renderizarNaRota(destinos, '/financiadores/f1/editar')
+    expect(await screen.findByRole('textbox', { name: /Nome do financiador/ })).toHaveValue('Banco do Nordeste do Brasil')
+    expect(screen.getByRole('form', { name: 'Editar Financiador' })).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'Sigla' })).toHaveValue('BNB')
+    expect(screen.getByRole('button', { name: 'Excluir' })).toBeInTheDocument()
+  })
+
+  it('grava só o que a edição permite e volta', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/f1/editar')
+    const nome = await screen.findByRole('textbox', { name: /Nome do financiador/ })
+    await usuario.clear(nome)
+    await usuario.type(nome, 'BNB Renomeado')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
+    expect((await servicos.financiadores.obter('f1')).nome).toBe('BNB Renomeado')
+    expect(screen.getByRole('status')).toHaveTextContent('registro atualizado')
+  })
+
+  it('campos travados (relações) ficam desabilitados na edição', async () => {
+    renderizarNaRota(destinos, '/rubricas/r1/editar')
+    const projeto = await screen.findByRole('combobox', { name: /Projeto/ })
+    expect(projeto).toBeDisabled()
+  })
+
+  it('id inexistente mostra "Registro não encontrado"', async () => {
+    renderizarNaRota(destinos, '/financiadores/nao-existe/editar')
+    expect(await screen.findByText('Registro não encontrado')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute('href', '/financiadores')
+  })
+
+  it('usuário: sem Excluir e sem campo de senha', async () => {
+    renderizarNaRota(destinos, '/usuarios/u1/editar')
+    expect(await screen.findByRole('textbox', { name: /Nome/ })).toHaveValue('Gabriela Lima')
+    expect(screen.queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Senha/)).not.toBeInTheDocument()
+  })
+
+  it('o campo Escopo do projeto vem preenchido com o escopo atual', async () => {
+    renderizarNaRota(destinos, '/projetos/p1/editar')
+    const escopo = await screen.findByRole('combobox', { name: /Escopo/ })
+    await waitFor(() => expect(escopo).toHaveValue('s1'))
+  })
+})
+
+describe('excluir', () => {
+  it('pede confirmação, exclui e volta para a tela da entidade', async () => {
+    const criado = await servicos.financiadores.criar({ nome: 'Para excluir' })
+    const { usuario } = renderizarNaRota(destinos, `/financiadores/${criado.id}/editar`)
+    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
+    const dialogo = await screen.findByRole('alertdialog')
+    expect(within(dialogo).getByText('Excluir financiador?')).toBeInTheDocument()
+    expect((await servicos.financiadores.listar()).some((f) => f.id === criado.id)).toBe(true)
+
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Excluir' }))
+    expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
+    expect((await servicos.financiadores.listar()).some((f) => f.id === criado.id)).toBe(false)
+    expect(screen.getByRole('status')).toHaveTextContent('excluído')
+  })
+
+  it('cancelar a exclusão não apaga nada', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/f3/editar')
+    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect((await servicos.financiadores.listar()).some((f) => f.id === 'f3')).toBe(true)
+  })
+
+  it('mostra no diálogo a recusa do servidor (financiador com projetos) e não exclui', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/f1/editar')
+    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/existem 1 projeto/)
+    expect(localAtual()).toBe('/financiadores/f1/editar')
+    expect((await servicos.financiadores.listar()).some((f) => f.id === 'f1')).toBe(true)
+  })
+
+  it('excluir uma rubrica volta para o projeto, na aba financeira', async () => {
+    const rubrica = await servicos.rubricas.criar({ projetoId: 'p1', nome: 'Rubrica temporária' })
+    const { usuario } = renderizarNaRota(destinos, `/rubricas/${rubrica.id}/editar`)
+    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
+    expect(await screen.findByText('Detalhe do projeto')).toBeInTheDocument()
+    expect(localAtual()).toBe('/projetos/p1?aba=financeiro')
+  })
+})
