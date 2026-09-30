@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Dashboard from './Dashboard'
 import { servicos } from '../api/servicos'
-import { localAtual, renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../testes/utilitarios'
 
 const rotas = [<Route key="d" path="/dashboard" element={<Dashboard />} />]
 const cartaoProjetos = () => screen.getByRole('heading', { name: 'Projetos' }).closest('section')
@@ -47,19 +47,11 @@ describe('Dashboard: abas de escopo vindas do banco', () => {
     expect(itens[0]).toHaveTextContent(/R\$/)
   })
 
-  it('há atalhos para criar um escopo e editar o da aba', async () => {
+  it('os escopos são estáticos: não há botão para criar nem para editar', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
-    await screen.findByRole('button', { name: 'UFPE' })
+    await usuario.click(await screen.findByRole('button', { name: 'UFPE' }))
+    expect(screen.queryByRole('button', { name: /Novo escopo/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Editar o escopo/ })).not.toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: 'UFPE' }))
-    await usuario.click(screen.getByRole('button', { name: 'Editar o escopo UFPE' }))
-    expect(localAtual()).toBe('/escopos/s1/editar')
-  })
-
-  it('o botão + abre o cadastro de novo escopo', async () => {
-    const { usuario } = renderizarNaRota(rotas, '/dashboard')
-    await usuario.click(await screen.findByRole('button', { name: 'Novo escopo' }))
-    expect(localAtual()).toBe('/escopos/novo')
   })
 
   it('sem escopos cadastrados não há abas e a prévia mostra todos os projetos', async () => {
@@ -68,7 +60,7 @@ describe('Dashboard: abas de escopo vindas do banco', () => {
     await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
     expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
     expect(abas()).toHaveLength(0)
-    expect(screen.getByRole('button', { name: 'Novo escopo' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Novo escopo' })).not.toBeInTheDocument()
   })
 
   it('mostra os alertas com a criticidade', async () => {

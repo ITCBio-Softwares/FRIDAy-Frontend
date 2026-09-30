@@ -86,7 +86,7 @@ linhas.push('O backend ainda não tem routers; estes caminhos estão em `src/api
 linhas.push('- Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`. Ver `docs/TODO.md`.')
 linhas.push('- Coleções `GET/POST /x` e `GET/PATCH/DELETE /x/{id}` para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios` e `limiares`. `GET /projetos/{id}` deve devolver `financiador` e `limiares` (`ProjetoDetalhadoResponse`).')
 linhas.push('- `GET /alertas`, `GET /dashboard` e `GET /usuarios/exportar?formato=csv` (formatos ainda não definidos no backend; ver `docs/VALIDACAO_BACKEND.md`).')
-linhas.push('- **Escopos (abas do Dashboard), proposto:** `GET /escopos` (lista `{ id, nome, descricao, ativo }`; se a rota responder 404 o front não mostra abas), `escopo_id` opcional no projeto e `GET /dashboard?escopo_id=...` para os números de uma aba.')
+linhas.push('- **Escopos (abas do Dashboard), estáticos:** o front só lê `GET /escopos` (lista `{ id, nome, descricao, ativo }`; não cria, edita nem exclui; se a rota responder 404 o front não mostra abas), `escopo_id` opcional no projeto e `GET /dashboard?escopo_id=...` para os números de uma aba.')
 linhas.push('')
 
 mkdirSync('docs', { recursive: true })

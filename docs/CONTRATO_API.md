@@ -152,19 +152,6 @@ Telas do front: `/produtos/novo` e `/produtos/:id/editar`.
 | `link_pasta` | string (URL http/https) | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
-## Escopo (`escopo`)
-
-> **Proposto pelo front:** ainda não existe tabela nem schema no backend (ver `docs/TODO.md`, BACK-09).
-
-`POST /escopos` · `GET /escopos/{id}` · `PATCH /escopos/{id}` · `DELETE /escopos/{id}`
-Telas do front: `/escopos/novo` e `/escopos/:id/editar`.
-
-| Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
-|---|---|---|---|---|---|
-| `nome` | string | sim | ≥ 2 caracteres, ≤ 60 caracteres | editável |  |
-| `descricao` | string | não |  | editável |  |
-| `ativo` | boolean | não |  | editável |  |
-
 ## Usuário (`usuario`)
 
 `POST /usuarios` · `GET /usuarios/{id}` · `PATCH /usuarios/{id}`
@@ -183,4 +170,4 @@ O backend ainda não tem routers; estes caminhos estão em `src/api/servicos.js`
 - Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`. Ver `docs/TODO.md`.
 - Coleções `GET/POST /x` e `GET/PATCH/DELETE /x/{id}` para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios` e `limiares`. `GET /projetos/{id}` deve devolver `financiador` e `limiares` (`ProjetoDetalhadoResponse`).
 - `GET /alertas`, `GET /dashboard` e `GET /usuarios/exportar?formato=csv` (formatos ainda não definidos no backend; ver `docs/VALIDACAO_BACKEND.md`).
-- **Escopos (abas do Dashboard), proposto:** `GET /escopos` (lista `{ id, nome, descricao, ativo }`; se a rota responder 404 o front não mostra abas), `escopo_id` opcional no projeto e `GET /dashboard?escopo_id=...` para os números de uma aba.
+- **Escopos (abas do Dashboard), estáticos:** o front só lê `GET /escopos` (lista `{ id, nome, descricao, ativo }`; não cria, edita nem exclui; se a rota responder 404 o front não mostra abas), `escopo_id` opcional no projeto e `GET /dashboard?escopo_id=...` para os números de uma aba.

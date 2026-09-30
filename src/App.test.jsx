@@ -58,8 +58,13 @@ describe('rotas do app', () => {
   })
 
   it('todas as telas de formulário existem no app', async () => {
+    await abrirApp('/limiares/novo')
+    expect(await screen.findByRole('form', { name: 'Novo Limiar de Alerta' })).toBeInTheDocument()
+  })
+
+  it('escopos são estáticos: /escopos/novo não existe', async () => {
     await abrirApp('/escopos/novo')
-    expect(await screen.findByRole('form', { name: 'Novo Escopo' })).toBeInTheDocument()
+    expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()
   })
 })
 

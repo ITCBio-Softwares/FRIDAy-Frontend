@@ -103,30 +103,6 @@ export default function Dashboard() {
                 </button>
               )
             })}
-          {escoposQ.isSuccess && (
-            <>
-              <button
-                type="button"
-                onClick={() => ui.openForm('escopo')}
-                title="Novo escopo (nova aba)"
-                aria-label="Novo escopo"
-                className="ml-1.5 flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
-              >
-                +
-              </button>
-              {escopoAtivo && (
-                <button
-                  type="button"
-                  onClick={() => ui.openForm('escopo', escopoAtivo)}
-                  title={`Editar o escopo ${escopoAtivo.nome}`}
-                  aria-label={`Editar o escopo ${escopoAtivo.nome}`}
-                  className="ml-1 flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
-                >
-                  ✎
-                </button>
-              )}
-            </>
-          )}
         </div>
         <StatusBackend />
       </div>
