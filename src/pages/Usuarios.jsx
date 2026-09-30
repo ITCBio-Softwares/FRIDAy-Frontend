@@ -6,6 +6,7 @@ import { useUi } from '../context/UiContext'
 import Icon from '../components/Icon'
 import { Carregando, ErroCarga } from '../components/Estados'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
+import SeletorCentral from '../components/SeletorCentral'
 
 const aspasCsv = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
 
@@ -33,6 +34,7 @@ export default function Usuarios() {
   const atualizar = useAtualizarParcial('usuarios')
   const usuarios = consulta.data ?? []
   const [exportando, setExportando] = useState(false)
+  const [seletor, setSeletor] = useState(null) // usuário cujo status está sendo escolhido (center peek)
   const [pendente, setPendente] = useState(null) // usuário cuja troca de status aguarda confirmação
 
   // Pede o arquivo ao backend. Se o endpoint ainda não existir (404/405/501), gera o CSV local.
@@ -52,11 +54,18 @@ export default function Usuarios() {
     }
   }
 
-  // Inativar/reativar só acontece depois da confirmação.
-  const pedirTroca = (u) => {
+  // Escolher o status no seletor não grava: só abre a confirmação. Inativar/reativar acontece depois dela.
+  const escolherStatus = (u, valor) => {
+    setSeletor(null)
+    if (valor === u.status) return
     atualizar.reset()
     setPendente(u)
   }
+
+  const opcoesDeStatus = statusUsuarioOpcoes.map((o) => ({
+    ...o,
+    icone: <Icon name={o.valor === 'ATIVO' ? 'usuario-ativo' : 'usuario-inativo'} size={32} />,
+  }))
 
   const confirmarTroca = () => {
     const u = pendente
@@ -154,12 +163,13 @@ export default function Usuarios() {
                       >
                         <Icon name="editar" size={18} />
                       </button>
-                      {/* O ícone mostra a situação atual: interruptor verde = ativo, vermelho = inativo. Clicar troca (com confirmação). */}
+                      {/* O ícone mostra a situação atual: interruptor verde = ativo, vermelho = inativo. Clicar abre o seletor de status. */}
                       <button
-                        onClick={() => pedirTroca(u)}
+                        onClick={() => setSeletor(u)}
                         disabled={atualizar.isPending}
-                        title={u.status === 'ATIVO' ? 'Inativar' : 'Reativar'}
-                        aria-label={`${u.status === 'ATIVO' ? 'Inativar' : 'Reativar'} ${u.nome}`}
+                        title="Alterar status"
+                        aria-label={`Alterar status de ${u.nome}`}
+                        aria-haspopup="dialog"
                         className="flex items-center disabled:opacity-50"
                       >
                         <Icon name={u.status === 'ATIVO' ? 'usuario-ativo' : 'usuario-inativo'} size={28} />
@@ -171,6 +181,17 @@ export default function Usuarios() {
             </tbody>
           </table>
         </div>
+      )}
+
+      {seletor && (
+        <SeletorCentral
+          titulo="Alterar status"
+          subtitulo={`${seletor.nome} (${seletor.email})`}
+          opcoes={opcoesDeStatus}
+          atual={seletor.status}
+          aoEscolher={(valor) => escolherStatus(seletor, valor)}
+          aoCancelar={() => setSeletor(null)}
+        />
       )}
 
       {pendente && (
