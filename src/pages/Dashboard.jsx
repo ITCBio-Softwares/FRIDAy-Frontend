@@ -14,7 +14,7 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts'
-import { corNivelAlerta, corPorcentagem, formatarMoeda, formatarMoedaCompacta, nivelAlertaOpcoes, rotuloDe, rotuloProjeto } from '../data/dados'
+import { corNivelAlerta, corPorcentagem, formatarData, formatarMoeda, formatarMoedaCompacta, nivelAlertaOpcoes, rotuloDe, rotuloProjeto } from '../data/dados'
 import { USAR_MOCKS } from '../api/client'
 import { useAlertas, useDashboard, useEscopos, useProjetos, useSaudeDaApi } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
@@ -210,7 +210,8 @@ export default function Dashboard() {
                       {rotuloDe(nivelAlertaOpcoes, a.nivel)}
                     </span>
                   </div>
-                  <div className="text-[var(--color-muted-2)]">{a.contexto}</div>
+                  <p className="text-sm text-[var(--color-muted-2)]">{a.mensagem || a.contexto || 'Sem descrição.'}</p>
+                  <div className="mt-1.5 font-mono text-xs text-[var(--color-muted-4)]">{formatarData(a.criadoEm)}</div>
                 </div>
               ))}
             </div>

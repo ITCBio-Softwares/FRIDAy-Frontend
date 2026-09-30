@@ -32,7 +32,7 @@ function Coluna({ titulo, itens, lidos, marcar }) {
                       ✓
                     </button>
                   </div>
-                  <div className="my-0.5 mb-2 text-[var(--color-muted-2)]">{a.contexto}</div>
+                  <div className="my-0.5 mb-2 text-[var(--color-muted-2)]">{a.mensagem || a.contexto || 'Sem descrição.'}</div>
                   <div className="flex items-center justify-between gap-2.5 text-xs">
                     <span className="font-bold" style={{ color: corNivelAlerta[a.nivel] }}>
                       {rotuloDe(nivelAlertaOpcoes, a.nivel)}
