@@ -63,10 +63,9 @@ export default function Dashboard() {
   const escopoAtivo = escopos.find((e) => e.id === escolhido) ?? null
   const dashQ = useDashboard(escopoAtivo?.id)
 
-  const previewProjetos = (projetosQ.data ?? [])
-    .filter((p) => !escopoAtivo || p.escopoId === escopoAtivo.id)
-    .slice(0, 5)
-  const previewAlertas = (alertasQ.data ?? []).slice(0, 3)
+  // As prévias mostram tudo e rolam dentro do cartão (em vez de cortar em poucos itens).
+  const previewProjetos = (projetosQ.data ?? []).filter((p) => !escopoAtivo || p.escopoId === escopoAtivo.id)
+  const previewAlertas = alertasQ.data ?? []
   const dash = dashQ.data
   const saldoGlobal = dash?.saldoGlobal
   const totalExecutado = dash?.totalExecutado
@@ -128,7 +127,12 @@ export default function Dashboard() {
           ) : previewProjetos.length === 0 ? (
             <p className="text-sm text-[var(--color-muted-4)]">Nenhum projeto cadastrado ainda.</p>
           ) : (
-            <div className="flex flex-col gap-2.5">
+            <div
+              role="region"
+              aria-label="Prévia dos projetos"
+              tabIndex={0}
+              className="flex max-h-[420px] flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]"
+            >
               {previewProjetos.map((p) => (
                 <button
                   key={p.id}
@@ -177,7 +181,12 @@ export default function Dashboard() {
           ) : previewAlertas.length === 0 ? (
             <p className="text-sm text-[var(--color-muted-4)]">Nenhum alerta no momento.</p>
           ) : (
-            <div className="flex flex-col gap-2.5">
+            <div
+              role="region"
+              aria-label="Prévia dos alertas"
+              tabIndex={0}
+              className="flex max-h-[420px] flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]"
+            >
               {previewAlertas.map((a) => (
                 <div key={a.id} className="rounded-[9px] border border-[var(--color-border-soft)] p-3">
                   <div className="mb-1 flex items-start justify-between gap-2 font-semibold">
