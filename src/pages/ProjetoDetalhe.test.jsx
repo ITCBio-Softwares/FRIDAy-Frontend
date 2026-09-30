@@ -25,6 +25,16 @@ describe('Detalhe do projeto', () => {
     expect(await screen.findByText(/Saldo a alocar/)).toBeInTheDocument()
   })
 
+  it('clicar numa rubrica da visão geral abre a execução financeira com o cartão destacado', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
+    await usuario.click(await screen.findByRole('button', { name: 'Ver a rubrica Reagentes na execução financeira' }))
+    expect(await screen.findByText(/Saldo a alocar/)).toBeInTheDocument()
+    expect(localAtual()).toMatch(/^\/projetos\/p1\?aba=financeiro&rubrica=\w+/)
+    const cartao = screen.getByRole('button', { name: 'Editar Reagentes' }).closest('[id^="rubrica-"]')
+    expect(cartao).toHaveClass('ring-2')
+    expect(screen.getByRole('button', { name: 'Editar Equipamentos de bancada' }).closest('[id^="rubrica-"]')).not.toHaveClass('ring-2')
+  })
+
   it('aba inválida na URL mostra a visão geral', async () => {
     renderizarNaRota(rotas, '/projetos/p1?aba=qualquer')
     expect(await screen.findByText('Painel de Risco')).toBeInTheDocument()
