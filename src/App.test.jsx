@@ -25,11 +25,15 @@ describe('rotas do app', () => {
     expect(window.location.pathname).toBe('/inicio')
   })
 
-  it('a tela inicial lista os módulos, sem o Gantt, com numeração contínua', async () => {
+  it('a tela inicial lista os módulos com o título ao lado do ícone, sem números e sem o Gantt', async () => {
     await abrirApp('/inicio')
     await screen.findByText('Selecione um módulo.')
-    const cartoes = screen.getAllByRole('button').filter((b) => /^\d\d/.test(b.textContent))
-    expect(cartoes.map((c) => c.textContent.slice(0, 2))).toEqual(['01', '02', '03', '04', '05'])
+    const titulos = ['Dashboard Executivo', 'Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos', 'Produtos']
+    for (const t of titulos) {
+      const cartao = screen.getByText(t, { selector: 'span' }).closest('button')
+      expect(cartao.querySelector('img')).not.toBeNull() // ícone junto do título
+      expect(cartao.textContent).not.toMatch(/^\d\d/) // sem a numeração antiga
+    }
     expect(screen.queryByText('Cronograma Gantt')).not.toBeInTheDocument()
   })
 
@@ -109,14 +113,12 @@ describe('Gantt escondido (src/config/recursos.js)', () => {
     expect(within(menu).getByRole('link', { name: 'Cronograma Gantt' })).toHaveAttribute('href', '/cronograma')
   })
 
-  it('com a chave ligada, a tela inicial mostra o módulo e numera até 06', async () => {
+  it('com a chave ligada, a tela inicial mostra o módulo do Gantt', async () => {
     vi.stubEnv('VITE_RECURSO_GANTT', 'true')
     vi.resetModules()
     await abrirApp('/inicio')
     await screen.findByText('Selecione um módulo.')
     expect(screen.getByText('Cronograma Gantt')).toBeInTheDocument()
-    const numeros = screen.getAllByRole('button').filter((b) => /^\d\d/.test(b.textContent)).map((c) => c.textContent.slice(0, 2))
-    expect(numeros).toEqual(['01', '02', '03', '04', '05', '06'])
   })
 
   it('a chave vem desligada por padrão', async () => {

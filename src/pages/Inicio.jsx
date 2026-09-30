@@ -13,7 +13,6 @@ const modulos = [
   { icon: 'cronograma', titulo: 'Cronograma Gantt', desc: 'Planejado versus realizado por projeto', to: '/cronograma', recurso: 'gantt' },
 ]
   .filter((m) => !m.recurso || RECURSOS[m.recurso])
-  .map((m, i) => ({ ...m, n: String(i + 1).padStart(2, '0') })) // numeração segue os módulos visíveis
 
 export default function Inicio() {
   const navigate = useNavigate()
@@ -33,15 +32,15 @@ export default function Inicio() {
               <button
                 key={m.to}
                 onClick={() => navigate(m.to)}
-                className="flex min-h-[160px] flex-col items-start gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-5 text-left hover:border-[var(--color-accent)]"
+                className="flex min-h-[148px] flex-col items-start gap-3 rounded-xl border border-[var(--color-border)] bg-white p-5 text-left hover:border-[var(--color-accent)]"
               >
-                <span className="flex w-full items-center justify-between">
-                  <span className="flex h-11 w-11 items-center justify-center rounded-[10px] bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-                    <Icon name={m.icon} size={22} />
+                {/* Ícone maior, com o título ao lado */}
+                <span className="flex w-full items-center gap-3.5">
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)]">
+                    <Icon name={m.icon} size={34} />
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--color-muted-4)]">{m.n}</span>
+                  <span className="font-serif text-xl font-semibold leading-tight">{m.titulo}</span>
                 </span>
-                <span className="text-lg font-semibold">{m.titulo}</span>
                 <span className="text-[var(--color-muted-3)]">{m.desc}</span>
               </button>
             ))}
