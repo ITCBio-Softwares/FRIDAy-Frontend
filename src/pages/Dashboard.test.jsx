@@ -63,6 +63,17 @@ describe('Dashboard: abas de escopo vindas do banco', () => {
     expect(screen.queryByRole('button', { name: 'Novo escopo' })).not.toBeInTheDocument()
   })
 
+  it('as prévias de projetos e de alertas rolam dentro do cartão e mostram todos os itens', async () => {
+    renderizarNaRota(rotas, '/dashboard')
+    const projetos = await screen.findByRole('region', { name: 'Prévia dos projetos' })
+    const alertas = await screen.findByRole('region', { name: 'Prévia dos alertas' })
+    for (const area of [projetos, alertas]) {
+      expect(area).toHaveClass('overflow-y-auto')
+      expect(area).toHaveClass('max-h-[420px]')
+    }
+    expect(within(alertas).getAllByText(/^(Crítico|Atenção|Aviso)/i).length).toBe(4) // os 4 alertas de exemplo, sem corte em 3
+  })
+
   it('mostra os alertas com a criticidade', async () => {
     renderizarNaRota(rotas, '/dashboard')
     expect(await screen.findByText('PROJ-03: limiar crítico de orçamento')).toBeInTheDocument()
