@@ -43,6 +43,14 @@ export default function Topbar({ mostrarHome = true }) {
       </div>
 
       <div className="flex items-center gap-2.5">
+        <button
+          onClick={() => navigate('/novo')}
+          title="Novo elemento"
+          aria-label="Novo elemento"
+          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+        >
+          <Icon name="novo" size={18} />
+        </button>
         {mostrarHome && (
           <button
             onClick={() => navigate('/inicio')}
