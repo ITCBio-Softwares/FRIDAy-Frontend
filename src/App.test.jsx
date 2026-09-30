@@ -44,6 +44,10 @@ describe('rotas do app', () => {
     screen.getByRole('button', { name: 'Novo elemento' }).click()
     expect(await screen.findByText('Escolha o tipo de registro a cadastrar.')).toBeInTheDocument()
     expect(window.location.pathname).toBe('/novo')
+    // cada opção tem o ícone do que será criado
+    const opcoes = screen.getAllByRole('button').filter((b) => /^(Novo|Nova) /.test(b.textContent))
+    expect(opcoes).toHaveLength(9)
+    for (const o of opcoes) expect(o.querySelector('img')).not.toBeNull()
   })
 
   it('caminho inexistente mostra a página 404', async () => {
