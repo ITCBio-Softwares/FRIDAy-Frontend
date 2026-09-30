@@ -58,12 +58,17 @@ describe('Detalhe do projeto', () => {
     expect(screen.queryByRole('button', { name: 'Editar Equipamentos de bancada' })).not.toBeInTheDocument()
   })
 
-  it('planejamento físico: metas e etapas com editar e + etapa', async () => {
+  it('planejamento físico: metas e etapas têm editar; os "+" de criar não se repetem nas linhas', async () => {
     renderizarNaRota(rotas, '/projetos/p1?aba=plano')
     expect(await screen.findByText('Meta 1 — Coleta e triagem de amostras')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar Meta 1 — Coleta e triagem de amostras' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar Etapa 1 — Expedições de coleta' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Nova etapa em Meta 1 — Coleta e triagem de amostras' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Nova etapa em / })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Novo produto em / })).not.toBeInTheDocument()
+    // um só conjunto de "+", no canto
+    for (const nome of ['Nova meta', 'Nova etapa', 'Novo produto']) {
+      expect(screen.getAllByRole('button', { name: nome })).toHaveLength(1)
+    }
   })
 
   it('planejamento físico: cada meta e etapa da lista mostra o seu status', async () => {
@@ -104,16 +109,16 @@ describe('Detalhe do projeto', () => {
     expect(within(document.getElementById('detalhe-e3')).getByText('Relatório de bioprospecção')).toBeInTheDocument()
   })
 
-  it('"+ etapa" e "+ produto" são botões e abrem o formulário com a meta (e a etapa) preenchidas', async () => {
+  it('os "+" do canto abrem os formulários de meta (do projeto), etapa e produto', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
-    await usuario.click(await screen.findByRole('button', { name: 'Novo produto em Meta 1 — Coleta e triagem de amostras' }))
-    expect(localAtual()).toBe('/produtos/novo?metaId=m1')
-  })
-
-  it('"+ produto" numa etapa leva a meta e a etapa', async () => {
-    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
-    await usuario.click(await screen.findByRole('button', { name: 'Novo produto em Etapa 1 — Ensaios de atividade' }))
-    expect(localAtual()).toBe('/produtos/novo?metaId=m2&etapaId=e3')
+    await usuario.click(await screen.findByRole('button', { name: 'Nova meta' }))
+    expect(localAtual()).toBe('/metas/novo?projetoId=p1')
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Nova etapa' }))
+    expect(localAtual()).toBe('/etapas/novo')
+    await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Novo produto' }))
+    expect(localAtual()).toBe('/produtos/novo')
   })
 
   it('cada ✎ leva à tela de edição certa, guardando de onde veio', async () => {
