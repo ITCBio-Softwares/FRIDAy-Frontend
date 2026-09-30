@@ -1,8 +1,57 @@
 @import "tailwindcss";
 
+/* Texto: Creato Display (SIL OFL). Não há peso 600; o Bold cobre 600 e 700. */
+@font-face {
+  font-family: "Creato Display";
+  src: url("./assets/fonts/CreatoDisplay-Light.otf") format("opentype");
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Creato Display";
+  src: url("./assets/fonts/CreatoDisplay-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Creato Display";
+  src: url("./assets/fonts/CreatoDisplay-RegularItalic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Creato Display";
+  src: url("./assets/fonts/CreatoDisplay-Medium.otf") format("opentype");
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Creato Display";
+  src: url("./assets/fonts/CreatoDisplay-Bold.otf") format("opentype");
+  font-weight: 600 900;
+  font-display: swap;
+}
+
+/* Títulos: Alte Haas Grotesk (freeware; o arquivo de licença vem junto em assets/fonts). Só tem 400 e 700. */
+@font-face {
+  font-family: "Alte Haas Grotesk";
+  src: url("./assets/fonts/AlteHaasGroteskRegular.ttf") format("truetype");
+  font-weight: 100 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Alte Haas Grotesk";
+  src: url("./assets/fonts/AlteHaasGroteskBold.ttf") format("truetype");
+  font-weight: 600 900;
+  font-display: swap;
+}
+
 @theme {
-  --font-sans: "Archivo", system-ui, sans-serif;
-  --font-serif: "Simonetta", Georgia, serif;
+  --font-sans: "Creato Display", system-ui, sans-serif;
+  /* `font-serif` é a classe que as telas já usam nos títulos. */
+  --font-serif: "Alte Haas Grotesk", "Creato Display", system-ui, sans-serif;
+  --font-titulo: "Alte Haas Grotesk", "Creato Display", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --color-app-bg: #f5f4f2;
@@ -36,4 +85,10 @@ body {
   font-family: var(--font-sans);
   background-color: var(--color-app-bg);
   color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-titulo);
 }
