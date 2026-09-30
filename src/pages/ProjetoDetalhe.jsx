@@ -13,6 +13,7 @@ import {
 import { useCronogramaDoProjeto, useDeducoes, useProjeto, useRubricasDoProjeto } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
+import IconeElemento from '../components/IconeElemento'
 
 const corRubrica = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
 
@@ -373,7 +374,7 @@ export default function ProjetoDetalhe() {
                   <button
                     onClick={() => ui.openForm('deducao', { rubricaId: r.id })}
                     aria-label={`Nova dedução em ${r.nome}`}
-                    className="mt-2.5 text-sm font-medium text-[var(--color-accent)] hover:underline"
+                    className="mt-3 w-fit rounded-md border border-[var(--color-accent)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
                   >
                     + dedução
                   </button>
@@ -402,7 +403,7 @@ export default function ProjetoDetalhe() {
                   className="flex flex-1 items-center gap-2.5 rounded-md p-1.5 text-left"
                   style={{ fontWeight: n.tipo === 'meta' ? 600 : 400 }}
                 >
-                  <span style={{ color: n.tipo === 'meta' ? 'var(--color-accent)' : 'var(--color-muted-4)' }}>▦</span>
+                  <IconeElemento tipo={n.tipo === 'meta' ? 'meta' : 'etapa'} size={n.tipo === 'meta' ? 20 : 18} />
                   <span>{n.rotulo}</span>
                 </span>
                 {n.tipo === 'meta' && (

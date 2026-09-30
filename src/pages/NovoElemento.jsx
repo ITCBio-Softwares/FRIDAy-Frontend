@@ -1,4 +1,7 @@
 import { useUi } from '../context/UiContext'
+import IconeElemento from '../components/IconeElemento'
+
+const ICONES_DO_TIPO = ['meta', 'etapa', 'produto']
 
 const opcoes = [
   ['financiador', 'Novo financiador'],
@@ -26,7 +29,11 @@ export default function NovoElemento() {
             onClick={() => ui.openForm(key)}
             className="flex items-center gap-3 rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3.5 text-left font-medium hover:border-[var(--color-accent)]"
           >
-            <span className="font-bold text-[var(--color-accent)]">+</span>
+            {ICONES_DO_TIPO.includes(key) ? (
+              <IconeElemento tipo={key} size={20} />
+            ) : (
+              <span className="flex h-5 w-5 items-center justify-center font-bold text-[var(--color-accent)]">+</span>
+            )}
             {label}
           </button>
         ))}
