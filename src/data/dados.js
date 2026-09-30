@@ -135,6 +135,13 @@ export const corStatusProduto = {
   CANCELADO: 'var(--color-critical)',
 }
 
+// Status de meta e etapa (A_INICIAR, EM_ANDAMENTO, CONCLUIDA), mesmas cores do status de produto.
+export const corStatusMetaOuEtapa = {
+  A_INICIAR: 'var(--color-muted-2)',
+  EM_ANDAMENTO: 'var(--color-warn)',
+  CONCLUIDA: 'var(--color-ok)',
+}
+
 export const iconeStatusProduto = {
   PLANEJADO: '□',
   EM_ANDAMENTO: '⚡',
