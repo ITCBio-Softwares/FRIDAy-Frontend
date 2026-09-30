@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  front:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      # Build de produção: precisa de API real (os mocks são bloqueados no build).
+      - run: npm run build
+        env:
+          VITE_USE_MOCKS: 'false'
+          VITE_API_URL: https://api.exemplo.invalid
+
+  contrato-backend:
+    # Confere enums, campos e limites dos formulários contra os schemas do backend.
+    # Exige o repositório do backend; ajuste `repository` se ele for privado (use um token em `token`).
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/SIGPRO---Backend
+          path: backend
+      - run: node scripts/validar-backend.mjs
+        env:
+          BACKEND_PATH: ${{ github.workspace }}/backend
