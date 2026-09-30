@@ -79,7 +79,12 @@ describe('rotas dos formulários', () => {
     expect(caminhoNovo('financiador')).toBe('/financiadores/novo')
     expect(caminhoNovo('rubrica', { projetoId: 'p1', objeto: { x: 1 }, vazio: undefined })).toBe('/rubricas/novo?projetoId=p1')
     expect(caminhoEdicao('deducao', 'd1')).toBe('/deducoes/d1/editar')
-    expect(caminhoEdicao('escopo', 's1')).toBe('/escopos/s1/editar')
+    expect(caminhoEdicao('limiar', 'l1')).toBe('/limiares/l1/editar')
+  })
+
+  it('escopos são estáticos: não há formulário para eles', () => {
+    expect(FORM_SPECS.escopo).toBeUndefined()
+    expect(Object.values(FORM_SPECS).some((s) => s.recurso === 'escopos')).toBe(false)
   })
 
   it('lê o pré-preenchimento da URL só para campos que existem', () => {

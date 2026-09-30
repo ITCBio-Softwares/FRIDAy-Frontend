@@ -208,20 +208,8 @@ export const FORM_SPECS = {
       ...ordemDeDatas(d, 'dataInicioReal', 'dataEntregaReal', 'A entrega real não pode ser antes do início'),
     }),
   },
-  // PROPOSTO: cadastro de escopos (abas do Dashboard). Ainda não existe tabela nem schema no backend
-  // (ver docs/TODO.md, BACK-09); `npm run validar-backend` lista este formulário como "adiantado".
-  escopo: {
-    titulo: 'Novo Escopo',
-    recurso: 'escopos',
-    proposto: true,
-    lista: '/dashboard',
-    ajuda: 'Cada escopo vira uma aba no Dashboard e agrupa projetos (ex.: UFPE, INTERNO ITCBIO). Ao excluir um escopo, os projetos dele ficam sem escopo.',
-    campos: [
-      { chave: 'nome', rotulo: 'Nome da aba', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 60 },
-      { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
-      { chave: 'ativo', rotulo: 'Aba ativa', tipo: 'booleano', padrao: true },
-    ],
-  },
+  // Escopos (abas do Dashboard) são estáticos: não há formulário para criar, editar ou excluir.
+  // O front só lê a lista (GET /escopos) e o projeto guarda o `escopoId`.
   usuario: {
     titulo: 'Novo Usuário',
     recurso: 'usuarios',
