@@ -1,6 +1,6 @@
 # Diagnóstico do SIGPRO-Frontend (INTEGRABIO), 3ª edição
 
-O que falta para o front ser funcional, **sem contar a lógica de negócios do backend**. Esta edição substitui as anteriores e descreve o estado atual, depois de: camada de dados e mock, formulários como telas com rota própria e exclusão, validação contra o repositório do backend, remoção da autenticação, busca e carrossel de financiadores, escopos do Dashboard vindos de um cadastro, confirmação de status, Gantt escondido, redirect de rotas, testes automatizados e ajuste de roles.
+O que falta para o front ser funcional, **sem contar a lógica de negócios do backend**. Esta edição substitui as anteriores e descreve o estado atual, depois de: camada de dados e mock, formulários como telas com rota própria e exclusão, validação contra o repositório do backend, remoção da autenticação, busca e carrossel de financiadores, escopos do Dashboard estáticos (sem criar/editar), confirmação de status, Gantt escondido, redirect de rotas, testes automatizados e ajuste de roles.
 
 A lista do que fazer, com dependências, está em [`TODO.md`](./TODO.md); o que o backend precisa ajustar, em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md).
 
@@ -117,7 +117,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 ### 4.2 Backend falso (mock)
 
-`api/mock/handler.js` imita as regras visíveis nos schemas do backend: só aceita os campos conhecidos (o Pydantic descarta o resto em silêncio), numera meta e etapa sozinho, valida (422), devolve 409 para duplicados, pagina as listas, devolve datas `DD/MM/AAAA` e `Decimal` como texto, responde `GET /projetos/{id}` detalhado (financiador e limiares) e implementa **travas e cascatas de exclusão**, o cadastro de escopos e o dashboard por `?escopo_id=`. É carregado por `import()` dinâmico (sai do bundle com os mocks desligados) e tem `reiniciarMock()` para os testes.
+`api/mock/handler.js` imita as regras visíveis nos schemas do backend: só aceita os campos conhecidos (o Pydantic descarta o resto em silêncio), numera meta e etapa sozinho, valida (422), devolve 409 para duplicados, pagina as listas, devolve datas `DD/MM/AAAA` e `Decimal` como texto, responde `GET /projetos/{id}` detalhado (financiador e limiares) e implementa **travas e cascatas de exclusão**, a lista de escopos e o dashboard por `?escopo_id=`. É carregado por `import()` dinâmico (sai do bundle com os mocks desligados) e tem `reiniciarMock()` para os testes.
 
 - 🟡 **O mock é fiel ao que os schemas permitem prever, não a um backend rodando.** Regras que só existem nele (travas de exclusão, escopos) são propostas até o backend confirmar.
 
@@ -139,7 +139,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 ### 4.5 Pontos frágeis da integração
 
 - **Rotas são suposições.** O backend não tem routers: `/projetos`, `/metas`..., `PATCH`, `DELETE`, `/alertas`, `/dashboard` e `/usuarios/exportar` estão marcados como suposição em `servicos.js` (BACK-01).
-- **Escopos são uma proposta** (`/escopos`, `escopo_id` no projeto, `?escopo_id=` no dashboard). Sem a rota (404) o front não mostra abas e nada quebra; o campo "Escopo" do projeto só aparece quando há escopos.
+- **Escopos são estáticos e uma proposta de leitura** (`GET /escopos`, `escopo_id` no projeto, `?escopo_id=` no dashboard); o front não cria, edita nem exclui escopos. Sem a rota (404) o front não mostra abas e nada quebra; o campo "Escopo" do projeto só aparece quando há escopos.
 - **`status` do projeto é multi-select** (lista); o schema do backend também aceita lista.
 - **Campos travados na edição não vão no `PATCH`.** Se o backend exigir o objeto completo, remova o filtro em `forms/validacao.js` (`campoEditavel`).
 - **Produto:** o front liga o produto à **meta** (como o modelo e o DBML) e não envia `projeto_id`; o `ProdutoCreate` do backend exige `projeto_id`, e isso é um defeito do backend (BACK-02).
@@ -153,7 +153,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 ### 5.1 Como funcionam
 
-`forms/formSpecs.js` descreve os **10** formulários (financiador, projeto, limiar de alerta, rubrica, dedução, meta, etapa, produto, escopo (proposto) e usuário). Cada campo tem `chave`, `tipo`, `obrigatorio`, limites (`minLen`, `maxLen`, `min`, `max`, `positivo`), `opcoes`, `padrao`, `editavelEmEdicao` e `mostrarSe`; cada formulário tem `recurso`, `lista`, `ajuda`, `voltarPara`, `excluir` e, se for proposta, `proposto`. Cada um tem **duas telas com URL própria**, geradas em `App.jsx` e renderizadas por `pages/PaginaFormulario.jsx`:
+`forms/formSpecs.js` descreve os **10** formulários (financiador, projeto, limiar de alerta, rubrica, dedução, meta, etapa, produto e usuário). Cada campo tem `chave`, `tipo`, `obrigatorio`, limites (`minLen`, `maxLen`, `min`, `max`, `positivo`), `opcoes`, `padrao`, `editavelEmEdicao` e `mostrarSe`; cada formulário tem `recurso`, `lista`, `ajuda`, `voltarPara`, `excluir` e, se for proposta, `proposto`. Cada um tem **duas telas com URL própria**, geradas em `App.jsx` e renderizadas por `pages/PaginaFormulario.jsx`:
 
 - `/{recurso}/novo` (cria; aceita pré-preenchimento pela URL, ex.: `/rubricas/novo?projetoId=p1`) e `/{recurso}/:id/editar` (carrega por `GET /recurso/{id}`; id inexistente mostra "Registro não encontrado").
 - Os botões "+" e "✎" só navegam (`useUi().openForm`), levando a tela de origem em `state.voltar`. Ao salvar ou cancelar a pessoa volta para lá; com link direto, para a tela da entidade (ou o projeto e a aba, no caso de rubrica, meta e limiar).
@@ -162,7 +162,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 - ✅ `<form noValidate>` com nome acessível (o título); Enter envia; "Salvando…"; erros por campo com `aria-invalid`/`aria-describedby`; foco no primeiro campo inválido (inclusive nos 422); erro geral em `role="alert"`.
 - ✅ Validação: obrigatório, tamanhos, e-mail, URL `http(s)`, mês `AAAA-MM`, números, ordem de datas e campos condicionais (limiar; campo Escopo só com opções).
 - ✅ Alterações não salvas: `beforeunload` ao fechar a aba e diálogo "Descartar alterações?" em Cancelar.
-- ✅ Pontos de entrada: projeto (cards e botão Editar no detalhe), financiador, usuário, produto, rubrica, meta e etapa (✎ na árvore), dedução (listada dentro da rubrica, com ✎), limiar (painel do projeto) e escopo (+ e ✎ nas abas do Dashboard).
+- ✅ Pontos de entrada: projeto (cards e botão Editar no detalhe), financiador, usuário, produto, rubrica, meta e etapa (✎ na árvore), dedução (listada dentro da rubrica, com ✎), limiar (painel do projeto). Escopos são estáticos: sem ponto de entrada de cadastro.
 
 ### 5.2 Lacunas
 
@@ -181,7 +181,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 |---|---|
 | `/` | ✅ vai para `/inicio` |
 | `/inicio` | ✅ grade de módulos, com numeração contínua (o Gantt não aparece) |
-| `/dashboard` | ✅ cada bloco tem carregando e erro; **abas de escopo vêm do cadastro no banco** ("Todos" + uma por escopo, com criar e editar) e filtram a prévia e os números. 🟡 O backend ainda não tem a tabela; sem a rota, não há abas |
+| `/dashboard` | ✅ cada bloco tem carregando e erro; **abas de escopo vêm da API** ("Todos" + uma por escopo; estáticas, sem criar nem editar) e filtram a prévia e os números. 🟡 O backend ainda não tem a tabela; sem a rota, não há abas |
 | `/usuarios` | ✅ **tabela** (`<table>`), criar, editar, inativar/reativar com confirmação, exportar |
 | `/financiadores` | ✅ **busca** (nome, sigla, site, descrição; na URL) e **carrossel** que preenche a largura, com setas e teclado, contagem de projetos, total orçado e atalho "Ver projetos" (listagem já filtrada) |
 | `/projetos` | ✅ busca e **filtro por financiador visível** (contagens, "Sem financiador"; tudo na URL), dentro de `<form role="search">` |
