@@ -29,9 +29,17 @@ describe('rotas do app', () => {
     await abrirApp('/inicio')
     await screen.findByText('Selecione um módulo.')
     const cartoes = screen.getAllByRole('button').filter((b) => /^\d\d/.test(b.textContent))
-    expect(cartoes.map((c) => c.textContent.slice(0, 2))).toEqual(['01', '02', '03', '04', '05', '06'])
+    expect(cartoes.map((c) => c.textContent.slice(0, 2))).toEqual(['01', '02', '03', '04', '05'])
     expect(screen.queryByText('Cronograma Gantt')).not.toBeInTheDocument()
-    expect(screen.getByText('Novo elemento')).toBeInTheDocument()
+  })
+
+  it('"Novo elemento" é um ícone do menu superior (não um módulo), e abre a lista de cadastros', async () => {
+    await abrirApp('/inicio')
+    await screen.findByText('Selecione um módulo.')
+    expect(screen.queryByText('Cadastro de registros do sistema')).not.toBeInTheDocument()
+    screen.getByRole('button', { name: 'Novo elemento' }).click()
+    expect(await screen.findByText('Escolha o tipo de registro a cadastrar.')).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/novo')
   })
 
   it('caminho inexistente mostra a página 404', async () => {
@@ -66,9 +74,10 @@ describe('Gantt escondido (src/config/recursos.js)', () => {
     await abrirApp('/dashboard')
     const menu = await screen.findByRole('navigation')
     expect(within(menu).queryByRole('link', { name: 'Cronograma Gantt' })).not.toBeInTheDocument()
-    for (const nome of ['Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos', 'Produtos', 'Novo elemento']) {
+    for (const nome of ['Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos', 'Produtos']) {
       expect(within(menu).getByRole('link', { name: nome })).toBeInTheDocument()
     }
+    expect(within(menu).queryByRole('link', { name: 'Novo elemento' })).not.toBeInTheDocument()
   })
 
   it('no detalhe do projeto a aba "Planejamento Físico" continua (não é a página do Gantt)', async () => {
@@ -95,14 +104,14 @@ describe('Gantt escondido (src/config/recursos.js)', () => {
     expect(within(menu).getByRole('link', { name: 'Cronograma Gantt' })).toHaveAttribute('href', '/cronograma')
   })
 
-  it('com a chave ligada, a tela inicial mostra o módulo e numera até 07', async () => {
+  it('com a chave ligada, a tela inicial mostra o módulo e numera até 06', async () => {
     vi.stubEnv('VITE_RECURSO_GANTT', 'true')
     vi.resetModules()
     await abrirApp('/inicio')
     await screen.findByText('Selecione um módulo.')
     expect(screen.getByText('Cronograma Gantt')).toBeInTheDocument()
     const numeros = screen.getAllByRole('button').filter((b) => /^\d\d/.test(b.textContent)).map((c) => c.textContent.slice(0, 2))
-    expect(numeros).toEqual(['01', '02', '03', '04', '05', '06', '07'])
+    expect(numeros).toEqual(['01', '02', '03', '04', '05', '06'])
   })
 
   it('a chave vem desligada por padrão', async () => {

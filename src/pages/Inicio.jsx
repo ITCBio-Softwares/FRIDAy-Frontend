@@ -11,7 +11,6 @@ const modulos = [
   { icon: 'projetos', titulo: 'Listagem de Projetos', desc: 'Visão geral, execução financeira e planejamento físico', to: '/projetos' },
   { icon: 'produtos', titulo: 'Produtos', desc: 'Acompanhamento planejado e real dos produtos', to: '/produtos' },
   { icon: 'cronograma', titulo: 'Cronograma Gantt', desc: 'Planejado versus realizado por projeto', to: '/cronograma', recurso: 'gantt' },
-  { icon: 'novo', titulo: 'Novo elemento', desc: 'Cadastro de registros do sistema', to: '/novo' },
 ]
   .filter((m) => !m.recurso || RECURSOS[m.recurso])
   .map((m, i) => ({ ...m, n: String(i + 1).padStart(2, '0') })) // numeração segue os módulos visíveis

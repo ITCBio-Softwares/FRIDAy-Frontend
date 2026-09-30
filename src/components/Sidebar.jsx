@@ -12,7 +12,6 @@ const links = [
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/produtos', label: 'Produtos', icon: 'produtos' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
-  { to: '/novo', label: 'Novo elemento', icon: 'novo' },
 ].filter((link) => !link.recurso || RECURSOS[link.recurso])
 
 export default function Sidebar() {
