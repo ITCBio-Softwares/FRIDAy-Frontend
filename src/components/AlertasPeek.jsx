@@ -2,6 +2,7 @@ import { corNivelAlerta, formatarData, nivelAlertaOpcoes, rotuloDe } from '../da
 import { useAlertas } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from './Estados'
+import Icon from './Icon'
 
 function Coluna({ titulo, itens, lidos, marcar }) {
   return (
@@ -29,7 +30,7 @@ function Coluna({ titulo, itens, lidos, marcar }) {
                       aria-label={`${lido ? 'Marcar como não lido' : 'Marcar como lido'}: ${a.titulo}`}
                       className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--color-border-soft)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
                     >
-                      ✓
+                      <Icon name="check" size={14} className={lido ? 'opacity-40' : ''} />
                     </button>
                   </div>
                   <div className="my-0.5 mb-2 text-[var(--color-muted-2)]">{a.mensagem || a.contexto || 'Sem descrição.'}</div>
