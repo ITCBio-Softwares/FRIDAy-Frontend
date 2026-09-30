@@ -71,7 +71,22 @@ describe('formulários de cadastro (role form)', () => {
     expect(nome).toHaveAttribute('aria-required', 'true')
     expect(within(form).getByRole('spinbutton', { name: /Valor orçado/ })).toBeInTheDocument()
     expect(within(form).getByRole('checkbox', { name: 'Projeto ativo' })).toBeChecked()
-    expect(within(form).getByRole('listbox', { name: /Status/ })).toBeInTheDocument()
+    // a lista de status é suspensa: fechada, mostra o valor padrão; as opções só aparecem ao clicar
+    expect(within(form).getByRole('button', { name: /Status/ })).toHaveTextContent('Em Processo')
+    expect(within(form).queryByRole('group', { name: 'Status' })).not.toBeInTheDocument()
+  })
+
+  it('a lista suspensa de status abre ao clicar, marca várias opções e fecha com Esc', async () => {
+    const { usuario } = renderizarNaRota([], '/projetos/novo')
+    const botao = screen.getByRole('button', { name: /Status/ })
+    await usuario.click(botao)
+    const grupo = screen.getByRole('group', { name: 'Status' })
+    expect(within(grupo).getByRole('checkbox', { name: 'Em Processo' })).toBeChecked()
+    await usuario.click(within(grupo).getByRole('checkbox', { name: 'Em Execução' }))
+    expect(botao).toHaveTextContent('Em Execução')
+    expect(botao).toHaveTextContent('Em Processo')
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('group', { name: 'Status' })).not.toBeInTheDocument()
   })
 
   it('o erro de um campo fica ligado a ele (aria-describedby)', async () => {
