@@ -103,9 +103,10 @@ export default function Produtos() {
               return (
                 <div key={p.id} data-menu-produto className="relative flex min-h-[132px] flex-col gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4">
                   <div className="flex items-start justify-between gap-2.5">
-                    <span className="flex items-center gap-2 text-[19px] font-semibold">
-                      <IconeElemento tipo="produto" size={20} />
-                      {p.titulo}
+                    {/* Linha de 26 px e ícone de 20 px com 3 px de margem: o ícone fica centrado na primeira linha do título, mesmo que ele quebre em várias. */}
+                    <span className="flex min-w-0 items-start gap-2 text-[19px] font-semibold leading-[26px]">
+                      <IconeElemento tipo="produto" size={20} className="mt-[3px]" />
+                      <span className="min-w-0 break-words">{p.titulo}</span>
                     </span>
                     <button
                       onClick={() => ui.openForm('produto', p)}
