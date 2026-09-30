@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Icon from './Icon'
 import { RECURSOS } from '../config/recursos'
+import logoCompleto from '../assets/logo/integrabio-logo.png'
+import logoMarca from '../assets/logo/integrabio-marca.png'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard Executivo', icon: 'dashboard' },
@@ -37,6 +39,14 @@ export default function Sidebar() {
         </button>
       </div>
 
+      <div className="mb-2 flex justify-center">
+        {aberto ? (
+          <img src={logoCompleto} alt="INTEGRABIO" className="h-auto w-[130px]" />
+        ) : (
+          <img src={logoMarca} alt="INTEGRABIO" className="h-auto w-7" />
+        )}
+      </div>
+
       <nav className="flex flex-1 flex-col gap-1">
         {links.map((link) => {
           if (ehAtiva(link.to)) {
@@ -70,10 +80,6 @@ export default function Sidebar() {
           )
         })}
       </nav>
-
-      {aberto && (
-        <div className="p-2 font-mono text-[11px] text-[var(--color-muted-4)]">INTEGRABIO</div>
-      )}
     </aside>
   )
 }

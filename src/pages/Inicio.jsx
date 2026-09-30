@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import Icon from '../components/Icon'
 import Topbar from '../components/Topbar'
 import { RECURSOS } from '../config/recursos'
+import logoCompleto from '../assets/logo/integrabio-logo.png'
 
 const modulos = [
   { icon: 'dashboard', titulo: 'Dashboard Executivo', desc: 'Indicadores, alertas e prévia dos projetos', to: '/dashboard' },
@@ -24,8 +25,8 @@ export default function Inicio() {
       <div className="flex-1 overflow-y-auto px-7 py-14">
         <div className="mx-auto max-w-[1440px]">
           <div>
-            <div className="font-serif text-3xl font-semibold tracking-tight">INTEGRABIO</div>
-            <p className="mt-1.5 text-[var(--color-muted-3)]">Selecione um módulo.</p>
+            <img src={logoCompleto} alt="INTEGRABIO" className="h-auto w-[170px]" />
+            <p className="mt-3 font-serif text-xl text-[var(--color-muted-2)]">Selecione um módulo.</p>
           </div>
 
           <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(248px,1fr))] gap-4">
