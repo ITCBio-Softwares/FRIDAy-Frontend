@@ -42,7 +42,7 @@ export default function Sidebar() {
         {aberto ? (
           <img src={logoCompleto} alt="INTEGRABIO" className="h-auto w-[130px]" />
         ) : (
-          <img src={logoMarca} alt="INTEGRABIO" width={36} height={36} className="h-9 w-9 shrink-0 object-contain" />
+          <img src={logoMarca} alt="INTEGRABIO" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
         )}
       </div>
 
