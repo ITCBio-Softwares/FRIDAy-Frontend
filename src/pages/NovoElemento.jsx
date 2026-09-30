@@ -1,4 +1,5 @@
 import { useUi } from '../context/UiContext'
+import Icon from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
 
 const ICONES_DO_TIPO = ['meta', 'etapa', 'produto']
@@ -32,7 +33,7 @@ export default function NovoElemento() {
             {ICONES_DO_TIPO.includes(key) ? (
               <IconeElemento tipo={key} size={20} />
             ) : (
-              <span className="flex h-5 w-5 items-center justify-center font-bold text-[var(--color-accent)]">+</span>
+              <Icon name="adicionar" size={20} />
             )}
             {label}
           </button>

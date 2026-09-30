@@ -79,9 +79,9 @@ export default function Usuarios() {
           onClick={() => ui.openForm('usuario')}
           title="Novo usuário"
           aria-label="Novo usuário"
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+          className="flex h-[34px] w-[34px] items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
         >
-          +
+          <Icon name="adicionar" size={28} />
         </button>
         <button
           onClick={exportar}
@@ -150,19 +150,19 @@ export default function Usuarios() {
                         onClick={() => ui.openForm('usuario', u)}
                         title="Editar"
                         aria-label={`Editar ${u.nome}`}
-                        className="text-[var(--color-accent)]"
+                        className="flex items-center"
                       >
-                        ✎
+                        <Icon name="editar" size={18} />
                       </button>
+                      {/* O ícone mostra a situação atual: interruptor verde = ativo, vermelho = inativo. Clicar troca (com confirmação). */}
                       <button
                         onClick={() => pedirTroca(u)}
                         disabled={atualizar.isPending}
                         title={u.status === 'ATIVO' ? 'Inativar' : 'Reativar'}
                         aria-label={`${u.status === 'ATIVO' ? 'Inativar' : 'Reativar'} ${u.nome}`}
-                        className="disabled:opacity-50"
-                        style={{ color: u.status === 'ATIVO' ? 'var(--color-critical)' : 'var(--color-ok)' }}
+                        className="flex items-center disabled:opacity-50"
                       >
-                        ⊘
+                        <Icon name={u.status === 'ATIVO' ? 'usuario-ativo' : 'usuario-inativo'} size={28} />
                       </button>
                     </div>
                   </td>
