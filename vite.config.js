@@ -24,7 +24,9 @@ function bloquearMocksEmProducao(env) {
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), bloquearMocksEmProducao(loadEnv(mode, process.cwd(), 'VITE_'))],
   // Endereço do front em desenvolvimento: http://localhost:3000 (o CORS do backend precisa liberar essa origem).
-  server: { port: 3000 },
+  // strictPort: se a 3000 estiver ocupada, falha em vez de trocar de porta (o CORS do backend só libera a 3000).
+  // host: no Windows o padrão ("localhost") pode escutar só em IPv6 (::1), e o navegador que tenta 127.0.0.1 não abre.
+  server: { host: '127.0.0.1', port: 3000, strictPort: true },
   resolve: {
     alias: {
       // frappe-gantt não lista o CSS no campo "exports" do seu package.json,
