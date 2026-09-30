@@ -408,6 +408,25 @@ export default function ProjetoDetalhe() {
 
       {aba === 'plano' && (
         <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
+          {/* Criar meta, etapa ou produto: os três "+" padrão ficam no canto, em vez de repetidos em cada linha. */}
+          <div className="mb-3 flex justify-end gap-2">
+            {[
+              ['meta', 'Nova meta', { projetoId: projeto.id }],
+              ['etapa', 'Nova etapa', {}],
+              ['produto', 'Novo produto', {}],
+            ].map(([form, rotulo, prefill]) => (
+              <button
+                key={form}
+                type="button"
+                onClick={() => ui.openForm(form, prefill)}
+                title={rotulo}
+                aria-label={rotulo}
+                className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
+              >
+                <Icon name="adicionar" size={28} />
+              </button>
+            ))}
+          </div>
           <div className="flex max-w-[980px] flex-col gap-0.5">
             {cronogramaQ.isPending && <Carregando />}
             {cronogramaQ.isError && <ErroCarga erro={cronogramaQ.error} aoTentarNovamente={cronogramaQ.refetch} />}
@@ -421,8 +440,6 @@ export default function ProjetoDetalhe() {
               const produtosDoNo = meta
                 ? produtosDoProjeto.filter((p) => p.metaId === n.id)
                 : produtosDoProjeto.filter((p) => p.etapaId === n.id)
-              const botaoDeAcao =
-                'shrink-0 rounded-md border border-[var(--color-accent)] px-2.5 py-1 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]'
               return (
                 <div key={n.id} style={{ paddingLeft: n.nivel * 26 }}>
                   <div className="flex flex-wrap items-center gap-2 rounded-md p-1.5 hover:bg-[var(--color-app-bg)]">
@@ -450,24 +467,6 @@ export default function ProjetoDetalhe() {
                         {rotuloDe(statusMetaOuEtapaOpcoes, n.status)}
                       </span>
                     )}
-                    {meta && (
-                      <button
-                        type="button"
-                        onClick={() => ui.openForm('etapa', { metaId: n.id })}
-                        aria-label={`Nova etapa em ${n.rotulo}`}
-                        className={botaoDeAcao}
-                      >
-                        + etapa
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => ui.openForm('produto', meta ? { metaId: n.id } : { metaId: etapaDoNo?.metaId, etapaId: n.id })}
-                      aria-label={`Novo produto em ${n.rotulo}`}
-                      className={botaoDeAcao}
-                    >
-                      + produto
-                    </button>
                     <button
                       type="button"
                       onClick={() => ui.openForm(meta ? 'meta' : 'etapa', { id: n.id })}
@@ -501,13 +500,6 @@ export default function ProjetoDetalhe() {
                 </div>
               )
             })}
-            <button
-              onClick={() => ui.openForm('meta', { projetoId: projeto.id })}
-              className="mt-2 flex w-fit items-center gap-2.5 rounded-md p-1.5 font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
-            >
-              <Icon name="adicionar" size={24} />
-              Nova meta
-            </button>
           </div>
         </section>
       )}
