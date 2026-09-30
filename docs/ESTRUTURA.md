@@ -73,13 +73,13 @@ SIGPRO-Frontend/
 
 ## `public/`
 
-Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os ícones das páginas ficam aqui, e não em `src/assets/`, porque `Icon.jsx` monta o caminho como string em tempo de execução (`/${name}.svg`).
+Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os ícones mais antigos ficam aqui porque `Icon.jsx` monta o caminho como string em tempo de execução (`/${name}.svg`); os novos ficam em `src/assets/icons/` (ver abaixo).
 
 | Arquivo | Para que serve |
 |---|---|
 | `favicon.png` | Ícone da aba do navegador (o símbolo da logo). |
-| `dashboard.svg`, `usuarios.svg`, `financiadores.svg`, `projetos.svg`, `produtos.svg`, `cronograma.svg`, `novo.svg` | Ícone de cada módulo (tela `/inicio` e sidebar). |
-| `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `download.svg` | Ícones de interface (topbar, sidebar, filtro de Projetos, exportar Usuários). |
+| `cronograma.svg` | Ícone do módulo Cronograma (página escondida por enquanto). |
+| `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `check.svg` | Ícones de interface (topbar, sidebar, filtro de Projetos, marcar alerta como lido). |
 | `alertas.svg` | Sem uso hoje. Pode ser removido. |
 | `_redirects` | Redirect de rotas para o `index.html` (Netlify e Cloudflare Pages). O Vite copia `public/` para o `dist/` no build. |
 | `.htaccess` | O mesmo para Apache/Hostgator/cPanel (`mod_rewrite`). Arquivo oculto: fica na raiz do `dist/` e precisa ir junto no upload. |
@@ -130,7 +130,8 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 
 | Arquivo | Para que serve |
 |---|---|
-| `Icon.jsx` | Ícone por nome (`<Icon name="dashboard" />` → `public/dashboard.svg`). |
+| `Icon.jsx` | Ícone por nome: os de `src/assets/icons/` (`dashboard`, `usuarios`, `financiadores`, `projetos`, `produtos`, `novo`, `adicionar`, `editar`, `exportar`, `prioridade`, `status`, `usuario-ativo`, `usuario-inativo`) ou, se o nome não estiver lá, `public/<nome>.svg`. Traz também `IconeColorido`, que pinta um PNG com a cor pedida (usado em prioridade e status de produto). |
+| `assets/icons/` | Ícones PNG com nome do arquivo de origem (traço preto, transparentes) e os dois interruptores de usuário em SVG (verde = ativo, vermelho = inativo). Também: `meta`, `etapa` e `produto` (envelope) de `IconeElemento.jsx`. |
 | `Sidebar.jsx` | Menu lateral recolhível, com os links dos módulos; o item da tela atual fica sem link (`aria-current`), e módulos com chave desligada em `config/recursos.js` (Gantt) não aparecem. |
 | `Topbar.jsx` | Título da tela (inclui as telas de formulário), botão de início e sino (conta só os **não lidos**). O menu do usuário (nome, e-mail, logout) foi retirado junto com a autenticação. |
 | `CampoFormulario.jsx` | Um campo de formulário dirigido por uma entrada de `FORM_SPECS` (texto, número, data, mês, select, multi-select, checkbox), com erro associado (`aria-invalid`). |
