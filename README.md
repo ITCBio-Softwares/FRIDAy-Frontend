@@ -12,13 +12,13 @@ cp .env.example .env   # no Windows: copy .env.example .env
 npm run dev
 ```
 
-Abre em `http://localhost:5173`. Com `VITE_USE_MOCKS=true` (o padrão do `.env.example`) o app roda **sem backend**, com dados fictícios em memória; não há login: o app abre direto na tela inicial (autenticação será implementada depois; veja [`docs/TODO.md`](./docs/TODO.md)).
+Abre em `http://localhost:3000`. Com `VITE_USE_MOCKS=true` (o padrão do `.env.example`) o app roda **sem backend**, com dados fictícios em memória; não há login: o app abre direto na tela inicial (autenticação será implementada depois; veja [`docs/TODO.md`](./docs/TODO.md)).
 
 ## Variáveis de ambiente
 
 | Variável | Para que serve |
 |---|---|
-| `VITE_API_URL` | URL base da API. Em dev, sem ela, usa `http://localhost:8000`. **Em produção é obrigatória** (definida no momento do `npm run build`). |
+| `VITE_API_URL` | URL base da API. Em dev, sem ela, usa `http://localhost:8080`. **Em produção é obrigatória** (definida no momento do `npm run build`). |
 | `VITE_USE_MOCKS` | `true` usa os dados fictícios de `src/api/mock`; `false` (ou ausente) fala com a API de verdade. |
 | `VITE_API_CASE` | `snake` (padrão) ou `camel`: formato das chaves JSON da API. O front usa camelCase e converte sozinho. |
 | `VITE_RECURSO_GANTT` | `true` reativa a página Cronograma Gantt, que está **escondida por enquanto** (some do menu e `/cronograma` redireciona para o início). Precisa de novo build. |
@@ -31,7 +31,7 @@ Abre em `http://localhost:5173`. Com `VITE_USE_MOCKS=true` (o padrão do `.env.e
 2. Rode `npm run validar-backend`: ele lê o repositório do backend (pasta vizinha `../SIGPRO---Backend`, ou `BACKEND_PATH`) e confere enums, campos, obrigatoriedade e limites de cada formulário contra os schemas Pydantic. Deve dar **0 erros**.
 3. Confira as rotas em [`src/api/servicos.js`](./src/api/servicos.js), o único arquivo que conhece as URLs. O que o backend **já define** (schemas e modelos): `GET /health` e os campos/enums de cada recurso. O que ainda é **suposição** (o backend não tem routers): as coleções `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios` e `limiares` (`GET/POST /x`, `GET/PATCH/DELETE /x/{id}`), `GET /alertas`, `GET /dashboard` e `GET /usuarios/exportar?formato=csv`. Listas podem vir em array ou paginadas (`items/pages`). O front também **propõe** `GET/POST /escopos` (as abas do Dashboard), `escopo_id` no projeto e `GET /dashboard?escopo_id=`; sem a rota, ele só não mostra as abas.
 4. Erros de validação no formato do FastAPI (`422` com `detail: [{ loc, msg }]`) aparecem sob o campo certo do formulário; recusas de exclusão (`409`) aparecem no diálogo de confirmação.
-5. O CORS do backend precisa liberar a origem do front (o `.env.example` dele já libera `localhost:5173`) e expor o header `Content-Disposition` para o download de arquivos.
+5. O CORS do backend precisa liberar a origem do front (o `.env.example` dele libera `localhost:5173`; inclua `http://localhost:3000`) e expor o header `Content-Disposition` para o download de arquivos.
 6. O que o backend precisa ajustar ou entregar, e o que o front já corrigiu: [`docs/VALIDACAO_BACKEND.md`](./docs/VALIDACAO_BACKEND.md).
 7. Enquanto a autenticação não volta, o backend não pode exigir token nas rotas usadas pelo front, e a API fica aberta a quem a alcançar: não publique assim (veja [`docs/TODO.md`](./docs/TODO.md)).
 

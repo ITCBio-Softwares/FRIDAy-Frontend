@@ -71,7 +71,7 @@ Um aviso `only-export-components`, em `UiContext.jsx`: o arquivo exporta o prove
 
 | Variável | Efeito |
 |---|---|
-| `VITE_API_URL` | Base da API. Em dev cai em `http://localhost:8000`. Em produção, se faltar, o build **só loga erro no console do navegador**, não falha. |
+| `VITE_API_URL` | Base da API. Em dev cai em `http://localhost:8080`. Em produção, se faltar, o build **só loga erro no console do navegador**, não falha. |
 | `VITE_USE_MOCKS` | `true` troca o `fetch` pelo backend falso. |
 | `VITE_API_CASE` | `snake` (padrão) ou `camel`. O front converte as chaves nos dois sentidos. |
 | `VITE_RECURSO_GANTT` | `true` reativa a página Gantt (escondida por padrão). |
