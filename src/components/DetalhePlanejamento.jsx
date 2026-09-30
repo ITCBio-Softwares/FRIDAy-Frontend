@@ -1,4 +1,5 @@
 import { corStatusProduto, formatarData, prioridadeOpcoes, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../data/dados'
+import Icon from './Icon'
 import IconeElemento from './IconeElemento'
 
 function Item({ rotulo, children }) {
@@ -41,7 +42,7 @@ function ListaDeProdutos({ produtos, titulo, aoEditar }) {
                 title="Editar produto"
                 className="text-[var(--color-accent)]"
               >
-                ✎
+                <Icon name="editar" size={16} />
               </button>
             </li>
           ))}

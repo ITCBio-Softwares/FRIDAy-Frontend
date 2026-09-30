@@ -3,7 +3,6 @@ import {
   corPrioridade,
   corStatusProduto,
   formatarData,
-  iconeStatusProduto,
   prioridadeOpcoes,
   rotuloDe,
   statusProdutoOpcoes,
@@ -12,6 +11,7 @@ import { useAtualizarParcial, useProdutos } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
+import Icon, { IconeColorido } from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
 
 export default function Produtos() {
@@ -114,7 +114,7 @@ export default function Produtos() {
                       aria-label={`Editar ${p.titulo}`}
                       className="ml-auto flex h-[26px] w-[26px] shrink-0 items-center justify-center text-[var(--color-accent)]"
                     >
-                      ✎
+                      <Icon name="editar" size={16} />
                     </button>
                     <button
                       onClick={() => setMenuAberto(aberto ? null : p.id)}
@@ -125,13 +125,8 @@ export default function Produtos() {
                       className="flex h-[26px] w-[26px] shrink-0 items-center justify-center"
                       style={{ color: cor }}
                     >
-                      {real ? (
-                        <span className="flex h-[17px] w-[17px] items-center justify-center rounded border-[1.8px] text-[11px] font-bold" style={{ borderColor: cor }}>
-                          {iconeStatusProduto[p.status] ?? '□'}
-                        </span>
-                      ) : (
-                        <span className="block h-3.5 w-3.5 rounded-full" style={{ background: cor }} />
-                      )}
+                      {/* Planejado: megafone (prioridade). Real: engrenagem (status). Pintados com a cor do valor atual. */}
+                      <IconeColorido name={real ? 'status' : 'prioridade'} cor={cor} size={22} />
                     </button>
                   </div>
                   <span className="w-fit rounded-md border border-[var(--color-border)] px-2 py-0.5 font-mono text-[11px]">

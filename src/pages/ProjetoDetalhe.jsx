@@ -23,6 +23,7 @@ import {
 } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
+import Icon from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
 import { DetalheEtapa, DetalheMeta } from '../components/DetalhePlanejamento'
 
@@ -162,7 +163,7 @@ export default function ProjetoDetalhe() {
                   aria-label={`Editar ${rotuloProjeto(projeto)}`}
                   className="mt-2 flex h-8 items-center gap-1.5 rounded-md border border-[var(--color-border)] px-2.5 text-sm text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
                 >
-                  ✎ Editar
+                  <Icon name="editar" size={16} /> Editar
                 </button>
               </div>
               {projeto.apelido && projeto.nome && (
@@ -278,7 +279,7 @@ export default function ProjetoDetalhe() {
                           aria-label="Editar limiar"
                           className="ml-auto text-[var(--color-accent)]"
                         >
-                          ✎
+                          <Icon name="editar" size={16} />
                         </button>
                       </div>
                     ))}
@@ -321,9 +322,9 @@ export default function ProjetoDetalhe() {
               onClick={() => ui.openForm('rubrica', { projetoId: projeto.id })}
               title="Nova rubrica"
               aria-label="Nova rubrica"
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
             >
-              +
+              <Icon name="adicionar" size={28} />
             </button>
           </div>
           {rubricasQ.isPending ? (
@@ -354,7 +355,7 @@ export default function ProjetoDetalhe() {
                       aria-label={`Editar ${r.nome}`}
                       className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
                     >
-                      ✎
+                      <Icon name="editar" size={16} />
                     </button>
                   </div>
                   <div className="mb-1.5 flex items-center gap-2">
@@ -387,7 +388,7 @@ export default function ProjetoDetalhe() {
                           aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
                           className="text-[var(--color-accent)]"
                         >
-                          ✎
+                          <Icon name="editar" size={16} />
                         </button>
                       </div>
                     ))}
@@ -474,7 +475,7 @@ export default function ProjetoDetalhe() {
                       aria-label={`Editar ${n.rotulo}`}
                       className="shrink-0 rounded-md px-2 py-1 text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
                     >
-                      ✎
+                      <Icon name="editar" size={16} />
                     </button>
                   </div>
                   {aberto && (
@@ -504,9 +505,7 @@ export default function ProjetoDetalhe() {
               onClick={() => ui.openForm('meta', { projetoId: projeto.id })}
               className="mt-2 flex w-fit items-center gap-2.5 rounded-md p-1.5 font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
             >
-              <span className="flex h-[22px] w-[22px] items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)]">
-                +
-              </span>
+              <Icon name="adicionar" size={24} />
               Nova meta
             </button>
           </div>

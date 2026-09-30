@@ -3,6 +3,7 @@ import { corPorcentagem, formatarData, formatarMoeda, rotuloProjeto } from '../d
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
+import Icon from '../components/Icon'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
 
 export default function Projetos() {
@@ -76,9 +77,9 @@ export default function Projetos() {
           onClick={() => ui.openForm('projeto')}
           title="Novo projeto"
           aria-label="Novo projeto"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-[var(--color-accent)] text-lg font-semibold text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
         >
-          +
+          <Icon name="adicionar" size={28} />
         </button>
       </div>
 
@@ -129,7 +130,7 @@ export default function Projetos() {
                 aria-label={`Editar ${rotuloProjeto(p)}`}
                 className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
               >
-                ✎
+                <Icon name="editar" size={16} />
               </button>
             </div>
             <div className="text-[var(--color-muted-1)]">{p.financiador}</div>
