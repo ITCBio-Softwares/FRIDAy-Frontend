@@ -70,10 +70,10 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar }) {
 
   return (
     <article
-      className="flex min-h-[300px] max-w-[520px] shrink-0 grow basis-[300px] snap-start flex-col rounded-xl border border-[var(--color-border)] bg-white p-5 shadow-sm"
+      className="grid min-h-[220px] max-w-[520px] shrink-0 grow basis-[300px] snap-start grid-rows-[3rem_1fr_1.25rem_auto] gap-y-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm"
       style={{ opacity: f.ativo === false ? 0.7 : 1 }}
     >
-      <div className="mb-3.5 flex items-start gap-3">
+      <div className="flex items-start gap-3">
         <div
           aria-hidden="true"
           className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] font-mono text-sm font-semibold text-[var(--color-accent)]"
@@ -81,7 +81,9 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar }) {
           {iniciais}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[17px] font-semibold leading-snug">{f.nome}</h3>
+          <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug" title={f.nome}>
+            {f.nome}
+          </h3>
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-3)]">
             {f.sigla && <span className="font-mono">{f.sigla}</span>}
             {f.ativo === false && (
@@ -100,20 +102,23 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar }) {
         </button>
       </div>
 
-      <p className="line-clamp-4 flex-1 text-sm text-[var(--color-muted-3)]">{f.descricao || 'Sem descrição.'}</p>
+      <p className="line-clamp-3 min-h-0 text-sm text-[var(--color-muted-3)]">{f.descricao || 'Sem descrição.'}</p>
 
-      {f.site && (
-        <a
-          href={f.site}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 truncate text-sm text-[var(--color-accent)] hover:underline"
-        >
-          {f.site.replace(/^https?:\/\//, '')}
-        </a>
-      )}
+      {/* A linha do site é sempre reservada: sem ela, os rodapés dos cartões ficariam em alturas diferentes. */}
+      <div className="min-w-0">
+        {f.site && (
+          <a
+            href={f.site}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block truncate text-sm leading-5 text-[var(--color-accent)] hover:underline"
+          >
+            {f.site.replace(/^https?:\/\//, '')}
+          </a>
+        )}
+      </div>
 
-      <div className="mt-4 flex items-end justify-between gap-3 border-t border-[var(--color-border-faint)] pt-3.5">
+      <div className="flex items-end justify-between gap-3 border-t border-[var(--color-border-faint)] pt-3">
         <div>
           <div className="text-sm font-semibold">
             {projetos.length} {projetos.length === 1 ? 'projeto' : 'projetos'}
