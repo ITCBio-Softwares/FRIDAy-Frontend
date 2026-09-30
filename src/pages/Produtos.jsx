@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import {
   corPrioridade,
   corStatusProduto,
@@ -11,12 +11,13 @@ import { useAtualizarParcial, useProdutos } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
+import SeletorCentral from '../components/SeletorCentral'
 import Icon, { IconeColorido } from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
 
 export default function Produtos() {
   const [aba, setAba] = useState('planejado')
-  const [menuAberto, setMenuAberto] = useState(null)
+  const [seletor, setSeletor] = useState(null) // produto cujo status/prioridade está sendo escolhido (center peek)
   const [pendente, setPendente] = useState(null) // { produto, campo, valor } aguardando confirmação
   const ui = useUi()
   const consulta = useProdutos()
@@ -24,22 +25,9 @@ export default function Produtos() {
   const produtos = consulta.data ?? []
   const real = aba === 'real'
 
-  // Fecha o menu de um card com Esc ou clicando fora da grade.
-  useEffect(() => {
-    if (menuAberto === null) return
-    const aoClicar = (e) => !e.target.closest('[data-menu-produto]') && setMenuAberto(null)
-    const aoTeclar = (e) => e.key === 'Escape' && setMenuAberto(null)
-    document.addEventListener('mousedown', aoClicar)
-    document.addEventListener('keydown', aoTeclar)
-    return () => {
-      document.removeEventListener('mousedown', aoClicar)
-      document.removeEventListener('keydown', aoTeclar)
-    }
-  }, [menuAberto])
-
-  // Escolher uma opção no menu não grava: abre a confirmação (a troca de status/prioridade só vale ao confirmar).
+  // Escolher uma opção no seletor não grava: abre a confirmação (a troca de status/prioridade só vale ao confirmar).
   const escolher = (produto, campo, valor) => {
-    setMenuAberto(null)
+    setSeletor(null)
     if (produto[campo] === valor) return
     atualizar.reset()
     setPendente({ produto, campo, valor })
@@ -60,10 +48,13 @@ export default function Produtos() {
 
   const listaDoCampo = (campo) => (campo === 'status' ? statusProdutoOpcoes : prioridadeOpcoes)
 
-  const opcoesDoMenu = real
-    ? statusProdutoOpcoes.map((o) => ({ ...o, cor: corStatusProduto[o.valor] }))
-    : prioridadeOpcoes.map((o) => ({ ...o, cor: corPrioridade[o.valor] }))
-  const campoDoMenu = real ? 'status' : 'prioridade'
+  // Planejado: megafone (prioridade). Real: engrenagem (status). Cada opção leva o ícone na cor do seu valor.
+  const iconeDoCampo = real ? 'status' : 'prioridade'
+  const opcoesDoSeletor = (real ? statusProdutoOpcoes : prioridadeOpcoes).map((o) => ({
+    ...o,
+    icone: <IconeColorido name={iconeDoCampo} cor={(real ? corStatusProduto : corPrioridade)[o.valor]} size={26} />,
+  }))
+  const campoDoSeletor = real ? 'status' : 'prioridade'
 
   return (
     <div className="mx-auto flex h-full max-w-[1600px] flex-col">
@@ -75,10 +66,7 @@ export default function Produtos() {
         ].map(([key, label]) => (
           <button
             key={key}
-            onClick={() => {
-              setAba(key)
-              setMenuAberto(null)
-            }}
+            onClick={() => setAba(key)}
             className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-4 py-2 font-medium ${
               aba === key ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-2)]'
             }`}
@@ -99,9 +87,8 @@ export default function Produtos() {
           <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
             {produtos.map((p) => {
               const cor = real ? corStatusProduto[p.status] : corPrioridade[p.prioridade]
-              const aberto = menuAberto === p.id
               return (
-                <div key={p.id} data-menu-produto className="relative flex min-h-[132px] flex-col gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4">
+                <div key={p.id} className="flex min-h-[132px] flex-col gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4">
                   <div className="flex items-start justify-between gap-2.5">
                     {/* Linha de 26 px e ícone de 20 px com 3 px de margem: o ícone fica centrado na primeira linha do título, mesmo que ele quebre em várias. */}
                     <span className="flex min-w-0 items-start gap-2 text-[19px] font-semibold leading-[26px]">
@@ -117,16 +104,13 @@ export default function Produtos() {
                       <Icon name="editar" size={16} />
                     </button>
                     <button
-                      onClick={() => setMenuAberto(aberto ? null : p.id)}
+                      onClick={() => setSeletor(p)}
                       title={real ? 'Alterar status' : 'Alterar prioridade'}
                       aria-label={`${real ? 'Alterar status' : 'Alterar prioridade'} de ${p.titulo}`}
-                      aria-haspopup="true"
-                      aria-expanded={aberto}
+                      aria-haspopup="dialog"
                       className="flex h-[26px] w-[26px] shrink-0 items-center justify-center"
-                      style={{ color: cor }}
                     >
-                      {/* Planejado: megafone (prioridade). Real: engrenagem (status). Pintados com a cor do valor atual. */}
-                      <IconeColorido name={real ? 'status' : 'prioridade'} cor={cor} size={22} />
+                      <IconeColorido name={iconeDoCampo} cor={cor} size={22} />
                     </button>
                   </div>
                   <span className="w-fit rounded-md border border-[var(--color-border)] px-2 py-0.5 font-mono text-[11px]">
@@ -138,31 +122,24 @@ export default function Produtos() {
                       ? `Início: ${formatarData(p.dataInicioReal)} · Entrega: ${formatarData(p.dataEntregaReal)}`
                       : `Prazo: ${formatarData(p.dataEntregaPrevista)}`}
                   </span>
-
-                  {aberto && (
-                    <div className="absolute right-3 top-[34px] z-10 w-48 overflow-hidden rounded-[10px] border border-[var(--color-border)] bg-white shadow-lg">
-                      <div className="border-b border-[var(--color-border-soft)] bg-[var(--color-app-bg)] px-3 py-2 text-xs text-[var(--color-muted-3)]">
-                        {real ? 'Status' : 'Prioridade'}
-                      </div>
-                      {opcoesDoMenu.map((opt) => (
-                        <button
-                          key={opt.valor}
-                          onClick={() => escolher(p, campoDoMenu, opt.valor)}
-                          disabled={atualizar.isPending}
-                          className="flex w-full items-center gap-2 px-3 py-2 text-left hover:bg-[var(--color-app-bg)] disabled:opacity-60"
-                        >
-                          <span className="h-2 w-2 rounded-full" style={{ background: opt.cor }} />
-                          {opt.rotulo}
-                        </button>
-                      ))}
-                    </div>
-                  )}
                 </div>
               )
             })}
           </div>
         )}
       </div>
+
+      {seletor && (
+        <SeletorCentral
+          titulo={real ? 'Alterar status' : 'Alterar prioridade'}
+          subtitulo={seletor.titulo}
+          opcoes={opcoesDoSeletor}
+          atual={seletor[campoDoSeletor]}
+          desabilitado={atualizar.isPending}
+          aoEscolher={(valor) => escolher(seletor, campoDoSeletor, valor)}
+          aoCancelar={() => setSeletor(null)}
+        />
+      )}
 
       {pendente && (
         <DialogoConfirmacao

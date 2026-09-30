@@ -28,7 +28,7 @@ describe('tabela de usuários (role table)', () => {
     expect(within(linha).getByRole('cell', { name: 'gabriela@exemplo.org' })).toBeInTheDocument()
     expect(within(linha).getByText('Ativo')).toBeInTheDocument()
     expect(within(linha).getByRole('button', { name: 'Editar Gabriela Lima' })).toBeInTheDocument()
-    expect(within(linha).getByRole('button', { name: 'Inativar Gabriela Lima' })).toBeInTheDocument()
+    expect(within(linha).getByRole('button', { name: 'Alterar status de Gabriela Lima' })).toBeInTheDocument()
   })
 
   it('não há tabela enquanto os dados carregam (só depois que chegam)', async () => {
