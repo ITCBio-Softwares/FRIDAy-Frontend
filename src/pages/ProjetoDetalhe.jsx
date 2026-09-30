@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   corNivelAlerta,
@@ -63,12 +63,23 @@ export default function ProjetoDetalhe() {
   const [params, setParams] = useSearchParams()
   const aba = ['geral', 'financeiro', 'plano'].includes(params.get('aba')) ? params.get('aba') : 'geral'
   const setAba = (nova) => setParams({ aba: nova }, { replace: true })
+  // Clicar numa rubrica da Visão Geral abre a Execução Financeira com o cartão dela destacado (?rubrica=).
+  const rubricaDestaque = aba === 'financeiro' ? params.get('rubrica') : null
+  const abrirRubrica = (rubricaId) => {
+    setBuscaRubrica('')
+    setParams({ aba: 'financeiro', rubrica: rubricaId })
+  }
   const [buscaRubrica, setBuscaRubrica] = useState('')
   const ui = useUi()
   const projetoQ = useProjeto(id)
   const rubricasQ = useRubricasDoProjeto(id)
   const cronogramaQ = useCronogramaDoProjeto(id)
   const deducoesQ = useDeducoes()
+
+  useEffect(() => {
+    if (!rubricaDestaque || !rubricasQ.isSuccess) return
+    document.getElementById(`rubrica-${rubricaDestaque}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
+  }, [rubricaDestaque, rubricasQ.isSuccess])
 
   if (projetoQ.isPending) return <Carregando texto="Carregando projeto…" />
   if (projetoQ.isError) {
@@ -175,7 +186,13 @@ export default function ProjetoDetalhe() {
               ) : (
                 <div className="rounded-[9px] border border-[var(--color-border)] p-2">
                   {rubricas.map((r) => (
-                    <div key={r.id} className="flex items-center gap-2.5 rounded-md p-2 hover:bg-[var(--color-app-bg)]">
+                    <button
+                      key={r.id}
+                      type="button"
+                      onClick={() => abrirRubrica(r.id)}
+                      aria-label={`Ver a rubrica ${r.nome} na execução financeira`}
+                      className="flex w-full cursor-pointer items-center gap-2.5 rounded-md p-2 text-left hover:bg-[var(--color-app-bg)] focus-visible:outline-2 focus-visible:outline-[var(--color-accent)]"
+                    >
                       {r.status && <span className="h-2 w-2 rounded-full" style={{ background: corRubrica[r.status] }} />}
                       <span>{r.nome}</span>
                       {r.status ? (
@@ -187,7 +204,8 @@ export default function ProjetoDetalhe() {
                           {r.valorPrevisto != null ? formatarMoeda(r.valorPrevisto) : '—'}
                         </span>
                       )}
-                    </div>
+                      <span aria-hidden="true" className="text-[var(--color-muted-4)]">›</span>
+                    </button>
                   ))}
                 </div>
               )}
@@ -298,7 +316,15 @@ export default function ProjetoDetalhe() {
           ) : (
             <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
               {rubricasFiltradas.map((r) => (
-                <div key={r.id} className="rounded-xl border border-[var(--color-border)] bg-white p-4">
+                <div
+                  key={r.id}
+                  id={`rubrica-${r.id}`}
+                  className={`rounded-xl border bg-white p-4 ${
+                    r.id === rubricaDestaque
+                      ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]'
+                      : 'border-[var(--color-border)]'
+                  }`}
+                >
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="text-[22px] font-semibold">{r.nome}</span>
                     <button
