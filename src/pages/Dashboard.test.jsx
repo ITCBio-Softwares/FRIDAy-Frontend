@@ -69,7 +69,7 @@ describe('Dashboard: abas de escopo vindas do banco', () => {
     const alertas = await screen.findByRole('region', { name: 'Prévia dos alertas' })
     for (const area of [projetos, alertas]) {
       expect(area).toHaveClass('overflow-y-auto')
-      expect(area).toHaveClass('max-h-[420px]')
+      expect(area).toHaveClass('max-h-[250px]')
     }
     expect(within(alertas).getAllByText(/^(Crítico|Atenção|Aviso)/i).length).toBe(4) // os 4 alertas de exemplo, sem corte em 3
   })

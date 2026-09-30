@@ -63,7 +63,7 @@ export default function Dashboard() {
   const escopoAtivo = escopos.find((e) => e.id === escolhido) ?? null
   const dashQ = useDashboard(escopoAtivo?.id)
 
-  // As prévias mostram tudo e rolam dentro do cartão (em vez de cortar em poucos itens).
+  // As prévias mostram tudo e rolam dentro do cartão. A altura (250 px) é de 2,5 itens de 92 px (+ 2 espaços de 10 px):\n  // o meio item à mostra indica que há mais para rolar.
   const previewProjetos = (projetosQ.data ?? []).filter((p) => !escopoAtivo || p.escopoId === escopoAtivo.id)
   const previewAlertas = alertasQ.data ?? []
   const dash = dashQ.data
@@ -131,13 +131,13 @@ export default function Dashboard() {
               role="region"
               aria-label="Prévia dos projetos"
               tabIndex={0}
-              className="flex max-h-[420px] flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]"
+              className="flex max-h-[250px] flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]"
             >
               {previewProjetos.map((p) => (
                 <button
                   key={p.id}
                   onClick={() => navigate(`/projetos/${p.id}`)}
-                  className="flex items-center gap-3 rounded-[9px] border border-[var(--color-border-soft)] p-3 text-left hover:border-[var(--color-accent)]"
+                  className="flex min-h-[92px] shrink-0 items-center gap-3 rounded-[9px] border border-[var(--color-border-soft)] p-3 text-left hover:border-[var(--color-accent)]"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block font-semibold">{rotuloProjeto(p)}</span>
@@ -185,10 +185,10 @@ export default function Dashboard() {
               role="region"
               aria-label="Prévia dos alertas"
               tabIndex={0}
-              className="flex max-h-[420px] flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]"
+              className="flex max-h-[250px] flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]"
             >
               {previewAlertas.map((a) => (
-                <div key={a.id} className="rounded-[9px] border border-[var(--color-border-soft)] p-3">
+                <div key={a.id} className="min-h-[92px] shrink-0 rounded-[9px] border border-[var(--color-border-soft)] p-3">
                   <div className="mb-1 flex items-start justify-between gap-2 font-semibold">
                     <span>{a.titulo}</span>
                     <span className="shrink-0 text-xs font-bold" style={{ color: corNivelAlerta[a.nivel] }}>
