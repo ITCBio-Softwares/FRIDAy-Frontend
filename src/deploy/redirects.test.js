@@ -49,6 +49,6 @@ describe('fallback de rotas para o index.html', () => {
   it('o index.html usa caminhos absolutos a partir da raiz (base "/"), como o fallback assume', () => {
     const html = ler('index.html')
     expect(html).toMatch(/src="\/src\/main\.jsx"/)
-    expect(html).toMatch(/href="\/favicon\.svg"/)
+    expect(html).toMatch(/href="\/favicon\.png"/)
   })
 })
