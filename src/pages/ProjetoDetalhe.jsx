@@ -10,10 +10,19 @@ import {
   statusFinanceiroOpcoes,
   statusProjetoOpcoes,
 } from '../data/dados'
-import { useCronogramaDoProjeto, useDeducoes, useProjeto, useRubricasDoProjeto } from '../hooks/useDados'
+import {
+  useCronogramaDoProjeto,
+  useDeducoes,
+  useEtapas,
+  useMetas,
+  useProdutos,
+  useProjeto,
+  useRubricasDoProjeto,
+} from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
 import IconeElemento from '../components/IconeElemento'
+import { DetalheEtapa, DetalheMeta } from '../components/DetalhePlanejamento'
 
 const corRubrica = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
 
@@ -76,6 +85,15 @@ export default function ProjetoDetalhe() {
   const rubricasQ = useRubricasDoProjeto(id)
   const cronogramaQ = useCronogramaDoProjeto(id)
   const deducoesQ = useDeducoes()
+  // Dados para a visão detalhada de metas e etapas (Planejamento Físico).
+  const metasQ = useMetas()
+  const etapasQ = useEtapas()
+  const produtosQ = useProdutos()
+  const [expandidos, setExpandidos] = useState([])
+  const alternarDetalhe = (nid) => setExpandidos((l) => (l.includes(nid) ? l.filter((x) => x !== nid) : [...l, nid]))
+  const metasPorId = new Map((metasQ.data ?? []).map((m) => [m.id, m]))
+  const etapasPorId = new Map((etapasQ.data ?? []).map((e) => [e.id, e]))
+  const produtosDoProjeto = (produtosQ.data ?? []).filter((p) => p.projetoId === id)
 
   useEffect(() => {
     if (!rubricaDestaque || !rubricasQ.isSuccess) return
@@ -387,44 +405,90 @@ export default function ProjetoDetalhe() {
 
       {aba === 'plano' && (
         <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
-          <div className="flex max-w-[760px] flex-col gap-0.5">
+          <div className="flex max-w-[980px] flex-col gap-0.5">
             {cronogramaQ.isPending && <Carregando />}
             {cronogramaQ.isError && <ErroCarga erro={cronogramaQ.error} aoTentarNovamente={cronogramaQ.refetch} />}
             {cronogramaQ.isSuccess && cronogramaProjeto.length === 0 && (
               <p className="mb-2 text-sm text-[var(--color-muted-4)]">Nenhuma meta cadastrada ainda.</p>
             )}
-            {cronogramaProjeto.map((n) => (
-              <div
-                key={n.id}
-                className="flex items-center gap-2 rounded-md p-1.5 hover:bg-[var(--color-app-bg)]"
-                style={{ paddingLeft: n.nivel * 26 }}
-              >
-                <span
-                  className="flex flex-1 items-center gap-2.5 rounded-md p-1.5 text-left"
-                  style={{ fontWeight: n.tipo === 'meta' ? 600 : 400 }}
-                >
-                  <IconeElemento tipo={n.tipo === 'meta' ? 'meta' : 'etapa'} size={n.tipo === 'meta' ? 20 : 18} />
-                  <span>{n.rotulo}</span>
-                </span>
-                {n.tipo === 'meta' && (
-                  <button
-                    onClick={() => ui.openForm('etapa', { metaId: n.id })}
-                    aria-label={`Nova etapa em ${n.rotulo}`}
-                    className="shrink-0 rounded-md px-2 py-1 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
-                  >
-                    + etapa
-                  </button>
-                )}
-                <button
-                  onClick={() => ui.openForm(n.tipo === 'meta' ? 'meta' : 'etapa', { id: n.id })}
-                  title="Editar"
-                  aria-label={`Editar ${n.rotulo}`}
-                  className="shrink-0 rounded-md px-2 py-1 text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
-                >
-                  ✎
-                </button>
-              </div>
-            ))}
+            {cronogramaProjeto.map((n) => {
+              const meta = n.tipo === 'meta'
+              const aberto = expandidos.includes(n.id)
+              const etapaDoNo = meta ? null : etapasPorId.get(n.id)
+              const produtosDoNo = meta
+                ? produtosDoProjeto.filter((p) => p.metaId === n.id)
+                : produtosDoProjeto.filter((p) => p.etapaId === n.id)
+              const botaoDeAcao =
+                'shrink-0 rounded-md border border-[var(--color-accent)] px-2.5 py-1 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]'
+              return (
+                <div key={n.id} style={{ paddingLeft: n.nivel * 26 }}>
+                  <div className="flex flex-wrap items-center gap-2 rounded-md p-1.5 hover:bg-[var(--color-app-bg)]">
+                    <button
+                      type="button"
+                      onClick={() => alternarDetalhe(n.id)}
+                      aria-expanded={aberto}
+                      aria-controls={`detalhe-${n.id}`}
+                      title={aberto ? 'Ocultar detalhes' : 'Ver detalhes'}
+                      className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1.5 text-left"
+                      style={{ fontWeight: meta ? 600 : 400 }}
+                    >
+                      <span aria-hidden="true" className="w-3 shrink-0 text-xs text-[var(--color-muted-3)]">
+                        {aberto ? '▾' : '▸'}
+                      </span>
+                      <IconeElemento tipo={meta ? 'meta' : 'etapa'} size={meta ? 20 : 18} />
+                      <span>{n.rotulo}</span>
+                    </button>
+                    {meta && (
+                      <button
+                        type="button"
+                        onClick={() => ui.openForm('etapa', { metaId: n.id })}
+                        aria-label={`Nova etapa em ${n.rotulo}`}
+                        className={botaoDeAcao}
+                      >
+                        + etapa
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => ui.openForm('produto', meta ? { metaId: n.id } : { metaId: etapaDoNo?.metaId, etapaId: n.id })}
+                      aria-label={`Novo produto em ${n.rotulo}`}
+                      className={botaoDeAcao}
+                    >
+                      + produto
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => ui.openForm(meta ? 'meta' : 'etapa', { id: n.id })}
+                      title="Editar"
+                      aria-label={`Editar ${n.rotulo}`}
+                      className="shrink-0 rounded-md px-2 py-1 text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                    >
+                      ✎
+                    </button>
+                  </div>
+                  {aberto && (
+                    <div className="mb-2 ml-6">
+                      {meta ? (
+                        <DetalheMeta
+                          id={`detalhe-${n.id}`}
+                          meta={metasPorId.get(n.id)}
+                          etapas={cronogramaProjeto.filter((x) => x.tipo === 'etapa' && etapasPorId.get(x.id)?.metaId === n.id)}
+                          produtos={produtosDoNo}
+                          aoEditarProduto={(p) => ui.openForm('produto', p)}
+                        />
+                      ) : (
+                        <DetalheEtapa
+                          id={`detalhe-${n.id}`}
+                          etapa={etapaDoNo}
+                          produtos={produtosDoNo}
+                          aoEditarProduto={(p) => ui.openForm('produto', p)}
+                        />
+                      )}
+                    </div>
+                  )}
+                </div>
+              )
+            })}
             <button
               onClick={() => ui.openForm('meta', { projetoId: projeto.id })}
               className="mt-2 flex w-fit items-center gap-2.5 rounded-md p-1.5 font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
