@@ -1,11 +1,28 @@
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { fileURLToPath } from 'node:url'
 
+// QUAL-03: impede publicar, sem querer, um build que fala com o backend falso (dados fictícios).
+// Para uma demonstração de propósito, defina VITE_PERMITIR_MOCKS_EM_PRODUCAO=true.
+function bloquearMocksEmProducao(env) {
+  return {
+    name: 'bloquear-mocks-em-producao',
+    apply: 'build',
+    buildStart() {
+      if (env.VITE_USE_MOCKS === 'true' && env.VITE_PERMITIR_MOCKS_EM_PRODUCAO !== 'true') {
+        this.error(
+          'VITE_USE_MOCKS=true em um build de produção: o app usaria dados fictícios. ' +
+            'Desligue VITE_USE_MOCKS ou, para uma demonstração, defina VITE_PERMITIR_MOCKS_EM_PRODUCAO=true.'
+        )
+      }
+    },
+  }
+}
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ mode }) => ({
+  plugins: [react(), tailwindcss(), bloquearMocksEmProducao(loadEnv(mode, process.cwd(), 'VITE_'))],
   resolve: {
     alias: {
       // frappe-gantt não lista o CSS no campo "exports" do seu package.json,
@@ -26,4 +43,4 @@ export default defineConfig({
     // Fixa o ambiente para o resultado não depender do .env de quem roda os testes.
     env: { VITE_USE_MOCKS: 'true', VITE_MOCK_LATENCIA_MS: '0', VITE_RECURSO_GANTT: 'false', VITE_API_CASE: 'snake' },
   },
-})
+}))
