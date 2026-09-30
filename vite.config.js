@@ -23,6 +23,8 @@ function bloquearMocksEmProducao(env) {
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => ({
   plugins: [react(), tailwindcss(), bloquearMocksEmProducao(loadEnv(mode, process.cwd(), 'VITE_'))],
+  // Endereço do front em desenvolvimento: http://localhost:3000 (o CORS do backend precisa liberar essa origem).
+  server: { port: 3000 },
   resolve: {
     alias: {
       // frappe-gantt não lista o CSS no campo "exports" do seu package.json,

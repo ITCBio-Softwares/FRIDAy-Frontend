@@ -19,7 +19,7 @@ Escrito para a equipe (front e backend). Versão completa, com o histórico de c
 2. **`GET /projetos/{id}`** deve devolver também o `financiador` (objeto) e a lista de `limiares` (`ProjetoDetalhadoResponse`). A tela do projeto usa os dois.
 3. **`ProdutoCreate`**: tirar `projeto_id` (o modelo não tem a coluna; hoje criar produto falha ao gravar) e tornar `meta_id` obrigatório. O front não envia `projeto_id`. *(P1)*
 4. **`MetaCreate.numero` e `EtapaCreate.numero` opcionais** (a especificação diz que o serviço numera sozinho). Hoje o schema dá 422 se vier vazio. *(P1)*
-5. **CORS**: além de `localhost:5173`, liberar a origem onde o MVP será mostrado. `expose_headers=["Content-Disposition"]` é desejável, não bloqueia.
+5. **CORS**: liberar `http://localhost:3000` (o front em desenvolvimento) e a origem onde o MVP será mostrado. `expose_headers=["Content-Disposition"]` é desejável, não bloqueia.
 
 ## 3. Regras de resposta que o front espera
 
@@ -56,7 +56,7 @@ O front não tem login (foi retirado; ver `TODO.md`, AUTH-01..13). Recomendaçã
 ## 7. Como conferir (front)
 
 ```bash
-# com o backend rodando e .env: VITE_USE_MOCKS=false  VITE_API_URL=http://localhost:8000
+# com o backend rodando e .env: VITE_USE_MOCKS=false  VITE_API_URL=http://localhost:8080
 npm run validar-backend   # enums, campos e limites contra os schemas (hoje: 0 erros, 7 avisos, 3 problemas do backend)
 npm test && npm run lint  # 150 testes (backend falso)
 npm run build             # falha se VITE_USE_MOCKS=true, salvo VITE_PERMITIR_MOCKS_EM_PRODUCAO=true

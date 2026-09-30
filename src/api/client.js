@@ -2,7 +2,7 @@
 // nenhuma chamada envia Authorization e um 401 é tratado como um erro comum.
 //
 // Configuração (ver .env.example):
-//   VITE_API_URL     base da API. Em desenvolvimento cai em http://localhost:8000; em produção é obrigatória.
+//   VITE_API_URL     base da API. Em desenvolvimento cai em http://localhost:8080; em produção é obrigatória.
 //   VITE_USE_MOCKS   'true' troca o fetch por src/api/mock (dados fictícios em memória, sem backend).
 //   VITE_API_CASE    'snake' (padrão, FastAPI/Pydantic) ou 'camel': formato das chaves JSON da API.
 //                    O app trabalha sempre em camelCase; o client converte na ida e na volta.
@@ -14,7 +14,7 @@ const TIMEOUT_MS = 15000
 if (!URL_CONFIGURADA && !import.meta.env.DEV && !USAR_MOCKS) {
   console.error('VITE_API_URL não está definida neste build: as chamadas à API vão falhar.')
 }
-const BASE_URL = (URL_CONFIGURADA || (import.meta.env.DEV ? 'http://localhost:8000' : '')).replace(/\/$/, '')
+const BASE_URL = (URL_CONFIGURADA || (import.meta.env.DEV ? 'http://localhost:8080' : '')).replace(/\/$/, '')
 
 export class ApiError extends Error {
   // status: código HTTP (0 = sem resposta: rede caiu, CORS ou timeout)
