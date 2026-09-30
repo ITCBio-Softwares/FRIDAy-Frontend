@@ -66,6 +66,16 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByRole('button', { name: 'Nova etapa em Meta 1 — Coleta e triagem de amostras' })).toBeInTheDocument()
   })
 
+  it('planejamento físico: cada meta e etapa da lista mostra o seu status', async () => {
+    renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    const meta1 = (await screen.findByRole('button', { name: 'Meta 1 — Coleta e triagem de amostras' })).parentElement
+    expect(within(meta1).getByText('Concluída')).toBeInTheDocument()
+    const meta2 = screen.getByRole('button', { name: 'Meta 2 — Caracterização dos compostos' }).parentElement
+    expect(within(meta2).getByText('Em Andamento')).toBeInTheDocument()
+    const etapa = screen.getByRole('button', { name: 'Etapa 1 — Ensaios de atividade' }).parentElement
+    expect(within(etapa).getByText('Em Andamento')).toBeInTheDocument()
+  })
+
   it('planejamento físico: a meta abre uma visão detalhada com objetivo, situação e contagens', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
     const meta = await screen.findByRole('button', { name: /Meta 1 — Coleta e triagem de amostras/, expanded: false })

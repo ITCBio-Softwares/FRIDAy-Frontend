@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import {
   corNivelAlerta,
+  corStatusMetaOuEtapa,
   formatarData,
   formatarMoeda,
   nivelAlertaOpcoes,
   rotuloDe,
   rotuloProjeto,
   statusFinanceiroOpcoes,
+  statusMetaOuEtapaOpcoes,
   statusProjetoOpcoes,
 } from '../data/dados'
 import {
@@ -438,6 +440,15 @@ export default function ProjetoDetalhe() {
                       <IconeElemento tipo={meta ? 'meta' : 'etapa'} size={meta ? 20 : 18} />
                       <span>{n.rotulo}</span>
                     </button>
+                    {n.status && (
+                      <span
+                        className="flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold"
+                        style={{ color: corStatusMetaOuEtapa[n.status], borderColor: corStatusMetaOuEtapa[n.status] }}
+                      >
+                        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full" style={{ background: corStatusMetaOuEtapa[n.status] }} />
+                        {rotuloDe(statusMetaOuEtapaOpcoes, n.status)}
+                      </span>
+                    )}
                     {meta && (
                       <button
                         type="button"
