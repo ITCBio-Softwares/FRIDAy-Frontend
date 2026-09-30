@@ -39,6 +39,14 @@ describe('Dashboard: abas de escopo vindas do banco', () => {
     expect((await servicos.dashboard('s2')).totalOrcado).toBe(450000)
   })
 
+  it('o gráfico de orçamento por financiador tem legenda com nome e valor', async () => {
+    renderizarNaRota(rotas, '/dashboard')
+    const legenda = await screen.findByRole('list', { name: 'Legenda: orçamento por financiador' })
+    const itens = within(legenda).getAllByRole('listitem')
+    expect(itens.length).toBeGreaterThan(0)
+    expect(itens[0]).toHaveTextContent(/R\$/)
+  })
+
   it('há atalhos para criar um escopo e editar o da aba', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     await screen.findByRole('button', { name: 'UFPE' })
