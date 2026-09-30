@@ -12,6 +12,7 @@ import { useAtualizarParcial, useProdutos } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
+import IconeElemento from '../components/IconeElemento'
 
 export default function Produtos() {
   const [aba, setAba] = useState('planejado')
@@ -102,7 +103,10 @@ export default function Produtos() {
               return (
                 <div key={p.id} data-menu-produto className="relative flex min-h-[132px] flex-col gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4">
                   <div className="flex items-start justify-between gap-2.5">
-                    <span className="text-[19px] font-semibold">{p.titulo}</span>
+                    <span className="flex items-center gap-2 text-[19px] font-semibold">
+                      <IconeElemento tipo="produto" size={20} />
+                      {p.titulo}
+                    </span>
                     <button
                       onClick={() => ui.openForm('produto', p)}
                       title="Editar"
