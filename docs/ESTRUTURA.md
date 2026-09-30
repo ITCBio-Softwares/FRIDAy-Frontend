@@ -131,7 +131,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | Arquivo | Para que serve |
 |---|---|
 | `Icon.jsx` | Ícone por nome: os de `src/assets/icons/` (`dashboard`, `usuarios`, `financiadores`, `projetos`, `produtos`, `novo`, `adicionar`, `editar`, `exportar`, `prioridade`, `status`, `usuario-ativo`, `usuario-inativo`) ou, se o nome não estiver lá, `public/<nome>.svg`. Traz também `IconeColorido`, que pinta um PNG com a cor pedida (usado em prioridade e status de produto). |
-| `assets/icons/` | Ícones PNG com nome do arquivo de origem (traço preto, transparentes) e os dois interruptores de usuário em SVG (verde = ativo, vermelho = inativo). Também: `meta`, `etapa` e `produto` (envelope) de `IconeElemento.jsx`. |
+| `assets/icons/` | Ícones PNG com nome do arquivo de origem (traço preto, transparentes) e os dois interruptores de usuário em SVG (verde = ativo, vermelho = inativo). `IconeElemento.jsx` reaproveita `meta`, `etapa` e `produtos` (a prancheta, que é o ícone de produto em todo o sistema). |
 | `Sidebar.jsx` | Menu lateral recolhível, com os links dos módulos; o item da tela atual fica sem link (`aria-current`), e módulos com chave desligada em `config/recursos.js` (Gantt) não aparecem. |
 | `Topbar.jsx` | Título da tela (inclui as telas de formulário), botão de início e sino (conta só os **não lidos**). O menu do usuário (nome, e-mail, logout) foi retirado junto com a autenticação. |
 | `CampoFormulario.jsx` | Um campo de formulário dirigido por uma entrada de `FORM_SPECS` (texto, número, data, mês, select, multi-select, checkbox), com erro associado (`aria-invalid`). |
