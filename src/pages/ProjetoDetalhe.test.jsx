@@ -66,6 +66,46 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByRole('button', { name: 'Nova etapa em Meta 1 — Coleta e triagem de amostras' })).toBeInTheDocument()
   })
 
+  it('planejamento físico: a meta abre uma visão detalhada com objetivo, situação e contagens', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    const meta = await screen.findByRole('button', { name: /Meta 1 — Coleta e triagem de amostras/, expanded: false })
+    await usuario.click(meta)
+    expect(meta).toHaveAttribute('aria-expanded', 'true')
+    const painel = document.getElementById(meta.getAttribute('aria-controls'))
+    expect(within(painel).getByText('Reunir a coleção inicial de extratos.')).toBeInTheDocument()
+    expect(within(painel).getByText('Concluída')).toBeInTheDocument()
+    expect(within(painel).getByText('Protocolo de extração validado')).toBeInTheDocument()
+    await usuario.click(meta)
+    expect(document.getElementById(meta.getAttribute('aria-controls'))).toBeNull()
+  })
+
+  it('planejamento físico: a etapa mostra responsável, prazos, ações, justificativa e produtos', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    await usuario.click(await screen.findByRole('button', { name: 'Etapa 1 — Expedições de coleta', expanded: false }))
+    const painel = document.getElementById('detalhe-e1')
+    expect(within(painel).getByText('Marina Albuquerque')).toBeInTheDocument()
+    expect(within(painel).getByText('01/03/2025 a 30/06/2025')).toBeInTheDocument()
+    expect(within(painel).getByText('05/03/2025 a 10/07/2025')).toBeInTheDocument()
+    expect(within(painel).getByText(/Planejar rotas/)).toBeInTheDocument()
+    expect(within(painel).getByText('Chuvas atrasaram a última expedição.')).toBeInTheDocument()
+    expect(within(painel).getByText('Nenhum produto.')).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Etapa 1 — Ensaios de atividade', expanded: false }))
+    expect(within(document.getElementById('detalhe-e3')).getByText('Relatório de bioprospecção')).toBeInTheDocument()
+  })
+
+  it('"+ etapa" e "+ produto" são botões e abrem o formulário com a meta (e a etapa) preenchidas', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    await usuario.click(await screen.findByRole('button', { name: 'Novo produto em Meta 1 — Coleta e triagem de amostras' }))
+    expect(localAtual()).toBe('/produtos/novo?metaId=m1')
+  })
+
+  it('"+ produto" numa etapa leva a meta e a etapa', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    await usuario.click(await screen.findByRole('button', { name: 'Novo produto em Etapa 1 — Ensaios de atividade' }))
+    expect(localAtual()).toBe('/produtos/novo?metaId=m2&etapaId=e3')
+  })
+
   it('cada ✎ leva à tela de edição certa, guardando de onde veio', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
     await usuario.click(await screen.findByRole('button', { name: 'Editar Meta 1 — Coleta e triagem de amostras' }))
