@@ -50,7 +50,7 @@ SIGPRO-Frontend/
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">` e as fontes do Google Fonts (Archivo, IBM Plex Mono, Simonetta). |
+| `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">` e a fonte IBM Plex Mono (Google Fonts); as fontes de texto e t�tulo s�o locais (`src/assets/fonts/`). |
 | `package.json` | Dependências (React, React Router, TanStack Query, Tailwind, Recharts, frappe-gantt) e comandos: `npm run dev`, `build`, `lint`, `preview`, `test`, `test:watch`, `contrato` e `validar-backend`. Dev: Vitest, Testing Library e jsdom. |
 | `vite.config.js` | Configuração do Vite: plugins do React e do Tailwind, um `resolve.alias` para o CSS da `frappe-gantt` (que não o declara em `exports`) e a seção `test` do Vitest (ambiente jsdom, arquivo de setup, backend falso sem latência e ambiente fixado para não depender do `.env` de quem roda). |
 | `vercel.json` | Redirect de rotas para o `index.html` na Vercel (ver seção Deploy do `README.md`). |
@@ -73,11 +73,11 @@ SIGPRO-Frontend/
 
 ## `public/`
 
-Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.svg`). Os ícones das páginas ficam aqui, e não em `src/assets/`, porque `Icon.jsx` monta o caminho como string em tempo de execução (`/${name}.svg`).
+Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os ícones das páginas ficam aqui, e não em `src/assets/`, porque `Icon.jsx` monta o caminho como string em tempo de execução (`/${name}.svg`).
 
 | Arquivo | Para que serve |
 |---|---|
-| `favicon.svg` | Ícone da aba do navegador. |
+| `favicon.png` | Ícone da aba do navegador (o símbolo da logo). |
 | `dashboard.svg`, `usuarios.svg`, `financiadores.svg`, `projetos.svg`, `produtos.svg`, `cronograma.svg`, `novo.svg` | Ícone de cada módulo (tela `/inicio` e sidebar). |
 | `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `download.svg` | Ícones de interface (topbar, sidebar, filtro de Projetos, exportar Usuários). |
 | `alertas.svg` | Sem uso hoje. Pode ser removido. |
@@ -92,7 +92,9 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.svg`). Os íc
 |---|---|
 | `main.jsx` | Ponto de entrada. Só monta o `<App />`. |
 | `App.jsx` | Provedores, `QueryClient` (não tenta de novo erros 4xx), rotas com `lazy` (todas abertas, sem login), geração das duas rotas de cada formulário a partir de `FORM_SPECS`, redirect de `/cronograma` enquanto o Gantt está escondido e a página 404. |
-| `index.css` | Tema visual: cores, fontes e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. |
+| `index.css` | Tema visual: `@font-face` das fontes locais, cores e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. Texto: **Creato Display** (`font-sans`); títulos: **Alte Haas Grotesk** (`font-serif` e `font-titulo`, e `h1` a `h3`). |
+| `assets/fonts/` | Creato Display (SIL OFL) e Alte Haas Grotesk (freeware; o arquivo de licença deve acompanhar a fonte, por isso está na pasta). |
+| `assets/logo/` | Logo do INTEGRABIO com fundo transparente: `integrabio-logo.png` (símbolo + nome, menu aberto e tela inicial) e `integrabio-marca.png` (só o símbolo, menu recolhido). |
 
 ### `src/api/`
 
