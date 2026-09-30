@@ -14,7 +14,7 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts'
-import { corNivelAlerta, corPorcentagem, formatarMoeda, nivelAlertaOpcoes, rotuloDe, rotuloProjeto } from '../data/dados'
+import { corNivelAlerta, corPorcentagem, formatarMoeda, formatarMoedaCompacta, nivelAlertaOpcoes, rotuloDe, rotuloProjeto } from '../data/dados'
 import { USAR_MOCKS } from '../api/client'
 import { useAlertas, useDashboard, useEscopos, useProjetos, useSaudeDaApi } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
@@ -250,9 +250,24 @@ export default function Dashboard() {
                     <Cell key={i} fill={CORES_GRAFICO[i % CORES_GRAFICO.length]} />
                   ))}
                 </Pie>
-                <Tooltip />
+                <Tooltip formatter={(v) => formatarMoeda(v)} />
               </PieChart>
             </ResponsiveContainer>
+          )}
+          {distribuicaoFinanciadores.length > 0 && (
+            <ul aria-label="Legenda: orçamento por financiador" className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 text-sm text-[var(--color-muted-2)]">
+              {distribuicaoFinanciadores.map((f, i) => (
+                <li key={f.nome} className="flex items-center gap-1.5">
+                  <span
+                    aria-hidden="true"
+                    className="block h-3 w-3 shrink-0 rounded"
+                    style={{ background: CORES_GRAFICO[i % CORES_GRAFICO.length] }}
+                  />
+                  {f.nome}
+                  <span className="font-mono text-xs text-[var(--color-muted-4)]">{formatarMoeda(f.valor)}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
 
@@ -267,8 +282,8 @@ export default function Dashboard() {
               <BarChart data={execucaoTrimestral}>
                 <CartesianGrid stroke="#ececec" vertical={false} />
                 <XAxis dataKey="trimestre" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip />
+                <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
+                <Tooltip formatter={(v) => formatarMoeda(v)} />
                 <Bar dataKey="orcado" fill="#d8d8d8" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="executado" fill="#488399" radius={[4, 4, 0, 0]} />
               </BarChart>
@@ -296,8 +311,8 @@ export default function Dashboard() {
             <LineChart data={evolucaoFinanceira}>
               <CartesianGrid stroke="#ececec" vertical={false} />
               <XAxis dataKey="competencia" tick={{ fontSize: 12 }} />
-              <YAxis tick={{ fontSize: 12 }} />
-              <Tooltip />
+              <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
+              <Tooltip formatter={(v) => formatarMoeda(v)} />
               <Line type="monotone" dataKey="orcado" stroke="#9abac6" strokeWidth={3} dot={false} />
               <Line type="monotone" dataKey="executado" stroke="#488399" strokeWidth={3} dot={false} />
             </LineChart>

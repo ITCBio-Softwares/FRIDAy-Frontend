@@ -8,6 +8,12 @@ export const corPorcentagem = (n) =>
 export const formatarMoeda = (valor) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(valor))
 
+// Eixos de gráfico: 1200000 -> "R$ 1,2 mi" (o número inteiro estoura o espaço do eixo).
+export const formatarMoedaCompacta = (valor) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 }).format(
+    Number(valor)
+  )
+
 // '2026-03-01' -> '01/03/2026' (sem passar por Date, para não deslocar o dia por fuso horário).
 // O src/api/client.js já converte as datas da API (DD/MM/AAAA) para AAAA-MM-DD.
 export const formatarData = (iso) => {
