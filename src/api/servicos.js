@@ -4,36 +4,39 @@ import { rotuloEtapa, rotuloMeta, rotuloProjeto } from '../data/dados'
 // ÚNICO lugar que conhece as URLs do backend e adapta as respostas ao formato que as telas usam.
 // Os objetos que entram e saem daqui já estão em camelCase, com datas em AAAA-MM-DD (o client.js converte).
 //
-// O que o backend já define (src/schemas, src/models, docs/diagrams/schema.dbml):
-//   campos e enums de cada recurso e GET /health. (Login/token: retirado por enquanto, ver docs/TODO.md.)
-// O que ainda é SUPOSIÇÃO deste front (o backend não tem routers ainda): os caminhos das coleções
-// (/financiadores, /projetos, /rubricas, /deducoes, /metas, /etapas, /produtos, /usuarios, /limiares),
-// PATCH para editar, /alertas, /dashboard e /usuarios/exportar. Ajuste aqui se forem outros.
+// O que o backend define (src/routers, src/services, src/schemas, docs/diagrams/schema.dbml):
+//   routers de usuários, financiadores, projetos, rubricas, deduções, metas, etapas, produtos, alertas e logs.
+//   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
+//   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
+//   rubricas, deduções e produtos; em metas, etapas e alertas é exclusão física.
+// O que ainda NÃO existe no backend (ver docs/VALIDACAO_BACKEND.md): /limiares (CRUD), /dashboard e
+// /usuarios/exportar. O dashboard e o CSV têm reserva no próprio front.
 
 const TAMANHO_PAGINA = 100
 
-// Lista todos os registros de uma coleção. Aceita resposta em array simples ou paginada
-// pelo fastapi-pagination ({ items, total, page, size, pages }) e busca as demais páginas.
+// Lista todos os registros de uma coleção, pedindo `skip`/`limit` até a página vir incompleta.
+// (Tolera também a resposta paginada do fastapi-pagination: { items, pages }.)
 async function listarTudo(base) {
   const separador = base.includes('?') ? '&' : '?'
-  const pagina = (n) => api.get(`${base}${separador}page=${n}&size=${TAMANHO_PAGINA}`)
-  const primeira = await pagina(1)
-  if (Array.isArray(primeira)) return primeira
-
-  const itens = [...(primeira?.items ?? [])]
-  for (let n = 2; n <= (primeira?.pages ?? 1); n++) {
-    itens.push(...((await pagina(n))?.items ?? []))
+  const itens = []
+  for (let skip = 0; ; skip += TAMANHO_PAGINA) {
+    const resposta = await api.get(`${base}${separador}skip=${skip}&limit=${TAMANHO_PAGINA}`)
+    const lote = Array.isArray(resposta) ? resposta : (resposta?.items ?? [])
+    itens.push(...lote)
+    if (lote.length < TAMANHO_PAGINA) return itens
   }
-  return itens
 }
+
+// Projetos, financiadores e produtos excluídos ficam com ativo=false no backend: somem das telas.
+const soAtivos = (lista) => lista.filter((i) => i.ativo !== false)
 
 const crud = (base, adaptar) => ({
   listar: async () => (adaptar ? adaptar(await listarTudo(base)) : listarTudo(base)),
   obter: (id) => api.get(`${base}/${id}`),
   criar: (dados) => api.post(base, dados),
-  // Os schemas *Update do backend são parciais (todos os campos opcionais): editar é PATCH.
-  atualizar: (id, dados) => api.patch(`${base}/${id}`, dados),
-  parcial: (id, dados) => api.patch(`${base}/${id}`, dados),
+  // Os schemas *Update do backend são parciais (todos os campos opcionais): editar é PUT.
+  atualizar: (id, dados) => api.put(`${base}/${id}`, dados),
+  parcial: (id, dados) => api.put(`${base}/${id}`, dados),
   remover: (id) => api.del(`${base}/${id}`),
 })
 
@@ -42,26 +45,11 @@ const dinheiro = (v) => (v == null ? null : Number(v))
 
 // --- Adaptadores: o backend devolve só ids; as telas mostram nomes ---------------------------
 
-// Escopos (as abas do Dashboard, ex.: UFPE, INTERNO ITCBIO) são um cadastro no banco: PROPOSTA de
-// recurso `/escopos`, com `escopo_id` opcional no projeto. O backend ainda não tem isso; se a rota não
-// existir (404/405/501), a lista vem vazia e o front simplesmente não mostra abas.
-async function listarEscopos() {
-  try {
-    return await listarTudo('/escopos')
-  } catch (erro) {
-    if ([404, 405, 501].includes(erro.status)) return []
-    throw erro
-  }
-}
-
-const comFinanciador = (projetos, financiadores, escopos = []) => {
+const comFinanciador = (projetos, financiadores) => {
   const mapa = porId(financiadores)
-  const mapaEscopos = porId(escopos)
   return projetos.map((p) => ({
     ...p,
     financiador: p.financiador?.nome ?? mapa.get(p.financiadorId)?.nome ?? null,
-    // nome do escopo: pelo id (lista de escopos), objeto aninhado ou texto legado
-    escopo: mapaEscopos.get(p.escopoId)?.nome ?? p.escopo?.nome ?? (typeof p.escopo === 'string' ? p.escopo : null),
   }))
 }
 
@@ -71,12 +59,12 @@ const comProjeto = (itens, projetos) => {
 }
 
 async function listarProjetos() {
-  const [projetos, financiadores, escopos] = await Promise.all([
-    listarTudo('/projetos'),
-    listarTudo('/financiadores'),
-    listarEscopos(),
-  ])
-  return comFinanciador(projetos, financiadores, escopos)
+  const [projetos, financiadores] = await Promise.all([listarTudo('/projetos'), listarTudo('/financiadores')])
+  return comFinanciador(soAtivos(projetos), financiadores)
+}
+
+async function listarFinanciadores() {
+  return soAtivos(await listarTudo('/financiadores'))
 }
 
 async function listarComProjeto(base) {
@@ -95,7 +83,7 @@ async function listarEtapas() {
   return etapas.map((e) => ({ ...e, meta: rotuloMeta(mapa.get(e.metaId)) ?? null, rotulo: rotuloEtapa(e) }))
 }
 
-// Produto pertence a uma Meta (models/produto.py); o projeto vem da meta.
+// Produto pertence a um projeto (projeto_id obrigatório) e, opcionalmente, a uma meta e a uma etapa.
 async function listarProdutos() {
   const [produtos, metas, projetos] = await Promise.all([
     listarTudo('/produtos'),
@@ -104,15 +92,11 @@ async function listarProdutos() {
   ])
   const metaPorId = porId(metas)
   const projetoPorId = porId(projetos)
-  return produtos.map((p) => {
-    const meta = metaPorId.get(p.metaId)
-    return {
-      ...p,
-      meta: rotuloMeta(meta) ?? null,
-      projetoId: meta?.projetoId ?? null,
-      projeto: rotuloProjeto(projetoPorId.get(meta?.projetoId)) ?? null,
-    }
-  })
+  return soAtivos(produtos).map((p) => ({
+    ...p,
+    meta: rotuloMeta(metaPorId.get(p.metaId)) ?? null,
+    projeto: rotuloProjeto(projetoPorId.get(p.projetoId)) ?? null,
+  }))
 }
 
 async function obterProjeto(id) {
@@ -122,8 +106,7 @@ async function obterProjeto(id) {
   if (!financiador && p.financiadorId) {
     financiador = await api.get(`/financiadores/${p.financiadorId}`).catch(() => null)
   }
-  const [comEscopo] = comFinanciador([p], [], p.escopoId && !p.escopo ? await listarEscopos() : [])
-  return { ...p, financiador: financiador?.nome ?? null, escopo: comEscopo.escopo, limiares: p.limiares ?? [] }
+  return { ...p, financiador: financiador?.nome ?? null, limiares: p.limiares ?? [] }
 }
 
 // --- Cronograma: montado a partir das coleções de metas e etapas -----------------------------
@@ -213,10 +196,64 @@ function adaptarDashboard(r = {}) {
   }
 }
 
+// Próximo número sequencial de metas (por projeto) ou etapas (por meta): maior número existente + 1.
+async function proximoNumero(consulta) {
+  const irmaos = await listarTudo(consulta)
+  return Math.max(0, ...irmaos.map((i) => Number(i.numero) || 0)) + 1
+}
+
+// Reserva do GET /dashboard: orçado, executado e saldo (executado = gasto anterior + deduções), a distribuição
+// do orçamento por financiador e a evolução do executado por competência. A execução trimestral fica vazia
+// (precisaria do orçamento previsto por trimestre, que o backend não guarda).
+async function dashboardLocal(instituicao) {
+  const [todosProjetos, financiadores, rubricas, deducoes] = await Promise.all([
+    listarTudo('/projetos'),
+    listarTudo('/financiadores'),
+    listarTudo('/rubricas'),
+    listarTudo('/deducoes'),
+  ])
+  const projetos = soAtivos(todosProjetos).filter((p) => !instituicao || p.instituicao === instituicao)
+  const idsProjetos = new Set(projetos.map((p) => p.id))
+  const rubricasDoRecorte = rubricas.filter((r) => idsProjetos.has(r.projetoId))
+  const idsRubricas = new Set(rubricasDoRecorte.map((r) => r.id))
+  const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(d.rubricaId))
+
+  const gastoAnterior = rubricasDoRecorte.reduce((s, r) => s + Number(r.gastoAnterior ?? 0), 0)
+  const totalExecutado = gastoAnterior + deducoesDoRecorte.reduce((s, d) => s + Number(d.valor ?? 0), 0)
+  const totalOrcado = projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
+
+  const porFinanciador = new Map()
+  const nomeDoFinanciador = porId(financiadores)
+  for (const p of projetos) {
+    const f = nomeDoFinanciador.get(p.financiadorId)
+    const nome = f?.sigla || f?.nome || 'Sem financiador'
+    porFinanciador.set(nome, (porFinanciador.get(nome) ?? 0) + Number(p.valorOrcado ?? 0))
+  }
+
+  const porCompetencia = new Map()
+  for (const d of deducoesDoRecorte) {
+    const competencia = d.competencia ?? String(d.dataLancamento ?? '').slice(0, 7)
+    if (competencia) porCompetencia.set(competencia, (porCompetencia.get(competencia) ?? 0) + Number(d.valor ?? 0))
+  }
+  let acumulado = gastoAnterior
+  const evolucaoFinanceira = [...porCompetencia]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([competencia, valor]) => ({ competencia, orcado: totalOrcado, executado: (acumulado += valor) }))
+
+  return {
+    saldoGlobal: totalOrcado - totalExecutado,
+    totalExecutado,
+    totalOrcado,
+    distribuicaoFinanciadores: [...porFinanciador].map(([nome, valor]) => ({ nome, valor })),
+    execucaoTrimestral: [],
+    evolucaoFinanceira,
+  }
+}
+
 export const servicos = {
   saude: () => api.get('/health'),
 
-  financiadores: crud('/financiadores'),
+  financiadores: { ...crud('/financiadores'), listar: listarFinanciadores },
   projetos: {
     ...crud('/projetos'),
     listar: listarProjetos,
@@ -227,11 +264,23 @@ export const servicos = {
   },
   rubricas: { ...crud('/rubricas'), listar: () => listarComProjeto('/rubricas') },
   deducoes: crud('/deducoes'),
-  metas: { ...crud('/metas'), listar: listarMetas },
-  etapas: { ...crud('/etapas'), listar: listarEtapas },
+  metas: {
+    ...crud('/metas'),
+    listar: listarMetas,
+    // O schema MetaCreate ainda exige `numero` (o serviço não numera sozinho): sem número, usa o próximo do projeto.
+    criar: async (dados) =>
+      api.post('/metas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/metas?projeto_id=${dados.projetoId}`)) }),
+  },
+  etapas: {
+    ...crud('/etapas'),
+    listar: listarEtapas,
+    criar: async (dados) =>
+      api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
+  },
   produtos: { ...crud('/produtos'), listar: listarProdutos },
+  // O backend ainda não tem o router de limiares (os 4 padrão são criados junto com o projeto); a tela fica
+  // escondida por RECURSOS.limiares (src/config/recursos.js).
   limiares: crud('/limiares'),
-  escopos: { ...crud('/escopos'), listar: listarEscopos },
   usuarios: {
     ...crud('/usuarios'),
     // O backend gera o arquivo (CSV) e devolve como anexo: GET /usuarios/exportar
@@ -239,9 +288,16 @@ export const servicos = {
   },
 
   alertas: async () => adaptarAlertas(await listarTudo('/alertas')),
-  // Com `escopoId`, pede os números só daquele escopo (parâmetro `escopo_id`, proposto).
-  dashboard: async (escopoId) =>
-    adaptarDashboard(await api.get(`/dashboard${escopoId ? `?escopo_id=${encodeURIComponent(escopoId)}` : ''}`)),
+  // Com `instituicao` (ITCBIO ou UFRPE), só os projetos dela. GET /dashboard ainda não existe no backend:
+  // se a rota responder 404/405/501, os números são calculados aqui a partir das listas.
+  dashboard: async (instituicao) => {
+    try {
+      return adaptarDashboard(await api.get(`/dashboard${instituicao ? `?instituicao=${encodeURIComponent(instituicao)}` : ''}`))
+    } catch (erro) {
+      if (![404, 405, 501].includes(erro.status)) throw erro
+      return dashboardLocal(instituicao)
+    }
+  },
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]
   cronograma: tarefasGantt,
 }

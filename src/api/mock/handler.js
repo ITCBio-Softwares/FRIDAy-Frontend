@@ -3,53 +3,50 @@ import * as fx from './fixtures'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
 // (src/schemas/*.py): só os campos conhecidos são aceitos (o Pydantic descarta o resto em
-// silêncio), meta/etapa são numeradas automaticamente, datas saem como DD/MM/AAAA, Decimal como
-// texto e as listas vêm paginadas ({ items, total, page, size, pages }). O estado vale até
-// recarregar a página. Serve para desenvolver loading, erro e formulários antes de o backend
-// ter os routers prontos.
+// silêncio), datas saem como DD/MM/AAAA, Decimal como texto, as listas são arrays paginados por
+// skip/limit, editar é PUT e excluir inativa (ativo=false) projetos, financiadores, rubricas, deduções e
+// produtos (como os services do backend). Duplicados dão 400; travas de exclusão dão 409. Como no backend,
+// ainda NÃO existem /dashboard nem o router de limiares. O estado vale até recarregar a página.
 // Latência simulada (ms). Os testes usam VITE_MOCK_LATENCIA_MS=0.
 const LATENCIA_MS = Number(import.meta.env.VITE_MOCK_LATENCIA_MS ?? 300)
 
-// Campos aceitos em POST/PATCH de cada recurso (Create/Update do backend).
+// Campos aceitos em POST/PUT de cada recurso (Create/Update do backend).
 const CAMPOS = {
-  escopos: ['nome', 'descricao', 'ativo'],
-  financiadores: ['nome', 'sigla', 'descricao', 'site', 'ativo'],
-  projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'escopoId', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
+  financiadores: ['nome', 'sigla', 'descricao', 'site', 'logoUrl', 'ativo'],
+  projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'instituicao', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
   limiares: ['projetoId', 'tipo', 'nivel', 'diasAntecedencia', 'porcentagem', 'entidade', 'mensagem', 'ativo'],
   rubricas: ['projetoId', 'nome', 'categoria', 'naturezaDespesa', 'dataInicio', 'dataConclusao', 'valorPrevisto', 'gastoAnterior', 'observacao', 'ativo'],
   deducoes: ['rubricaId', 'dataLancamento', 'competencia', 'valor', 'statusFinanceiro', 'notaFiscal', 'observacao', 'ativo'],
   metas: ['projetoId', 'numero', 'titulo', 'objetivo', 'status'],
   etapas: ['metaId', 'numero', 'titulo', 'responsavel', 'dataInicioPrevista', 'dataFimPrevista', 'dataInicioReal', 'dataFimReal', 'status', 'descricao', 'acoes', 'justificativaAtraso'],
-  produtos: ['metaId', 'etapaId', 'titulo', 'prioridade', 'status', 'dataInicioPrevista', 'dataEntregaPrevista', 'dataInicioReal', 'dataEntregaReal', 'linkPasta', 'ativo'],
+  produtos: ['projetoId', 'metaId', 'etapaId', 'titulo', 'prioridade', 'status', 'dataInicioPrevista', 'dataEntregaPrevista', 'dataInicioReal', 'dataEntregaReal', 'linkPasta', 'ativo'],
   usuarios: ['nome', 'email', 'status', 'senha'],
 }
 
 // Obrigatórios ao criar e tamanho mínimo do texto.
 const OBRIGATORIOS = {
-  escopos: { nome: 2 },
   financiadores: { nome: 2 },
   projetos: { nome: 3 },
   limiares: { projetoId: 0, tipo: 0 },
   rubricas: { projetoId: 0, nome: 2 },
   deducoes: { rubricaId: 0, valor: 0 },
-  metas: { projetoId: 0, titulo: 3 },
-  etapas: { metaId: 0, titulo: 3 },
-  produtos: { metaId: 0, titulo: 3 },
-  usuarios: { nome: 2, email: 0, senha: 6 },
+  metas: { projetoId: 0, numero: 0, titulo: 3 },
+  etapas: { metaId: 0, numero: 0, titulo: 3 },
+  produtos: { projetoId: 0, titulo: 3 },
+  usuarios: { nome: 2, email: 0, senha: 8 },
 }
 
-const UNICOS = { escopos: ['nome'], financiadores: ['nome'], projetos: ['nome', 'apelido'], usuarios: ['email'] }
+const UNICOS = { financiadores: ['nome'], projetos: ['nome', 'apelido'], usuarios: ['email'] }
 
 const PADROES = {
-  escopos: { ativo: true },
   financiadores: { ativo: true },
-  projetos: { ativo: true, status: ['EM_PROCESSO'], valorOrcado: 0 },
+  projetos: { ativo: true, instituicao: 'ITCBIO', status: ['EM_PROCESSO'], valorOrcado: 0 },
   limiares: { nivel: 'ATENCAO', ativo: true },
   rubricas: { ativo: true, gastoAnterior: 0 },
   deducoes: { ativo: true, statusFinanceiro: 'PAGO' },
   metas: { status: 'A_INICIAR' },
   etapas: { status: 'A_INICIAR' },
-  produtos: { prioridade: 'MEDIA', status: 'PLANEJADO', ativo: true },
+  produtos: { metaId: null, etapaId: null, prioridade: 'MEDIA', status: 'PLANEJADO', ativo: true },
   usuarios: { status: 'ATIVO' },
 }
 
@@ -85,16 +82,11 @@ function comoBackend(valor, chave = '') {
   return valor
 }
 
-function pagina(itens, params) {
-  const size = Number(params.get('size')) || 50
-  const page = Number(params.get('page')) || 1
-  return {
-    items: itens.slice((page - 1) * size, page * size),
-    total: itens.length,
-    page,
-    size,
-    pages: Math.max(1, Math.ceil(itens.length / size)),
-  }
+// As listas do backend são arrays paginados por skip/limit (limit máximo 500).
+function fatiar(itens, params, limitePadrao = 100) {
+  const skip = Number(params.get('skip')) || 0
+  const limit = Math.min(Number(params.get('limit')) || limitePadrao, 500)
+  return itens.slice(skip, skip + limit)
 }
 
 // --- Regras -----------------------------------------------------------------------------------
@@ -119,23 +111,69 @@ function validar(tabela, dados, { criando, idAtual }) {
     if (dados.tipo === 'CRONOGRAMA' && dados.diasAntecedencia == null) campos.diasAntecedencia = "Para limiares do tipo CRONOGRAMA, o campo 'dias_antecedencia' é obrigatório."
   }
   if (tabela === 'usuarios' && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) campos.email = 'value is not a valid email address'
+  if (tabela === 'usuarios' && dados.senha && !campos.senha) {
+    // validar_formato_senha do backend: 8+ caracteres, 1 maiúscula, 1 minúscula e 1 número.
+    const faltas = []
+    if (!/[A-Z]/.test(dados.senha)) faltas.push('ao menos 1 letra maiúscula')
+    if (!/[a-z]/.test(dados.senha)) faltas.push('ao menos 1 letra minúscula')
+    if (!/\d/.test(dados.senha)) faltas.push('ao menos 1 número')
+    if (faltas.length > 0) campos.senha = `Value error, Formato de senha inválido: deve conter ${faltas.join(', ')}.`
+  }
   if (Object.keys(campos).length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', campos)
 
+  // Nome/apelido/e-mail repetidos: os services do backend respondem 400 com a mensagem no `detail`.
   for (const chave of UNICOS[tabela] ?? []) {
     const valor = dados[chave]
     if (valor && tabelas[tabela].some((i) => i.id !== idAtual && String(i[chave]).toLowerCase() === String(valor).toLowerCase())) {
-      throw new ApiError(409, `Já existe um registro com este valor em "${chave}".`)
+      throw new ApiError(400, `Já existe um registro com este valor em "${chave}".`)
     }
   }
 }
 
-// Numeração sequencial de metas (por projeto) e etapas (por meta), feita no serviço do backend.
-function proximoNumero(tabela, dados) {
-  const [pai, chave] = tabela === 'metas' ? ['projetoId', 'numero'] : ['metaId', 'numero']
-  const irmaos = tabelas[tabela].filter((i) => i[pai] === dados[pai])
-  return Math.max(0, ...irmaos.map((i) => i[chave])) + 1
+// Registros-pai que têm de existir (404 com a mensagem dos services do backend).
+const PAIS = {
+  projetos: { financiadorId: ['financiadores', 'Órgão financiador'] },
+  limiares: { projetoId: ['projetos', 'Projeto'] },
+  rubricas: { projetoId: ['projetos', 'Projeto'] },
+  deducoes: { rubricaId: ['rubricas', 'Rubrica'] },
+  metas: { projetoId: ['projetos', 'Projeto'] },
+  etapas: { metaId: ['metas', 'Meta'] },
+  produtos: { projetoId: ['projetos', 'Projeto'], metaId: ['metas', 'Meta'], etapaId: ['etapas', 'Etapa'] },
 }
 
+function checarPais(tabela, dados) {
+  for (const [chave, [tabelaPai, rotulo]] of Object.entries(PAIS[tabela] ?? {})) {
+    if (dados[chave] && !achar(tabelaPai, dados[chave])) {
+      throw new ApiError(404, `${rotulo} com ID '${dados[chave]}' não encontrado(a).`)
+    }
+  }
+}
+
+// Filtros de consulta que os routers aceitam e o que as listas escondem por padrão: rubricas e deduções
+// só trazem as ativas (apenas_ativas=true é o padrão); as demais trazem tudo (o front esconde as inativas).
+const FILTROS = { projeto_id: 'projetoId', meta_id: 'metaId', etapa_id: 'etapaId', rubrica_id: 'rubricaId', financiador_id: 'financiadorId', instituicao: 'instituicao' }
+
+function listaVisivel(tabela, itens, params) {
+  let lista = itens
+  if ((tabela === 'rubricas' || tabela === 'deducoes') && params.get('apenas_ativas') !== 'false') lista = lista.filter((i) => i.ativo !== false)
+  if (params.get('apenas_ativos') === 'true') lista = lista.filter((i) => (i.ativo ?? i.status === 'ATIVO') !== false)
+  for (const [param, campo] of Object.entries(FILTROS)) {
+    if (params.get(param)) lista = lista.filter((i) => i[campo] === params.get(param))
+  }
+  return lista
+}
+
+// Cada projeto novo ganha 4 limiares padrão (ProjetoService.criar no backend).
+function criarLimiaresPadrao(projeto) {
+  const base = { projetoId: projeto.id, ativo: true, entidade: null, mensagem: null }
+  const padroes = [
+    { tipo: 'ORCAMENTO', nivel: 'ATENCAO', porcentagem: 75, diasAntecedencia: null },
+    { tipo: 'ORCAMENTO', nivel: 'CRITICO', porcentagem: 90, diasAntecedencia: null },
+    { tipo: 'CRONOGRAMA', nivel: 'ATENCAO', porcentagem: null, diasAntecedencia: 60 },
+    { tipo: 'CRONOGRAMA', nivel: 'CRITICO', porcentagem: null, diasAntecedencia: 30 },
+  ]
+  for (const l of padroes) tabelas.limiares.push({ id: `l${++sequencia}`, ...base, ...l })
+}
 // Devolve o registro como o backend: sem senha, com carimbos de data.
 // ProjetoResponse só tem o id do financiador; ProjetoDetalhadoResponse (GET /projetos/{id}) acrescenta o objeto.
 function ler(_tabela, item) {
@@ -155,13 +193,14 @@ function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
   if (!id) {
-    if (metodo === 'GET') return pagina(itens.map((i) => ler(tabela, i)), params)
+    if (metodo === 'GET') return fatiar(listaVisivel(tabela, itens, params).map((i) => ler(tabela, i)), params)
     if (metodo === 'POST') {
       const dados = { ...PADROES[tabela], ...filtrarCampos(tabela, corpo) }
       validar(tabela, dados, { criando: true })
-      if ((tabela === 'metas' || tabela === 'etapas') && dados.numero == null) dados.numero = proximoNumero(tabela, dados)
+      checarPais(tabela, dados)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
+      if (tabela === 'projetos') criarLimiaresPadrao(novo)
       return ler(tabela, novo)
     }
   }
@@ -172,6 +211,7 @@ function crud(metodo, tabela, id, corpo, params) {
   if (metodo === 'PATCH' || metodo === 'PUT') {
     const dados = filtrarCampos(tabela, corpo)
     validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
+    checarPais(tabela, dados)
     if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
     Object.assign(item, dados, { atualizadoEm: agora() })
     return ler(tabela, item)
@@ -187,14 +227,12 @@ const remover = (tabela, predicado) => {
   tabelas[tabela] = tabelas[tabela].filter((i) => !predicado(i))
 }
 
-// Travas e cascatas descritas em MAPA_DE_TELAS_E_PROTOTIPOS.md e nos relacionamentos dos modelos.
+// Regras de exclusão dos services do backend: projetos, financiadores, rubricas, deduções e produtos são
+// INATIVADOS (ativo=false); metas e etapas são excluídas de verdade; usuários passam a INATIVO.
 function excluir(tabela, item) {
   if (tabela === 'usuarios') {
-    throw new ApiError(405, 'Contas de usuário não são excluídas: inative a conta para preservar a auditoria.')
-  }
-  if (tabela === 'escopos') {
-    // Excluir um escopo solta os projetos dele (escopo_id = NULL); não apaga projetos.
-    for (const p of tabelas.projetos) if (p.escopoId === item.id) p.escopoId = null
+    item.status = 'INATIVO'
+    return
   }
   if (tabela === 'financiadores') {
     const vinculados = tabelas.projetos.filter((p) => p.financiadorId === item.id).length
@@ -204,64 +242,34 @@ function excluir(tabela, item) {
   }
   if (tabela === 'projetos') {
     const rubricasDoProjeto = tabelas.rubricas.filter((r) => r.projetoId === item.id).map((r) => r.id)
-    if (tabelas.deducoes.some((d) => rubricasDoProjeto.includes(d.rubricaId))) {
-      throw new ApiError(409, 'Não é permitido excluir um projeto com histórico de execução financeira. Altere o status do projeto.')
+    if (tabelas.deducoes.some((d) => d.ativo !== false && rubricasDoProjeto.includes(d.rubricaId))) {
+      throw new ApiError(409, 'Não é permitido excluir um projeto com histórico de execução financeira. Altere o status para CANCELADO.')
     }
-    const metasDoProjeto = tabelas.metas.filter((m) => m.projetoId === item.id).map((m) => m.id)
-    remover('produtos', (p) => metasDoProjeto.includes(p.metaId))
-    remover('etapas', (e) => metasDoProjeto.includes(e.metaId))
-    remover('metas', (m) => m.projetoId === item.id)
-    remover('rubricas', (r) => r.projetoId === item.id)
-    remover('limiares', (l) => l.projetoId === item.id)
   }
-  if (tabela === 'rubricas' && tabelas.deducoes.some((d) => d.rubricaId === item.id)) {
-    throw new ApiError(409, 'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova as deduções primeiro.')
+  if (tabela === 'rubricas' && tabelas.deducoes.some((d) => d.ativo !== false && d.rubricaId === item.id)) {
+    throw new ApiError(409, 'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.')
   }
   if (tabela === 'metas') {
-    remover('produtos', (p) => p.metaId === item.id)
+    const entregues = tabelas.produtos.filter((p) => p.metaId === item.id && ['ENTREGUE', 'CONCLUIDO'].includes(p.status)).length
+    if (entregues > 0) {
+      throw new ApiError(409, `Não é permitido excluir esta meta pois ela possui ${entregues} produto(s) já entregue(s) ou concluído(s).`)
+    }
+    const etapasDaMeta = tabelas.etapas.filter((e) => e.metaId === item.id).map((e) => e.id)
+    for (const p of tabelas.produtos) {
+      if (p.metaId === item.id) p.metaId = null
+      if (etapasDaMeta.includes(p.etapaId)) p.etapaId = null
+    }
     remover('etapas', (e) => e.metaId === item.id)
   }
   if (tabela === 'etapas') {
     for (const p of tabelas.produtos) if (p.etapaId === item.id) p.etapaId = null
   }
+  if (['projetos', 'financiadores', 'rubricas', 'deducoes', 'produtos'].includes(tabela)) {
+    item.ativo = false // soft delete
+    return
+  }
   remover(tabela, (i) => i.id === item.id)
 }
-
-// escopoId (opcional) restringe os números aos projetos daquele escopo.
-function dashboard(escopoId) {
-  const projetos = tabelas.projetos.filter((p) => !escopoId || p.escopoId === escopoId)
-  const idsProjetos = new Set(projetos.map((p) => p.id))
-  const rubricasDoEscopo = tabelas.rubricas.filter((r) => idsProjetos.has(r.projetoId))
-  const idsRubricas = new Set(rubricasDoEscopo.map((r) => r.id))
-  const executado =
-    rubricasDoEscopo.reduce((s, r) => s + Number(r.gastoAnterior ?? 0), 0) +
-    tabelas.deducoes.filter((d) => idsRubricas.has(d.rubricaId)).reduce((s, d) => s + Number(d.valor ?? 0), 0)
-  const orcado = projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
-  const orcadoTotal = tabelas.projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
-  const fatia = orcadoTotal > 0 ? orcado / orcadoTotal : 1
-
-  const porFinanciador = new Map()
-  for (const p of projetos) {
-    const nome = achar('financiadores', p.financiadorId)?.sigla ?? 'Sem financiador'
-    porFinanciador.set(nome, (porFinanciador.get(nome) ?? 0) + Number(p.valorOrcado ?? 0))
-  }
-  return {
-    kpis: {
-      totalOrcado: orcado,
-      totalExecutado: executado,
-      saldoGlobal: orcado - executado,
-      taxaExecucao: orcado > 0 ? (executado / orcado) * 100 : 0,
-      totalProjetos: projetos.length,
-    },
-    distribuicaoFinanciadores: [...porFinanciador].map(([financiador, valor]) => ({
-      financiador,
-      valor,
-      percentual: orcado > 0 ? (valor / orcado) * 100 : 0,
-    })),
-    curvaS: fx.curvaS.map((p) => ({ ...p, previstoAcum: Math.round(p.previstoAcum * fatia), realAcum: Math.round(p.realAcum * fatia) })),
-  }
-}
-
 export async function tratar(metodo, caminho, corpo) {
   await espera()
   const [rota, consulta = ''] = caminho.split('?')
@@ -270,8 +278,8 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
-  if (metodo === 'GET' && recurso === 'alertas') return comoBackend(pagina(fx.alertas, params))
-  if (metodo === 'GET' && recurso === 'dashboard') return comoBackend(dashboard(params.get('escopo_id') || null))
+  // Alertas: array paginado (limite padrão 50). GET /dashboard não existe no backend: cai no 404 abaixo.
+  if (metodo === 'GET' && recurso === 'alertas') return comoBackend(fatiar(fx.alertas, params, 50))
 
   if (recurso === 'usuarios' && id === 'exportar' && metodo === 'GET') {
     const linhas = [['Nome', 'E-mail', 'Status'], ...tabelas.usuarios.map((u) => [u.nome, u.email, u.status])]
