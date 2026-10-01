@@ -288,7 +288,7 @@ export const servicos = {
   },
 
   alertas: async () => adaptarAlertas(await listarTudo('/alertas')),
-  // Com `instituicao` (ITCBIO ou UFRPE), só os projetos dela. GET /dashboard ainda não existe no backend:
+  // Com `instituicao` (ITCBIO ou UFPE), só os projetos dela. GET /dashboard ainda não existe no backend:
   // se a rota responder 404/405/501, os números são calculados aqui a partir das listas.
   dashboard: async (instituicao) => {
     try {

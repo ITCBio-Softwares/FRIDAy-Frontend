@@ -14,7 +14,7 @@ export const useEtapas = (opcoes) => useLista('etapas', servicos.etapas.listar, 
 export const useProdutos = (opcoes) => useLista('produtos', servicos.produtos.listar, opcoes)
 export const useUsuarios = (opcoes) => useLista('usuarios', servicos.usuarios.listar, opcoes)
 export const useAlertas = (opcoes) => useLista('alertas', servicos.alertas, opcoes)
-// Números do painel; com `instituicao` (ITCBIO ou UFRPE), só dos projetos dela.
+// Números do painel; com `instituicao` (ITCBIO ou UFPE), só dos projetos dela.
 export const useDashboard = (instituicao) =>
   useQuery({ queryKey: ['dashboard', instituicao ?? null], queryFn: () => servicos.dashboard(instituicao) })
 export const useGantt = (opcoes) => useLista('cronograma', servicos.cronograma, opcoes)

@@ -168,7 +168,7 @@ describe('serviços', () => {
     rotas.set(
       'GET /projetos',
       json([
-        { id: 'a', nome: 'A', financiador_id: 'f1', instituicao: 'UFRPE', ativo: true },
+        { id: 'a', nome: 'A', financiador_id: 'f1', instituicao: 'UFPE', ativo: true },
         { id: 'b', nome: 'B', financiador_id: 'f1', instituicao: 'ITCBIO', ativo: false },
       ])
     )
@@ -176,7 +176,7 @@ describe('serviços', () => {
     const projetos = await servicos.projetos.listar()
     expect(projetos.map((p) => p.id)).toEqual(['a'])
     expect(projetos[0].financiador).toBe('Banco')
-    expect(projetos[0].instituicao).toBe('UFRPE')
+    expect(projetos[0].instituicao).toBe('UFPE')
   })
 
   it('produtos trazem projeto_id e meta_id opcional (sem meta, o rótulo da meta é nulo)', async () => {
@@ -222,17 +222,17 @@ describe('serviços', () => {
   it('o dashboard usa GET /dashboard (?instituicao=) quando a rota existe', async () => {
     rotas.set('GET /dashboard', json({ kpis: { saldo_global: '5.00', total_executado: '1.00' } }))
     expect((await servicos.dashboard()).saldoGlobal).toBe(5)
-    await servicos.dashboard('UFRPE')
-    expect(pedidos.map((p) => p.url)).toEqual(['/dashboard', '/dashboard?instituicao=UFRPE'])
+    await servicos.dashboard('UFPE')
+    expect(pedidos.map((p) => p.url)).toEqual(['/dashboard', '/dashboard?instituicao=UFPE'])
   })
 
   it('sem GET /dashboard (404), calcula os números a partir das listas, por instituição', async () => {
     rotas.set(
       'GET /projetos',
       json([
-        { id: 'a', nome: 'A', financiador_id: 'f1', instituicao: 'UFRPE', valor_orcado: '1000.00', ativo: true },
+        { id: 'a', nome: 'A', financiador_id: 'f1', instituicao: 'UFPE', valor_orcado: '1000.00', ativo: true },
         { id: 'b', nome: 'B', financiador_id: null, instituicao: 'ITCBIO', valor_orcado: '500.00', ativo: true },
-        { id: 'c', nome: 'C', financiador_id: 'f1', instituicao: 'UFRPE', valor_orcado: '9999.00', ativo: false },
+        { id: 'c', nome: 'C', financiador_id: 'f1', instituicao: 'UFPE', valor_orcado: '9999.00', ativo: false },
       ])
     )
     rotas.set('GET /financiadores', json([{ id: 'f1', nome: 'Banco', sigla: 'BNB' }]))
@@ -243,7 +243,7 @@ describe('serviços', () => {
     expect(geral).toMatchObject({ totalOrcado: 1500, totalExecutado: 180, saldoGlobal: 1320 })
     expect(geral.distribuicaoFinanciadores).toEqual([{ nome: 'BNB', valor: 1000 }, { nome: 'Sem financiador', valor: 500 }])
 
-    const ufrpe = await servicos.dashboard('UFRPE')
+    const ufrpe = await servicos.dashboard('UFPE')
     expect(ufrpe).toMatchObject({ totalOrcado: 1000, totalExecutado: 150, saldoGlobal: 850 })
     expect(ufrpe.evolucaoFinanceira).toEqual([{ competencia: '2026-03', orcado: 1000, executado: 150 }])
   })

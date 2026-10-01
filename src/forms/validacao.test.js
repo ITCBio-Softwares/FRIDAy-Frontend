@@ -57,7 +57,7 @@ describe('validarFormulario', () => {
 
   it('o projeto exige a instituição; o financiador valida a URL da logo', () => {
     expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1' }, false).instituicao).toBe('Campo obrigatório')
-    expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1', instituicao: 'UFRPE' }, false)).toEqual({})
+    expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1', instituicao: 'UFPE' }, false)).toEqual({})
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', logoUrl: 'logo.png' }, false).logoUrl).toMatch(/http/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', logoUrl: 'https://x.com/logo.png' }, false)).toEqual({})
   })
@@ -100,7 +100,7 @@ describe('montarPayload', () => {
   })
 
   it('envia a instituição escolhida e a URL da logo do financiador', () => {
-    expect(montarPayload(FORM_SPECS.projeto, { nome: 'P', valorOrcado: '1', instituicao: 'UFRPE' }, false)).toHaveProperty('instituicao', 'UFRPE')
+    expect(montarPayload(FORM_SPECS.projeto, { nome: 'P', valorOrcado: '1', instituicao: 'UFPE' }, false)).toHaveProperty('instituicao', 'UFPE')
     expect(montarPayload(FORM_SPECS.financiador, { nome: 'F', logoUrl: ' https://x.com/l.png ' }, false)).toHaveProperty('logoUrl', 'https://x.com/l.png')
   })
 })

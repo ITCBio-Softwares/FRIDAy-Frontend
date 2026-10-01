@@ -9,9 +9,9 @@ const cartaoProjetos = () => screen.getByRole('heading', { name: 'Projetos' }).c
 const abas = () => screen.getAllByRole('button', { pressed: undefined }).filter((b) => b.hasAttribute('aria-pressed'))
 
 describe('Dashboard: abas por instituição executora', () => {
-  it('mostra "Todos", ITCBIO e UFRPE (fixas, vindas do enum do backend)', async () => {
+  it('mostra "Todos", ITCBIO e UFPE (fixas, vindas do enum do backend)', async () => {
     renderizarNaRota(rotas, '/dashboard')
-    expect(abas().map((b) => b.textContent)).toEqual(['Todos', 'ITCBIO', 'UFRPE'])
+    expect(abas().map((b) => b.textContent)).toEqual(['Todos', 'ITCBIO', 'UFPE'])
     expect(screen.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true')
   })
 
@@ -20,11 +20,11 @@ describe('Dashboard: abas por instituição executora', () => {
     await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
     expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
 
-    await usuario.click(screen.getByRole('button', { name: 'UFRPE' }))
+    await usuario.click(screen.getByRole('button', { name: 'UFPE' }))
     await waitFor(() => expect(within(cartaoProjetos()).queryByText('PROJ-03')).not.toBeInTheDocument())
     expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
     expect(within(cartaoProjetos()).getByText('PROJ-02')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'UFRPE' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'UFPE' })).toHaveAttribute('aria-pressed', 'true')
 
     await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
     await waitFor(() => expect(within(cartaoProjetos()).queryByText('PROJ-01')).not.toBeInTheDocument())

@@ -58,7 +58,7 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 | BACK-06 | CORS: `expose_headers=["Content-Disposition"]` (nome do CSV baixado). O `.env.example` do backend já libera `localhost:3000`, `5173` e `8080` | Backend | P2 | `BACK` | `GET /usuarios/exportar` | A fazer |
 | BACK-07 | `GET /usuarios/exportar` (hoje o front gera o CSV). A trilha de auditoria **já existe** (`GET /logs`, com filtros de usuário, entidade e ação): falta a tela (FE-04) | Backend | P1 | `BACK` | Habilita a exportação por API (hoje há reserva local) | A fazer |
 | BACK-08 | ~~Paginação~~ resolvida (`skip`/`limit`). **Resta:** `apenas_ativos=true` como padrão (ou o parâmetro em `/produtos`), porque projetos, financiadores, produtos e usuários devolvem inativos e o front esconde-os sozinho | Backend | P2 | `BACK` | `soAtivos` em `src/api/servicos.js` | Em andamento |
-| BACK-09 | ~~Escopos do Dashboard no banco~~ **Resolvido de outro jeito:** o projeto ganhou `instituicao` (`ITCBIO` ou `UFRPE`) e as abas do Dashboard são essa instituição. Saíram `/escopos`, `escopo_id` e o formulário de escopo | Backend | P2 | `DEC` (D4) | `Dashboard.jsx`, `formSpecs.js` | Feito |
+| BACK-09 | ~~Escopos do Dashboard no banco~~ **Resolvido de outro jeito:** o projeto ganhou `instituicao` (`ITCBIO` ou `UFPE`) e as abas do Dashboard são essa instituição. Saíram `/escopos`, `escopo_id` e o formulário de escopo | Backend | P2 | `DEC` (D4) | `Dashboard.jsx`, `formSpecs.js` | Feito |
 | BACK-10 | Alinhar `MAPA_DE_TELAS_E_PROTOTIPOS.md` com os schemas (campos que só o mapa cita) | Dívida | P2 | `DEC` (D3) | Define se aditivos, CNPJ, favorecido etc. entram | A fazer |
 | BACK-11 | Rodar `npm run validar-backend` no CI do backend ou do front sempre que `schemas/` mudar (o job `contrato-backend` do CI do front já roda) | Dívida | P2 | QUAL-04 | Evita divergência silenciosa | Em andamento |
 | BACK-12 | **Router de limiares** (`/limiares`: `GET/POST` e `GET/PUT/DELETE /{id}`); schemas e repositório já existem. Sem ele os limiares só podem ser lidos (os 4 padrão nascem com o projeto) | Backend | P0 | `BACK` | `src/pages/ProjetoDetalhe.jsx`, `NovoElemento.jsx`; reativar com `VITE_RECURSO_LIMIARES=true` | A fazer |
@@ -134,7 +134,7 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 | D1 | Token em `localStorage` ou cookie `httpOnly`? (o cookie exige CORS com credenciais e proteção CSRF no backend) | equipe (front + backend) | AUTH-02..04 |
 | D2 | ~~Métodos de edição~~ **Decidido pelo backend:** `PUT` (corpo parcial). O front usa `PUT` | backend | BACK-01, `servicos.js` |
 | D3 | Qual documento prevalece quando `MAPA_DE_TELAS_E_PROTOTIPOS.md` e os schemas divergem (aditivos, CNPJ, favorecido, datas da meta, status do produto...)? | equipe | BACK-10, FE-01, FE-06 |
-| D4 | ~~Modelo de escopos~~ **Decidido pelo backend:** `instituicao` no projeto (`ITCBIO` ou `UFRPE`) | negócio + backend | Dashboard |
+| D4 | ~~Modelo de escopos~~ **Decidido pelo backend:** `instituicao` no projeto (`ITCBIO` ou `UFPE`) | negócio + backend | Dashboard |
 | D5 | Exclusão: o backend **inativa** projetos, financiadores, rubricas, deduções e produtos e apaga metas e etapas. Falta decidir como reativar e a regra de BACK-13 | negócio + backend | FE-02, BACK-13 |
 | D6 | Manter a reserva local do CSV de usuários quando o endpoint existir? | equipe | FE-16 |
 | D7 | Onde será hospedado (define fallback de SPA, CSP, monitoramento e fontes)? | infraestrutura | QUAL-06, QUAL-07, DIV-05 |
