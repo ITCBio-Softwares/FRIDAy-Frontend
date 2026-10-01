@@ -1,7 +1,8 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import AlertasModal from '../components/AlertasModal'
 import { caminhoEdicao, caminhoNovo } from '../forms/rotas'
+import { UiContext } from './useUi'
 
 const CHAVE_LIDOS = 'integrabio_alertas_lidos'
 
@@ -13,8 +14,6 @@ function lerLidos() {
     return []
   }
 }
-
-const UiContext = createContext(null)
 
 // Estado de interface compartilhado: peek de alertas, toast, alertas marcados como lidos (só no
 // navegador, o backend não guarda) e o atalho para abrir as telas de formulário.
@@ -92,10 +91,4 @@ export function UiProvider({ children }) {
       )}
     </UiContext.Provider>
   )
-}
-
-export function useUi() {
-  const ctx = useContext(UiContext)
-  if (!ctx) throw new Error('useUi deve ser usado dentro de <UiProvider>')
-  return ctx
 }

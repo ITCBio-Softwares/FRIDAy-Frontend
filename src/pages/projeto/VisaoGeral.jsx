@@ -10,7 +10,7 @@ import {
   statusProjetoOpcoes,
 } from '../../data/dados'
 import { useRubricasDoProjeto } from '../../hooks/useDados'
-import { useUi } from '../../context/UiContext'
+import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import { RECURSOS } from '../../config/recursos'
 import Icon from '../../components/Icon'

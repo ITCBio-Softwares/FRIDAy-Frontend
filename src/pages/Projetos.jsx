@@ -1,7 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { corPorcentagem, formatarData, formatarMoeda, rotuloProjeto } from '../data/dados'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
-import { useUi } from '../context/UiContext'
+import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'

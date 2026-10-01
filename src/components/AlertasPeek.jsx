@@ -1,6 +1,6 @@
 import { corNivelAlerta, formatarData, nivelAlertaOpcoes, rotuloDe } from '../data/dados'
 import { useAlertas } from '../hooks/useDados'
-import { useUi } from '../context/UiContext'
+import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from './Estados'
 import Icon from './Icon'
 

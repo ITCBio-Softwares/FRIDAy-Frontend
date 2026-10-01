@@ -1,5 +1,5 @@
 import { corNivelAlerta, formatarData, nivelAlertaOpcoes, rotuloDe } from '../../data/dados'
-import { useUi } from '../../context/UiContext'
+import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 
 // Prévia dos alertas, com a mesma altura e a mesma rolagem da prévia de projetos.

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { formatarMoeda } from '../data/dados'
 import { filtrarFinanciadores } from '../data/filtros'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
-import { useUi } from '../context/UiContext'
+import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 

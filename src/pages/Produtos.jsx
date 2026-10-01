@@ -8,7 +8,7 @@ import {
   statusProdutoOpcoes,
 } from '../data/dados'
 import { useAtualizarParcial, useProdutos } from '../hooks/useDados'
-import { useUi } from '../context/UiContext'
+import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
 import SeletorCentral from '../components/SeletorCentral'

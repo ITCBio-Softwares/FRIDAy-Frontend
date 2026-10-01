@@ -1,4 +1,4 @@
-import { useUi } from '../context/UiContext'
+import { useUi } from '../context/useUi'
 import Icon from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
 import { RECURSOS } from '../config/recursos'

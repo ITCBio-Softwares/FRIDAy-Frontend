@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from './Icon'
-import { useUi } from '../context/UiContext'
+import { useUi } from '../context/useUi'
 import { useAlertas } from '../hooks/useDados'
 import { FORM_SPECS } from '../forms/formSpecs'
 
