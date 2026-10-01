@@ -1,85 +1,80 @@
 # Validação do front contra o repositório do backend
 
-Última revisão: 30/09/2026. Backend lido: `SIGPRO---Backend` (branch `main`, commit `a02068e`, sem alterações locais), **somente leitura, nada foi alterado lá**. Desde a primeira validação (29/09/2026) o backend **não mudou**: todos os problemas listados abaixo continuam abertos.
+Última revisão: 01/10/2026. Backend lido: `SIGPRO---Backend` (branch `main`, commit `8185786`), **somente leitura, nada foi alterado lá**.
 
-## Como foi feito, e o que isso NÃO é
+## Como foi feito, e o que isto NÃO é
 
-- **Leitura estática** dos arquivos do backend: `src/models/enums.py`, `src/schemas/*.py`, `src/models/*.py`, `src/core/*`, `src/main.py`, `alembic/versions/*`, `docs/diagrams/schema.dbml` e os `.md` de `docs/files/`.
-- Não é uma conexão viva: o backend **não foi executado** e não há requisições reais entre os dois.
-- O backend **não tem camada de serviço nem routers ainda** (`src/services/` e `src/routers/` não existem; `main.py` só expõe `/` e `/health`, sem `include_router`). Portanto o contrato validado é o dos **schemas e modelos**, não o de endpoints.
-- Para repetir a conferência a qualquer momento: `npm run validar-backend` (lê a pasta vizinha `../SIGPRO---Backend`, ou `BACKEND_PATH`). Ele compara enums, campos, obrigatoriedade e limites de cada formulário com os schemas, e aponta inconsistências do próprio backend. Resultado atual: **0 erros no front**, 7 avisos deliberados, 3 problemas no backend e 2 propostas adiantadas no front. Os contratos também são protegidos por testes automatizados (`npm test`: `src/forms/*.test.js`, `src/api/http.test.js`).
-- O job `contrato-backend` do CI (`.github/workflows/ci.yml`) roda esse mesmo validador, sem bloquear o merge.
+- **Leitura estática** do código do backend: `src/routers/*`, `src/services/*`, `src/repositories/*`, `src/schemas/*`, `src/models/*`, `src/main.py`, `src/core/*` e os `.md` de `docs/files/`. O backend **não foi executado** e não há requisições reais entre os dois: o contrato conferido é o do código, não o de uma API rodando.
+- Para repetir a conferência: `npm run validar-backend` (lê a pasta vizinha `../SIGPRO---Backend`, ou `BACKEND_PATH`). Compara enums, campos, obrigatoriedade e limites de cada formulário com os schemas Pydantic. Resultado atual: **0 erros no front**, 6 avisos deliberados, 2 problemas no backend.
+- O job `contrato-backend` do CI roda o mesmo validador, sem bloquear o merge.
+- Os contratos também são protegidos por testes (`npm test`: `src/forms/*.test.js`, `src/api/*.test.js`).
 
-## Urgências para o MVP (entrega na sexta)
+## O que o backend entregou desde a revisão anterior (`a02068e` → `8185786`)
 
-O que o front precisa do backend, em ordem de prioridade. O plano de dias e checkpoints está em [`CRONOGRAMA_MVP.md`](./CRONOGRAMA_MVP.md); o prazo combinado para os itens 1 a 3 é **quinta, 12h**.
+| Item | Estado agora |
+|---|---|
+| Routers e services | **Existem** para usuários, financiadores, projetos, rubricas, deduções, metas, etapas, produtos, alertas e logs (`src/routers/`, `src/services/`, `src/repositories/`). Antes só havia modelos e schemas. |
+| Verbo de edição | **`PUT`** (corpo parcial: os `*Update` têm todos os campos opcionais). O front usava `PATCH`. |
+| Listas | **Arrays** com `?skip=&limit=` (padrão 100, máximo 500; alertas: padrão 50, máximo 200). Sem `fastapi-pagination`. |
+| Produto | `projeto_id` agora existe no modelo e é obrigatório; `meta_id` e `etapa_id` são opcionais. O problema do `ProdutoCreate` foi resolvido, mas na direção contrária da que o front assumia. |
+| Projeto | Novo campo `instituicao` (`ITCBIO` ou `UFRPE`, padrão `ITCBIO`). Os 4 limiares padrão são criados junto com o projeto. |
+| Financiador | Novo campo `logo_url`; `site` e `logo_url` são validados como `http(s)`. Rota `PATCH /financiadores/{id}/logo`. |
+| Usuário | Senha com **no mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 número** (antes: 6). `DELETE` inativa a conta. |
+| Exclusão | `DELETE` **inativa** (`ativo = false`) projetos, financiadores, rubricas, deduções e produtos; **exclui de verdade** metas, etapas e alertas. Travas com `409`: financiador com projetos, projeto e rubrica com deduções, meta com produto concluído ou entregue. |
+| Duplicados | `400` com a mensagem em `detail` (nome de financiador, nome e apelido de projeto, nome de rubrica no projeto, e-mail de usuário). |
+| Alertas | `GET /alertas` (com filtros) e `POST/DELETE /alertas/{id}/leitura?usuario_id=`. |
+| Auditoria | `GET /logs` (filtros usuário, entidade, ação) e um decorator `registrar_log` em `src/utils/`. |
 
-| # | Pedido | Problema abaixo | Situação |
-|---|---|---|---|
-| 1 | Routers e services CRUD de financiadores e projetos; depois rubricas, deduções e limiares (metas, etapas, produtos e usuários se der tempo). Confirmar caminhos e `PATCH` | 3 | Aberto |
-| 2 | `ProdutoCreate` sem `projeto_id` e com `meta_id` obrigatório | 1 | Aberto |
-| 3 | `numero` opcional em `MetaCreate` e `EtapaCreate` | 2 | Aberto |
-| 4 | Autenticação (`POST /auth/login`, `GET /auth/me`), se o MVP for publicado | (TODO AUTH-01) | Aberto; sem ela, só rede local/restrita |
-| 5 | Consumo, saldo, executado e semáforo por rubrica | 4 | Aberto; sem isso as telas de gestão mostram "—" |
-| 6 | `GET /dashboard` e `GET /alertas` com `entidade`/`entidade_id` | 5 | Aberto |
-| 7 | CORS expondo `Content-Disposition`; filtro `?ativo=`; exportação de usuários e auditoria | 6, 11, 7 | Aberto |
+## O que mudou no front por isso
 
-## O que estava errado no front e foi corrigido
+| Tema | Mudança |
+|---|---|
+| Edição | `PATCH` → `PUT` em todos os recursos (incluindo as trocas de status de produto e usuário). |
+| Listas | `skip`/`limit` em páginas de 100, até vir uma página incompleta. |
+| Exclusão | Projetos, financiadores e produtos com `ativo = false` somem das telas (o front filtra). Reativar um deles só é possível pelo formulário, se a URL for aberta à mão. |
+| Escopos do Dashboard | **Removidos.** As abas são a `instituicao` do projeto (`ITCBIO` e `UFRPE`, mais "Todos"). Saíram `/escopos`, `escopo_id` e o formulário de escopo. |
+| Dashboard | `GET /dashboard` não existe: o front **calcula** orçado, executado, saldo, distribuição por financiador e evolução do executado com as listas (e passa a usar a rota quando ela existir, com `?instituicao=`). A execução trimestral fica vazia. |
+| Produto | Formulário com **Projeto obrigatório**; Meta e Etapa opcionais, e filtradas pelo que foi escolhido acima. A lista de produtos usa o `projeto_id` do próprio produto. |
+| Meta e etapa | O schema ainda exige `numero`; o front calcula o próximo (máximo + 1 no projeto ou na meta) quando o campo vem vazio. |
+| Usuário | Senha com a regra nova, validada no formulário. |
+| Financiador | Campo "Logo (URL da imagem)"; o cartão mostra a logo (ou as iniciais, se a URL falhar). |
+| Limiares | O router **não existe**: os formulários e os botões "+ limiar" e editar ficam escondidos (`VITE_RECURSO_LIMIARES=true` reativa). A tela do projeto continua listando os 4 limiares vindos de `GET /projetos/{id}`. |
 
-| Tema | Antes (suposição do front) | Backend real | Correção |
-|---|---|---|---|
-| Valores dos enums | derivados dos rótulos (`PRESTACAO_DE_CONTAS_PARCIAL`, `AGUARDANDO_NOTA_FISCAL`, `MATERIAL_DE_CONSUMO`, `SERVICO_DE_TERCEIRO`, `CONSUMIVEIS_DE_EXPEDIENTE`...) | `PRESTACAO_CONTAS_PARCIAL`, `AGUARDANDO_NF`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `CONSUMIVEIS_EXPEDIENTE`, `ALIMENTACAO_CAPACITACAO`... | Listas explícitas em `src/data/dados.js`, conferidas pelo validador. Sem a correção, várias criações davam 422. |
-| Login | `{ login, senha }` | `UsuarioLogin { email, senha }` → `TokenResponse { access_token, token_type, usuario }` | Foi ajustado para e-mail e, depois, **toda a autenticação foi retirada do front** (ver `TODO.md`). O contrato acima continua valendo para quando ela voltar. |
-| Perfis | `/usuarios` só para `admin` | "Sem RBAC": todo usuário ativo acessa tudo; login não traz papel | Sem perfis no front; ao reimplementar a autenticação, não criar papéis. |
-| Usuário | `ativo` (booleano) | `status: "ATIVO" \| "INATIVO"`; senha 6 a 100 caracteres | Tela, PATCH e CSV usam `status`. |
-| Projeto | `data_conclusao`; 4 limiares fixos; `escopo`, `consumo`, `saldo` | `data_fim`; limiares são **outro recurso** (`limiares_projeto`, 1:N); `escopo`/`consumo`/`saldo` não existem | Campo `dataFim`; novo formulário **Limiar de alerta** e painel na tela do projeto; as abas de escopo vêm de uma lista estática proposta (ver "Propostas do front que dependem do backend"). |
-| Meta | `nome`, datas de início/fim, "limiares personalizados" | `titulo`, `objetivo`, `numero`, `status`; **sem datas** | Formulário refeito; o período da meta (usado no Gantt, hoje escondido) é o das suas etapas. |
-| Etapa | `nome`, `dataConclusao*` | `titulo`, `data_fim_prevista`, `data_fim_real`, `acoes`, `justificativa_atraso` | Formulário refeito. |
-| Produto | `nome`, "do projeto ou da meta", `descricao`, `dataConclusao*` | `titulo`, `meta_id` (obrigatório) + `etapa_id`, `data_entrega_*`, `link_pasta`, sem `descricao` | Formulário refeito; o projeto do produto vem da meta. |
-| Rubrica | `natureza`, `descricao` | `natureza_despesa`, `observacao` | Renomeados. |
-| Dedução | `status`, `natureza`, `numeroNotaFiscal` (inteiro), `descricao`, competência como data | `status_financeiro`, **sem natureza**, `nota_fiscal` (texto ≤ 100), `observacao`, `competencia` `AAAA-MM` (≤ 7) | Formulário refeito, com campo de mês e `data_lancamento`. |
-| Campo `ativo` | ausente | "Switch (soft delete)" no dicionário do DBML | Novo campo booleano nos formulários que o têm. |
-| Limites | sem limites | `max_length`, `min_length`, `ge`, `gt`, `le` nos schemas | Copiados para as specs; o campo já limita a digitação. |
-| Datas da resposta | assumia ISO | `DD/MM/AAAA` e `DD/MM/AAAA HH:MM:SS` | O cliente converte para ISO (senão `<input type="date">` fica vazio e a comparação de datas falha). |
-| Valores em R$ | número | `Decimal` serializa como **texto** (`"1500000.00"`) | Formatadores e somas usam `Number()`. |
-| Listas | array | pode vir paginado (`fastapi-pagination`: `items/total/page/size/pages`, máx. 100 por página) | O cliente junta todas as páginas. |
-| Editar | `PUT` | os `*Update` são parciais (todos opcionais) | Edição usa `PATCH`. |
-| Limite de tentativas | sem tratamento | `slowapi` devolve 429 (previsto para o login) | Mensagem própria de 429 no cliente HTTP. |
-| Alertas | `{ grupo, contexto, pct }` | `{ tipo, nivel, titulo, mensagem, criado_em }` | Agrupamento pelo `tipo`, cor pelo `nivel`, sem barra de %. |
-| Saldo a alocar | vinha pronto do servidor | fórmula de `MODULOS_E_FUNCIONALIDADES.md`: orçado − Σ previsões das rubricas | Calculado no front com essa fórmula. |
-| Rotas aninhadas | `/projetos/{id}/rubricas`, `/cronograma` | inexistentes | Rubricas, metas e etapas vêm das coleções e são filtradas no cliente. |
+## Pendências do backend (em ordem de urgência para o MVP)
 
-## Problemas do backend (não alterados)
-
-1. **`ProdutoCreate.projeto_id` é obrigatório no schema, mas o modelo `Produto` e o DBML não têm essa coluna** (o produto liga a `meta_id`, obrigatório no modelo e opcional no schema). Criar produto pela API vai falhar ao gravar. O front segue o modelo/DBML (meta obrigatória, etapa opcional) e **não envia `projeto_id`**. Sugestão: tirar `projeto_id` de `ProdutoBase` e tornar `meta_id` obrigatório.
-2. **`MetaCreate.numero` e `EtapaCreate.numero` são obrigatórios**, mas `ESPECIFICACAO_REGRAS_DE_SERVICO.md` diz que o serviço numera sozinho quando vem vazio. Devem ser opcionais (nos `*Update` já são). Enquanto isso o formulário mostra o campo "Número" e o 422 aparece embaixo dele.
-3. **Não há routers nem services.** Todos os caminhos do front são suposições (`/projetos`, `/metas`... e `PATCH` para editar). Confirmar ou ajustar em `src/api/servicos.js`.
-4. **Faltam no `ProjetoResponse`** os números que as telas de gestão pedem: consumo (%), saldo, executado, semáforo por rubrica. A especificação diz que são calculados na camada de serviço; falta o schema/endpoint que os entregue. Sem eles o front mostra "—".
-5. **Schemas de dashboard e de alertas incompletos.** `dashboard_schema.py` (listado na arquitetura) não existe; o front aceita o formato proposto em `PADROES_DE_PROJETO.md` (KPIs, distribuição por financiador, curva S). `AlertaResponse` não traz `entidade`/`entidade_id`, necessários para `POST` de leitura (`AlertaLeituraCreate`). Por isso o "lido" ainda é guardado no navegador, e não por usuário no servidor.
-6. **CORS:** `main.py` não expõe `Content-Disposition` (`expose_headers`). Sem isso o nome do arquivo baixado cai no padrão do front.
-7. **Exportação de usuários** e **trilha de auditoria** (Tela 7 do mapa de telas): não há endpoint nem schema (`auditoria_schema.py` não existe). A exportação usa reserva local se a rota responder 404/405/501.
-8. **Padrão de dedução:** o schema usa `PAGO`, o DBML diz `A_PAGAR`. O front não assume padrão (o campo é obrigatório).
-9. **Divergência entre `MAPA_DE_TELAS_E_PROTOTIPOS.md` e os schemas.** O mapa cita campos que os schemas não têm: código/sigla e objeto/fundamentação legal do projeto, CNPJ e tipo do financiador, termos aditivos, favorecido e comprovante da dedução, datas da meta, código e parecer do produto, e status de projeto/produto com nomes diferentes (`PLANEJAMENTO`, `PENDENTE`, `APROVADO`...). O front seguiu **schemas e DBML**. Vale decidir qual documento é o correto.
-10. **Documentação:** `ARQUITETURA_E_TECNOLOGIAS.md` cita `passlib` e `python-jose`, mas o código (`src/core/security.py`) usa `bcrypt` e `PyJWT`; o mapa de telas pede senha de 8 caracteres e o schema aceita 6 (o front usa 6).
-11. **Soft delete (`ativo`):** as listagens deveriam aceitar filtro (`?ativo=true`); hoje o front mostra tudo o que vier.
-
-## Propostas do front que dependem do backend (`ADIANTADOS` no validador)
-
-Estas não são erros: o front se adiantou e degrada sem elas. **Ficam fora do MVP.**
-
-1. **Escopos do Dashboard no banco.** As abas UFPE / INTERNO ITCBIO não têm tabela nem campo no backend. Proposta: tabela `escopos` (`id`, `nome`, `descricao`, `ativo`), `GET /escopos` (só leitura: o front não cria, edita nem exclui escopos), `escopo_id` opcional em `projetos` (`ON DELETE SET NULL`) e `GET /dashboard?escopo_id=` para os números de uma aba. Sem a rota (404), o front não mostra abas e o resto funciona; o campo "Escopo" do projeto só aparece se a API devolver escopos. Enquanto `escopo_id` não existir no `ProjetoCreate`, o Pydantic o descartaria em silêncio, então não ative o campo sem antes criá-lo no schema.
-2. **Regras de exclusão esperadas.** O front pede confirmação e mostra a mensagem do servidor se ele recusar (`409` com `{ "detail": "texto" }`). Travas (mapa de telas): financiador com projetos; projeto com execução financeira (deduções); rubrica com deduções. Cascatas (modelos do backend): projeto → rubricas, metas, etapas, produtos e limiares; meta → etapas e produtos; etapa → produtos ficam sem etapa. Usuário não é excluído (a conta é inativada). Isso hoje só existe no backend falso. Para o MVP basta o `DELETE` funcionar e devolver `409` com `detail` quando recusar.
+1. **Router de limiares** (`/limiares`: `GET/POST` e `GET/PUT/DELETE /{id}`). Sem ele não dá para criar nem ajustar alertas pela tela. Os schemas e o repositório já existem.
+2. **Números calculados** (consumo %, saldo, executado e semáforo por rubrica e por projeto) em `RubricaResponse` e `ProjetoResponse`. Sem eles, barras, gauge e KPIs do projeto mostram "—". Fórmulas em `docs/files/ESPECIFICACAO_REGRAS_DE_SERVICO.md` (seção 3).
+3. **`MetaCreate.numero` e `EtapaCreate.numero` opcionais**, com numeração no serviço (já descrita na especificação). Hoje o front contorna com um `GET` extra a cada criação, que pode colidir se duas pessoas criarem ao mesmo tempo.
+4. **`GET /dashboard`** (KPIs, distribuição por financiador, execução trimestral e curva S). Formato que o front aceita: ver `adaptarDashboard` em `src/api/servicos.js`, com `?instituicao=`.
+5. **Inativação coerente.** (a) O financiador só pode ser excluído se **nenhum** projeto o referenciar, e os projetos "excluídos" continuam referenciando: o financiador fica preso para sempre. (b) `nome` e `apelido` de projeto são únicos **inclusive entre os inativos**: não dá para recriar um projeto excluído com o mesmo nome. (c) `GET /projetos`, `/financiadores`, `/produtos` e `/usuarios` devolvem inativos por padrão (rubricas e deduções, não): sugiro `apenas_ativos=true` como padrão, ou o parâmetro em `/produtos`.
+6. **CORS:** `expose_headers=["Content-Disposition"]` (nome do arquivo baixado) e `GET /usuarios/exportar` (hoje o front gera o CSV sozinho).
+7. **Autenticação** (`POST /auth/login`, `GET /auth/me`, dependência nas rotas). Sem ela a API fica aberta: só mostrar em rede local ou restrita. As rotas de leitura de alertas pedem `usuario_id` na URL, e por isso o "lido" ainda é guardado no navegador.
+8. **Mensagens e códigos:** duplicados respondem `400` (o front mostra a mensagem do mesmo jeito; `409` seria mais exato). `PUT` parcial com `null` em campo obrigatório deve responder `422`.
+9. **Documentação:** `ARQUITETURA_E_TECNOLOGIAS.md` cita `passlib`/`python-jose` (o código usa `bcrypt` e `PyJWT`); `MAPA_DE_TELAS_E_PROTOTIPOS.md` cita campos que os schemas não têm (código/sigla e objeto do projeto, CNPJ e tipo do financiador, termos aditivos, favorecido da dedução, datas da meta, parecer do produto, e nomes de status diferentes). O front seguiu **schemas e DBML**.
 
 ## Diferenças deliberadas (avisos do validador)
 
-O front é **mais rígido** que o schema nestes campos, por decisão de negócio dos documentos: `valor_orcado` do projeto, `categoria` e `valor_previsto` da rubrica, `status_financeiro` da dedução, e `meta_id` do produto. O campo `numero` de meta/etapa é o caso inverso (ver problema 2).
+O front é **mais rígido** que o schema nestes campos, por decisão de negócio dos documentos: `valor_orcado` do projeto, `categoria` e `valor_previsto` da rubrica, `status_financeiro` da dedução. O caso inverso é `numero` de meta e etapa (pendência 3). O padrão de `status_financeiro` também diverge entre o schema (`PAGO`) e o DBML (`A_PAGAR`); o front não assume padrão.
+
+## Como conferir com o backend rodando
+
+1. No backend: `uv sync`, `uv run alembic upgrade head`, opcionalmente o seed (`uv run python -m src.scripts.seed_inicial`) e `uv run uvicorn src.main:app --reload --port 8080`. O CORS do `.env.example` dele já libera `localhost:3000`, `5173` e `8080`.
+2. No front, em `.env`: `VITE_USE_MOCKS=false` e `VITE_API_URL=http://localhost:8080`; depois `npm run dev` (abre em `http://localhost:3000`).
+3. Roteiro de aceite (marque cada item):
+   - [ ] Criar **financiador** (com e sem logo); aparece na lista e na busca.
+   - [ ] Criar **projeto** (escolhendo a instituição) com esse financiador; aparece na lista, no filtro por financiador e na aba da instituição no Dashboard.
+   - [ ] Abrir o projeto: mostra financiador, instituição e os 4 limiares padrão.
+   - [ ] Criar **rubrica** e **dedução**; o saldo a alocar do projeto bate com a fórmula.
+   - [ ] Criar **meta** (o número é sugerido), **etapa** e **produto** (com projeto, sem meta, e com meta).
+   - [ ] **Editar** um registro de cada recurso (o formulário abre preenchido; campos travados não mudam). A edição é `PUT`.
+   - [ ] Provocar um **422** (nome de 1 letra; senha de usuário sem maiúscula) e um **400** (nome de financiador repetido): a mensagem aparece na tela.
+   - [ ] **Excluir** um financiador com projeto e um projeto com dedução: recusa com mensagem (`409`). Excluir um projeto sem dedução: some das listas.
+   - [ ] Trocar o **status** de um produto e de um usuário (center peek, depois confirmação).
+   - [ ] F5 numa rota interna (ex.: `/projetos`): carrega sem 404.
 
 ## O que continua pendente no front
 
-O que já existe (e não é mais pendência): botões de editar e de excluir em todas as telas de formulário, edição de meta, etapa e dedução a partir do projeto, confirmação de trocas de status, testes automatizados, CI e bloqueio de mocks em build de produção. O que falta:
-
-- **Confirmar com o backend** as regras de exclusão (travas e cascatas propostas acima) e se a exclusão é física ou soft delete (`ativo`): decisão D5 no `TODO.md`.
-- Tela de **Auditoria** (aguarda endpoint) e **marcar alerta como lido no servidor** (aguarda os dados do item 5 dos problemas).
+- Tela de **Auditoria** (agora há `GET /logs`) e **marcar alerta como lido no servidor** (aguarda autenticação para saber o `usuario_id`). Ver `docs/TODO.md`.
+- Produtos **sem meta** (só do projeto) ainda não aparecem na árvore de metas e etapas da aba Planejamento Físico; aparecem na página Produtos.
 - Listagens próprias de etapas e de deduções.
-- **Testar contra o backend rodando**, assim que houver routers (plano em [`CRONOGRAMA_MVP.md`](./CRONOGRAMA_MVP.md)). Os testes atuais usam servidor HTTP de mentira e o backend falso, e rodam em jsdom, não em navegador.
-- Repetir `npm run validar-backend` a cada recurso novo do backend e atualizar esta página com o resultado.
+- Testar **contra o backend rodando**: os testes atuais usam um servidor HTTP de mentira e o backend falso (que imita os routers lidos), em jsdom, não em navegador.
