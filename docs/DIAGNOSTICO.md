@@ -2,7 +2,7 @@
 
 O que falta para o front ser funcional, **sem contar a lógica de negócios do backend**. Esta edição substitui as anteriores e descreve o estado atual, depois de: camada de dados e mock, formulários como telas com rota própria e exclusão, validação contra o repositório do backend, remoção da autenticação, busca e carrossel de financiadores, abas do Dashboard por instituição do projeto, confirmação de status, Gantt escondido, redirect de rotas, testes automatizados e ajuste de roles.
 
-A lista do que fazer, com dependências, está em [`TODO.md`](./TODO.md); o que o backend precisa ajustar, em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md).
+A lista do que fazer, com dependências, está em [`TODO.md`](./TODO.md); o que o backend ainda precisa entregar, na seção 2 do mesmo arquivo.
 
 ## Como ler este documento
 
@@ -36,7 +36,7 @@ Cada item traz um estado: ✅ resolvido, 🟡 parcial, ⏸ desativado de propós
 
 | Tema | Estado |
 |---|---|
-| Contratos do backend (enums, nomes de campo, login, datas, Decimal, paginação) | ✅ conferidos por `npm run validar-backend`; divergências corrigidas (ver `VALIDACAO_BACKEND.md`) |
+| Contratos do backend (enums, nomes de campo, login, datas, Decimal, paginação) | ✅ conferidos por `npm run validar-backend`; divergências corrigidas |
 | Formulários como telas com URL própria (`/{recurso}/novo`, `/{recurso}/:id/editar`) e **Excluir** | ✅ 10 formulários |
 | Confirmação em diálogo nas trocas de status (produtos e usuários) | ✅ |
 | Financiadores: busca e carrossel que preenche a página | ✅ |
@@ -119,7 +119,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 `api/mock/handler.js` imita os routers e services do backend lidos em `SIGPRO---Backend`: só aceita os campos conhecidos (o Pydantic descarta o resto em silêncio), valida (422), devolve 400 para duplicados e 404 para pai inexistente, lista em array por `skip`/`limit`, devolve datas `DD/MM/AAAA` e `Decimal` como texto, responde `GET /projetos/{id}` detalhado (financiador e limiares), edita por `PUT` e implementa a **inativação** (`ativo = false`) e as **travas** `409` de exclusão. Não tem `GET /dashboard`, como o backend. É carregado por `import()` dinâmico (sai do bundle com os mocks desligados) e tem `reiniciarMock()` para os testes.
 
-- 🟡 **O mock é fiel ao que o código do backend permite prever, não a um backend rodando.** Vale rodar o roteiro de aceite de `docs/VALIDACAO_BACKEND.md` contra a API de verdade.
+- 🟡 **O mock é fiel ao que o código do backend permite prever, não a um backend rodando.** Vale rodar o roteiro de aceite da seção 7 de `docs/TODO.md` contra a API de verdade.
 
 ### 4.3 Exportação de usuários
 
@@ -283,7 +283,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 6. Confirmar as regras de exclusão com o backend (D5) e criar listagens próprias de etapa e de dedução.
 7. Tela de Auditoria (BACK-07) e detalhe de financiador, ou remover as promessas do menu.
-8. Backend: router de limiares, consumo/saldo/semáforo (BACK-04) para ligar barras, gauge e KPIs, e `GET /dashboard`. Lista completa em `docs/VALIDACAO_BACKEND.md`.
+8. Backend: router de limiares (BACK-12) e consumo/saldo/semáforo (BACK-04) para ligar barras, gauge e KPIs. Lista completa em `docs/TODO.md`, seção 2.
 9. Reimplementar a autenticação (`AUTH-*`) **antes de qualquer publicação**.
 
 **Qualidade**

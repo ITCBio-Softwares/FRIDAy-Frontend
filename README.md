@@ -33,7 +33,7 @@ Abre em `http://localhost:3000`. Com `VITE_USE_MOCKS=true` (o padrão do `.env.e
 3. Confira as rotas em [`src/api/servicos.js`](./src/api/servicos.js), o único arquivo que conhece as URLs. O backend **já tem** routers para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios`, `alertas` e `logs` (`GET/POST /x`, `GET/PUT/DELETE /x/{id}`; as listas são arrays com `?skip=&limit=`; excluir **inativa** projetos, financiadores, rubricas, deduções e produtos). **Ainda não existem**: `/limiares` (as telas de limiar ficam escondidas), `GET /dashboard` (o front calcula os números) e `GET /usuarios/exportar` (o front gera o CSV). As abas do Dashboard são a **instituição** do projeto (`ITCBIO` ou `UFPE`).
 4. Erros de validação no formato do FastAPI (`422` com `detail: [{ loc, msg }]`) aparecem sob o campo certo do formulário; recusas de exclusão (`409`) aparecem no diálogo de confirmação.
 5. O CORS do backend precisa liberar a origem do front (o `.env.example` dele já libera `localhost:3000`, `5173` e `8080`; ao publicar, inclua a origem de produção) e expor o header `Content-Disposition` para o download de arquivos.
-6. O que o backend ainda precisa entregar (em ordem de urgência), o que mudou no front por causa dele e o roteiro de aceite: [`docs/VALIDACAO_BACKEND.md`](./docs/VALIDACAO_BACKEND.md).
+6. O que o backend ainda precisa entregar (em ordem de urgência) e o roteiro de aceite contra a API rodando: [`docs/TODO.md`](./docs/TODO.md), seções 2 e 7.
 7. Enquanto a autenticação não volta, o backend não pode exigir token nas rotas usadas pelo front, e a API fica aberta a quem a alcançar: não publique assim (veja [`docs/TODO.md`](./docs/TODO.md)).
 
 ## Deploy
