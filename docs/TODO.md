@@ -1,6 +1,6 @@
 # TO-DO: funcionalidades a adicionar ou modificar
 
-Lista viva do que falta no front (e do que ele espera do backend), com dependências. Complementa o [`DIAGNOSTICO.md`](./DIAGNOSTICO.md) (fotografia do estado atual) e o [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md) (o que o backend precisa ajustar).
+Lista viva do que falta no front (e do que ele espera do backend), com dependências. Complementa o [`DIAGNOSTICO.md`](./DIAGNOSTICO.md) (fotografia do estado atual).
 
 ## Como usar
 
@@ -38,7 +38,7 @@ Lista viva do que falta no front (e do que ele espera do backend), com dependên
 | AUTH-10 | Reset de senha de outro usuário (ação "redefinir senha" da Tela 7) e troca da própria senha | Nova | P2 | AUTH-01, `BACK` | `src/pages/Usuarios.jsx`, `src/forms/formSpecs.js` | A fazer |
 | AUTH-11 | Expiração do token no cliente (o padrão do backend é 540 min) e aviso antes de expirar; refresh se o backend passar a oferecer | Nova | P2 | AUTH-04, `BACK` | contexto de sessão | A fazer |
 | AUTH-12 | Testes: login ok/erro, redirecionamentos, 401 no meio do uso, logout limpa cache | Dívida | P1 | AUTH-06, QUAL-01 | `src/**/*.test.*` (novo) | A fazer |
-| AUTH-13 | Atualizar `README.md`, `ESTRUTURA.md`, `DIAGNOSTICO.md` (seção 3), `VALIDACAO_BACKEND.md` e `scripts/gerar-contrato.mjs` | Dívida | P1 | AUTH-06 | docs | A fazer |
+| AUTH-13 | Atualizar `README.md`, `ESTRUTURA.md`, `DIAGNOSTICO.md` (seção 3) e `scripts/gerar-contrato.mjs` | Dívida | P1 | AUTH-06 | docs | A fazer |
 
 **Enquanto AUTH-01..06 não existirem:** não publicar o front nem expor a API fora de rede interna (README, item 7).
 
@@ -46,23 +46,23 @@ Lista viva do que falta no front (e do que ele espera do backend), com dependên
 
 ## 2. Dependências do backend (bloqueiam ou refinam o front)
 
-Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). Nada disto é alterado por este repositório.
+Estado conferido em 01/10/2026 contra o commit `504a906` do backend (leitura do código, sem executá-lo). Nada disto é alterado por este repositório. A autenticação (seção 1) será discutida **depois da entrega do MVP**.
 
 | ID | Item | Tipo | Prio. | Depende de | Impacto no front | Status |
 |---|---|---|---|---|---|---|
 | BACK-01 | ~~Routers e services das entidades~~ **Feito no backend** (commit `8185786`): `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios`, `alertas` e `logs`. Edição é `PUT`; listas por `skip`/`limit`; excluir inativa. O front já usa esses caminhos | Backend | P0 | `BACK` | `src/api/servicos.js` | Feito |
 | BACK-02 | ~~`ProdutoCreate` sem `projeto_id`~~ **Resolvido no sentido inverso:** o modelo `Produto` ganhou `projeto_id` (obrigatório) e `meta_id` ficou opcional. O formulário do produto agora exige o projeto | Backend | P0 | `BACK` | `src/forms/formSpecs.js` | Feito |
-| BACK-03 | `numero` opcional em `MetaCreate` e `EtapaCreate` (o serviço numera sozinho). Hoje o front sugere o próximo número com um `GET` extra | Backend | P1 | `BACK` | O formulário mostra "Número"; depois pode-se esconder o campo (FE-12) e remover o `GET` extra de `src/api/servicos.js` | A fazer |
+| BACK-03 | ~~`numero` opcional em `MetaCreate` e `EtapaCreate`~~ **Resolvido (aceito):** o sistema roda em localhost, então o front sugere o próximo número com um `GET` extra antes de criar (`proximoNumero` em `src/api/listagens.js`). Só colidiria se duas pessoas criassem ao mesmo tempo | Backend | P3 | — | `src/api/servicos.js` | Resolvido |
 | BACK-04 | Expor consumo (%), saldo, executado e semáforo por rubrica (schema ou endpoint de resumo) | Backend | P1 | `BACK` | Barras de consumo, gauge, semáforo e KPIs do projeto hoje mostram "—" | A fazer |
-| BACK-05 | `GET /dashboard` (schema em `dashboard_schema.py`, com `?instituicao=`). `GET /alertas` já existe. Enquanto isso o front calcula os números com as listas | Backend | P1 | `BACK` | Formato aceito em `adaptarDashboard` (`src/api/servicos.js`) | A fazer |
+| BACK-05 | ~~`GET /dashboard`~~ **Resolvido (aceito):** os cálculos ficam no front (`src/api/dashboard.js`), que passa a usar a rota se ela um dia existir. `GET /alertas` já existe | Backend | P3 | — | `src/api/dashboard.js` | Resolvido |
 | BACK-06 | CORS: `expose_headers=["Content-Disposition"]` (nome do CSV baixado). O `.env.example` do backend já libera `localhost:3000`, `5173` e `8080` | Backend | P2 | `BACK` | `GET /usuarios/exportar` | A fazer |
-| BACK-07 | `GET /usuarios/exportar` (hoje o front gera o CSV). A trilha de auditoria **já existe** (`GET /logs`, com filtros de usuário, entidade e ação): falta a tela (FE-04) | Backend | P1 | `BACK` | Habilita a exportação por API (hoje há reserva local) | A fazer |
+| BACK-07 | `GET /usuarios/exportar`: **aceito** que o front gere o CSV (reserva local). A trilha de auditoria **já existe** (`GET /logs`, com filtros de usuário, entidade e ação): falta a tela (FE-04) | Backend | P3 | — | `src/pages/Usuarios.jsx` | Resolvido (aceito) |
 | BACK-08 | ~~Paginação~~ resolvida (`skip`/`limit`). **Resta:** `apenas_ativos=true` como padrão (ou o parâmetro em `/produtos`), porque projetos, financiadores, produtos e usuários devolvem inativos e o front esconde-os sozinho | Backend | P2 | `BACK` | `soAtivos` em `src/api/servicos.js` | Em andamento |
 | BACK-09 | ~~Escopos do Dashboard no banco~~ **Resolvido de outro jeito:** o projeto ganhou `instituicao` (`ITCBIO` ou `UFPE`) e as abas do Dashboard são essa instituição. Saíram `/escopos`, `escopo_id` e o formulário de escopo | Backend | P2 | `DEC` (D4) | `Dashboard.jsx`, `formSpecs.js` | Feito |
 | BACK-10 | Alinhar `MAPA_DE_TELAS_E_PROTOTIPOS.md` com os schemas (campos que só o mapa cita) | Dívida | P2 | `DEC` (D3) | Define se aditivos, CNPJ, favorecido etc. entram | A fazer |
 | BACK-11 | Rodar `npm run validar-backend` no CI do backend ou do front sempre que `schemas/` mudar (o job `contrato-backend` do CI do front já roda) | Dívida | P2 | QUAL-04 | Evita divergência silenciosa | Em andamento |
 | BACK-12 | **Router de limiares** (`/limiares`: `GET/POST` e `GET/PUT/DELETE /{id}`); schemas e repositório já existem. Sem ele os limiares só podem ser lidos (os 4 padrão nascem com o projeto) | Backend | P0 | `BACK` | `src/pages/ProjetoDetalhe.jsx`, `NovoElemento.jsx`; reativar com `VITE_RECURSO_LIMIARES=true` | A fazer |
-| BACK-13 | **Inativação coerente:** o financiador não pode ser excluído enquanto algum projeto (mesmo inativado) o referenciar; `nome` e `apelido` de projeto continuam únicos entre os inativos (não dá para recriar um projeto excluído) | Backend | P1 | `DEC` (D5) | Regra de `FinanciadorService.excluir` e `ProjetoRepository.nome_existe` | A fazer |
+| BACK-13 | **Mantida como está.** A inativação segue a regra do backend: um financiador só sai da lista depois que **todos** os seus projetos estiverem inativos (hoje a trava conta qualquer projeto vinculado). Quando o servidor recusa, o front mostra o motivo num **alerta** (`DialogoAviso`). `nome` e `apelido` de projeto continuam únicos entre os inativos | Backend | P3 | `DEC` (D5) | `src/components/DialogoAviso.jsx`, `PaginaFormulario.jsx` | Aceito |
 
 ---
 
@@ -135,7 +135,7 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 | D2 | ~~Métodos de edição~~ **Decidido pelo backend:** `PUT` (corpo parcial). O front usa `PUT` | backend | BACK-01, `servicos.js` |
 | D3 | Qual documento prevalece quando `MAPA_DE_TELAS_E_PROTOTIPOS.md` e os schemas divergem (aditivos, CNPJ, favorecido, datas da meta, status do produto...)? | equipe | BACK-10, FE-01, FE-06 |
 | D4 | ~~Modelo de escopos~~ **Decidido pelo backend:** `instituicao` no projeto (`ITCBIO` ou `UFPE`) | negócio + backend | Dashboard |
-| D5 | Exclusão: o backend **inativa** projetos, financiadores, rubricas, deduções e produtos e apaga metas e etapas. Falta decidir como reativar e a regra de BACK-13 | negócio + backend | FE-02, BACK-13 |
+| D5 | Exclusão: o backend **inativa** projetos, financiadores, rubricas, deduções e produtos e apaga metas e etapas; a regra de BACK-13 fica como está. Falta decidir só como reativar um registro inativado | negócio + backend | FE-02 |
 | D6 | Manter a reserva local do CSV de usuários quando o endpoint existir? | equipe | FE-16 |
 | D7 | Onde será hospedado (define fallback de SPA, CSP, monitoramento e fontes)? | infraestrutura | QUAL-06, QUAL-07, DIV-05 |
 | D8 | Regras em que o front é mais rígido que o schema: `valor_orcado`, `categoria`, `valor_previsto`, `status_financeiro`, `meta_id` — manter ou seguir o schema? (lista no `npm run validar-backend`) | negócio | `formSpecs.js` |
@@ -143,9 +143,27 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 
 ---
 
+## 7. Roteiro de aceite contra o backend rodando
+
+Como subir: no backend, `uv sync`, `uv run alembic upgrade head`, opcionalmente o seed (`uv run python -m src.scripts.seed_inicial`) e `uv run uvicorn src.main:app --reload --port 8080` (o CORS do `.env.example` dele já libera `localhost:3000`, `5173` e `8080`). No front, em `.env`: `VITE_USE_MOCKS=false` e `VITE_API_URL=http://localhost:8080`, depois `npm run dev` (abre em `http://localhost:3000`).
+
+- [ ] Criar **financiador** (com e sem logo); aparece na lista e na busca.
+- [ ] Criar **projeto** (escolhendo a instituição, ITCBIO ou UFPE) com esse financiador; aparece na lista, no filtro por financiador e na aba da instituição no Dashboard.
+- [ ] Abrir o projeto: mostra financiador, instituição e os 4 limiares padrão.
+- [ ] Criar **rubrica** e **dedução**; o saldo a alocar do projeto bate com a fórmula.
+- [ ] Criar **meta** (o número é sugerido), **etapa** e **produto** (com projeto, sem meta, e com meta).
+- [ ] **Editar** um registro de cada recurso (o formulário abre preenchido; campos travados não mudam). A edição é `PUT`.
+- [ ] Provocar um **422** (nome de 1 letra; senha de usuário sem maiúscula) e um **400** (nome de financiador repetido): a mensagem aparece na tela.
+- [ ] **Excluir** um financiador com projeto e um projeto com dedução: o servidor recusa e o motivo aparece num alerta. Excluir um projeto sem dedução: some das listas.
+- [ ] Trocar o **status** de um produto e de um usuário (center peek, depois confirmação).
+- [ ] F5 numa rota interna (ex.: `/projetos`): carrega sem 404.
+
+---
+
 ## Histórico
 
-- 01/10/2026: backend (`8185786`) ganhou routers e services: BACK-01, BACK-02 e BACK-09 feitos, D2, D4 e D9 decididas; novos BACK-12 (router de limiares) e BACK-13 (inativação coerente). Front: `PUT`, `skip`/`limit`, abas do Dashboard por `instituicao`, dashboard calculado, produto com projeto, senha e logo do financiador, limiares escondidos. `VALIDACAO_BACKEND_MVP.md` e `GUIA_CAMADA_DE_SERVICO.md` removidos (o roteiro de aceite está em `VALIDACAO_BACKEND.md`).
+- 01/10/2026 (2): BACK-03, BACK-05 e BACK-07 resolvidos por aceite (cálculos e CSV ficam no front; localhost), BACK-13 mantida com alerta de recusa; autenticação fica para depois do MVP. `CRONOGRAMA_MVP.md` e `VALIDACAO_BACKEND.md` removidos: as pendências do backend estão na seção 2 e o roteiro de aceite na seção 7. `servicos.js` dividido em módulos e `ProjetoDetalhe.jsx` dividido por aba.
+- 01/10/2026: backend (`8185786`) ganhou routers e services: BACK-01, BACK-02 e BACK-09 feitos, D2, D4 e D9 decididas; novos BACK-12 (router de limiares) e BACK-13. Front: `PUT`, `skip`/`limit`, abas do Dashboard por `instituicao` (ITCBIO e UFPE), dashboard calculado, produto com projeto, senha e logo do financiador, limiares escondidos.
 - 29/09/2026: revisão geral dos `.md` (DIAGNOSTICO reescrito como 3ª edição; QUAL-02 unificado em QUAL-11; FE-03 reduzido; referências ao `FormModal` removidas).
 - 29/09/2026: Gantt escondido por chave de recurso (FE-09 reescrito); redirect de rotas para as hospedagens (QUAL-06 parcial); 150 testes automatizados (QUAL-01 parcial); tabela e formulários com roles corretos (A11Y-02 parcial).
 - 29/09/2026: busca e carrossel novos em Financiadores; abas de escopo do Dashboard passam a vir de um cadastro no banco (`/escopos`, proposta: BACK-09 reescrito, D4 reformulada); confirmação (diálogo) nas trocas de status de produtos e usuários.
