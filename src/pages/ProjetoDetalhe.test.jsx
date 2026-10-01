@@ -52,8 +52,8 @@ describe('Detalhe do projeto', () => {
     renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
     const busca = await screen.findByRole('search', { name: 'Buscar rubricas' })
     expect(within(busca).getByRole('searchbox', { name: 'Buscar rubrica' })).toBeInTheDocument()
-    // orçado 1.200.000 − (400.000 + 250.000 + 120.000) = 430.000
-    expect(screen.getByText(/430\.000,00/)).toBeInTheDocument()
+    // orçado 1.200.000 − (400.000 + 250.000 + 120.000) = 430.000 (as rubricas chegam depois da aba abrir)
+    expect(await screen.findByText(/430\.000,00/)).toBeInTheDocument()
     expect(await screen.findByText('NF 1234')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Editar dedução de/ })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Nova dedução em Reagentes' })).toBeInTheDocument()

@@ -29,7 +29,7 @@ import { buscarDashboard } from './dashboard'
 //   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
 //   rubricas, deduções e produtos; em metas, etapas e alertas é exclusão física.
-// O que ainda NÃO existe no backend (ver docs/VALIDACAO_BACKEND.md): /limiares (CRUD), /dashboard e
+// O que ainda NÃO existe no backend (ver docs/TODO.md, seção 2): /limiares (CRUD), /dashboard e
 // /usuarios/exportar. O dashboard e o CSV têm reserva no próprio front.
 
 export const servicos = {
