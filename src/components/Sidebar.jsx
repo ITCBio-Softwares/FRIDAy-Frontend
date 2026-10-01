@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import Icon from './Icon'
+import Icon, { IconeColorido } from './Icon'
 import { RECURSOS } from '../config/recursos'
-import logoCompleto from '../assets/logo/integrabio-logo.png'
-import logoMarca from '../assets/logo/integrabio-marca.png'
+import { coresModulo } from '../data/dados'
+import logoCompleto from '../assets/logo/friday-logo.png'
+import logoMarca from '../assets/logo/friday-marca.png'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard Executivo', icon: 'dashboard' },
@@ -12,7 +13,18 @@ const links = [
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/produtos', label: 'Produtos', icon: 'produtos' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
-].filter((link) => !link.recurso || RECURSOS[link.recurso])
+]
+  .filter((link) => !link.recurso || RECURSOS[link.recurso])
+  .map((link) => ({ ...link, ...coresModulo[link.icon] }))
+
+// 'cronograma' é SVG solto em public/, sem máscara PNG: não dá pra colorir com IconeColorido.
+function IconeDoLink({ link, size }) {
+  return link.icon === 'cronograma' ? (
+    <Icon name={link.icon} size={size} />
+  ) : (
+    <IconeColorido name={link.icon} cor={link.cor} size={size} />
+  )
+}
 
 export default function Sidebar() {
   const [aberto, setAberto] = useState(true)
@@ -24,7 +36,7 @@ export default function Sidebar() {
   return (
     <aside
       className="flex h-screen shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-[var(--color-border)] bg-white px-3 py-4 transition-[width] duration-150"
-      style={{ width: aberto ? '246px' : '74px' }}
+      style={{ width: aberto ? '276px' : '84px' }}
     >
       <div className="mb-2.5 flex items-center gap-2">
         <button
@@ -32,21 +44,21 @@ export default function Sidebar() {
           title="Menu"
           aria-label={aberto ? 'Recolher menu' : 'Expandir menu'}
           aria-expanded={aberto}
-          className="flex h-10 w-10 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] bg-white text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+          className="flex h-11 w-11 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] bg-white text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
         >
-          <Icon name="menu" size={17} />
+          <Icon name="menu" size={20} />
         </button>
       </div>
 
       <div className="mb-2 flex justify-center">
         {aberto ? (
-          <img src={logoCompleto} alt="INTEGRABIO" className="h-auto w-[130px]" />
+          <img src={logoCompleto} alt="FRIDAy" className="h-auto w-[148px]" />
         ) : (
-          <img src={logoMarca} alt="INTEGRABIO" width={28} height={28} className="h-7 w-7 shrink-0 object-contain" />
+          <img src={logoMarca} alt="FRIDAy" width={34} height={34} className="h-[34px] w-[34px] shrink-0 object-contain" />
         )}
       </div>
 
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav className="flex flex-1 flex-col gap-1.5">
         {links.map((link) => {
           if (ehAtiva(link.to)) {
             return (
@@ -54,10 +66,10 @@ export default function Sidebar() {
                 key={link.to}
                 aria-current="page"
                 aria-label={link.label}
-                className="flex cursor-default items-center gap-3 rounded-[9px] p-2 text-left text-[var(--color-muted-1)] opacity-40"
+                className="flex cursor-default items-center gap-3 rounded-[10px] p-2 text-left text-[var(--color-muted-1)] opacity-40"
               >
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--color-app-bg)] text-[var(--color-muted-2)]">
-                  <Icon name={link.icon} size={16} />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px]" style={{ backgroundColor: link.fundo }}>
+                  <IconeDoLink link={link} size={22} />
                 </span>
                 {aberto && <span className="whitespace-nowrap font-medium">{link.label}</span>}
               </div>
@@ -69,10 +81,10 @@ export default function Sidebar() {
               key={link.to}
               to={link.to}
               aria-label={link.label}
-              className="flex items-center gap-3 rounded-[9px] p-2 text-left text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+              className="flex items-center gap-3 rounded-[10px] p-2 text-left text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
             >
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] bg-[var(--color-app-bg)] text-[var(--color-muted-2)]">
-                <Icon name={link.icon} size={16} />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px]" style={{ backgroundColor: link.fundo }}>
+                <IconeDoLink link={link} size={22} />
               </span>
               {aberto && <span className="whitespace-nowrap font-medium">{link.label}</span>}
             </NavLink>
