@@ -12,7 +12,7 @@ describe('Detalhe do projeto', () => {
     expect(await screen.findByText('PROJ-01')).toBeInTheDocument()
     expect(screen.getByText('Banco do Nordeste do Brasil')).toBeInTheDocument()
     expect(screen.getByText('Instituição:')).toBeInTheDocument()
-    expect(screen.getByText('UFRPE')).toBeInTheDocument()
+    expect(screen.getByText('UFPE')).toBeInTheDocument()
     expect(screen.getByText('Em Execução')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar PROJ-01' })).toBeInTheDocument()
     expect(screen.getByText(/orçamento ≥ 75%/)).toBeInTheDocument()

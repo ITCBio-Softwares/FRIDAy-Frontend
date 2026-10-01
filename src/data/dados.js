@@ -103,7 +103,7 @@ export const prioridadeOpcoes = [
 ]
 
 // Instituição executora do projeto (enum InstituicaoExecutora do backend). Também são as abas do Dashboard.
-export const instituicaoOpcoes = [op('ITCBIO', 'ITCBIO'), op('UFRPE', 'UFRPE')]
+export const instituicaoOpcoes = [op('ITCBIO', 'ITCBIO'), op('UFPE', 'UFPE')]
 
 export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo')]
 

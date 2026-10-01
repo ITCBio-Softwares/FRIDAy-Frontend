@@ -98,12 +98,12 @@ describe('tela de criação', () => {
     expect(localAtual()).toBe('/usuarios/novo')
   })
 
-  it('o projeto novo começa com a instituição ITCBIO e deixa escolher UFRPE', async () => {
+  it('o projeto novo começa com a instituição ITCBIO e deixa escolher UFPE', async () => {
     const { usuario } = renderizarNaRota(destinos, '/projetos/novo')
     const instituicao = await screen.findByRole('combobox', { name: /Instituição/ })
     expect(instituicao).toHaveValue('ITCBIO')
-    await usuario.selectOptions(instituicao, 'UFRPE')
-    expect(instituicao).toHaveValue('UFRPE')
+    await usuario.selectOptions(instituicao, 'UFPE')
+    expect(instituicao).toHaveValue('UFPE')
   })
 
   it('o produto exige o projeto; a meta e a etapa só listam o que é do projeto escolhido', async () => {
@@ -181,7 +181,7 @@ describe('tela de edição', () => {
   it('a instituição do projeto vem preenchida com a atual', async () => {
     renderizarNaRota(destinos, '/projetos/p1/editar')
     const instituicao = await screen.findByRole('combobox', { name: /Instituição/ })
-    await waitFor(() => expect(instituicao).toHaveValue('UFRPE'))
+    await waitFor(() => expect(instituicao).toHaveValue('UFPE'))
   })
 })
 describe('excluir', () => {

@@ -17,7 +17,7 @@
 | Verbo de edição | **`PUT`** (corpo parcial: os `*Update` têm todos os campos opcionais). O front usava `PATCH`. |
 | Listas | **Arrays** com `?skip=&limit=` (padrão 100, máximo 500; alertas: padrão 50, máximo 200). Sem `fastapi-pagination`. |
 | Produto | `projeto_id` agora existe no modelo e é obrigatório; `meta_id` e `etapa_id` são opcionais. O problema do `ProdutoCreate` foi resolvido, mas na direção contrária da que o front assumia. |
-| Projeto | Novo campo `instituicao` (`ITCBIO` ou `UFRPE`, padrão `ITCBIO`). Os 4 limiares padrão são criados junto com o projeto. |
+| Projeto | Novo campo `instituicao` (`ITCBIO` ou `UFPE`, padrão `ITCBIO`). Os 4 limiares padrão são criados junto com o projeto. |
 | Financiador | Novo campo `logo_url`; `site` e `logo_url` são validados como `http(s)`. Rota `PATCH /financiadores/{id}/logo`. |
 | Usuário | Senha com **no mínimo 8 caracteres, 1 maiúscula, 1 minúscula e 1 número** (antes: 6). `DELETE` inativa a conta. |
 | Exclusão | `DELETE` **inativa** (`ativo = false`) projetos, financiadores, rubricas, deduções e produtos; **exclui de verdade** metas, etapas e alertas. Travas com `409`: financiador com projetos, projeto e rubrica com deduções, meta com produto concluído ou entregue. |
@@ -32,7 +32,7 @@
 | Edição | `PATCH` → `PUT` em todos os recursos (incluindo as trocas de status de produto e usuário). |
 | Listas | `skip`/`limit` em páginas de 100, até vir uma página incompleta. |
 | Exclusão | Projetos, financiadores e produtos com `ativo = false` somem das telas (o front filtra). Reativar um deles só é possível pelo formulário, se a URL for aberta à mão. |
-| Escopos do Dashboard | **Removidos.** As abas são a `instituicao` do projeto (`ITCBIO` e `UFRPE`, mais "Todos"). Saíram `/escopos`, `escopo_id` e o formulário de escopo. |
+| Escopos do Dashboard | **Removidos.** As abas são a `instituicao` do projeto (`ITCBIO` e `UFPE`, mais "Todos"). Saíram `/escopos`, `escopo_id` e o formulário de escopo. |
 | Dashboard | `GET /dashboard` não existe: o front **calcula** orçado, executado, saldo, distribuição por financiador e evolução do executado com as listas (e passa a usar a rota quando ela existir, com `?instituicao=`). A execução trimestral fica vazia. |
 | Produto | Formulário com **Projeto obrigatório**; Meta e Etapa opcionais, e filtradas pelo que foi escolhido acima. A lista de produtos usa o `projeto_id` do próprio produto. |
 | Meta e etapa | O schema ainda exige `numero`; o front calcula o próximo (máximo + 1 no projeto ou na meta) quando o campo vem vazio. |

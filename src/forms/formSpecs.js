@@ -63,7 +63,7 @@ export const FORM_SPECS = {
       { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
       { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'texto', maxLen: 150 },
       { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
-      // Instituição executora (ITCBIO ou UFRPE): também são as abas do Dashboard.
+      // Instituição executora (ITCBIO ou UFPE): também são as abas do Dashboard.
       { chave: 'instituicao', rotulo: 'Instituição', tipo: 'select', opcoes: instituicaoOpcoes, obrigatorio: true, padrao: 'ITCBIO' },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataFim', rotulo: 'Término da vigência', tipo: 'data' },
@@ -205,7 +205,7 @@ export const FORM_SPECS = {
       ...ordemDeDatas(d, 'dataInicioReal', 'dataEntregaReal', 'A entrega real não pode ser antes do início'),
     }),
   },
-  // A instituição executora do projeto é um enum fixo (ITCBIO, UFRPE): não há cadastro nem formulário para ela.
+  // A instituição executora do projeto é um enum fixo (ITCBIO, UFPE): não há cadastro nem formulário para ela.
   usuario: {
     titulo: 'Novo Usuário',
     recurso: 'usuarios',

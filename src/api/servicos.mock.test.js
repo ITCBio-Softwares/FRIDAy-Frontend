@@ -13,7 +13,7 @@ describe('leitura e adaptadores', () => {
     expect(projetos).toHaveLength(3)
     expect(projetos[0]).toMatchObject({
       financiador: 'Banco do Nordeste do Brasil',
-      instituicao: 'UFRPE',
+      instituicao: 'UFPE',
       dataInicio: '2025-03-01',
       dataFim: '2027-02-28',
       valorOrcado: '1200000.00',
@@ -23,7 +23,7 @@ describe('leitura e adaptadores', () => {
   it('projeto detalhado traz financiador, instituição e limiares', async () => {
     const p = await servicos.projetos.obter('p1')
     expect(p.financiador).toBe('Banco do Nordeste do Brasil')
-    expect(p.instituicao).toBe('UFRPE')
+    expect(p.instituicao).toBe('UFPE')
     expect(p.limiares).toHaveLength(3)
     expect(p.limiares[0].porcentagem).toBe('75.00')
   })
@@ -67,7 +67,7 @@ describe('leitura e adaptadores', () => {
 
   it('dashboard (calculado no front, o backend não tem a rota): geral e por instituição', async () => {
     expect((await servicos.dashboard()).totalOrcado).toBe(2450000)
-    expect((await servicos.dashboard('UFRPE')).totalOrcado).toBe(2000000)
+    expect((await servicos.dashboard('UFPE')).totalOrcado).toBe(2000000)
     expect((await servicos.dashboard('ITCBIO')).totalOrcado).toBe(450000)
     const geral = await servicos.dashboard()
     // executado = gasto anterior (12.000) + deduções (48.500 + 90.000)

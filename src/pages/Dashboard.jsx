@@ -56,7 +56,7 @@ export default function Dashboard() {
   const projetosQ = useProjetos()
   const alertasQ = useAlertas()
 
-  // As abas são as instituições executoras (ITCBIO e UFRPE, enum fixo do backend) e "Todos".
+  // As abas são as instituições executoras (ITCBIO e UFPE, enum fixo do backend) e "Todos".
   const instituicaoAtiva = instituicaoOpcoes.find((i) => i.valor === escolhido) ?? null
   const dashQ = useDashboard(instituicaoAtiva?.valor)
 

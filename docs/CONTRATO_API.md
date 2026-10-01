@@ -42,7 +42,7 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 | `apelido` | string | não | ≤ 50 caracteres | editável |  |
 | `coordenador` | string | não | ≤ 150 caracteres | editável |  |
 | `financiador_id` | string (id) | não |  | editável | id de `financiadores` |
-| `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFRPE` |
+| `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFPE` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim` | string `AAAA-MM-DD` | não |  | editável |  |
 | `valor_orcado` | number | sim | ≥ 0 | editável |  |
@@ -173,5 +173,5 @@ Caminhos usados pelo front (todos em `src/api/servicos.js`), conferidos com os r
 
 - Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`. Ver `docs/TODO.md`.
 - Existem no backend: `GET/POST /x` e `GET/PUT/DELETE /x/{id}` para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos` e `usuarios` (em usuários, `DELETE` inativa); `GET /alertas`; `GET /logs`. `GET /projetos/{id}` devolve `financiador` e `limiares` (`ProjetoDetalhadoResponse`).
-- **Não existem ainda no backend:** `/limiares` (CRUD), `GET /dashboard` e `GET /usuarios/exportar`. O front calcula o dashboard com as listas (e aceita a rota quando ela existir, com `?instituicao=ITCBIO|UFRPE`) e gera o CSV de usuários localmente.
-- As abas do Dashboard são a **instituição executora** do projeto (`instituicao`: `ITCBIO` ou `UFRPE`).
+- **Não existem ainda no backend:** `/limiares` (CRUD), `GET /dashboard` e `GET /usuarios/exportar`. O front calcula o dashboard com as listas (e aceita a rota quando ela existir, com `?instituicao=ITCBIO|UFPE`) e gera o CSV de usuários localmente.
+- As abas do Dashboard são a **instituição executora** do projeto (`instituicao`: `ITCBIO` ou `UFPE`).

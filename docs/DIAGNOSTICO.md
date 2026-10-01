@@ -41,7 +41,7 @@ Cada item traz um estado: ✅ resolvido, 🟡 parcial, ⏸ desativado de propós
 | Confirmação em diálogo nas trocas de status (produtos e usuários) | ✅ |
 | Financiadores: busca e carrossel que preenche a página | ✅ |
 | Projetos: filtro por financiador visível, na URL | ✅ |
-| Dashboard: abas por instituição (ITCBIO e UFRPE) e números calculados no front | 🟡 o backend não tem `GET /dashboard` |
+| Dashboard: abas por instituição (ITCBIO e UFPE) e números calculados no front | 🟡 o backend não tem `GET /dashboard` |
 | Gantt (`/cronograma`) | ⏸ escondido por chave de recurso |
 | Redirect de rotas para o `index.html` | 🟡 configurado e testado; falta confirmar em hospedagem real |
 | Testes automatizados | ✅ 150 testes (jsdom) |
@@ -139,7 +139,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 ### 4.5 Pontos frágeis da integração
 
 - **Faltam no backend:** `/limiares` (as telas ficam escondidas), `GET /dashboard` (o front calcula) e `GET /usuarios/exportar` (o front gera o CSV). As demais rotas existem e foram conferidas no código (BACK-01 resolvido).
-- **As abas do Dashboard são a `instituicao` do projeto** (`ITCBIO` ou `UFRPE`): não há cadastro nem formulário para elas.
+- **As abas do Dashboard são a `instituicao` do projeto** (`ITCBIO` ou `UFPE`): não há cadastro nem formulário para elas.
 - **`status` do projeto é multi-select** (lista); o schema do backend também aceita lista.
 - **Campos travados na edição não vão no `PUT`.** Se o backend exigir o objeto completo, remova o filtro em `forms/validacao.js` (`campoEditavel`).
 - **Produto:** o front liga o produto à **meta** (como o modelo e o DBML) e não envia `projeto_id`; o `ProdutoCreate` do backend exige `projeto_id`, e isso é um defeito do backend (BACK-02).
@@ -181,7 +181,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 |---|---|
 | `/` | ✅ vai para `/inicio` |
 | `/inicio` | ✅ grade de módulos, com numeração contínua (o Gantt não aparece) |
-| `/dashboard` | ✅ cada bloco tem carregando e erro; **abas por instituição** ("Todos", ITCBIO, UFRPE) filtram a prévia e os números, que o front calcula (o backend não tem `GET /dashboard`) |
+| `/dashboard` | ✅ cada bloco tem carregando e erro; **abas por instituição** ("Todos", ITCBIO, UFPE) filtram a prévia e os números, que o front calcula (o backend não tem `GET /dashboard`) |
 | `/usuarios` | ✅ **tabela** (`<table>`), criar, editar, inativar/reativar com confirmação, exportar |
 | `/financiadores` | ✅ **busca** (nome, sigla, site, descrição; na URL) e **carrossel** que preenche a largura, com setas e teclado, contagem de projetos, total orçado e atalho "Ver projetos" (listagem já filtrada) |
 | `/projetos` | ✅ busca e **filtro por financiador visível** (contagens, "Sem financiador"; tudo na URL), dentro de `<form role="search">` |
