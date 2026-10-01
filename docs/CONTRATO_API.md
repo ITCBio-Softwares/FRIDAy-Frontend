@@ -7,19 +7,19 @@
 
 - Corpo em JSON com chaves em snake_case (`VITE_API_CASE=snake`, o padrão). Datas em `AAAA-MM-DD` (o backend também aceita `DD/MM/AAAA`).
 - **Criação** (`POST /recurso`): campos opcionais vazios são **omitidos**.
-- **Edição** (`PATCH /recurso/{id}`): os `*Update` do backend são parciais, então só vão os campos editáveis; campos opcionais apagados vão como `null`; campos "travado" **não são enviados**.
-- **Exclusão** (`DELETE /recurso/{id}`, resposta `204`): o front pede confirmação e mostra a mensagem do backend se ele recusar. Travas esperadas (mapa de telas): financiador com projetos; projeto com deduções (execução financeira); rubrica com deduções → `409` com `{ "detail": "texto" }`. Cascatas: projeto → rubricas, metas, etapas, produtos e limiares; meta → etapas e produtos; etapa → produtos ficam sem etapa.
+- **Edição** (`PUT /recurso/{id}`): os `*Update` do backend são parciais (todos os campos opcionais), então só vão os campos editáveis; campos opcionais apagados vão como `null`; campos "travado" **não são enviados**.
+- **Exclusão** (`DELETE /recurso/{id}`, resposta `204`): o front pede confirmação e mostra a mensagem do backend se ele recusar (`409` com `{ "detail": "texto" }`). No backend, projetos, financiadores, rubricas, deduções e produtos são **inativados** (`ativo = false`); metas e etapas são excluídas de verdade; usuários passam a `INATIVO`. Travas: financiador com projetos; projeto e rubrica com deduções; meta com produto concluído ou entregue.
 - Para editar, o front carrega o registro com `GET /recurso/{id}`.
-- Alterações rápidas também são `PATCH`: `produtos` → `{ status }` ou `{ prioridade }`; `usuarios` → `{ status: "ATIVO" | "INATIVO" }`.
-- Erro de validação: `422` com `{ "detail": [{ "loc": ["body", "campo"], "msg": "texto" }] }`. A mensagem aparece sob o campo do formulário. Outros erros: `{ "detail": "texto" }`.
-- Listas: aceita array simples ou `{ items, total, page, size, pages }` (fastapi-pagination); o front pede `?page=N&size=100` até esgotar as páginas.
+- Alterações rápidas também são `PUT`: `produtos` → `{ status }` ou `{ prioridade }`; `usuarios` → `{ status: "ATIVO" | "INATIVO" }`.
+- Erro de validação: `422` com `{ "detail": [{ "loc": ["body", "campo"], "msg": "texto" }] }`. A mensagem aparece sob o campo do formulário. Outros erros (`400` de duplicado, `404`, `409`): `{ "detail": "texto" }`.
+- Listas: arrays paginados por `?skip=N&limit=100` (máximo 500); o front pede páginas de 100 até vir uma incompleta. Projetos, financiadores e produtos inativos são escondidos no próprio front.
 - Respostas: datas `DD/MM/AAAA` e `Decimal` como texto são aceitos; o front converte.
 - O front valida obrigatoriedade, formato e limites, mas **o backend deve revalidar tudo**.
 - Após criar/editar, a resposta deve ser o registro completo (qualquer 2xx serve; o front recarrega as listas).
 
 ## Financiador (`financiador`)
 
-`POST /financiadores` · `GET /financiadores/{id}` · `PATCH /financiadores/{id}` · `DELETE /financiadores/{id}`
+`POST /financiadores` · `GET /financiadores/{id}` · `PUT /financiadores/{id}` · `DELETE /financiadores/{id}`
 Telas do front: `/financiadores/novo` e `/financiadores/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
@@ -27,12 +27,13 @@ Telas do front: `/financiadores/novo` e `/financiadores/:id/editar`.
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 150 caracteres | editável |  |
 | `sigla` | string | não | ≤ 50 caracteres | editável |  |
 | `site` | string (URL http/https) | não | ≤ 255 caracteres | editável |  |
+| `logo_url` | string (URL http/https) | não | ≤ 500 caracteres | editável |  |
 | `descricao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
 ## Projeto (`projeto`)
 
-`POST /projetos` · `GET /projetos/{id}` · `PATCH /projetos/{id}` · `DELETE /projetos/{id}`
+`POST /projetos` · `GET /projetos/{id}` · `PUT /projetos/{id}` · `DELETE /projetos/{id}`
 Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
@@ -41,7 +42,7 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 | `apelido` | string | não | ≤ 50 caracteres | editável |  |
 | `coordenador` | string | não | ≤ 150 caracteres | editável |  |
 | `financiador_id` | string (id) | não |  | editável | id de `financiadores` |
-| `escopo_id` | string (id) | não (proposto) |  | editável | id de `escopos` |
+| `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFRPE` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim` | string `AAAA-MM-DD` | não |  | editável |  |
 | `valor_orcado` | number | sim | ≥ 0 | editável |  |
@@ -52,7 +53,9 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 
 ## Limiar de Alerta (`limiar`)
 
-`POST /limiares` · `GET /limiares/{id}` · `PATCH /limiares/{id}` · `DELETE /limiares/{id}`
+> **O backend ainda não tem o router de limiares.** Os 4 limiares padrão nascem junto com o projeto e a tela do projeto só os lista; este formulário fica escondido (`VITE_RECURSO_LIMIARES`).
+
+`POST /limiares` · `GET /limiares/{id}` · `PUT /limiares/{id}` · `DELETE /limiares/{id}`
 Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
@@ -68,7 +71,7 @@ Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 
 ## Rubrica (`rubrica`)
 
-`POST /rubricas` · `GET /rubricas/{id}` · `PATCH /rubricas/{id}` · `DELETE /rubricas/{id}`
+`POST /rubricas` · `GET /rubricas/{id}` · `PUT /rubricas/{id}` · `DELETE /rubricas/{id}`
 Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
@@ -86,7 +89,7 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 
 ## Dedução (`deducao`)
 
-`POST /deducoes` · `GET /deducoes/{id}` · `PATCH /deducoes/{id}` · `DELETE /deducoes/{id}`
+`POST /deducoes` · `GET /deducoes/{id}` · `PUT /deducoes/{id}` · `DELETE /deducoes/{id}`
 Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
@@ -102,7 +105,7 @@ Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.
 
 ## Meta (`meta`)
 
-`POST /metas` · `GET /metas/{id}` · `PATCH /metas/{id}` · `DELETE /metas/{id}`
+`POST /metas` · `GET /metas/{id}` · `PUT /metas/{id}` · `DELETE /metas/{id}`
 Telas do front: `/metas/novo` e `/metas/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
@@ -115,7 +118,7 @@ Telas do front: `/metas/novo` e `/metas/:id/editar`.
 
 ## Etapa (`etapa`)
 
-`POST /etapas` · `GET /etapas/{id}` · `PATCH /etapas/{id}` · `DELETE /etapas/{id}`
+`POST /etapas` · `GET /etapas/{id}` · `PUT /etapas/{id}` · `DELETE /etapas/{id}`
 Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
@@ -135,12 +138,13 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 
 ## Produto (`produto`)
 
-`POST /produtos` · `GET /produtos/{id}` · `PATCH /produtos/{id}` · `DELETE /produtos/{id}`
+`POST /produtos` · `GET /produtos/{id}` · `PUT /produtos/{id}` · `DELETE /produtos/{id}`
 Telas do front: `/produtos/novo` e `/produtos/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
-| `meta_id` | string (id) | sim |  | editável | id de `metas` |
+| `projeto_id` | string (id) | sim |  | editável | id de `projetos` |
+| `meta_id` | string (id) | não |  | editável | id de `metas` |
 | `etapa_id` | string (id) | não |  | editável | id de `etapas` |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
 | `prioridade` | string (enum) | não |  | editável | `DESEJAVEL`, `BAIXA`, `MEDIA`, `ALTA`, `ALTISSIMA` |
@@ -154,20 +158,20 @@ Telas do front: `/produtos/novo` e `/produtos/:id/editar`.
 
 ## Usuário (`usuario`)
 
-`POST /usuarios` · `GET /usuarios/{id}` · `PATCH /usuarios/{id}`
+`POST /usuarios` · `GET /usuarios/{id}` · `PUT /usuarios/{id}`
 Telas do front: `/usuarios/novo` e `/usuarios/:id/editar`. Sem exclusão (a conta é inativada).
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 150 caracteres | editável |  |
 | `email` | string (e-mail) | sim |  | editável |  |
-| `senha` | string | só ao criar | ≥ 6 caracteres, ≤ 100 caracteres | não enviado |  |
+| `senha` | string | só ao criar | ≥ 8 caracteres, ≤ 100 caracteres | não enviado |  |
 
 ## Rotas assumidas pelo front
 
-O backend ainda não tem routers; estes caminhos estão em `src/api/servicos.js` e precisam ser confirmados:
+Caminhos usados pelo front (todos em `src/api/servicos.js`), conferidos com os routers do backend:
 
 - Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`. Ver `docs/TODO.md`.
-- Coleções `GET/POST /x` e `GET/PATCH/DELETE /x/{id}` para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios` e `limiares`. `GET /projetos/{id}` deve devolver `financiador` e `limiares` (`ProjetoDetalhadoResponse`).
-- `GET /alertas`, `GET /dashboard` e `GET /usuarios/exportar?formato=csv` (formatos ainda não definidos no backend; ver `docs/VALIDACAO_BACKEND.md`).
-- **Escopos (abas do Dashboard), estáticos:** o front só lê `GET /escopos` (lista `{ id, nome, descricao, ativo }`; não cria, edita nem exclui; se a rota responder 404 o front não mostra abas), `escopo_id` opcional no projeto e `GET /dashboard?escopo_id=...` para os números de uma aba.
+- Existem no backend: `GET/POST /x` e `GET/PUT/DELETE /x/{id}` para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos` e `usuarios` (em usuários, `DELETE` inativa); `GET /alertas`; `GET /logs`. `GET /projetos/{id}` devolve `financiador` e `limiares` (`ProjetoDetalhadoResponse`).
+- **Não existem ainda no backend:** `/limiares` (CRUD), `GET /dashboard` e `GET /usuarios/exportar`. O front calcula o dashboard com as listas (e aceita a rota quando ela existir, com `?instituicao=ITCBIO|UFRPE`) e gera o CSV de usuários localmente.
+- As abas do Dashboard são a **instituição executora** do projeto (`instituicao`: `ITCBIO` ou `UFRPE`).

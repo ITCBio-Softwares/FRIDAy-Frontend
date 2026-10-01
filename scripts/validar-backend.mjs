@@ -161,7 +161,7 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
     }
     if (campo.obrigatorio === true && !c.obrigatorio && campo.padrao === undefined && !campo.mostrarSe) avisos.push(`${onde}: "${nome}" é obrigatório no front e opcional no backend`)
     if (c.obrigatorio && !campo.obrigatorio && campo.padrao === undefined && !campo.mostrarSe) {
-      avisos.push(`${onde}: "${nome}" é obrigatório no backend e opcional no front (o backend vai responder 422 se vier vazio)`)
+      avisos.push(`${onde}: "${nome}" é obrigatório no backend e opcional no front (o front calcula o próximo número ao criar; sem isso o backend responde 422)`)
     }
     if (c.maxLen !== undefined && campo.maxLen !== c.maxLen) avisos.push(`${onde}: "${nome}" aceita até ${c.maxLen} caracteres no backend (front: ${campo.maxLen ?? 'sem limite'})`)
     if (c.minLen !== undefined && campo.minLen !== c.minLen) avisos.push(`${onde}: "${nome}" exige ${c.minLen}+ caracteres no backend (front: ${campo.minLen ?? 'sem mínimo'})`)
