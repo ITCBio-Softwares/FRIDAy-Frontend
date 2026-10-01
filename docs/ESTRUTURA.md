@@ -91,8 +91,8 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 |---|---|
 | `main.jsx` | Ponto de entrada. Só monta o `<App />`. |
 | `App.jsx` | Provedores, `QueryClient` (não tenta de novo erros 4xx), rotas com `lazy` (todas abertas, sem login), geração das duas rotas de cada formulário a partir de `FORM_SPECS`, redirect de `/cronograma` enquanto o Gantt está escondido e a página 404. |
-| `index.css` | Tema visual: `@font-face` das fontes locais, cores e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. Texto: **Creato Display** (`font-sans`); títulos: **Alte Haas Grotesk** (`font-serif` e `font-titulo`, e `h1` a `h3`). |
-| `assets/fonts/` | Creato Display (SIL OFL) e Alte Haas Grotesk (freeware; o arquivo de licença deve acompanhar a fonte, por isso está na pasta). |
+| `index.css` | Tema visual: `@font-face` das fontes locais, cores e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. Texto: **Manrope** (`font-sans`); títulos: **Nunito Sans** (`font-serif` e `font-titulo`, e `h1` a `h3`). |
+| `assets/fonts/` | Manrope e Nunito Sans (ambas SIL OFL; o arquivo de licença de cada uma acompanha a fonte, por isso está na pasta). |
 | `assets/logo/` | Logo do INTEGRABIO com fundo transparente: `integrabio-logo.png` (símbolo + nome, menu aberto e tela inicial) e `integrabio-marca.png` (só o símbolo, menu recolhido). |
 
 ### `src/api/`

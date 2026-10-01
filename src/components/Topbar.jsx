@@ -34,7 +34,7 @@ export default function Topbar({ mostrarHome = true }) {
         ? formulario.titulo.replace(/^(Novo|Nova) /, 'Editar ')
         : location.pathname.startsWith('/projetos/') && location.pathname !== '/projetos'
           ? 'Detalhe do Projeto'
-          : titulos[location.pathname] || 'INTEGRABIO'
+          : titulos[location.pathname] || 'FRIDAy'
 
   return (
     <header className="flex h-[62px] shrink-0 items-center justify-between gap-4 border-b border-[var(--color-border)] bg-white px-6">

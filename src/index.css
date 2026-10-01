@@ -1,57 +1,58 @@
 @import "tailwindcss";
 
-/* Texto: Creato Display (SIL OFL). Não há peso 600; o Bold cobre 600 e 700. */
+/* Texto: Manrope (SIL OFL; licença em assets/fonts/Manrope-OFL.txt). */
 @font-face {
-  font-family: "Creato Display";
-  src: url("./assets/fonts/CreatoDisplay-Light.otf") format("opentype");
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-Light.ttf") format("truetype");
   font-weight: 300;
   font-display: swap;
 }
 @font-face {
-  font-family: "Creato Display";
-  src: url("./assets/fonts/CreatoDisplay-Regular.otf") format("opentype");
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-Regular.ttf") format("truetype");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Creato Display";
-  src: url("./assets/fonts/CreatoDisplay-RegularItalic.otf") format("opentype");
-  font-weight: 400;
-  font-style: italic;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Creato Display";
-  src: url("./assets/fonts/CreatoDisplay-Medium.otf") format("opentype");
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-Medium.ttf") format("truetype");
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
-  font-family: "Creato Display";
-  src: url("./assets/fonts/CreatoDisplay-Bold.otf") format("opentype");
-  font-weight: 600 900;
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/Manrope-Bold.ttf") format("truetype");
+  font-weight: 700 900;
   font-display: swap;
 }
 
-/* Títulos: Alte Haas Grotesk (freeware; o arquivo de licença vem junto em assets/fonts). Só tem 400 e 700. */
+/* Títulos: Nunito Sans, fonte variável (SIL OFL; licença em assets/fonts/NunitoSans-OFL.txt). */
 @font-face {
-  font-family: "Alte Haas Grotesk";
-  src: url("./assets/fonts/AlteHaasGroteskRegular.ttf") format("truetype");
-  font-weight: 100 500;
+  font-family: "Nunito Sans";
+  src: url("./assets/fonts/NunitoSans-Variable.ttf") format("truetype-variations");
+  font-weight: 200 1000;
+  font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Alte Haas Grotesk";
-  src: url("./assets/fonts/AlteHaasGroteskBold.ttf") format("truetype");
-  font-weight: 600 900;
+  font-family: "Nunito Sans";
+  src: url("./assets/fonts/NunitoSans-Italic-Variable.ttf") format("truetype-variations");
+  font-weight: 200 1000;
+  font-style: italic;
   font-display: swap;
 }
 
 @theme {
-  --font-sans: "Creato Display", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
   /* `font-serif` é a classe que as telas já usam nos títulos. */
-  --font-serif: "Alte Haas Grotesk", "Creato Display", system-ui, sans-serif;
-  --font-titulo: "Alte Haas Grotesk", "Creato Display", system-ui, sans-serif;
+  --font-serif: "Nunito Sans", "Manrope", system-ui, sans-serif;
+  --font-titulo: "Nunito Sans", "Manrope", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 
   --color-app-bg: #f5f4f2;
@@ -62,6 +63,17 @@
   --color-accent-soft: #e9f0f3;
   --color-accent-tint: #9abac6;
   --color-highlight: #7ed957;
+  --color-highlight-soft: #eaf8e1;
+
+  /* Mais cores de apoio, para dar variedade além do azul-petróleo (ex.: cartões de módulo, gráficos). */
+  --color-accent-violet: #8366c9;
+  --color-accent-violet-soft: #efeaf9;
+  --color-accent-coral: #e2735f;
+  --color-accent-coral-soft: #fbece7;
+  --color-accent-amber: #d9a441;
+  --color-accent-amber-soft: #faf1df;
+  --color-accent-blue: #4f7fbf;
+  --color-accent-blue-soft: #e9f0fa;
 
   --color-border: #d8d8d8;
   --color-border-soft: #e2e2e2;

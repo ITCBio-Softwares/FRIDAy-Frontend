@@ -1,8 +1,9 @@
 import { useNavigate } from 'react-router-dom'
-import Icon from '../components/Icon'
+import Icon, { IconeColorido } from '../components/Icon'
 import Topbar from '../components/Topbar'
 import { RECURSOS } from '../config/recursos'
-import logoCompleto from '../assets/logo/integrabio-logo.png'
+import { coresModulo } from '../data/dados'
+import logoCompleto from '../assets/logo/friday-logo.png'
 
 const modulos = [
   { icon: 'dashboard', titulo: 'Dashboard Executivo', desc: 'Indicadores, alertas e prévia dos projetos', to: '/dashboard' },
@@ -13,6 +14,7 @@ const modulos = [
   { icon: 'cronograma', titulo: 'Cronograma Gantt', desc: 'Planejado versus realizado por projeto', to: '/cronograma', recurso: 'gantt' },
 ]
   .filter((m) => !m.recurso || RECURSOS[m.recurso])
+  .map((m) => ({ ...m, ...coresModulo[m.icon] }))
 
 export default function Inicio() {
   const navigate = useNavigate()
@@ -23,7 +25,7 @@ export default function Inicio() {
       <div className="flex-1 overflow-y-auto px-7 py-14">
         <div className="mx-auto max-w-[1440px]">
           <div>
-            <img src={logoCompleto} alt="INTEGRABIO" className="h-auto w-[170px]" />
+            <img src={logoCompleto} alt="FRIDAy" className="h-auto w-[170px]" />
             <p className="mt-3 font-serif text-xl text-[var(--color-muted-2)]">Selecione um módulo.</p>
           </div>
 
@@ -32,12 +34,14 @@ export default function Inicio() {
               <button
                 key={m.to}
                 onClick={() => navigate(m.to)}
-                className="flex min-h-[148px] flex-col items-start gap-3 rounded-xl border border-[var(--color-border)] bg-white p-5 text-left hover:border-[var(--color-accent)]"
+                className="flex min-h-[148px] flex-col items-start gap-3 rounded-xl border border-[var(--color-border)] bg-white p-5 text-left transition-colors hover:border-[var(--m-cor)]"
+                style={{ '--m-cor': m.cor }}
               >
                 {/* Ícone maior, com o título ao lado */}
                 <span className="flex w-full items-center gap-3.5">
-                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-[var(--color-accent-soft)]">
-                    <Icon name={m.icon} size={34} />
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: m.fundo }}>
+                    {/* "cronograma" é SVG solto em public/, sem máscara PNG: fica no ícone simples. */}
+                    {m.icon === 'cronograma' ? <Icon name={m.icon} size={32} /> : <IconeColorido name={m.icon} cor={m.cor} size={32} />}
                   </span>
                   <span className="font-serif text-xl font-semibold leading-tight">{m.titulo}</span>
                 </span>

@@ -105,6 +105,32 @@ export const prioridadeOpcoes = [
 // Instituição executora do projeto (enum InstituicaoExecutora do backend). Também são as abas do Dashboard.
 export const instituicaoOpcoes = [op('ITCBIO', 'ITCBIO'), op('UFPE', 'UFPE')]
 
+// Cor por instituição, para dar uma pista visual rápida nos cartões de projeto.
+export const corInstituicao = { ITCBIO: 'var(--color-accent-blue)', UFPE: 'var(--color-accent-violet)' }
+export const corInstituicaoSoft = { ITCBIO: 'var(--color-accent-blue-soft)', UFPE: 'var(--color-accent-violet-soft)' }
+
+// Cor por módulo do menu/tela inicial — mesmo "name" usado em components/Icon.jsx.
+// 'cronograma' é SVG solto em public/ (sem máscara PNG): quem for colorir precisa tratar à parte.
+export const coresModulo = {
+  dashboard: { cor: 'var(--color-accent)', fundo: 'var(--color-accent-soft)' },
+  usuarios: { cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
+  financiadores: { cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
+  projetos: { cor: 'var(--color-accent-blue)', fundo: 'var(--color-accent-blue-soft)' },
+  produtos: { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
+  cronograma: { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
+}
+
+// Rotação de cores "neutras" (sem significado fixo), para dar variedade a listas de cartões
+// onde cada item não tem uma cor própria no domínio (ex.: financiadores).
+export const rotacaoCores = [
+  { cor: 'var(--color-accent)', fundo: 'var(--color-accent-soft)' },
+  { cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
+  { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
+  { cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
+  { cor: 'var(--color-accent-blue)', fundo: 'var(--color-accent-blue-soft)' },
+  { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
+]
+
 export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo')]
 
 export const nivelAlertaOpcoes = [op('AVISO', 'Aviso'), op('ATENCAO', 'Atenção'), op('CRITICO', 'Crítico')]
