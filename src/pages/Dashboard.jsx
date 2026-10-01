@@ -14,13 +14,13 @@ import {
   YAxis,
   Tooltip,
 } from 'recharts'
-import { corNivelAlerta, corPorcentagem, formatarData, formatarMoeda, formatarMoedaCompacta, nivelAlertaOpcoes, rotuloDe, rotuloProjeto } from '../data/dados'
+import { corNivelAlerta, corPorcentagem, formatarData, formatarMoeda, formatarMoedaCompacta, instituicaoOpcoes, nivelAlertaOpcoes, rotuloDe, rotuloProjeto } from '../data/dados'
 import { USAR_MOCKS } from '../api/client'
-import { useAlertas, useDashboard, useEscopos, useProjetos, useSaudeDaApi } from '../hooks/useDados'
+import { useAlertas, useDashboard, useProjetos, useSaudeDaApi } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
 
-const TODOS = 'todos' // aba "Todos os escopos"
+const TODOS = 'todos' // aba "Todos" (todas as instituições)
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro
 // e nem todo navegador resolve var(--...) num atributo fill de biblioteca externa.
@@ -55,16 +55,14 @@ export default function Dashboard() {
   const ui = useUi()
   const projetosQ = useProjetos()
   const alertasQ = useAlertas()
-  const escoposQ = useEscopos()
 
-  // As abas vêm do cadastro de escopos no banco (GET /escopos): aba "Todos" + uma por escopo ativo.
-  // Sem escopos cadastrados (ou sem a rota no backend), não há abas e o painel mostra tudo.
-  const escopos = (escoposQ.data ?? []).filter((e) => e.ativo !== false)
-  const escopoAtivo = escopos.find((e) => e.id === escolhido) ?? null
-  const dashQ = useDashboard(escopoAtivo?.id)
+  // As abas são as instituições executoras (ITCBIO e UFRPE, enum fixo do backend) e "Todos".
+  const instituicaoAtiva = instituicaoOpcoes.find((i) => i.valor === escolhido) ?? null
+  const dashQ = useDashboard(instituicaoAtiva?.valor)
 
-  // As prévias mostram tudo e rolam dentro do cartão. A altura (250 px) é de 2,5 itens de 92 px (+ 2 espaços de 10 px):\n  // o meio item à mostra indica que há mais para rolar.
-  const previewProjetos = (projetosQ.data ?? []).filter((p) => !escopoAtivo || p.escopoId === escopoAtivo.id)
+  // As prévias mostram tudo e rolam dentro do cartão. A altura (250 px) é de 2,5 itens de 92 px (+ 2 espaços de 10 px):
+  // o meio item à mostra indica que há mais para rolar.
+  const previewProjetos = (projetosQ.data ?? []).filter((p) => !instituicaoAtiva || p.instituicao === instituicaoAtiva.valor)
   const previewAlertas = alertasQ.data ?? []
   const dash = dashQ.data
   const saldoGlobal = dash?.saldoGlobal
@@ -77,31 +75,21 @@ export default function Dashboard() {
     <div className="mx-auto flex max-w-[1600px] flex-col gap-5">
       <div className="flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-end gap-0.5">
-          {escoposQ.isPending && <span className="px-2 py-2.5 text-sm text-[var(--color-muted-4)]">Carregando escopos…</span>}
-          {escoposQ.isError && (
-            <span role="alert" className="px-2 py-2.5 text-sm text-[var(--color-critical)]">
-              Não foi possível carregar os escopos.{' '}
-              <button type="button" onClick={() => escoposQ.refetch()} className="underline">
-                Tentar de novo
+          {[{ valor: TODOS, rotulo: 'Todos' }, ...instituicaoOpcoes].map((i) => {
+            const ativa = (instituicaoAtiva?.valor ?? TODOS) === i.valor
+            return (
+              <button
+                key={i.valor}
+                onClick={() => setEscolhido(i.valor)}
+                aria-pressed={ativa}
+                className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-5 py-2.5 font-medium ${
+                  ativa ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-3)]'
+                }`}
+              >
+                {i.rotulo}
               </button>
-            </span>
-          )}
-          {escopos.length > 0 &&
-            [{ id: TODOS, nome: 'Todos' }, ...escopos].map((e) => {
-              const ativa = (escopoAtivo?.id ?? TODOS) === e.id
-              return (
-                <button
-                  key={e.id}
-                  onClick={() => setEscolhido(e.id)}
-                  aria-pressed={ativa}
-                  className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-5 py-2.5 font-medium ${
-                    ativa ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-3)]'
-                  }`}
-                >
-                  {e.nome}
-                </button>
-              )
-            })}
+            )
+          })}
         </div>
         <StatusBackend />
       </div>

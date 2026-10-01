@@ -68,8 +68,21 @@ describe('opções relacionais', () => {
     expect(resolverOpcoes({ opcoes: 'projetos' }, listas).carregando).toBe(true)
   })
 
+  it('filtrarPor mostra só os itens ligados ao valor já escolhido (metas do projeto, etapas da meta)', () => {
+    const listas = {
+      metas: [{ id: 'm1', projetoId: 'p1', titulo: 'M1' }, { id: 'm2', projetoId: 'p2', titulo: 'M2' }],
+      etapas: [{ id: 'e1', metaId: 'm1', titulo: 'E1' }, { id: 'e2', metaId: 'm2', titulo: 'E2' }],
+    }
+    const meta = FORM_SPECS.produto.campos.find((c) => c.chave === 'metaId')
+    const etapa = FORM_SPECS.produto.campos.find((c) => c.chave === 'etapaId')
+    expect(resolverOpcoes(meta, listas, {}).opcoes).toHaveLength(2) // sem projeto escolhido: todas
+    expect(resolverOpcoes(meta, listas, { projetoId: 'p1' }).opcoes.map((o) => o.valor)).toEqual(['m1'])
+    expect(resolverOpcoes(etapa, listas, { metaId: 'm2' }).opcoes.map((o) => o.valor)).toEqual(['e2'])
+    expect(resolverOpcoes(meta, listas, { projetoId: 'p1' }).carregando).toBe(false)
+  })
+
   it('listasNecessarias devolve só as listas que o formulário usa', () => {
-    expect(listasNecessarias(FORM_SPECS.produto).sort()).toEqual(['etapas', 'metas'])
+    expect(listasNecessarias(FORM_SPECS.produto).sort()).toEqual(['etapas', 'metas', 'projetos'])
     expect(listasNecessarias(FORM_SPECS.financiador)).toEqual([])
   })
 })

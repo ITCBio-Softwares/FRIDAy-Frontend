@@ -5,4 +5,7 @@ export const RECURSOS = {
   // e abrir a URL redireciona para /inicio. Reativar: VITE_RECURSO_GANTT=true.
   // A aba "Planejamento Físico" do projeto (árvore de metas e etapas) NÃO faz parte dela e continua ativa.
   gantt: import.meta.env.VITE_RECURSO_GANTT === 'true',
+  // Limiares de alerta (criar, editar e excluir). Escondidos porque o backend ainda não tem o router de limiares:
+  // os 4 limiares padrão nascem junto com o projeto e a tela do projeto só os lista. Reativar: VITE_RECURSO_LIMIARES=true.
+  limiares: import.meta.env.VITE_RECURSO_LIMIARES === 'true',
 }

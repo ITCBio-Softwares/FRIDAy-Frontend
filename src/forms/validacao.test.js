@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { FORM_SPECS } from './formSpecs'
-import { campoVisivel, montarPayload, validarFormulario } from './validacao'
+import { montarPayload, validarFormulario } from './validacao'
 
 describe('validarFormulario', () => {
   it('exige os campos obrigatórios e não exige os opcionais', () => {
@@ -11,13 +11,13 @@ describe('validarFormulario', () => {
   })
 
   it('valida tamanho mínimo e máximo do texto', () => {
-    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'A', email: 'a@b.co', senha: '123456' }, false).nome).toMatch(/pelo menos 2/)
-    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'a@b.co', senha: '123' }, false).senha).toMatch(/pelo menos 6/)
+    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'A', email: 'a@b.co', senha: 'Senha1234' }, false).nome).toMatch(/pelo menos 2/)
+    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'a@b.co', senha: 'Ab1' }, false).senha).toMatch(/pelo menos 8/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'x'.repeat(151) }, false).nome).toMatch(/no máximo 150/)
   })
 
   it('valida e-mail, URL e mês', () => {
-    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'invalido', senha: '123456' }, false).email).toMatch(/e-mail válido/)
+    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'invalido', senha: 'Senha1234' }, false).email).toMatch(/e-mail válido/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'www.x.com' }, false).site).toMatch(/http/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'https://x.com' }, false)).toEqual({})
     const base = { rubricaId: 'r1', dataLancamento: '2026-01-01', valor: '10', statusFinanceiro: 'PAGO' }
@@ -46,21 +46,35 @@ describe('validarFormulario', () => {
     expect(e.diasAntecedencia).toBeUndefined()
   })
 
+  it('a senha segue a regra do backend: 8+ caracteres, maiúscula, minúscula e número', () => {
+    const erro = (senha) => validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'a@b.co', senha }, false).senha
+    expect(erro('semmaiuscula1')).toMatch(/1 letra maiúscula/)
+    expect(erro('SEMMINUSCULA1')).toMatch(/1 letra minúscula/)
+    expect(erro('SemNumeroAqui')).toMatch(/1 número/)
+    expect(erro('semtudoaqui')).toMatch(/maiúscula, 1 número/)
+    expect(erro('Senha1234')).toBeUndefined()
+  })
+
+  it('o projeto exige a instituição; o financiador valida a URL da logo', () => {
+    expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1' }, false).instituicao).toBe('Campo obrigatório')
+    expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1', instituicao: 'UFRPE' }, false)).toEqual({})
+    expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', logoUrl: 'logo.png' }, false).logoUrl).toMatch(/http/)
+    expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', logoUrl: 'https://x.com/logo.png' }, false)).toEqual({})
+  })
+
+  it('o produto exige o projeto; meta e etapa são opcionais', () => {
+    const e = validarFormulario(FORM_SPECS.produto, { titulo: 'Entrega' }, false)
+    expect(e.projetoId).toBe('Campo obrigatório')
+    expect(e.metaId).toBeUndefined()
+    expect(e.etapaId).toBeUndefined()
+  })
+
   it('não exige a senha ao editar usuário', () => {
     expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'a@b.co' }, true)).toEqual({})
   })
 
   it('ignora campos travados na edição', () => {
     expect(validarFormulario(FORM_SPECS.rubrica, { nome: 'Rb', categoria: 'OUTROS', valorPrevisto: '5' }, true)).toEqual({})
-  })
-})
-
-describe('campoVisivel', () => {
-  it('o campo Escopo do projeto só aparece se houver escopos carregados', () => {
-    const campo = FORM_SPECS.projeto.campos.find((c) => c.chave === 'escopoId')
-    expect(campoVisivel(campo, {}, false, {})).toBe(false)
-    expect(campoVisivel(campo, {}, false, { escopos: [] })).toBe(false)
-    expect(campoVisivel(campo, {}, false, { escopos: [{ id: 's1' }] })).toBe(true)
   })
 })
 
@@ -85,9 +99,8 @@ describe('montarPayload', () => {
     expect(p).not.toHaveProperty('projetoId')
   })
 
-  it('não envia o campo Escopo quando ele está escondido', () => {
-    const dados = { nome: 'P', valorOrcado: '1', escopoId: 's1' }
-    expect(montarPayload(FORM_SPECS.projeto, dados, false, {})).not.toHaveProperty('escopoId')
-    expect(montarPayload(FORM_SPECS.projeto, dados, false, { escopos: [{ id: 's1' }] })).toHaveProperty('escopoId', 's1')
+  it('envia a instituição escolhida e a URL da logo do financiador', () => {
+    expect(montarPayload(FORM_SPECS.projeto, { nome: 'P', valorOrcado: '1', instituicao: 'UFRPE' }, false)).toHaveProperty('instituicao', 'UFRPE')
+    expect(montarPayload(FORM_SPECS.financiador, { nome: 'F', logoUrl: ' https://x.com/l.png ' }, false)).toHaveProperty('logoUrl', 'https://x.com/l.png')
   })
 })

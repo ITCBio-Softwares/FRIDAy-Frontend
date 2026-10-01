@@ -5,6 +5,7 @@ import {
   corStatusMetaOuEtapa,
   formatarData,
   formatarMoeda,
+  instituicaoOpcoes,
   nivelAlertaOpcoes,
   rotuloDe,
   rotuloProjeto,
@@ -23,6 +24,7 @@ import {
 } from '../hooks/useDados'
 import { useUi } from '../context/UiContext'
 import { Carregando, ErroCarga } from '../components/Estados'
+import { RECURSOS } from '../config/recursos'
 import Icon from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
 import { DetalheEtapa, DetalheMeta } from '../components/DetalhePlanejamento'
@@ -182,11 +184,11 @@ export default function ProjetoDetalhe() {
                   ))}
                 </div>
               )}
-              {projeto.escopo && (
+              {projeto.instituicao && (
                 <div className="mb-1.5">
-                  <span className="text-[var(--color-muted-2)]">Escopo:</span>{' '}
+                  <span className="text-[var(--color-muted-2)]">Instituição:</span>{' '}
                   <span className="rounded-md border border-[var(--color-border)] px-2 py-0.5 font-mono text-xs">
-                    {projeto.escopo}
+                    {rotuloDe(instituicaoOpcoes, projeto.instituicao)}
                   </span>
                 </div>
               )}
@@ -251,12 +253,14 @@ export default function ProjetoDetalhe() {
               <div className="w-full">
                 <div className="mb-2 flex items-center justify-between">
                   <div className="font-semibold">Limiares de alerta</div>
-                  <button
-                    onClick={() => ui.openForm('limiar', { projetoId: projeto.id })}
-                    className="text-sm font-medium text-[var(--color-accent)] hover:underline"
-                  >
-                    + limiar
-                  </button>
+                  {RECURSOS.limiares && (
+                    <button
+                      onClick={() => ui.openForm('limiar', { projetoId: projeto.id })}
+                      className="text-sm font-medium text-[var(--color-accent)] hover:underline"
+                    >
+                      + limiar
+                    </button>
+                  )}
                 </div>
                 {projeto.limiares.length === 0 ? (
                   <p className="text-sm text-[var(--color-muted-4)]">Nenhum limiar configurado.</p>
@@ -274,13 +278,15 @@ export default function ProjetoDetalhe() {
                         <span className="text-[var(--color-muted-2)]">
                           {l.tipo === 'ORCAMENTO' ? `orçamento ≥ ${Number(l.porcentagem)}%` : `${l.diasAntecedencia} dias de antecedência`}
                         </span>
-                        <button
-                          onClick={() => ui.openForm('limiar', l)}
-                          aria-label="Editar limiar"
-                          className="ml-auto text-[var(--color-accent)]"
-                        >
-                          <Icon name="editar" size={16} />
-                        </button>
+                        {RECURSOS.limiares && (
+                          <button
+                            onClick={() => ui.openForm('limiar', l)}
+                            aria-label="Editar limiar"
+                            className="ml-auto text-[var(--color-accent)]"
+                          >
+                            <Icon name="editar" size={16} />
+                          </button>
+                        )}
                       </div>
                     ))}
                   </div>
