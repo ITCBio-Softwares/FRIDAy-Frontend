@@ -6,6 +6,7 @@ import {
   statusMetaOuEtapaOpcoes,
   statusProdutoOpcoes,
   prioridadeOpcoes,
+  instituicaoOpcoes,
   nivelAlertaOpcoes,
   tipoLimiarOpcoes,
   entidadeAlertaOpcoes,
@@ -20,7 +21,9 @@ import { RECURSOS } from '../config/recursos'
 //   obrigatorio      true (sempre) | 'criacao' (só ao criar)
 //   minLen / maxLen  tamanho do texto; min / max / positivo (> 0) para números — iguais aos do schema
 //   opcoes           lista estática [{ valor, rotulo }] OU o nome de uma lista vinda da API
-//                    ('financiadores' | 'projetos' | 'rubricas' | 'metas' | 'etapas' | 'escopos'), resolvida por resolverOpcoes()
+//                    ('financiadores' | 'projetos' | 'rubricas' | 'metas' | 'etapas'), resolvida por resolverOpcoes()
+//   filtrarPor       só para `opcoes` relacionais: mostra só os itens cujo campo de mesmo nome é igual ao valor que o formulário
+//                    tem em outro campo (ex.: a meta do produto só lista metas do projeto escolhido)
 //   padrao           valor inicial ao CRIAR (valor ou função); o registro passado a openForm() tem precedência
 //   editavelEmEdicao false = travado ao editar; esses campos também não vão no payload de atualização
 //   mostrarSe        (dados, emEdicao, listas) => boolean: campo condicional (`listas` = listas da API já carregadas)
@@ -44,6 +47,7 @@ export const FORM_SPECS = {
       { chave: 'nome', rotulo: 'Nome do financiador', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 150 },
       { chave: 'sigla', rotulo: 'Sigla', tipo: 'texto', maxLen: 50 },
       { chave: 'site', rotulo: 'Site', tipo: 'url', maxLen: 255 },
+      { chave: 'logoUrl', rotulo: 'Logo (URL da imagem)', tipo: 'url', maxLen: 500 },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Financiador ativo', tipo: 'booleano', padrao: true },
     ],
@@ -59,16 +63,8 @@ export const FORM_SPECS = {
       { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
       { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'texto', maxLen: 150 },
       { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
-      // Escopo (aba do Dashboard). PROPOSTO: o projeto do backend ainda não tem `escopo_id`. O campo só
-      // aparece se a API devolver escopos cadastrados, para não enviar dado que seria descartado.
-      {
-        chave: 'escopoId',
-        rotulo: 'Escopo (aba do Dashboard)',
-        tipo: 'select',
-        opcoes: 'escopos',
-        pendenteBackend: true,
-        mostrarSe: (_d, _emEdicao, listas) => (listas?.escopos?.length ?? 0) > 0,
-      },
+      // Instituição executora (ITCBIO ou UFRPE): também são as abas do Dashboard.
+      { chave: 'instituicao', rotulo: 'Instituição', tipo: 'select', opcoes: instituicaoOpcoes, obrigatorio: true, padrao: 'ITCBIO' },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataFim', rotulo: 'Término da vigência', tipo: 'data' },
       { chave: 'valorOrcado', rotulo: 'Valor orçado (R$)', tipo: 'float', obrigatorio: true, min: 0 },
@@ -189,10 +185,11 @@ export const FORM_SPECS = {
     titulo: 'Novo Produto',
     recurso: 'produtos',
     lista: '/produtos',
-    ajuda: 'Entrega formal e auditável do projeto, ligada a uma meta (e, se quiser, a uma etapa).',
+    ajuda: 'Entrega formal e auditável, ligada a um projeto e, se quiser, a uma meta e a uma etapa dele.',
     campos: [
-      { chave: 'metaId', rotulo: 'Meta', tipo: 'select', opcoes: 'metas', obrigatorio: true },
-      { chave: 'etapaId', rotulo: 'Etapa (opcional)', tipo: 'select', opcoes: 'etapas' },
+      { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true },
+      { chave: 'metaId', rotulo: 'Meta (opcional)', tipo: 'select', opcoes: 'metas', filtrarPor: 'projetoId' },
+      { chave: 'etapaId', rotulo: 'Etapa (opcional)', tipo: 'select', opcoes: 'etapas', filtrarPor: 'metaId' },
       { chave: 'titulo', rotulo: 'Título da entrega', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
       { chave: 'prioridade', rotulo: 'Prioridade', tipo: 'select', opcoes: prioridadeOpcoes, padrao: 'MEDIA' },
       { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusProdutoOpcoes, padrao: 'PLANEJADO' },
@@ -208,8 +205,7 @@ export const FORM_SPECS = {
       ...ordemDeDatas(d, 'dataInicioReal', 'dataEntregaReal', 'A entrega real não pode ser antes do início'),
     }),
   },
-  // Escopos (abas do Dashboard) são estáticos: não há formulário para criar, editar ou excluir.
-  // O front só lê a lista (GET /escopos) e o projeto guarda o `escopoId`.
+  // A instituição executora do projeto é um enum fixo (ITCBIO, UFRPE): não há cadastro nem formulário para ela.
   usuario: {
     titulo: 'Novo Usuário',
     recurso: 'usuarios',
@@ -219,7 +215,7 @@ export const FORM_SPECS = {
     campos: [
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 150 },
       { chave: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true },
-      { chave: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: 'criacao', minLen: 6, maxLen: 100, mostrarSe: (_d, emEdicao) => !emEdicao },
+      { chave: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: 'criacao', minLen: 8, maxLen: 100, mostrarSe: (_d, emEdicao) => !emEdicao },
     ],
   },
 }
@@ -233,17 +229,20 @@ const MAPEADORES = {
   financiadores: (f) => ({ valor: f.id, rotulo: f.sigla ? `${f.sigla} — ${f.nome}` : f.nome }),
   projetos: (p) => ({ valor: p.id, rotulo: p.apelido || p.nome || p.id }),
   rubricas: (r) => ({ valor: r.id, rotulo: r.projeto ? `${r.nome} (${r.projeto})` : r.nome }),
-  escopos: (s) => ({ valor: s.id, rotulo: s.nome }),
   metas: (m) => ({ valor: m.id, rotulo: m.projeto ? `${m.rotulo ?? m.titulo} (${m.projeto})` : m.rotulo ?? m.titulo }),
   etapas: (e) => ({ valor: e.id, rotulo: e.meta ? `${e.rotulo ?? e.titulo} — ${e.meta}` : e.rotulo ?? e.titulo }),
 }
 
 // `listas` = { financiadores: [...], projetos: [...], ... } já carregadas da API.
 // Devolve { opcoes, carregando } para o campo.
-export function resolverOpcoes(campo, listas) {
+// `valores` = o que o formulário já tem preenchido, para os campos com `filtrarPor`: com o campo de referência
+// escolhido, só aparecem os itens ligados a ele; sem escolha, aparecem todos.
+export function resolverOpcoes(campo, listas, valores = {}) {
   if (Array.isArray(campo.opcoes)) return { opcoes: campo.opcoes, carregando: false }
-  const dados = listas[campo.opcoes]
-  return { opcoes: (dados ?? []).map(MAPEADORES[campo.opcoes]), carregando: dados === undefined }
+  let dados = listas[campo.opcoes]
+  const referencia = campo.filtrarPor ? valores[campo.filtrarPor] : undefined
+  if (dados && referencia) dados = dados.filter((item) => item[campo.filtrarPor] === referencia)
+  return { opcoes: (dados ?? []).map(MAPEADORES[campo.opcoes]), carregando: listas[campo.opcoes] === undefined }
 }
 
 // Quais listas da API o formulário precisa carregar (só as que ele usa).

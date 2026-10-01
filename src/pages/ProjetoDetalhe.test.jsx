@@ -7,11 +7,12 @@ import { localAtual, renderizarNaRota } from '../testes/utilitarios'
 const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
 
 describe('Detalhe do projeto', () => {
-  it('visão geral: título, financiador, escopo, status, botão editar e limiares', async () => {
+  it('visão geral: título, financiador, instituição, status, botão editar e limiares', async () => {
     renderizarNaRota(rotas, '/projetos/p1')
     expect(await screen.findByText('PROJ-01')).toBeInTheDocument()
     expect(screen.getByText('Banco do Nordeste do Brasil')).toBeInTheDocument()
-    expect(screen.getByText('UFPE')).toBeInTheDocument()
+    expect(screen.getByText('Instituição:')).toBeInTheDocument()
+    expect(screen.getByText('UFRPE')).toBeInTheDocument()
     expect(screen.getByText('Em Execução')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar PROJ-01' })).toBeInTheDocument()
     expect(screen.getByText(/orçamento ≥ 75%/)).toBeInTheDocument()
@@ -33,6 +34,13 @@ describe('Detalhe do projeto', () => {
     const cartao = screen.getByRole('button', { name: 'Editar Reagentes' }).closest('[id^="rubrica-"]')
     expect(cartao).toHaveClass('ring-2')
     expect(screen.getByRole('button', { name: 'Editar Equipamentos de bancada' }).closest('[id^="rubrica-"]')).not.toHaveClass('ring-2')
+  })
+
+  it('os limiares aparecem só para leitura: sem criar nem editar (o backend não tem o router)', async () => {
+    renderizarNaRota(rotas, '/projetos/p1')
+    expect(await screen.findByText('Limiares de alerta')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '+ limiar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Editar limiar' })).not.toBeInTheDocument()
   })
 
   it('aba inválida na URL mostra a visão geral', async () => {

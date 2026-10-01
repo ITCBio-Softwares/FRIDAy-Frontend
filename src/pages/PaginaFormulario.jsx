@@ -18,7 +18,6 @@ const LISTAS = {
   rubricas: servicos.rubricas.listar,
   metas: servicos.metas.listar,
   etapas: servicos.etapas.listar,
-  escopos: servicos.escopos.listar,
 }
 
 const NOME_DA_LISTA = {
@@ -165,7 +164,7 @@ function Formulario({ spec, id, inicial }) {
               let opcoes = { lista: [] }
               let semOpcoes = false
               if (campo.tipo === 'select' || campo.tipo === 'multiSelect') {
-                const { opcoes: lista, carregando } = resolverOpcoes(campo, listas)
+                const { opcoes: lista, carregando } = resolverOpcoes(campo, listas, dados)
                 semOpcoes = lista.length === 0
                 opcoes = {
                   lista,

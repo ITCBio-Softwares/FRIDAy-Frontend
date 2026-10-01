@@ -1,6 +1,7 @@
 import { useUi } from '../context/UiContext'
 import Icon from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
+import { RECURSOS } from '../config/recursos'
 
 // O ícone de cada opção é o do que vai ser criado: os mesmos usados no menu e nas telas (financiador, projeto,
 // meta, etapa, produto, usuário). Rubrica, dedução e limiar não têm ícone próprio no conjunto: usam o gráfico
@@ -25,7 +26,7 @@ export default function NovoElemento() {
       <h2 className="mb-1 font-serif text-2xl font-semibold">Novo elemento</h2>
       <p className="mb-5 text-[var(--color-muted-3)]">Escolha o tipo de registro a cadastrar.</p>
       <div className="flex flex-col gap-2">
-        {opcoes.map(([key, label, { icone, elemento }]) => (
+        {opcoes.filter(([key]) => key !== 'limiar' || RECURSOS.limiares).map(([key, label, { icone, elemento }]) => (
           <button
             key={key}
             onClick={() => ui.openForm(key)}

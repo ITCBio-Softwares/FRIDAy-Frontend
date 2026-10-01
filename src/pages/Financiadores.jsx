@@ -68,6 +68,7 @@ function Carrossel({ rotulo, total, children }) {
 function CartaoFinanciador({ financiador: f, projetos, aoEditar }) {
   const orcado = projetos.reduce((soma, p) => soma + Number(p.valorOrcado ?? 0), 0)
   const iniciais = (f.sigla || f.nome).slice(0, 3).toUpperCase()
+  const [logoQuebrada, setLogoQuebrada] = useState(false) // URL da logo inválida: volta para as iniciais
 
   return (
     <article
@@ -77,9 +78,13 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar }) {
       <div className="flex items-start gap-3">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] font-mono text-sm font-semibold text-[var(--color-accent)]"
+          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--color-accent-soft)] font-mono text-sm font-semibold text-[var(--color-accent)]"
         >
-          {iniciais}
+          {f.logoUrl && !logoQuebrada ? (
+            <img src={f.logoUrl} alt="" className="h-full w-full object-contain" onError={() => setLogoQuebrada(true)} />
+          ) : (
+            iniciais
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug" title={f.nome}>

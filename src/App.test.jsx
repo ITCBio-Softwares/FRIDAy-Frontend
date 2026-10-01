@@ -46,8 +46,17 @@ describe('rotas do app', () => {
     expect(window.location.pathname).toBe('/novo')
     // cada opção tem o ícone do que será criado
     const opcoes = screen.getAllByRole('button').filter((b) => /^(Novo|Nova) /.test(b.textContent))
-    expect(opcoes).toHaveLength(9)
+    // sem "Novo limiar de alerta": o backend ainda não tem o router de limiares (RECURSOS.limiares)
+    expect(opcoes).toHaveLength(8)
+    expect(screen.queryByText('Novo limiar de alerta')).not.toBeInTheDocument()
     for (const o of opcoes) expect(o.querySelector('img')).not.toBeNull()
+  })
+
+  it('com VITE_RECURSO_LIMIARES=true a lista de cadastros volta a ter o limiar', async () => {
+    vi.stubEnv('VITE_RECURSO_LIMIARES', 'true')
+    vi.resetModules()
+    await abrirApp('/novo')
+    expect(await screen.findByText('Novo limiar de alerta')).toBeInTheDocument()
   })
 
   it('caminho inexistente mostra a página 404', async () => {

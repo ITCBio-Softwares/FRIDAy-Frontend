@@ -34,6 +34,14 @@ function validarCampo(campo, valor, emEdicao) {
     if (campo.maxLen && texto.length > campo.maxLen) return `Use no máximo ${campo.maxLen} caracteres`
   }
 
+  if (campo.tipo === 'senha') {
+    // Regra do backend (validar_formato_senha): 8+ caracteres, 1 maiúscula, 1 minúscula e 1 número.
+    const faltas = []
+    if (!/[A-Z]/.test(valor)) faltas.push('1 letra maiúscula')
+    if (!/[a-z]/.test(valor)) faltas.push('1 letra minúscula')
+    if (!/\d/.test(valor)) faltas.push('1 número')
+    if (faltas.length > 0) return `A senha precisa ter ${faltas.join(', ')}`
+  }
   if (campo.tipo === 'email' && !REGEX_EMAIL.test(valor.trim())) return 'Informe um e-mail válido'
   if (campo.tipo === 'url' && !urlValida(valor.trim())) return 'Informe uma URL completa, começando com http:// ou https://'
   if (campo.tipo === 'mes' && !REGEX_MES.test(valor)) return 'Informe o mês no formato AAAA-MM'

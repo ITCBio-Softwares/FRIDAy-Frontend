@@ -45,11 +45,11 @@ describe('tela de criação', () => {
     expect(criado).toMatchObject({ sigla: 'NP', ativo: true })
   })
 
-  it('mostra a mensagem do servidor quando ele recusa (409) e não sai da tela', async () => {
+  it('mostra a mensagem do servidor quando ele recusa (e-mail repetido) e não sai da tela', async () => {
     const { usuario } = renderizarNaRota(destinos, '/usuarios/novo')
     await usuario.type(screen.getByRole('textbox', { name: /Nome/ }), 'Fulano')
     await usuario.type(screen.getByRole('textbox', { name: /E-mail/ }), 'gabriela@exemplo.org')
-    await usuario.type(screen.getByLabelText(/Senha/), '123456')
+    await usuario.type(screen.getByLabelText(/Senha/), 'SenhaForte1')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/Já existe/)
     expect(localAtual()).toBe('/usuarios/novo')
@@ -88,12 +88,57 @@ describe('tela de criação', () => {
     expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
   })
 
-  it('o campo Escopo do projeto aparece porque há escopos cadastrados', async () => {
-    renderizarNaRota(destinos, '/projetos/novo')
-    expect(await screen.findByRole('combobox', { name: /Escopo/ })).toBeInTheDocument()
+  it('a senha do usuário segue a regra do backend e mostra o erro sob o campo', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/usuarios/novo')
+    await usuario.type(screen.getByRole('textbox', { name: /Nome/ }), 'Fulano')
+    await usuario.type(screen.getByRole('textbox', { name: /E-mail/ }), 'fulano@exemplo.org')
+    await usuario.type(screen.getByLabelText(/Senha/), 'senhafraca')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByText(/A senha precisa ter/)).toBeInTheDocument()
+    expect(localAtual()).toBe('/usuarios/novo')
+  })
+
+  it('o projeto novo começa com a instituição ITCBIO e deixa escolher UFRPE', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/projetos/novo')
+    const instituicao = await screen.findByRole('combobox', { name: /Instituição/ })
+    expect(instituicao).toHaveValue('ITCBIO')
+    await usuario.selectOptions(instituicao, 'UFRPE')
+    expect(instituicao).toHaveValue('UFRPE')
+  })
+
+  it('o produto exige o projeto; a meta e a etapa só listam o que é do projeto escolhido', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/produtos/novo')
+    const projeto = await screen.findByRole('combobox', { name: /Projeto/ })
+    const meta = screen.getByRole('combobox', { name: /Meta/ })
+    await waitFor(() => expect(within(meta).getAllByRole('option').length).toBeGreaterThan(2)) // todas as metas, sem projeto
+    await usuario.selectOptions(projeto, 'p2')
+    const nomes = within(meta).getAllByRole('option').map((o) => o.textContent)
+    expect(nomes.some((n) => /Escalonamento do processo/.test(n))).toBe(true) // meta do p2
+    expect(nomes.some((n) => /Coleta e triagem/.test(n))).toBe(false) // meta do p1
+  })
+
+  it('o produto é criado com projeto, sem meta', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/produtos/novo')
+    const projeto = await screen.findByRole('combobox', { name: /Projeto/ })
+    await waitFor(() => expect(within(projeto).getAllByRole('option').length).toBeGreaterThan(1)) // a lista chega da API
+    await usuario.selectOptions(projeto, 'p1')
+    await usuario.type(screen.getByRole('textbox', { name: /Título da entrega/ }), 'Produto do projeto')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await waitFor(async () => {
+      const criado = (await servicos.produtos.listar()).find((p) => p.titulo === 'Produto do projeto')
+      expect(criado).toMatchObject({ projetoId: 'p1', metaId: null })
+    })
+  })
+
+  it('o financiador aceita a URL da logo', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/novo')
+    await usuario.type(screen.getByRole('textbox', { name: /Nome do financiador/ }), 'Com Logo')
+    await usuario.type(screen.getByRole('textbox', { name: /Logo/ }), 'https://x.org/logo.png')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await screen.findByText('Tela de financiadores')
+    expect((await servicos.financiadores.listar()).find((f) => f.nome === 'Com Logo').logoUrl).toBe('https://x.org/logo.png')
   })
 })
-
 describe('tela de edição', () => {
   it('carrega o registro nos campos e usa "Editar" no título', async () => {
     renderizarNaRota(destinos, '/financiadores/f1/editar')
@@ -133,13 +178,12 @@ describe('tela de edição', () => {
     expect(screen.queryByLabelText(/Senha/)).not.toBeInTheDocument()
   })
 
-  it('o campo Escopo do projeto vem preenchido com o escopo atual', async () => {
+  it('a instituição do projeto vem preenchida com a atual', async () => {
     renderizarNaRota(destinos, '/projetos/p1/editar')
-    const escopo = await screen.findByRole('combobox', { name: /Escopo/ })
-    await waitFor(() => expect(escopo).toHaveValue('s1'))
+    const instituicao = await screen.findByRole('combobox', { name: /Instituição/ })
+    await waitFor(() => expect(instituicao).toHaveValue('UFRPE'))
   })
 })
-
 describe('excluir', () => {
   it('pede confirmação, exclui e volta para a tela da entidade', async () => {
     const criado = await servicos.financiadores.criar({ nome: 'Para excluir' })

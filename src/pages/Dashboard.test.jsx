@@ -2,41 +2,44 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Dashboard from './Dashboard'
-import { servicos } from '../api/servicos'
 import { renderizarNaRota } from '../testes/utilitarios'
 
 const rotas = [<Route key="d" path="/dashboard" element={<Dashboard />} />]
 const cartaoProjetos = () => screen.getByRole('heading', { name: 'Projetos' }).closest('section')
 const abas = () => screen.getAllByRole('button', { pressed: undefined }).filter((b) => b.hasAttribute('aria-pressed'))
 
-describe('Dashboard: abas de escopo vindas do banco', () => {
-  it('mostra "Todos" e uma aba por escopo cadastrado', async () => {
+describe('Dashboard: abas por instituição executora', () => {
+  it('mostra "Todos", ITCBIO e UFRPE (fixas, vindas do enum do backend)', async () => {
     renderizarNaRota(rotas, '/dashboard')
-    await screen.findByRole('button', { name: 'UFPE' })
-    expect(abas().map((b) => b.textContent)).toEqual(['Todos', 'UFPE', 'INTERNO ITCBIO'])
+    expect(abas().map((b) => b.textContent)).toEqual(['Todos', 'ITCBIO', 'UFRPE'])
     expect(screen.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it('trocar de aba filtra a prévia de projetos pelo escopo', async () => {
+  it('trocar de aba filtra a prévia de projetos pela instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
     expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
 
-    await usuario.click(await screen.findByRole('button', { name: 'UFPE' }))
+    await usuario.click(screen.getByRole('button', { name: 'UFRPE' }))
     await waitFor(() => expect(within(cartaoProjetos()).queryByText('PROJ-03')).not.toBeInTheDocument())
     expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
     expect(within(cartaoProjetos()).getByText('PROJ-02')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'UFPE' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: 'UFRPE' })).toHaveAttribute('aria-pressed', 'true')
 
-    await usuario.click(screen.getByRole('button', { name: 'INTERNO ITCBIO' }))
+    await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
     await waitFor(() => expect(within(cartaoProjetos()).queryByText('PROJ-01')).not.toBeInTheDocument())
     expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument()
   })
 
-  it('os números vêm do servidor por escopo', async () => {
-    expect((await servicos.dashboard()).totalOrcado).toBe(2450000)
-    expect((await servicos.dashboard('s1')).totalOrcado).toBe(2000000)
-    expect((await servicos.dashboard('s2')).totalOrcado).toBe(450000)
+  it('os números da aba são calculados só com os projetos da instituição', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    const valorDe = (rotulo) => screen.getByText(rotulo).previousElementSibling
+    // geral: orçado 2.450.000 - executado 150.500 (gasto anterior 12.000 + deduções 48.500 e 90.000)
+    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/2\.299\.500/))
+    expect(valorDe('Total executado')).toHaveTextContent(/150\.500/)
+    await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
+    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/450\.000/))
+    expect(valorDe('Total executado')).toHaveTextContent(/0,00/)
   })
 
   it('o gráfico de orçamento por financiador tem legenda com nome e valor', async () => {
@@ -47,22 +50,11 @@ describe('Dashboard: abas de escopo vindas do banco', () => {
     expect(itens[0]).toHaveTextContent(/R\$/)
   })
 
-  it('os escopos são estáticos: não há botão para criar nem para editar', async () => {
-    const { usuario } = renderizarNaRota(rotas, '/dashboard')
-    await usuario.click(await screen.findByRole('button', { name: 'UFPE' }))
-    expect(screen.queryByRole('button', { name: /Novo escopo/ })).not.toBeInTheDocument()
+  it('as instituições são fixas: não há botão para criar nem para editar abas', async () => {
+    renderizarNaRota(rotas, '/dashboard')
+    expect(screen.queryByRole('button', { name: /Novo escopo|Nova instituição/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Editar o escopo/ })).not.toBeInTheDocument()
   })
-
-  it('sem escopos cadastrados não há abas e a prévia mostra todos os projetos', async () => {
-    for (const e of await servicos.escopos.listar()) await servicos.escopos.remover(e.id)
-    renderizarNaRota(rotas, '/dashboard')
-    await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
-    expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
-    expect(abas()).toHaveLength(0)
-    expect(screen.queryByRole('button', { name: 'Novo escopo' })).not.toBeInTheDocument()
-  })
-
   it('as prévias de projetos e de alertas rolam dentro do cartão e mostram todos os itens', async () => {
     renderizarNaRota(rotas, '/dashboard')
     const projetos = await screen.findByRole('region', { name: 'Prévia dos projetos' })
