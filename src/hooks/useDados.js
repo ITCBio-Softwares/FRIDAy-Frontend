@@ -1,4 +1,4 @@
-﻿import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
 
 // Um hook por dado que as telas consomem. Cada um devolve o resultado do React Query:
@@ -11,13 +11,12 @@ export const useProjetos = (opcoes) => useLista('projetos', servicos.projetos.li
 export const useRubricas = (opcoes) => useLista('rubricas', servicos.rubricas.listar, opcoes)
 export const useMetas = (opcoes) => useLista('metas', servicos.metas.listar, opcoes)
 export const useEtapas = (opcoes) => useLista('etapas', servicos.etapas.listar, opcoes)
-export const useProdutos =(opcoes) => useLista('produtos', servicos.produtos.listar, opcoes)
+export const useProdutos = (opcoes) => useLista('produtos', servicos.produtos.listar, opcoes)
 export const useUsuarios = (opcoes) => useLista('usuarios', servicos.usuarios.listar, opcoes)
 export const useAlertas = (opcoes) => useLista('alertas', servicos.alertas, opcoes)
-export const useEscopos = (opcoes) => useLista('escopos', servicos.escopos.listar, opcoes)
-// Números do painel; com `escopoId`, só do escopo escolhido na aba.
-export const useDashboard = (escopoId) =>
-  useQuery({ queryKey: ['dashboard', escopoId ?? null], queryFn: () => servicos.dashboard(escopoId) })
+// Números do painel; com `instituicao` (ITCBIO ou UFRPE), só dos projetos dela.
+export const useDashboard = (instituicao) =>
+  useQuery({ queryKey: ['dashboard', instituicao ?? null], queryFn: () => servicos.dashboard(instituicao) })
 export const useGantt = (opcoes) => useLista('cronograma', servicos.cronograma, opcoes)
 
 export const useDeducoes = (opcoes) => useLista('deducoes', servicos.deducoes.listar, opcoes)

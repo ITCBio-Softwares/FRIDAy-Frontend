@@ -2,13 +2,7 @@
 // Só é carregado por src/api/mock/handler.js; não entra no bundle quando os mocks estão desligados.
 // Os campos seguem os schemas do backend (src/schemas/*.py), em camelCase e com datas AAAA-MM-DD;
 // o handler devolve no formato do backend (datas DD/MM/AAAA, Decimal como texto).
-// Consumo, saldo e escopo NÃO existem nos schemas do backend, por isso não aparecem aqui.
-
-// Abas do Dashboard (proposta: ainda não existe no backend).
-export const escopos = [
-  { id: 's1', nome: 'UFPE', descricao: 'Projetos executados com a UFPE.', ativo: true },
-  { id: 's2', nome: 'INTERNO ITCBIO', descricao: 'Projetos internos do instituto.', ativo: true },
-]
+// Consumo e saldo NÃO existem nos schemas do backend, por isso não aparecem aqui.
 
 export const financiadores = [
   {
@@ -16,6 +10,7 @@ export const financiadores = [
     nome: 'Banco do Nordeste do Brasil',
     sigla: 'BNB',
     site: 'https://www.bnb.gov.br',
+    logoUrl: null,
     descricao: 'Fundo de desenvolvimento regional com linhas de fomento à pesquisa aplicada.',
     ativo: true,
   },
@@ -39,7 +34,7 @@ export const projetos = [
     linkPasta: null,
     descricao: 'Triagem de extratos de organismos marinhos com potencial biotecnológico.',
     financiadorId: 'f1',
-    escopoId: 's1',
+    instituicao: 'UFRPE',
     dataInicio: '2025-03-01',
     dataFim: '2027-02-28',
     valorOrcado: 1200000,
@@ -54,7 +49,7 @@ export const projetos = [
     linkPasta: null,
     descricao: 'Produção em escala piloto de enzimas para a indústria têxtil.',
     financiadorId: 'f2',
-    escopoId: 's1',
+    instituicao: 'UFRPE',
     dataInicio: '2024-08-01',
     dataFim: '2026-07-31',
     valorOrcado: 800000,
@@ -69,7 +64,7 @@ export const projetos = [
     linkPasta: null,
     descricao: null,
     financiadorId: 'f3',
-    escopoId: 's2',
+    instituicao: 'ITCBIO',
     dataInicio: '2025-01-15',
     dataFim: '2026-12-15',
     valorOrcado: 450000,
@@ -112,9 +107,9 @@ export const etapas = [
 ]
 
 export const produtos = [
-  { id: 'pr1', metaId: 'm2', etapaId: 'e3', titulo: 'Relatório de bioprospecção', prioridade: 'ALTA', status: 'EM_ANDAMENTO', dataInicioPrevista: '2025-10-01', dataEntregaPrevista: '2026-08-31', dataInicioReal: '2025-10-15', dataEntregaReal: null, linkPasta: null, ativo: true },
-  { id: 'pr2', metaId: 'm1', etapaId: null, titulo: 'Protocolo de extração validado', prioridade: 'MEDIA', status: 'CONCLUIDO', dataInicioPrevista: '2025-03-01', dataEntregaPrevista: '2025-09-30', dataInicioReal: '2025-03-10', dataEntregaReal: '2025-09-20', linkPasta: 'https://drive.google.com/drive/folders/exemplo', ativo: true },
-  { id: 'pr3', metaId: 'm3', etapaId: null, titulo: 'Lote piloto de enzima', prioridade: 'ALTISSIMA', status: 'PLANEJADO', dataInicioPrevista: '2026-01-01', dataEntregaPrevista: '2026-06-30', dataInicioReal: null, dataEntregaReal: null, linkPasta: null, ativo: true },
+  { id: 'pr1', projetoId: 'p1', metaId: 'm2', etapaId: 'e3', titulo: 'Relatório de bioprospecção', prioridade: 'ALTA', status: 'EM_ANDAMENTO', dataInicioPrevista: '2025-10-01', dataEntregaPrevista: '2026-08-31', dataInicioReal: '2025-10-15', dataEntregaReal: null, linkPasta: null, ativo: true },
+  { id: 'pr2', projetoId: 'p1', metaId: 'm1', etapaId: null, titulo: 'Protocolo de extração validado', prioridade: 'MEDIA', status: 'CONCLUIDO', dataInicioPrevista: '2025-03-01', dataEntregaPrevista: '2025-09-30', dataInicioReal: '2025-03-10', dataEntregaReal: '2025-09-20', linkPasta: 'https://drive.google.com/drive/folders/exemplo', ativo: true },
+  { id: 'pr3', projetoId: 'p2', metaId: 'm3', etapaId: null, titulo: 'Lote piloto de enzima', prioridade: 'ALTISSIMA', status: 'PLANEJADO', dataInicioPrevista: '2026-01-01', dataEntregaPrevista: '2026-06-30', dataInicioReal: null, dataEntregaReal: null, linkPasta: null, ativo: true },
 ]
 
 export const usuarios = [

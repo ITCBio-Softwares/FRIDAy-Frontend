@@ -1,28 +1,29 @@
 // @vitest-environment node
-// Serviços usando o backend falso: formatos do backend (datas DD/MM/AAAA, Decimal em texto, listas paginadas),
-// adaptadores, criação/edição/exclusão e regras (travas e cascatas).
+// Serviços usando o backend falso, que imita os routers e services do backend: formatos (datas DD/MM/AAAA,
+// Decimal em texto, listas em array por skip/limit), edição por PUT, exclusão que inativa, travas (409).
 import { describe, expect, it } from 'vitest'
 import { servicos } from './servicos'
 
 const erroDe = (promessa) => promessa.then(() => null, (e) => e)
+const SENHA = 'SenhaForte1'
 
 describe('leitura e adaptadores', () => {
-  it('projetos: junta financiador e escopo, datas em ISO, Decimal em texto', async () => {
+  it('projetos: junta o financiador; traz a instituição; datas em ISO e Decimal em texto', async () => {
     const projetos = await servicos.projetos.listar()
     expect(projetos).toHaveLength(3)
     expect(projetos[0]).toMatchObject({
       financiador: 'Banco do Nordeste do Brasil',
-      escopo: 'UFPE',
+      instituicao: 'UFRPE',
       dataInicio: '2025-03-01',
       dataFim: '2027-02-28',
       valorOrcado: '1200000.00',
     })
   })
 
-  it('projeto detalhado traz financiador, escopo e limiares', async () => {
+  it('projeto detalhado traz financiador, instituição e limiares', async () => {
     const p = await servicos.projetos.obter('p1')
     expect(p.financiador).toBe('Banco do Nordeste do Brasil')
-    expect(p.escopo).toBe('UFPE')
+    expect(p.instituicao).toBe('UFRPE')
     expect(p.limiares).toHaveLength(3)
     expect(p.limiares[0].porcentagem).toBe('75.00')
   })
@@ -37,11 +38,13 @@ describe('leitura e adaptadores', () => {
     expect(rubricas[0].projeto).toBe('PROJ-01')
   })
 
-  it('produtos: projeto e meta derivados da meta', async () => {
+  it('produtos: o projeto vem do próprio produto (projeto_id) e a meta é opcional', async () => {
     const produtos = await servicos.produtos.listar()
     const p = produtos.find((x) => x.id === 'pr1')
     expect(p.projeto).toBe('PROJ-01')
     expect(p.meta).toMatch(/^Meta 2/)
+    const semMeta = await servicos.produtos.criar({ projetoId: 'p1', titulo: 'Produto do projeto' })
+    expect((await servicos.produtos.listar()).find((x) => x.id === semMeta.id)).toMatchObject({ projeto: 'PROJ-01', meta: null, metaId: null })
   })
 
   it('cronograma e Gantt vêm de metas e etapas; a meta herda o período das etapas', async () => {
@@ -62,10 +65,15 @@ describe('leitura e adaptadores', () => {
     expect(alertas.find((a) => a.tipo === 'ORCAMENTO_CRITICO').grupo).toBe('orcamento')
   })
 
-  it('dashboard: por escopo e geral', async () => {
+  it('dashboard (calculado no front, o backend não tem a rota): geral e por instituição', async () => {
     expect((await servicos.dashboard()).totalOrcado).toBe(2450000)
-    expect((await servicos.dashboard('s1')).totalOrcado).toBe(2000000)
-    expect((await servicos.dashboard('s2')).totalOrcado).toBe(450000)
+    expect((await servicos.dashboard('UFRPE')).totalOrcado).toBe(2000000)
+    expect((await servicos.dashboard('ITCBIO')).totalOrcado).toBe(450000)
+    const geral = await servicos.dashboard()
+    // executado = gasto anterior (12.000) + deduções (48.500 + 90.000)
+    expect(geral.totalExecutado).toBe(150500)
+    expect(geral.saldoGlobal).toBe(2450000 - 150500)
+    expect(geral.distribuicaoFinanciadores.map((f) => f.nome)).toEqual(['BNB', 'FACEPE', 'FINEP'])
   })
 
   it('exportação de usuários gera CSV', async () => {
@@ -76,7 +84,7 @@ describe('leitura e adaptadores', () => {
 })
 
 describe('criação e edição', () => {
-  it('meta e etapa são numeradas sozinhas, e campos fora do schema são descartados', async () => {
+  it('meta e etapa recebem o próximo número (o front calcula) e campos fora do schema são descartados', async () => {
     const meta = await servicos.metas.criar({ projetoId: 'p1', titulo: 'Nova meta', descricao: 'não existe no schema' })
     expect(meta.numero).toBe(3)
     expect(meta).not.toHaveProperty('descricao')
@@ -85,39 +93,69 @@ describe('criação e edição', () => {
     expect(etapa.dataFimPrevista).toBe('2026-12-31')
   })
 
-  it('valida: 422 com campos, 409 para duplicados', async () => {
+  it('o backend falso exige o número (como o schema MetaCreate), por isso o front calcula', async () => {
+    const { api } = await import('./client')
+    const erro = await erroDe(api.post('/metas', { projeto_id: 'p1', titulo: 'Sem número' }))
+    expect(erro.status).toBe(422)
+    expect(erro.campos.numero).toBeTruthy()
+  })
+
+  it('valida: 422 com campos e 400 para duplicados', async () => {
     const curto = await erroDe(servicos.metas.criar({ projetoId: 'p1', titulo: 'ab' }))
     expect(curto.status).toBe(422)
     expect(curto.campos.titulo).toMatch(/at least 3/)
     expect((await erroDe(servicos.deducoes.criar({ rubricaId: 'r1', valor: 0 }))).campos.valor).toBeTruthy()
     expect((await erroDe(servicos.limiares.criar({ projetoId: 'p1', tipo: 'ORCAMENTO' }))).campos.porcentagem).toBeTruthy()
-    expect((await erroDe(servicos.usuarios.criar({ nome: 'Novo', email: 'gabriela@exemplo.org', senha: '123456' }))).status).toBe(409)
-    expect((await erroDe(servicos.escopos.criar({ nome: 'UFPE' }))).status).toBe(409)
+    expect((await erroDe(servicos.usuarios.criar({ nome: 'Novo', email: 'gabriela@exemplo.org', senha: SENHA }))).status).toBe(400)
+    expect((await erroDe(servicos.projetos.criar({ nome: 'Projeto de Teste', apelido: 'PROJ-01' }))).status).toBe(400)
   })
 
-  it('usuário: a senha nunca volta e o status padrão é ATIVO', async () => {
-    const u = await servicos.usuarios.criar({ nome: 'Fulano', email: 'f@x.co', senha: '123456' })
+  it('pai inexistente dá 404 com a mensagem do serviço', async () => {
+    const erro = await erroDe(servicos.rubricas.criar({ projetoId: 'nao-existe', nome: 'Rubrica' }))
+    expect(erro.status).toBe(404)
+    expect(erro.message).toMatch(/Projeto/)
+  })
+
+  it('usuário: a senha segue a regra do backend (8+, maiúscula, minúscula e número); nunca volta; status padrão ATIVO', async () => {
+    const fraca = await erroDe(servicos.usuarios.criar({ nome: 'Fulano', email: 'f@x.co', senha: 'abc12345' }))
+    expect(fraca.status).toBe(422)
+    expect(fraca.campos.senha).toMatch(/maiúscula/)
+    const u = await servicos.usuarios.criar({ nome: 'Fulano', email: 'f@x.co', senha: SENHA })
     expect(u).not.toHaveProperty('senha')
     expect(u.status).toBe('ATIVO')
     expect((await servicos.usuarios.parcial('u1', { status: 'INATIVO' })).status).toBe('INATIVO')
   })
 
-  it('produto usa a meta; valores padrão de prioridade e status', async () => {
-    const meta = await servicos.metas.criar({ projetoId: 'p1', titulo: 'Meta para produto' })
-    const produto = await servicos.produtos.criar({ metaId: meta.id, titulo: 'Entrega X' })
-    expect(produto).toMatchObject({ status: 'PLANEJADO', prioridade: 'MEDIA' })
+  it('projeto novo: instituição padrão ITCBIO e 4 limiares padrão', async () => {
+    const projeto = await servicos.projetos.criar({ nome: 'Projeto Novo' })
+    expect(projeto.instituicao).toBe('ITCBIO')
+    const detalhado = await servicos.projetos.obter(projeto.id)
+    expect(detalhado.limiares.map((l) => `${l.tipo}:${l.nivel}`)).toEqual([
+      'ORCAMENTO:ATENCAO',
+      'ORCAMENTO:CRITICO',
+      'CRONOGRAMA:ATENCAO',
+      'CRONOGRAMA:CRITICO',
+    ])
+  })
+
+  it('produto exige o projeto; meta e etapa são opcionais; prioridade e status têm padrão', async () => {
+    const semProjeto = await erroDe(servicos.produtos.criar({ titulo: 'Entrega X' }))
+    expect(semProjeto.status).toBe(422)
+    expect(semProjeto.campos.projetoId).toBeTruthy()
+    const produto = await servicos.produtos.criar({ projetoId: 'p1', titulo: 'Entrega X' })
+    expect(produto).toMatchObject({ status: 'PLANEJADO', prioridade: 'MEDIA', metaId: null })
     expect((await servicos.produtos.listar()).find((p) => p.id === produto.id).projeto).toBe('PROJ-01')
   })
 
-  it('escopos: criar, listar e o projeto passa a usá-lo', async () => {
-    const escopo = await servicos.escopos.criar({ nome: 'PARCEIROS' })
-    expect((await servicos.escopos.listar()).map((e) => e.nome)).toContain('PARCEIROS')
-    await servicos.projetos.atualizar('p3', { escopoId: escopo.id })
-    expect((await servicos.projetos.obter('p3')).escopo).toBe('PARCEIROS')
+  it('editar usa PUT parcial: só muda o que veio', async () => {
+    const antes = await servicos.projetos.obter('p1')
+    const depois = await servicos.projetos.atualizar('p1', { instituicao: 'ITCBIO' })
+    expect(depois.instituicao).toBe('ITCBIO')
+    expect(depois.nome).toBe(antes.nome)
   })
 })
 
-describe('exclusão: travas e cascatas', () => {
+describe('exclusão: travas e inativação', () => {
   it('financiador com projetos não pode ser excluído (409)', async () => {
     const erro = await erroDe(servicos.financiadores.remover('f1'))
     expect(erro.status).toBe(409)
@@ -129,46 +167,60 @@ describe('exclusão: travas e cascatas', () => {
     expect((await erroDe(servicos.projetos.remover('p1'))).status).toBe(409)
   })
 
-  it('usuário não é excluído (405): a conta é inativada', async () => {
-    expect((await erroDe(servicos.usuarios.remover('u1'))).status).toBe(405)
+  it('usuário: excluir inativa a conta (204); continua na lista, como INATIVO', async () => {
+    await servicos.usuarios.remover('u1')
+    const lista = await servicos.usuarios.listar()
+    expect(lista.find((u) => u.id === 'u1').status).toBe('INATIVO')
   })
 
   it('excluir inexistente dá 404', async () => {
     expect((await erroDe(servicos.projetos.remover('nao-existe'))).status).toBe(404)
   })
 
-  it('projeto sem execução: cascata em rubricas, metas, etapas, produtos e limiares', async () => {
+  it('projeto sem execução é INATIVADO (some das listas) e o financiador dele continua bloqueado', async () => {
     const financiador = await servicos.financiadores.criar({ nome: 'Fin Temp' })
     const projeto = await servicos.projetos.criar({ nome: 'Projeto Temporário', financiadorId: financiador.id, valorOrcado: 10 })
-    const rubrica = await servicos.rubricas.criar({ projetoId: projeto.id, nome: 'R temp' })
-    const meta = await servicos.metas.criar({ projetoId: projeto.id, titulo: 'Meta temp' })
-    const etapa = await servicos.etapas.criar({ metaId: meta.id, titulo: 'Etapa temp' })
-    const produto = await servicos.produtos.criar({ metaId: meta.id, etapaId: etapa.id, titulo: 'Produto temp' })
-    await servicos.limiares.criar({ projetoId: projeto.id, tipo: 'ORCAMENTO', porcentagem: 80 })
-
-    expect((await erroDe(servicos.financiadores.remover(financiador.id))).status).toBe(409)
-
-    await servicos.etapas.remover(etapa.id) // o produto fica sem etapa
-    expect((await servicos.produtos.listar()).find((p) => p.id === produto.id).etapaId).toBeNull()
-
     await servicos.projetos.remover(projeto.id)
-    const ids = async (recurso) => (await servicos[recurso].listar()).map((x) => x.id)
-    expect(await ids('projetos')).not.toContain(projeto.id)
-    expect(await ids('rubricas')).not.toContain(rubrica.id)
-    expect(await ids('metas')).not.toContain(meta.id)
-    expect(await ids('produtos')).not.toContain(produto.id)
-    expect((await erroDe(servicos.projetos.obter(projeto.id))).status).toBe(404)
-    await servicos.financiadores.remover(financiador.id) // agora liberado
+    expect((await servicos.projetos.listar()).map((p) => p.id)).not.toContain(projeto.id)
+    expect((await servicos.projetos.obter(projeto.id)).ativo).toBe(false) // o registro continua no banco
+    // como no backend: a trava do financiador conta todos os projetos, inclusive os inativados
+    expect((await erroDe(servicos.financiadores.remover(financiador.id))).status).toBe(409)
   })
 
-  it('excluir um escopo solta os projetos dele', async () => {
-    const escopo = await servicos.escopos.criar({ nome: 'TEMP' })
-    await servicos.projetos.atualizar('p3', { escopoId: escopo.id })
-    await servicos.escopos.remover(escopo.id)
-    expect((await servicos.projetos.obter('p3')).escopoId).toBeNull()
+  it('financiador sem projetos é inativado e some da lista', async () => {
+    const f = await servicos.financiadores.criar({ nome: 'Fin Solto' })
+    await servicos.financiadores.remover(f.id)
+    expect((await servicos.financiadores.listar()).map((x) => x.id)).not.toContain(f.id)
   })
 
-  it('dedução pode ser excluída (estorno)', async () => {
+  it('meta: bloqueada com produto concluído ou entregue (409); sem eles, apaga as etapas e solta os produtos', async () => {
+    const meta = await servicos.metas.criar({ projetoId: 'p1', titulo: 'Meta temp' })
+    const etapa = await servicos.etapas.criar({ metaId: meta.id, titulo: 'Etapa temp' })
+    const produto = await servicos.produtos.criar({ projetoId: 'p1', metaId: meta.id, etapaId: etapa.id, titulo: 'Produto temp' })
+
+    await servicos.produtos.parcial(produto.id, { status: 'ENTREGUE' })
+    expect((await erroDe(servicos.metas.remover(meta.id))).status).toBe(409)
+
+    await servicos.produtos.parcial(produto.id, { status: 'PLANEJADO' })
+    await servicos.metas.remover(meta.id)
+    expect((await servicos.metas.listar()).map((m) => m.id)).not.toContain(meta.id)
+    expect((await servicos.etapas.listar()).map((e) => e.id)).not.toContain(etapa.id)
+    expect((await servicos.produtos.listar()).find((p) => p.id === produto.id)).toMatchObject({ metaId: null, etapaId: null })
+  })
+
+  it('etapa é excluída de verdade e o produto fica sem etapa', async () => {
+    const etapa = await servicos.etapas.criar({ metaId: 'm1', titulo: 'Etapa avulsa' })
+    const produto = await servicos.produtos.criar({ projetoId: 'p1', metaId: 'm1', etapaId: etapa.id, titulo: 'Produto da etapa' })
+    await servicos.etapas.remover(etapa.id)
+    expect((await servicos.etapas.listar()).map((e) => e.id)).not.toContain(etapa.id)
+    expect((await servicos.produtos.listar()).find((p) => p.id === produto.id).etapaId).toBeNull()
+  })
+
+  it('produto e dedução são inativados e somem das listas', async () => {
+    const produto = await servicos.produtos.criar({ projetoId: 'p1', titulo: 'Produto descartável' })
+    await servicos.produtos.remover(produto.id)
+    expect((await servicos.produtos.listar()).some((p) => p.id === produto.id)).toBe(false)
+
     const d = await servicos.deducoes.criar({ rubricaId: 'r1', valor: 5, statusFinanceiro: 'PAGO' })
     await servicos.deducoes.remover(d.id)
     expect((await servicos.deducoes.listar()).some((x) => x.id === d.id)).toBe(false)

@@ -136,64 +136,121 @@ describe('cliente HTTP', () => {
 })
 
 describe('serviços', () => {
-  it('junta todas as páginas de uma lista paginada (fastapi-pagination)', async () => {
-    const todos = [{ id: 'a', nome: 'A', financiador_id: null }, { id: 'b', nome: 'B', financiador_id: null }]
-    rotas.set('GET /projetos', (_r, url) => {
-      const pagina = Number(url.searchParams.get('page'))
-      return { status: 200, corpo: { items: [todos[pagina - 1]], total: 2, page: pagina, size: 100, pages: 2 } }
+  it('pagina as listas por skip/limit até a página vir incompleta (como os routers do backend)', async () => {
+    const total = 230 // 100 + 100 + 30
+    rotas.set('GET /financiadores', (_r, url) => {
+      const skip = Number(url.searchParams.get('skip'))
+      const limit = Number(url.searchParams.get('limit'))
+      const lote = Array.from({ length: Math.max(0, Math.min(limit, total - skip)) }, (_, i) => ({ id: `f${skip + i}`, nome: `F${skip + i}` }))
+      return { status: 200, corpo: lote }
     })
-    rotas.set('GET /financiadores', json([]))
-    rotas.set('GET /escopos', json([]))
-    const projetos = await servicos.projetos.listar()
-    expect(projetos.map((p) => p.id)).toEqual(['a', 'b'])
-    const pedidosDeProjetos = pedidos.filter((p) => p.caminho === '/projetos').map((p) => p.url)
-    expect(pedidosDeProjetos).toEqual(['/projetos?page=1&size=100', '/projetos?page=2&size=100'])
+    const financiadores = await servicos.financiadores.listar()
+    expect(financiadores).toHaveLength(total)
+    expect(pedidos.map((p) => p.url)).toEqual([
+      '/financiadores?skip=0&limit=100',
+      '/financiadores?skip=100&limit=100',
+      '/financiadores?skip=200&limit=100',
+    ])
   })
 
-  it('aceita lista em array simples', async () => {
+  it('uma lista que cabe numa página faz um único pedido', async () => {
     rotas.set('GET /financiadores', json([{ id: 'f1', nome: 'BNB' }]))
+    expect(await servicos.financiadores.listar()).toEqual([{ id: 'f1', nome: 'BNB' }])
+    expect(pedidos).toHaveLength(1)
+  })
+
+  it('ainda entende a resposta paginada do fastapi-pagination ({ items })', async () => {
+    rotas.set('GET /financiadores', json({ items: [{ id: 'f1', nome: 'BNB' }], total: 1, page: 1, size: 100, pages: 1 }))
     expect(await servicos.financiadores.listar()).toEqual([{ id: 'f1', nome: 'BNB' }])
   })
 
-  it('troca ids por nomes: financiador e escopo do projeto', async () => {
-    rotas.set('GET /projetos', json([{ id: 'a', nome: 'A', financiador_id: 'f1', escopo_id: 's1' }]))
-    rotas.set('GET /financiadores', json([{ id: 'f1', nome: 'Banco', sigla: 'BNB' }]))
-    rotas.set('GET /escopos', json({ items: [{ id: 's1', nome: 'UFPE' }], total: 1, page: 1, size: 100, pages: 1 }))
-    const [projeto] = await servicos.projetos.listar()
-    expect(projeto.financiador).toBe('Banco')
-    expect(projeto.escopo).toBe('UFPE')
-  })
-
-  it('sem a rota /escopos no backend (404), a lista é vazia e os projetos continuam funcionando', async () => {
-    rotas.set('GET /projetos', json([{ id: 'a', nome: 'A', financiador_id: null }]))
-    rotas.set('GET /financiadores', json([]))
-    // /escopos não existe: o servidor responde 404
-    expect(await servicos.escopos.listar()).toEqual([])
+  it('troca ids por nomes (financiador do projeto) e esconde o que foi excluído (ativo=false)', async () => {
+    rotas.set(
+      'GET /projetos',
+      json([
+        { id: 'a', nome: 'A', financiador_id: 'f1', instituicao: 'UFRPE', ativo: true },
+        { id: 'b', nome: 'B', financiador_id: 'f1', instituicao: 'ITCBIO', ativo: false },
+      ])
+    )
+    rotas.set('GET /financiadores', json([{ id: 'f1', nome: 'Banco', sigla: 'BNB', ativo: true }]))
     const projetos = await servicos.projetos.listar()
-    expect(projetos).toHaveLength(1)
-    expect(projetos[0].escopo).toBeNull()
+    expect(projetos.map((p) => p.id)).toEqual(['a'])
+    expect(projetos[0].financiador).toBe('Banco')
+    expect(projetos[0].instituicao).toBe('UFRPE')
   })
 
-  it('outros erros de /escopos (ex.: 500) não são engolidos', async () => {
-    rotas.set('GET /escopos', json({ detail: 'boom' }, 500))
-    await expect(servicos.escopos.listar()).rejects.toMatchObject({ status: 500 })
+  it('produtos trazem projeto_id e meta_id opcional (sem meta, o rótulo da meta é nulo)', async () => {
+    rotas.set('GET /produtos', json([{ id: 'p1', projeto_id: 'a', meta_id: null, titulo: 'T', ativo: true }, { id: 'p2', projeto_id: 'a', meta_id: null, titulo: 'X', ativo: false }]))
+    rotas.set('GET /metas', json([]))
+    rotas.set('GET /projetos', json([{ id: 'a', nome: 'A', apelido: 'PROJ-A' }]))
+    const produtos = await servicos.produtos.listar()
+    expect(produtos).toHaveLength(1)
+    expect(produtos[0]).toMatchObject({ projetoId: 'a', metaId: null, meta: null, projeto: 'PROJ-A' })
   })
 
-  it('editar é PATCH em snake_case; excluir é DELETE', async () => {
-    rotas.set('PATCH /projetos/a', json({ id: 'a' }))
+  it('editar é PUT em snake_case; excluir é DELETE', async () => {
+    rotas.set('PUT /projetos/a', json({ id: 'a' }))
     rotas.set('DELETE /projetos/a', () => ({ status: 204 }))
     await servicos.projetos.atualizar('a', { nome: 'Novo', dataFim: '2026-12-31', linkPasta: null })
+    expect(pedidos[0].metodo).toBe('PUT')
     expect(pedidos[0].corpo).toEqual({ nome: 'Novo', data_fim: '2026-12-31', link_pasta: null })
     await servicos.projetos.remover('a')
     expect(pedidos[1].metodo).toBe('DELETE')
   })
 
-  it('o dashboard só manda ?escopo_id quando há escopo', async () => {
+  it('mudar só o status também é PUT (usuários e produtos)', async () => {
+    rotas.set('PUT /usuarios/u1', json({ id: 'u1' }))
+    await servicos.usuarios.parcial('u1', { status: 'INATIVO' })
+    expect(pedidos[0]).toMatchObject({ metodo: 'PUT', corpo: { status: 'INATIVO' } })
+  })
+
+  it('meta e etapa sem número recebem o próximo (o schema do backend ainda exige o campo)', async () => {
+    rotas.set('GET /metas', json([{ id: 'm1', numero: 1 }, { id: 'm2', numero: 3 }]))
+    rotas.set('POST /metas', (r) => ({ status: 201, corpo: { id: 'm3', ...r.corpo } }))
+    await servicos.metas.criar({ projetoId: 'a', titulo: 'Nova' })
+    const post = pedidos.find((p) => p.metodo === 'POST')
+    expect(post.corpo).toMatchObject({ projeto_id: 'a', titulo: 'Nova', numero: 4 })
+    expect(pedidos[0].url).toBe('/metas?projeto_id=a&skip=0&limit=100')
+
+    pedidos.length = 0
+    rotas.set('POST /etapas', (r) => ({ status: 201, corpo: { id: 'e1', ...r.corpo } }))
+    await servicos.etapas.criar({ metaId: 'm1', titulo: 'Etapa', numero: 7 }) // número informado: não consulta
+    expect(pedidos).toHaveLength(1)
+    expect(pedidos[0].corpo).toMatchObject({ numero: 7 })
+  })
+
+  it('o dashboard usa GET /dashboard (?instituicao=) quando a rota existe', async () => {
     rotas.set('GET /dashboard', json({ kpis: { saldo_global: '5.00', total_executado: '1.00' } }))
-    const semEscopo = await servicos.dashboard()
-    expect(semEscopo.saldoGlobal).toBe(5)
-    await servicos.dashboard('s1')
-    expect(pedidos.map((p) => p.url)).toEqual(['/dashboard', '/dashboard?escopo_id=s1'])
+    expect((await servicos.dashboard()).saldoGlobal).toBe(5)
+    await servicos.dashboard('UFRPE')
+    expect(pedidos.map((p) => p.url)).toEqual(['/dashboard', '/dashboard?instituicao=UFRPE'])
+  })
+
+  it('sem GET /dashboard (404), calcula os números a partir das listas, por instituição', async () => {
+    rotas.set(
+      'GET /projetos',
+      json([
+        { id: 'a', nome: 'A', financiador_id: 'f1', instituicao: 'UFRPE', valor_orcado: '1000.00', ativo: true },
+        { id: 'b', nome: 'B', financiador_id: null, instituicao: 'ITCBIO', valor_orcado: '500.00', ativo: true },
+        { id: 'c', nome: 'C', financiador_id: 'f1', instituicao: 'UFRPE', valor_orcado: '9999.00', ativo: false },
+      ])
+    )
+    rotas.set('GET /financiadores', json([{ id: 'f1', nome: 'Banco', sigla: 'BNB' }]))
+    rotas.set('GET /rubricas', json([{ id: 'r1', projeto_id: 'a', gasto_anterior: '100.00' }, { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00' }]))
+    rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_id: 'r1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_id: 'r2', valor: '30.00', competencia: '2026-03' }]))
+
+    const geral = await servicos.dashboard()
+    expect(geral).toMatchObject({ totalOrcado: 1500, totalExecutado: 180, saldoGlobal: 1320 })
+    expect(geral.distribuicaoFinanciadores).toEqual([{ nome: 'BNB', valor: 1000 }, { nome: 'Sem financiador', valor: 500 }])
+
+    const ufrpe = await servicos.dashboard('UFRPE')
+    expect(ufrpe).toMatchObject({ totalOrcado: 1000, totalExecutado: 150, saldoGlobal: 850 })
+    expect(ufrpe.evolucaoFinanceira).toEqual([{ competencia: '2026-03', orcado: 1000, executado: 150 }])
+  })
+
+  it('outros erros do /dashboard (ex.: 500) não são engolidos', async () => {
+    rotas.set('GET /dashboard', json({ detail: 'boom' }, 500))
+    await expect(servicos.dashboard()).rejects.toMatchObject({ status: 500 })
   })
 
   it('exportar usuários baixa o CSV do backend', async () => {
