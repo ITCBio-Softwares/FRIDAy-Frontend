@@ -1,0 +1,90 @@
+import { api } from './client'
+import { dinheiro, listarTudo, porId, soAtivos } from './colecoes'
+
+// Números do Dashboard. O backend ainda não tem GET /dashboard: enquanto a rota não existir (404/405/501),
+// os números são calculados aqui a partir das listas. Quando existir, a resposta dele é usada.
+
+// docs/files/PADROES_DE_PROJETO.md (Factory do dashboard) propõe: KPIs { totalOrcado, totalExecutado,
+// saldoGlobal, taxaExecucao }, distribuição por financiador [{ financiador, valor, percentual }] e
+// curva S [{ competencia, previstoAcum, realAcum }]. O schema ainda não existe; aceitamos esses
+// nomes e os que as telas usavam antes.
+function adaptarDashboard(r = {}) {
+  const kpis = r.kpis ?? r
+  return {
+    saldoGlobal: dinheiro(kpis.saldoGlobal),
+    totalExecutado: dinheiro(kpis.totalExecutado),
+    totalOrcado: dinheiro(kpis.totalOrcado),
+    distribuicaoFinanciadores: (r.distribuicaoFinanciadores ?? r.distribuicao ?? []).map((f) => ({
+      nome: f.nome ?? f.financiador,
+      valor: Number(f.valor),
+    })),
+    execucaoTrimestral: (r.execucaoTrimestral ?? []).map((t) => ({
+      trimestre: t.trimestre,
+      orcado: Number(t.orcado),
+      executado: Number(t.executado),
+    })),
+    evolucaoFinanceira: (r.curvaS ?? r.evolucaoFinanceira ?? []).map((p) => ({
+      competencia: p.competencia,
+      orcado: Number(p.orcado ?? p.previstoAcum),
+      executado: Number(p.executado ?? p.realAcum),
+    })),
+  }
+}
+
+// Orçado, executado e saldo (executado = gasto anterior + deduções), a distribuição do orçamento por
+// financiador e a evolução do executado por competência. A execução trimestral fica vazia (precisaria do
+// orçamento previsto por trimestre, que o backend não guarda).
+async function dashboardLocal(instituicao) {
+  const [todosProjetos, financiadores, rubricas, deducoes] = await Promise.all([
+    listarTudo('/projetos'),
+    listarTudo('/financiadores'),
+    listarTudo('/rubricas'),
+    listarTudo('/deducoes'),
+  ])
+  const projetos = soAtivos(todosProjetos).filter((p) => !instituicao || p.instituicao === instituicao)
+  const idsProjetos = new Set(projetos.map((p) => p.id))
+  const rubricasDoRecorte = rubricas.filter((r) => idsProjetos.has(r.projetoId))
+  const idsRubricas = new Set(rubricasDoRecorte.map((r) => r.id))
+  const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(d.rubricaId))
+
+  const gastoAnterior = rubricasDoRecorte.reduce((s, r) => s + Number(r.gastoAnterior ?? 0), 0)
+  const totalExecutado = gastoAnterior + deducoesDoRecorte.reduce((s, d) => s + Number(d.valor ?? 0), 0)
+  const totalOrcado = projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
+
+  const porFinanciador = new Map()
+  const nomeDoFinanciador = porId(financiadores)
+  for (const p of projetos) {
+    const f = nomeDoFinanciador.get(p.financiadorId)
+    const nome = f?.sigla || f?.nome || 'Sem financiador'
+    porFinanciador.set(nome, (porFinanciador.get(nome) ?? 0) + Number(p.valorOrcado ?? 0))
+  }
+
+  const porCompetencia = new Map()
+  for (const d of deducoesDoRecorte) {
+    const competencia = d.competencia ?? String(d.dataLancamento ?? '').slice(0, 7)
+    if (competencia) porCompetencia.set(competencia, (porCompetencia.get(competencia) ?? 0) + Number(d.valor ?? 0))
+  }
+  let acumulado = gastoAnterior
+  const evolucaoFinanceira = [...porCompetencia]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([competencia, valor]) => ({ competencia, orcado: totalOrcado, executado: (acumulado += valor) }))
+
+  return {
+    saldoGlobal: totalOrcado - totalExecutado,
+    totalExecutado,
+    totalOrcado,
+    distribuicaoFinanciadores: [...porFinanciador].map(([nome, valor]) => ({ nome, valor })),
+    execucaoTrimestral: [],
+    evolucaoFinanceira,
+  }
+}
+
+// Com `instituicao` (ITCBIO ou UFPE), só os projetos dela.
+export async function buscarDashboard(instituicao) {
+  try {
+    return adaptarDashboard(await api.get(`/dashboard${instituicao ? `?instituicao=${encodeURIComponent(instituicao)}` : ''}`))
+  } catch (erro) {
+    if (![404, 405, 501].includes(erro.status)) throw erro
+    return dashboardLocal(instituicao)
+  }
+}
