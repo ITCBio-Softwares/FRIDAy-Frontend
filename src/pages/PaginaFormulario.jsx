@@ -9,6 +9,7 @@ import { prefillDaUrl } from '../forms/rotas'
 import { campoEditavel, campoVisivel, montarPayload, validarFormulario } from '../forms/validacao'
 import CampoFormulario from '../components/CampoFormulario'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
+import DialogoAviso from '../components/DialogoAviso'
 import { Carregando, ErroCarga } from '../components/Estados'
 
 // Mesmas chaves de src/hooks/useDados.js: os selects compartilham o cache das telas.
@@ -42,7 +43,7 @@ function Formulario({ spec, id, inicial }) {
   const [dados, setDados] = useState(inicial)
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
-  const [dialogo, setDialogo] = useState(null) // 'excluir' | 'descartar'
+  const [dialogo, setDialogo] = useState(null) // 'excluir' | 'descartar' | 'recusada'
   const saindo = useRef(false)
 
   const nomesListas = listasNecessarias(spec)
@@ -129,6 +130,8 @@ function Formulario({ spec, id, inicial }) {
           // A tela de origem pode ser a do próprio registro apagado: volta para o "pai" ou para a lista.
           ir(spec.voltarPara?.(dados) ?? spec.lista)
         },
+        // O servidor recusou (ex.: financiador com projetos): o motivo aparece num alerta, não no diálogo de confirmação.
+        onError: () => setDialogo('recusada'),
       }
     )
   }
@@ -236,9 +239,18 @@ function Formulario({ spec, id, inicial }) {
           rotuloConfirmar="Excluir"
           perigo
           ocupado={excluir.isPending}
-          erro={excluir.isError ? excluir.error.message : ''}
           aoConfirmar={confirmarExclusao}
           aoCancelar={() => {
+            excluir.reset()
+            setDialogo(null)
+          }}
+        />
+      )}
+      {dialogo === 'recusada' && excluir.isError && (
+        <DialogoAviso
+          titulo={`Não foi possível excluir ${nomeDoRegistro(spec).toLowerCase()}`}
+          mensagem={excluir.error.message}
+          aoFechar={() => {
             excluir.reset()
             setDialogo(null)
           }}

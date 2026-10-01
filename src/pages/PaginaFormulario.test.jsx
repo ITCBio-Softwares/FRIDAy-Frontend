@@ -207,13 +207,30 @@ describe('excluir', () => {
     expect((await servicos.financiadores.listar()).some((f) => f.id === 'f3')).toBe(true)
   })
 
-  it('mostra no diálogo a recusa do servidor (financiador com projetos) e não exclui', async () => {
+  it('mostra a recusa do servidor (financiador com projetos) num alerta e não exclui', async () => {
     const { usuario } = renderizarNaRota(destinos, '/financiadores/f1/editar')
     await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
     await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/existem 1 projeto/)
+
+    // a confirmação some e dá lugar a um alerta com o título e o motivo dado pelo servidor
+    const alerta = await screen.findByRole('alertdialog', { name: /Não foi possível excluir financiador/ })
+    expect(alerta).toHaveTextContent(/existem 1 projeto/)
+    expect(within(alerta).queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
     expect(localAtual()).toBe('/financiadores/f1/editar')
     expect((await servicos.financiadores.listar()).some((f) => f.id === 'f1')).toBe(true)
+
+    await usuario.click(within(alerta).getByRole('button', { name: 'Entendi' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('form', { name: 'Editar Financiador' })).toBeInTheDocument()
+  })
+
+  it('Esc também fecha o alerta de recusa', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/f1/editar')
+    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
+    await screen.findByRole('alertdialog', { name: /Não foi possível excluir/ })
+    await usuario.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
   })
 
   it('excluir uma rubrica volta para o projeto, na aba financeira', async () => {
