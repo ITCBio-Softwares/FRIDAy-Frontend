@@ -1,5 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { corPorcentagem, formatarData, formatarMoeda, rotuloProjeto } from '../data/dados'
+import { corInstituicao, corInstituicaoSoft, corPorcentagem, formatarData, formatarMoeda, rotuloProjeto } from '../data/dados'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
@@ -120,7 +120,17 @@ export default function Projetos() {
             className="cursor-pointer rounded-xl border border-[var(--color-border)] bg-white p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
-              <div className="text-2xl font-semibold">{rotuloProjeto(p)}</div>
+              <div className="flex min-w-0 items-center gap-2">
+                <div className="min-w-0 truncate text-2xl font-semibold">{rotuloProjeto(p)}</div>
+                {p.instituicao && (
+                  <span
+                    className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
+                    style={{ color: corInstituicao[p.instituicao], background: corInstituicaoSoft[p.instituicao] }}
+                  >
+                    {p.instituicao}
+                  </span>
+                )}
+              </div>
               <button
                 onClick={(e) => {
                   e.stopPropagation()

@@ -3,7 +3,7 @@ import { formatarMoeda } from '../../data/dados'
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro
 // e nem todo navegador resolve var(--...) num atributo fill de biblioteca externa.
-const CORES_GRAFICO = ['#488399', '#48995F', '#7ED957', '#9abac6', '#d8d8d8']
+const CORES_GRAFICO = ['#488399', '#8366C9', '#E2735F', '#D9A441', '#4F7FBF', '#7ED957', '#9abac6', '#d8d8d8']
 
 // Rosca do orçamento por financiador, com legenda (nome e valor).
 export default function GraficoFinanciadores({ dados }) {

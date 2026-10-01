@@ -4,6 +4,9 @@ import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from './Estados'
 import Icon from './Icon'
 
+// Fundo suave do círculo do alerta, na mesma cor do nível (sem criar outro token: é só a cor com baixa opacidade).
+const fundoNivel = (nivel) => `color-mix(in srgb, ${corNivelAlerta[nivel]} 16%, white)`
+
 function Coluna({ titulo, itens, lidos, marcar }) {
   return (
     <section>
@@ -18,9 +21,15 @@ function Coluna({ titulo, itens, lidos, marcar }) {
               <div
                 key={a.id}
                 className="flex gap-3 rounded-[9px] border border-[var(--color-border)] bg-white p-3"
-                style={{ opacity: lido ? 0.45 : 1 }}
+                style={{ opacity: lido ? 0.45 : 1, borderLeft: `3px solid ${corNivelAlerta[a.nivel]}` }}
               >
-                <div className="h-[34px] w-[34px] shrink-0 rounded-full bg-[var(--color-accent-soft)]" />
+                <div
+                  aria-hidden="true"
+                  className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full font-bold"
+                  style={{ background: fundoNivel(a.nivel), color: corNivelAlerta[a.nivel] }}
+                >
+                  !
+                </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2.5">
                     <span className="font-semibold">{a.titulo}</span>
