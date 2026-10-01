@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { corSemaforo, formatarData, formatarMoeda, rotuloDe, statusFinanceiroOpcoes } from '../../data/dados'
 import { useDeducoes, useRubricasDoProjeto } from '../../hooks/useDados'
-import { useUi } from '../../context/UiContext'
+import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
 

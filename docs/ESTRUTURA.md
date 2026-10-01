@@ -114,6 +114,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | Arquivo | Para que serve |
 |---|---|
 | `UiContext.jsx` | Estado de interface: `openForm` (navega para a tela do formulário: `openForm(chave)` → `/x/novo`; `openForm(chave, registro)` → `/x/{id}/editar` se o registro tiver `id`; `openForm(chave, { projetoId })`, sem `id`, → `/x/novo?projetoId=...` já preenchido; a tela de origem vai em `state.voltar`), o peek de alertas (`openAlertas`), o toast (`showToast`) e guarda quais alertas foram lidos (no `localStorage`, o backend não guarda isso). |
+| `useUi.js` | O contexto de interface e o hook `useUi()` que o lê. Fica fora de `UiContext.jsx` para esse arquivo exportar só o provedor (`UiProvider`). As telas importam `useUi` daqui. |
 
 ### `src/forms/`
 

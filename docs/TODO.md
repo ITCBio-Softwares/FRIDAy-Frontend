@@ -108,7 +108,7 @@ Estado conferido em 01/10/2026 contra o commit `504a906` do backend (leitura do 
 | A11Y-02 | **Feito:** tabela de usuários como `<table>` (legenda, `th scope`), buscas como `role="search"`, formulários com nome acessível (com testes). **Resta:** abas com `role="tablist"`/`tab`/`aria-selected`; "pular para o conteúdo"; `<main>` na tela inicial | Modif. | P2 | — | `Dashboard.jsx`, `ProjetoDetalhe.jsx`, `Produtos.jsx`, `Inicio.jsx` | Em andamento |
 | A11Y-03 | Contraste de `--color-muted-4` e `--color-muted-5` (abaixo de 4,5:1) | Modif. | P2 | — | `src/index.css` | A fazer |
 | A11Y-04 | Alternativas em texto para gráficos, gauge e Gantt; `aria-busy` no botão "Salvando…" | Nova | P2 | — | gráficos, `src/pages/PaginaFormulario.jsx` | A fazer |
-| DIV-01 | Separar provedor e hook do `UiContext` (aviso de lint do fast refresh) | Dívida | P3 | — | `src/context/UiContext.jsx` | A fazer |
+| DIV-01 | ~~Separar provedor e hook do `UiContext`~~ **Feito:** o hook e o contexto estão em `src/context/useUi.js` e o lint não tem mais avisos | Dívida | P3 | — | `src/context/` | Feito |
 | DIV-02 | Cancelar requisições ao navegar (repassar o `signal` do React Query ao `fetch`) | Dívida | P3 | — | `src/api/client.js`, `servicos.js` | A fazer |
 | DIV-03 | Refinar `invalidateQueries()` (hoje invalida o cache inteiro a cada gravação) | Dívida | P3 | FE-14 | `src/hooks/useDados.js` | A fazer |
 | DIV-04 | Remover `public/alertas.svg` (sem uso) e `@types/react*` (JavaScript, sem TypeScript) | Dívida | P3 | — | `public/`, `package.json` | A fazer |

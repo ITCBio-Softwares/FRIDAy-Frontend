@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'reac
 import { useQueries } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
 import { useExcluirRegistro, useRegistro, useSalvarRegistro } from '../hooks/useDados'
-import { useUi } from '../context/UiContext'
+import { useUi } from '../context/useUi'
 import { FORM_SPECS, listasNecessarias, resolverOpcoes, valorPadrao } from '../forms/formSpecs'
 import { prefillDaUrl } from '../forms/rotas'
 import { campoEditavel, campoVisivel, montarPayload, validarFormulario } from '../forms/validacao'

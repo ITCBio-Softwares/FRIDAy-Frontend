@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { corStatusMetaOuEtapa, rotuloDe, statusMetaOuEtapaOpcoes } from '../../data/dados'
 import { useCronogramaDoProjeto, useEtapas, useMetas, useProdutos } from '../../hooks/useDados'
-import { useUi } from '../../context/UiContext'
+import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
 import IconeElemento from '../../components/IconeElemento'
