@@ -21,6 +21,7 @@ Abre em `http://localhost:3000`. Com `VITE_USE_MOCKS=true` (o padrão do `.env.e
 | `VITE_API_URL` | URL base da API. Em dev, sem ela, usa `http://localhost:8080`. **Em produção é obrigatória** (definida no momento do `npm run build`). |
 | `VITE_USE_MOCKS` | `true` usa os dados fictícios de `src/api/mock`; `false` (ou ausente) fala com a API de verdade. |
 | `VITE_API_CASE` | `snake` (padrão) ou `camel`: formato das chaves JSON da API. O front usa camelCase e converte sozinho. |
+| `VITE_RECURSO_LIMIARES` | `true` reativa os formulários de limiar de alerta (criar e editar), **escondidos** porque o backend ainda não tem o router de limiares. Precisa de novo build. |
 | `VITE_RECURSO_GANTT` | `true` reativa a página Cronograma Gantt, que está **escondida por enquanto** (some do menu e `/cronograma` redireciona para o início). Precisa de novo build. |
 | `VITE_PERMITIR_MOCKS_EM_PRODUCAO` | `npm run build` **falha** se `VITE_USE_MOCKS=true`, para não publicar dados fictícios sem querer. Defina `true` só para uma demonstração de propósito. |
 | `VITE_MOCK_LATENCIA_MS` | Só para o backend falso: atraso simulado das respostas (padrão 300 ms). |
@@ -28,11 +29,11 @@ Abre em `http://localhost:3000`. Com `VITE_USE_MOCKS=true` (o padrão do `.env.e
 ## Conectando ao backend
 
 1. Coloque `VITE_USE_MOCKS=false` e a `VITE_API_URL` da API no `.env`.
-2. Rode `npm run validar-backend`: ele lê o repositório do backend (pasta vizinha `../SIGPRO---Backend`, ou `BACKEND_PATH`) e confere enums, campos, obrigatoriedade e limites de cada formulário contra os schemas Pydantic. Deve dar **0 erros**.
-3. Confira as rotas em [`src/api/servicos.js`](./src/api/servicos.js), o único arquivo que conhece as URLs. O que o backend **já define** (schemas e modelos): `GET /health` e os campos/enums de cada recurso. O que ainda é **suposição** (o backend não tem routers): as coleções `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios` e `limiares` (`GET/POST /x`, `GET/PATCH/DELETE /x/{id}`), `GET /alertas`, `GET /dashboard` e `GET /usuarios/exportar?formato=csv`. Listas podem vir em array ou paginadas (`items/pages`). Os escopos (abas do Dashboard) são **estáticos**: o front só lê `GET /escopos` (não há tela para criar, editar ou excluir), com `escopo_id` no projeto e `GET /dashboard?escopo_id=`; sem a rota, ele só não mostra as abas.
+2. Suba o backend (`uv run alembic upgrade head` e `uv run uvicorn src.main:app --reload --port 8080`) e rode `npm run validar-backend`: ele lê o repositório do backend (pasta vizinha `../SIGPRO---Backend`, ou `BACKEND_PATH`) e confere enums, campos, obrigatoriedade e limites de cada formulário contra os schemas Pydantic. Deve dar **0 erros**.
+3. Confira as rotas em [`src/api/servicos.js`](./src/api/servicos.js), o único arquivo que conhece as URLs. O backend **já tem** routers para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios`, `alertas` e `logs` (`GET/POST /x`, `GET/PUT/DELETE /x/{id}`; as listas são arrays com `?skip=&limit=`; excluir **inativa** projetos, financiadores, rubricas, deduções e produtos). **Ainda não existem**: `/limiares` (as telas de limiar ficam escondidas), `GET /dashboard` (o front calcula os números) e `GET /usuarios/exportar` (o front gera o CSV). As abas do Dashboard são a **instituição** do projeto (`ITCBIO` ou `UFRPE`).
 4. Erros de validação no formato do FastAPI (`422` com `detail: [{ loc, msg }]`) aparecem sob o campo certo do formulário; recusas de exclusão (`409`) aparecem no diálogo de confirmação.
 5. O CORS do backend precisa liberar a origem do front (o `.env.example` dele já libera `localhost:3000`, `5173` e `8080`; ao publicar, inclua a origem de produção) e expor o header `Content-Disposition` para o download de arquivos.
-6. O que o backend precisa ajustar ou entregar, e o que o front já corrigiu: [`docs/VALIDACAO_BACKEND.md`](./docs/VALIDACAO_BACKEND.md).
+6. O que o backend ainda precisa entregar (em ordem de urgência), o que mudou no front por causa dele e o roteiro de aceite: [`docs/VALIDACAO_BACKEND.md`](./docs/VALIDACAO_BACKEND.md).
 7. Enquanto a autenticação não volta, o backend não pode exigir token nas rotas usadas pelo front, e a API fica aberta a quem a alcançar: não publique assim (veja [`docs/TODO.md`](./docs/TODO.md)).
 
 ## Deploy

@@ -50,17 +50,19 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 
 | ID | Item | Tipo | Prio. | Depende de | Impacto no front | Status |
 |---|---|---|---|---|---|---|
-| BACK-01 | Routers e services das entidades (`financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios`, `limiares`) e confirmação dos caminhos e do verbo de edição (`PATCH`) | Backend | P0 | `BACK` | Hoje os caminhos são suposições em `src/api/servicos.js`; sem eles o app só roda com mocks | A fazer |
-| BACK-02 | Tirar `projeto_id` de `ProdutoBase`/`ProdutoCreate` (o modelo e o DBML ligam o produto à **meta**) | Backend | P0 | `BACK` | Criar produto falha até corrigir; o front não envia `projeto_id` | A fazer |
-| BACK-03 | `numero` opcional em `MetaCreate` e `EtapaCreate` (o serviço numera sozinho) | Backend | P1 | `BACK` | O formulário mostra "Número" e o 422 aparece nele; depois pode-se esconder o campo (FE-12) | A fazer |
+| BACK-01 | ~~Routers e services das entidades~~ **Feito no backend** (commit `8185786`): `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios`, `alertas` e `logs`. Edição é `PUT`; listas por `skip`/`limit`; excluir inativa. O front já usa esses caminhos | Backend | P0 | `BACK` | `src/api/servicos.js` | Feito |
+| BACK-02 | ~~`ProdutoCreate` sem `projeto_id`~~ **Resolvido no sentido inverso:** o modelo `Produto` ganhou `projeto_id` (obrigatório) e `meta_id` ficou opcional. O formulário do produto agora exige o projeto | Backend | P0 | `BACK` | `src/forms/formSpecs.js` | Feito |
+| BACK-03 | `numero` opcional em `MetaCreate` e `EtapaCreate` (o serviço numera sozinho). Hoje o front sugere o próximo número com um `GET` extra | Backend | P1 | `BACK` | O formulário mostra "Número"; depois pode-se esconder o campo (FE-12) e remover o `GET` extra de `src/api/servicos.js` | A fazer |
 | BACK-04 | Expor consumo (%), saldo, executado e semáforo por rubrica (schema ou endpoint de resumo) | Backend | P1 | `BACK` | Barras de consumo, gauge, semáforo e KPIs do projeto hoje mostram "—" | A fazer |
-| BACK-05 | `dashboard_schema.py` e `GET /dashboard`; `GET /alertas` (com `entidade`/`entidade_id`) | Backend | P1 | `BACK` | O front aceita o formato proposto em `PADROES_DE_PROJETO.md`; confirmar nomes | A fazer |
-| BACK-06 | CORS: `expose_headers=["Content-Disposition"]` | Backend | P2 | `BACK` | Nome do CSV baixado | A fazer |
-| BACK-07 | Exportação de usuários (`GET /usuarios/exportar`) e trilha de auditoria (`GET` de `logs_auditoria` com filtros usuário/entidade/ação/período) | Backend | P1 | `BACK` | Habilita FE-04 e a exportação por API (hoje há reserva local) | A fazer |
-| BACK-08 | Filtro `?ativo=` nas listagens (soft delete) e paginação padronizada (`items/total/page/size/pages`) | Backend | P2 | `BACK` | O front mostra tudo que vier; hoje junta todas as páginas | A fazer |
-| BACK-09 | **Escopos (abas do Dashboard) no banco:** tabela `escopos` (`id`, `nome`, `descricao`, `ativo`), `GET/POST /escopos` e `GET/PATCH/DELETE /escopos/{id}`, `escopo_id` opcional em `projetos` (FK com `ON DELETE SET NULL`) e `GET /dashboard?escopo_id=`. O front só **lê** os escopos (estáticos: sem criar, editar ou excluir pela tela); se forem fixos no banco, bastam `GET /escopos` e `escopo_id` no projeto | Backend | P2 | `DEC` (D4) | `src/api/servicos.js`, `src/forms/formSpecs.js` (`projeto.escopoId`), `Dashboard.jsx` | A fazer |
+| BACK-05 | `GET /dashboard` (schema em `dashboard_schema.py`, com `?instituicao=`). `GET /alertas` já existe. Enquanto isso o front calcula os números com as listas | Backend | P1 | `BACK` | Formato aceito em `adaptarDashboard` (`src/api/servicos.js`) | A fazer |
+| BACK-06 | CORS: `expose_headers=["Content-Disposition"]` (nome do CSV baixado). O `.env.example` do backend já libera `localhost:3000`, `5173` e `8080` | Backend | P2 | `BACK` | `GET /usuarios/exportar` | A fazer |
+| BACK-07 | `GET /usuarios/exportar` (hoje o front gera o CSV). A trilha de auditoria **já existe** (`GET /logs`, com filtros de usuário, entidade e ação): falta a tela (FE-04) | Backend | P1 | `BACK` | Habilita a exportação por API (hoje há reserva local) | A fazer |
+| BACK-08 | ~~Paginação~~ resolvida (`skip`/`limit`). **Resta:** `apenas_ativos=true` como padrão (ou o parâmetro em `/produtos`), porque projetos, financiadores, produtos e usuários devolvem inativos e o front esconde-os sozinho | Backend | P2 | `BACK` | `soAtivos` em `src/api/servicos.js` | Em andamento |
+| BACK-09 | ~~Escopos do Dashboard no banco~~ **Resolvido de outro jeito:** o projeto ganhou `instituicao` (`ITCBIO` ou `UFRPE`) e as abas do Dashboard são essa instituição. Saíram `/escopos`, `escopo_id` e o formulário de escopo | Backend | P2 | `DEC` (D4) | `Dashboard.jsx`, `formSpecs.js` | Feito |
 | BACK-10 | Alinhar `MAPA_DE_TELAS_E_PROTOTIPOS.md` com os schemas (campos que só o mapa cita) | Dívida | P2 | `DEC` (D3) | Define se aditivos, CNPJ, favorecido etc. entram | A fazer |
-| BACK-11 | Rodar `npm run validar-backend` no CI do backend ou do front sempre que `schemas/` mudar | Dívida | P2 | QUAL-04 | Evita divergência silenciosa | A fazer |
+| BACK-11 | Rodar `npm run validar-backend` no CI do backend ou do front sempre que `schemas/` mudar (o job `contrato-backend` do CI do front já roda) | Dívida | P2 | QUAL-04 | Evita divergência silenciosa | Em andamento |
+| BACK-12 | **Router de limiares** (`/limiares`: `GET/POST` e `GET/PUT/DELETE /{id}`); schemas e repositório já existem. Sem ele os limiares só podem ser lidos (os 4 padrão nascem com o projeto) | Backend | P0 | `BACK` | `src/pages/ProjetoDetalhe.jsx`, `NovoElemento.jsx`; reativar com `VITE_RECURSO_LIMIARES=true` | A fazer |
+| BACK-13 | **Inativação coerente:** o financiador não pode ser excluído enquanto algum projeto (mesmo inativado) o referenciar; `nome` e `apelido` de projeto continuam únicos entre os inativos (não dá para recriar um projeto excluído) | Backend | P1 | `DEC` (D5) | Regra de `FinanciadorService.excluir` e `ProjetoRepository.nome_existe` | A fazer |
 
 ---
 
@@ -69,9 +71,9 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 | ID | Item | Tipo | Prio. | Depende de | Onde | Status |
 |---|---|---|---|---|---|---|
 | FE-01 | ~~Botões de editar meta e etapa e edição de dedução~~ (feito: ✎ na árvore do planejamento e deduções dentro de cada rubrica). **Resta:** listagem/extrato de deduções por competência e rubrica e listagem de etapas | Nova | P2 | BACK-01 | `src/pages/ProjetoDetalhe.jsx` | Em andamento |
-| FE-02 | Exclusão: **feito no front** (botão Excluir com diálogo em todas as telas de edição, menos usuário). **Resta:** confirmar as regras no backend (travas, cascatas, soft delete `ativo`) e ajustar o mock e as mensagens | Modif. | P1 | BACK-01, `DEC` (D5) | `src/pages/PaginaFormulario.jsx`, `src/api/mock/handler.js` | Em andamento |
+| FE-02 | Exclusão: **feito no front** (botão Excluir com diálogo em todas as telas de edição, menos usuário; o backend inativa ou apaga conforme o recurso e o front esconde os inativos). **Resta:** reativar um registro inativado (hoje só pelo formulário, abrindo a URL à mão) | Modif. | P2 | BACK-13 | `src/pages/PaginaFormulario.jsx`, `src/api/servicos.js` | Em andamento |
 | FE-03 | **Detalhe do financiador.** O cartão já mostra número de projetos, total orçado e o atalho "Ver projetos" (listagem filtrada); falta, se quiserem, uma tela própria (contatos, histórico de convênios) ou aceitar o cartão como suficiente | Nova | P3 | BACK-01, `DEC` | `src/pages/Financiadores.jsx` | A fazer |
-| FE-04 | **Tela de Auditoria** (`/usuarios`, seção 2 do mapa de telas): filtros, tabela, exportar | Nova | P1 | BACK-07 | `src/pages/Usuarios.jsx` ou rota nova | Bloqueado |
+| FE-04 | **Tela de Auditoria** (`/usuarios`, seção 2 do mapa de telas): filtros, tabela, exportar. O backend já tem `GET /logs` | Nova | P1 | BACK-07 | `src/pages/Usuarios.jsx` ou rota nova | A fazer |
 | FE-05 | **Central de alertas** (`/alertas`, Tela 8): filtros por projeto/nível/categoria/período | Nova | P2 | BACK-05 | página nova | A fazer |
 | FE-06 | **Relatórios e carga Excel** (Tela 6): importar planilha, pré-visualizar, exportar relatórios | Nova | P2 | `BACK` (módulo 7), `DEC` | página nova | A fazer |
 | FE-07 | Ligar consumo, saldo e semáforo quando o backend expuser (barras, gauge de orçamento e de cronograma, KPIs) | Modif. | P1 | BACK-04 | `Projetos.jsx`, `ProjetoDetalhe.jsx`, `Dashboard.jsx` | Bloqueado |
@@ -81,7 +83,7 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 | FE-11 | Formulários: selects em cascata (natureza depende da categoria; etapa filtrada pela meta), máscara de moeda, datas dentro do período do projeto | Modif. | P2 | — | `src/forms/formSpecs.js`, `src/pages/PaginaFormulario.jsx`, `src/components/CampoFormulario.jsx` | A fazer |
 | FE-12 | Esconder "Número" de meta/etapa e deixar o backend numerar | Modif. | P3 | BACK-03 | `src/forms/formSpecs.js` | Bloqueado |
 | FE-13 | Múltiplo status do projeto com chips em vez de `<select multiple>`; foco inicial no primeiro campo do formulário | Modif. | P3 | — | `src/components/CampoFormulario.jsx` | A fazer |
-| FE-14 | Paginação e busca no servidor nas listas que crescerem; filtro `ativo` | Modif. | P2 | BACK-08 | `src/api/servicos.js`, telas | A fazer |
+| FE-14 | Busca no servidor nas listas que crescerem (a paginação por `skip`/`limit` já é usada) | Modif. | P3 | — | `src/api/servicos.js`, telas | A fazer |
 | FE-15 | Segurança do CSV local (reserva): neutralizar células que começam com `=`, `+`, `-`, `@` | Modif. | P1 | — | `src/pages/Usuarios.jsx` | A fazer |
 | FE-16 | Decidir se a reserva local do CSV continua (ela esconde a falta do endpoint em produção) | Modif. | P2 | `DEC` (D6), BACK-07 | `src/pages/Usuarios.jsx` | A fazer |
 
@@ -130,21 +132,23 @@ Detalhes e justificativas em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). N
 | ID | Pergunta | Quem decide | Afeta |
 |---|---|---|---|
 | D1 | Token em `localStorage` ou cookie `httpOnly`? (o cookie exige CORS com credenciais e proteção CSRF no backend) | equipe (front + backend) | AUTH-02..04 |
-| D2 | Métodos de edição: `PATCH` para tudo (como o front usa hoje) ou `PUT` em algumas entidades? | backend | BACK-01, `servicos.js` |
+| D2 | ~~Métodos de edição~~ **Decidido pelo backend:** `PUT` (corpo parcial). O front usa `PUT` | backend | BACK-01, `servicos.js` |
 | D3 | Qual documento prevalece quando `MAPA_DE_TELAS_E_PROTOTIPOS.md` e os schemas divergem (aditivos, CNPJ, favorecido, datas da meta, status do produto...)? | equipe | BACK-10, FE-01, FE-06 |
-| D4 | Confirmar o modelo de escopos proposto (tabela própria + `escopo_id` no projeto) ou usar outro (ex.: enum fixo, tag)? | negócio + backend | BACK-09, Dashboard |
-| D5 | Exclusão é física ou só `ativo = false`? Quais travas (mapa de telas: sem execução financeira, sem pagamentos)? | negócio + backend | FE-02 |
+| D4 | ~~Modelo de escopos~~ **Decidido pelo backend:** `instituicao` no projeto (`ITCBIO` ou `UFRPE`) | negócio + backend | Dashboard |
+| D5 | Exclusão: o backend **inativa** projetos, financiadores, rubricas, deduções e produtos e apaga metas e etapas. Falta decidir como reativar e a regra de BACK-13 | negócio + backend | FE-02, BACK-13 |
 | D6 | Manter a reserva local do CSV de usuários quando o endpoint existir? | equipe | FE-16 |
 | D7 | Onde será hospedado (define fallback de SPA, CSP, monitoramento e fontes)? | infraestrutura | QUAL-06, QUAL-07, DIV-05 |
 | D8 | Regras em que o front é mais rígido que o schema: `valor_orcado`, `categoria`, `valor_previsto`, `status_financeiro`, `meta_id` — manter ou seguir o schema? (lista no `npm run validar-backend`) | negócio | `formSpecs.js` |
-| D9 | Tamanho mínimo da senha: 6 (schema) ou 8 (mapa de telas)? | backend | `formSpecs.js`, AUTH-10 |
+| D9 | ~~Senha mínima~~ **Decidido pelo backend:** 8 caracteres, 1 maiúscula, 1 minúscula e 1 número (o front valida igual) | backend | AUTH-10 |
 
 ---
 
 ## Histórico
 
+- 01/10/2026: backend (`8185786`) ganhou routers e services: BACK-01, BACK-02 e BACK-09 feitos, D2, D4 e D9 decididas; novos BACK-12 (router de limiares) e BACK-13 (inativação coerente). Front: `PUT`, `skip`/`limit`, abas do Dashboard por `instituicao`, dashboard calculado, produto com projeto, senha e logo do financiador, limiares escondidos. `VALIDACAO_BACKEND_MVP.md` e `GUIA_CAMADA_DE_SERVICO.md` removidos (o roteiro de aceite está em `VALIDACAO_BACKEND.md`).
 - 29/09/2026: revisão geral dos `.md` (DIAGNOSTICO reescrito como 3ª edição; QUAL-02 unificado em QUAL-11; FE-03 reduzido; referências ao `FormModal` removidas).
 - 29/09/2026: Gantt escondido por chave de recurso (FE-09 reescrito); redirect de rotas para as hospedagens (QUAL-06 parcial); 150 testes automatizados (QUAL-01 parcial); tabela e formulários com roles corretos (A11Y-02 parcial).
 - 29/09/2026: busca e carrossel novos em Financiadores; abas de escopo do Dashboard passam a vir de um cadastro no banco (`/escopos`, proposta: BACK-09 reescrito, D4 reformulada); confirmação (diálogo) nas trocas de status de produtos e usuários.
 - 29/09/2026: formulários viraram telas com rota própria (/{recurso}/novo, /{recurso}/:id/editar), com excluir; filtro por financiador visível na listagem de projetos; editar meta, etapa e dedução a partir do projeto (FE-01/FE-02 parciais, FE-10 e FE-13 reescritos).
 - 29/09/2026: criação. Autenticação por token retirada do front; itens levantados a partir do `DIAGNOSTICO.md` e da validação contra o backend.
+

@@ -1,6 +1,6 @@
 # Diagnóstico do SIGPRO-Frontend (INTEGRABIO), 3ª edição
 
-O que falta para o front ser funcional, **sem contar a lógica de negócios do backend**. Esta edição substitui as anteriores e descreve o estado atual, depois de: camada de dados e mock, formulários como telas com rota própria e exclusão, validação contra o repositório do backend, remoção da autenticação, busca e carrossel de financiadores, escopos do Dashboard estáticos (sem criar/editar), confirmação de status, Gantt escondido, redirect de rotas, testes automatizados e ajuste de roles.
+O que falta para o front ser funcional, **sem contar a lógica de negócios do backend**. Esta edição substitui as anteriores e descreve o estado atual, depois de: camada de dados e mock, formulários como telas com rota própria e exclusão, validação contra o repositório do backend, remoção da autenticação, busca e carrossel de financiadores, abas do Dashboard por instituição do projeto, confirmação de status, Gantt escondido, redirect de rotas, testes automatizados e ajuste de roles.
 
 A lista do que fazer, com dependências, está em [`TODO.md`](./TODO.md); o que o backend precisa ajustar, em [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md).
 
@@ -12,7 +12,7 @@ Cada item traz um estado: ✅ resolvido, 🟡 parcial, ⏸ desativado de propós
 
 **O que não foi verificado.**
 - **Não abri o app num navegador.** Os testes rodam em **jsdom**: não conferem layout, rolagem do carrossel, foco visual nem o desenho de gráficos (Recharts) e do Gantt.
-- **Não testei contra um backend real.** O backend não tem routers nem services ainda; o contrato validado é o dos schemas e modelos, lidos sem executá-los.
+- **Não testei contra um backend rodando.** O backend (commit `8185786`) já tem routers e services, mas o contrato validado é o do código lido, sem executá-lo.
 - Não medi acessibilidade com leitor de tela nem contraste, e não confirmei o redirect de rotas em nenhuma hospedagem real.
 
 ---
@@ -41,7 +41,7 @@ Cada item traz um estado: ✅ resolvido, 🟡 parcial, ⏸ desativado de propós
 | Confirmação em diálogo nas trocas de status (produtos e usuários) | ✅ |
 | Financiadores: busca e carrossel que preenche a página | ✅ |
 | Projetos: filtro por financiador visível, na URL | ✅ |
-| Dashboard: abas de escopo vindas de um cadastro no banco | 🟡 pronto no front; o backend ainda não tem a tabela |
+| Dashboard: abas por instituição (ITCBIO e UFRPE) e números calculados no front | 🟡 o backend não tem `GET /dashboard` |
 | Gantt (`/cronograma`) | ⏸ escondido por chave de recurso |
 | Redirect de rotas para o `index.html` | 🟡 configurado e testado; falta confirmar em hospedagem real |
 | Testes automatizados | ✅ 150 testes (jsdom) |
@@ -111,15 +111,15 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 ```
 
 - `client.js`: `get/post/put/patch/del/baixar`, timeout de 15 s, sem token, conversão camelCase ⇄ snake_case, conversão das datas do backend (`DD/MM/AAAA`) para ISO, `ApiError { status, message, campos }` com tradução do 422 do FastAPI, mensagens padrão por status (400, 401, 403, 404, 409, 422, 429, 5xx) e `status 0` para rede/timeout.
-- `servicos.js`: **único** lugar com URLs, e também o que **adapta** as respostas às telas: junta as páginas (`fastapi-pagination`), troca ids por nomes, monta cronograma e Gantt a partir de metas e etapas, agrupa alertas pelo `tipo`, normaliza o dashboard. Recursos: `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios` (+ `exportar`), `limiares`, `escopos`, `alertas`, `dashboard(escopoId)`, `cronograma`, `saude`. Editar é `PATCH`; excluir é `DELETE`.
+- `servicos.js`: **único** lugar com URLs, e também o que **adapta** as respostas às telas: pede as listas por `skip`/`limit`, troca ids por nomes, esconde o que foi inativado, calcula o dashboard quando a rota não existe, monta cronograma e Gantt a partir de metas e etapas, agrupa alertas pelo `tipo`, normaliza o dashboard. Recursos: `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `usuarios` (+ `exportar`), `limiares` (o backend ainda não tem o router), `alertas`, `dashboard(instituicao)`, `cronograma`, `saude`. Editar é `PUT`; excluir é `DELETE` (o backend inativa).
 - `useDados.js`: um hook por dado, mais `useRegistro`, `useSalvarRegistro`, `useAtualizarParcial` e `useExcluirRegistro`. Depois de gravar ou excluir, **invalida o cache inteiro**.
 - `QueryClient`: `staleTime` de 30 s, sem refetch ao focar a janela, e **sem retry em 4xx** (falha de rede ou 5xx ganha 1 nova tentativa).
 
 ### 4.2 Backend falso (mock)
 
-`api/mock/handler.js` imita as regras visíveis nos schemas do backend: só aceita os campos conhecidos (o Pydantic descarta o resto em silêncio), numera meta e etapa sozinho, valida (422), devolve 409 para duplicados, pagina as listas, devolve datas `DD/MM/AAAA` e `Decimal` como texto, responde `GET /projetos/{id}` detalhado (financiador e limiares) e implementa **travas e cascatas de exclusão**, a lista de escopos e o dashboard por `?escopo_id=`. É carregado por `import()` dinâmico (sai do bundle com os mocks desligados) e tem `reiniciarMock()` para os testes.
+`api/mock/handler.js` imita os routers e services do backend lidos em `SIGPRO---Backend`: só aceita os campos conhecidos (o Pydantic descarta o resto em silêncio), valida (422), devolve 400 para duplicados e 404 para pai inexistente, lista em array por `skip`/`limit`, devolve datas `DD/MM/AAAA` e `Decimal` como texto, responde `GET /projetos/{id}` detalhado (financiador e limiares), edita por `PUT` e implementa a **inativação** (`ativo = false`) e as **travas** `409` de exclusão. Não tem `GET /dashboard`, como o backend. É carregado por `import()` dinâmico (sai do bundle com os mocks desligados) e tem `reiniciarMock()` para os testes.
 
-- 🟡 **O mock é fiel ao que os schemas permitem prever, não a um backend rodando.** Regras que só existem nele (travas de exclusão, escopos) são propostas até o backend confirmar.
+- 🟡 **O mock é fiel ao que o código do backend permite prever, não a um backend rodando.** Vale rodar o roteiro de aceite de `docs/VALIDACAO_BACKEND.md` contra a API de verdade.
 
 ### 4.3 Exportação de usuários
 
@@ -131,17 +131,17 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 ### 4.4 Contrato de envio
 
-`npm run contrato` gera `docs/CONTRATO_API.md` a partir das specs: rotas (`POST`, `GET`, `PATCH`, `DELETE`), telas do front, campos em snake_case, tipos, limites, obrigatoriedade, campos travados e valores de enum. `npm run validar-backend` confere isso contra os schemas do backend.
+`npm run contrato` gera `docs/CONTRATO_API.md` a partir das specs: rotas (`POST`, `GET`, `PUT`, `DELETE`), telas do front, campos em snake_case, tipos, limites, obrigatoriedade, campos travados e valores de enum. `npm run validar-backend` confere isso contra os schemas do backend.
 
 - ❌ O contrato descreve o que o front **envia**; o formato das **respostas** só está implícito nas fixtures e nos adaptadores.
 - ❌ Sem validação de resposta (por exemplo com Zod): uma resposta fora do esperado só quebra ao renderizar.
 
 ### 4.5 Pontos frágeis da integração
 
-- **Rotas são suposições.** O backend não tem routers: `/projetos`, `/metas`..., `PATCH`, `DELETE`, `/alertas`, `/dashboard` e `/usuarios/exportar` estão marcados como suposição em `servicos.js` (BACK-01).
-- **Escopos são estáticos e uma proposta de leitura** (`GET /escopos`, `escopo_id` no projeto, `?escopo_id=` no dashboard); o front não cria, edita nem exclui escopos. Sem a rota (404) o front não mostra abas e nada quebra; o campo "Escopo" do projeto só aparece quando há escopos.
+- **Faltam no backend:** `/limiares` (as telas ficam escondidas), `GET /dashboard` (o front calcula) e `GET /usuarios/exportar` (o front gera o CSV). As demais rotas existem e foram conferidas no código (BACK-01 resolvido).
+- **As abas do Dashboard são a `instituicao` do projeto** (`ITCBIO` ou `UFRPE`): não há cadastro nem formulário para elas.
 - **`status` do projeto é multi-select** (lista); o schema do backend também aceita lista.
-- **Campos travados na edição não vão no `PATCH`.** Se o backend exigir o objeto completo, remova o filtro em `forms/validacao.js` (`campoEditavel`).
+- **Campos travados na edição não vão no `PUT`.** Se o backend exigir o objeto completo, remova o filtro em `forms/validacao.js` (`campoEditavel`).
 - **Produto:** o front liga o produto à **meta** (como o modelo e o DBML) e não envia `projeto_id`; o `ProdutoCreate` do backend exige `projeto_id`, e isso é um defeito do backend (BACK-02).
 - **Campos calculados que o front espera:** `consumo`, saldo, status de rubrica e os dados do dashboard e dos alertas. Sem eles, o front mostra "—" ou esconde a barra (BACK-04, BACK-05). O gauge de cronograma lê `projeto.atrasoMeses` (nome inventado) e o ponteiro **continua parado**.
 - ❌ Sem busca nem paginação no servidor: as listas são juntadas e filtradas no cliente.
@@ -160,7 +160,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 - ✅ **Excluir** (`DELETE`) na tela de edição, com diálogo de confirmação; se o backend recusar (409/400), a mensagem aparece no diálogo. Usuário não tem exclusão (a conta é inativada).
 - ✅ **Trocas de status pedem confirmação em diálogo:** produtos (status na aba Real e prioridade na aba Planejado, mostrando "de X para Y") e usuários (inativar/reativar). Escolher o valor atual não faz nada; se o servidor recusar, o erro aparece no diálogo.
 - ✅ `<form noValidate>` com nome acessível (o título); Enter envia; "Salvando…"; erros por campo com `aria-invalid`/`aria-describedby`; foco no primeiro campo inválido (inclusive nos 422); erro geral em `role="alert"`.
-- ✅ Validação: obrigatório, tamanhos, e-mail, URL `http(s)`, mês `AAAA-MM`, números, ordem de datas e campos condicionais (limiar; campo Escopo só com opções).
+- ✅ Validação: obrigatório, tamanhos, e-mail, URL `http(s)`, mês `AAAA-MM`, números, ordem de datas e campos condicionais (limiar) e a regra da senha do backend.
 - ✅ Alterações não salvas: `beforeunload` ao fechar a aba e diálogo "Descartar alterações?" em Cancelar.
 - ✅ Pontos de entrada: projeto (cards e botão Editar no detalhe), financiador, usuário, produto, rubrica, meta e etapa (✎ na árvore), dedução (listada dentro da rubrica, com ✎), limiar (painel do projeto). Escopos são estáticos: sem ponto de entrada de cadastro.
 
@@ -181,7 +181,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 |---|---|
 | `/` | ✅ vai para `/inicio` |
 | `/inicio` | ✅ grade de módulos, com numeração contínua (o Gantt não aparece) |
-| `/dashboard` | ✅ cada bloco tem carregando e erro; **abas de escopo vêm da API** ("Todos" + uma por escopo; estáticas, sem criar nem editar) e filtram a prévia e os números. 🟡 O backend ainda não tem a tabela; sem a rota, não há abas |
+| `/dashboard` | ✅ cada bloco tem carregando e erro; **abas por instituição** ("Todos", ITCBIO, UFRPE) filtram a prévia e os números, que o front calcula (o backend não tem `GET /dashboard`) |
 | `/usuarios` | ✅ **tabela** (`<table>`), criar, editar, inativar/reativar com confirmação, exportar |
 | `/financiadores` | ✅ **busca** (nome, sigla, site, descrição; na URL) e **carrossel** que preenche a largura, com setas e teclado, contagem de projetos, total orçado e atalho "Ver projetos" (listagem já filtrada) |
 | `/projetos` | ✅ busca e **filtro por financiador visível** (contagens, "Sem financiador"; tudo na URL), dentro de `<form role="search">` |
@@ -215,8 +215,8 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 - ✅ **150 testes em 14 arquivos** (`npm test`; Vitest + Testing Library + jsdom), com o backend falso sem latência, reiniciado a cada teste. Cobrem:
   - **Formulários:** validação, montagem do payload, integridade das specs e valores de enum do backend.
-  - **API:** o cliente HTTP e os serviços contra um **servidor HTTP de mentira** (snake/camel, datas, 422, mensagens por status, download, erro de rede, paginação, `/escopos` ausente, `PATCH`), e os serviços com o backend falso (adaptadores, criação, edição, exclusão com travas e cascatas).
-  - **Telas:** Financiadores, filtro de Projetos, confirmação de status (Produtos e Usuários), abas de escopo do Dashboard, detalhe do projeto e as telas de formulário (criar, editar, excluir, erros do servidor).
+  - **API:** o cliente HTTP e os serviços contra um **servidor HTTP de mentira** (snake/camel, datas, 422, mensagens por status, download, erro de rede, paginação por `skip`/`limit`, `PUT`, dashboard calculado), e os serviços com o backend falso (adaptadores, criação, edição, exclusão com travas e cascatas).
+  - **Telas:** Financiadores, filtro de Projetos, confirmação de status (Produtos e Usuários), abas por instituição do Dashboard, detalhe do projeto e as telas de formulário (criar, editar, excluir, erros do servidor).
   - **Roles:** `table`, `search` e `form`.
   - **Rotas do app:** raiz, 404, precedência de `/projetos/novo`, Gantt escondido e reativado, e a configuração de redirect.
 - ✅ Checagem de sanidade: reativando o Gantt, 5 testes falham; escondido (padrão), todos passam.
@@ -283,7 +283,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 6. Confirmar as regras de exclusão com o backend (D5) e criar listagens próprias de etapa e de dedução.
 7. Tela de Auditoria (BACK-07) e detalhe de financiador, ou remover as promessas do menu.
-8. Backend: tabela e rotas de escopos (BACK-09); expor consumo, saldo e semáforo (BACK-04) para ligar barras, gauge e KPIs.
+8. Backend: router de limiares, consumo/saldo/semáforo (BACK-04) para ligar barras, gauge e KPIs, e `GET /dashboard`. Lista completa em `docs/VALIDACAO_BACKEND.md`.
 9. Reimplementar a autenticação (`AUTH-*`) **antes de qualquer publicação**.
 
 **Qualidade**
