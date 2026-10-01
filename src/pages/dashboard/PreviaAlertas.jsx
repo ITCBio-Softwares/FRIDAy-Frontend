@@ -31,7 +31,11 @@ export default function PreviaAlertas({ consulta, alertas }) {
           className="flex max-h-[250px] flex-col gap-2.5 overflow-y-auto pr-1 [scrollbar-width:thin]"
         >
           {alertas.map((a) => (
-            <div key={a.id} className="min-h-[92px] shrink-0 rounded-[9px] border border-[var(--color-border-soft)] p-3">
+            <div
+              key={a.id}
+              className="min-h-[92px] shrink-0 rounded-[9px] border border-[var(--color-border-soft)] p-3"
+              style={{ borderLeft: `3px solid ${corNivelAlerta[a.nivel]}` }}
+            >
               <div className="mb-1 flex items-start justify-between gap-2 font-semibold">
                 <span>{a.titulo}</span>
                 <span className="shrink-0 text-xs font-bold" style={{ color: corNivelAlerta[a.nivel] }}>

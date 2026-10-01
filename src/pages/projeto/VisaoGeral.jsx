@@ -1,4 +1,6 @@
 import {
+  corInstituicao,
+  corInstituicaoSoft,
   corNivelAlerta,
   corSemaforo,
   formatarData,
@@ -54,7 +56,10 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
           {projeto.instituicao && (
             <div className="mb-1.5">
               <span className="text-[var(--color-muted-2)]">Instituição:</span>{' '}
-              <span className="rounded-md border border-[var(--color-border)] px-2 py-0.5 font-mono text-xs">
+              <span
+                className="rounded-md px-2 py-0.5 font-mono text-xs font-semibold"
+                style={{ color: corInstituicao[projeto.instituicao], background: corInstituicaoSoft[projeto.instituicao] }}
+              >
                 {rotuloDe(instituicaoOpcoes, projeto.instituicao)}
               </span>
             </div>

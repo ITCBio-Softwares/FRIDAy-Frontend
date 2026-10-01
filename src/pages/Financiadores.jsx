@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { formatarMoeda } from '../data/dados'
+import { formatarMoeda, rotacaoCores } from '../data/dados'
 import { filtrarFinanciadores } from '../data/filtros'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
@@ -65,20 +65,21 @@ function Carrossel({ rotulo, total, children }) {
   )
 }
 
-function CartaoFinanciador({ financiador: f, projetos, aoEditar }) {
+function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
   const orcado = projetos.reduce((soma, p) => soma + Number(p.valorOrcado ?? 0), 0)
   const iniciais = (f.sigla || f.nome).slice(0, 3).toUpperCase()
   const [logoQuebrada, setLogoQuebrada] = useState(false) // URL da logo inválida: volta para as iniciais
 
   return (
     <article
-      className="grid min-h-[220px] max-w-[520px] shrink-0 grow basis-[300px] snap-start grid-rows-[3rem_1fr_1.25rem_auto] gap-y-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm"
-      style={{ opacity: f.ativo === false ? 0.7 : 1 }}
+      className="grid min-h-[220px] max-w-[520px] shrink-0 grow basis-[300px] snap-start grid-rows-[3rem_1fr_1.25rem_auto] gap-y-2.5 overflow-hidden rounded-xl border border-[var(--color-border)] bg-white p-4 pt-[18px] shadow-sm"
+      style={{ opacity: f.ativo === false ? 0.7 : 1, borderTop: `3px solid ${cor.cor}` }}
     >
       <div className="flex items-start gap-3">
         <div
           aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[var(--color-accent-soft)] font-mono text-sm font-semibold text-[var(--color-accent)]"
+          className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg font-mono text-sm font-semibold"
+          style={{ background: cor.fundo, color: cor.cor }}
         >
           {f.logoUrl && !logoQuebrada ? (
             <img src={f.logoUrl} alt="" className="h-full w-full object-contain" onError={() => setLogoQuebrada(true)} />
@@ -227,12 +228,13 @@ export default function Financiadores() {
             <p className="text-[var(--color-muted-3)]">Nenhum financiador corresponde à busca.</p>
           ) : (
             <Carrossel key={busca} rotulo="Lista de financiadores" total={filtrados.length}>
-              {filtrados.map((f) => (
+              {filtrados.map((f, i) => (
                 <CartaoFinanciador
                   key={f.id}
                   financiador={f}
                   projetos={projetos.filter((p) => p.financiadorId === f.id)}
                   aoEditar={() => ui.openForm('financiador', f)}
+                  cor={rotacaoCores[i % rotacaoCores.length]}
                 />
               ))}
             </Carrossel>
