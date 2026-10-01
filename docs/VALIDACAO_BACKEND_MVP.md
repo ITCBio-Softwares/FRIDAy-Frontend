@@ -1,6 +1,6 @@
 # Validação front × backend: versão para o MVP (entrega na sexta)
 
-Escrito para a equipe (front e backend). Versão completa, com o histórico de correções: [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). Plano de dias: [`CRONOGRAMA_MVP.md`](./CRONOGRAMA_MVP.md). Campos de cada formulário: [`CONTRATO_API.md`](./CONTRATO_API.md).
+Escrito para a equipe (front e backend). Versão completa, com o histórico de correções: [`VALIDACAO_BACKEND.md`](./VALIDACAO_BACKEND.md). Plano de dias: [`CRONOGRAMA_MVP.md`](./CRONOGRAMA_MVP.md). Campos de cada formulário: [`CONTRATO_API.md`](./CONTRATO_API.md). Como construir a camada de serviço: [`GUIA_CAMADA_DE_SERVICO.md`](./GUIA_CAMADA_DE_SERVICO.md).
 
 **Situação em 30/09/2026.** O front está pronto e testado contra um backend falso. O backend (`SIGPRO---Backend`, commit `a02068e`) tem modelos, enums, schemas e migração, mas **não tem routers nem services**: `main.py` só expõe `/` e `/health`. Sem CRUDs no ar, não há MVP integrado. **Prazo para o backend: quinta, 12h** (checkpoint 1); corte final quinta 16h.
 
@@ -19,7 +19,7 @@ Escrito para a equipe (front e backend). Versão completa, com o histórico de c
 2. **`GET /projetos/{id}`** deve devolver também o `financiador` (objeto) e a lista de `limiares` (`ProjetoDetalhadoResponse`). A tela do projeto usa os dois.
 3. **`ProdutoCreate`**: tirar `projeto_id` (o modelo não tem a coluna; hoje criar produto falha ao gravar) e tornar `meta_id` obrigatório. O front não envia `projeto_id`. *(P1)*
 4. **`MetaCreate.numero` e `EtapaCreate.numero` opcionais** (a especificação diz que o serviço numera sozinho). Hoje o schema dá 422 se vier vazio. *(P1)*
-5. **CORS**: liberar `http://localhost:3000` (o front em desenvolvimento) e a origem onde o MVP será mostrado. `expose_headers=["Content-Disposition"]` é desejável, não bloqueia.
+5. **CORS**: o `.env.example` do backend já libera `localhost:3000` (o front em desenvolvimento), `5173` e `8080`; falta incluir a origem onde o MVP será mostrado, se não for local. `expose_headers=["Content-Disposition"]` é desejável, não bloqueia.
 
 ## 3. Regras de resposta que o front espera
 
