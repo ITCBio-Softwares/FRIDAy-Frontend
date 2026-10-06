@@ -59,6 +59,33 @@ export async function listarProdutos() {
   }))
 }
 
+// Dedução pertence a uma rubrica, que pertence a um projeto, que pertence a um financiador: junta os três
+// (sem esconder inativas — diferente de projeto/financiador/produto, aqui o "ativo=false" só muda a opacidade).
+export async function listarDeducoes() {
+  const [deducoes, rubricas, projetos, financiadores] = await Promise.all([
+    listarTudo('/deducoes'),
+    listarTudo('/rubricas'),
+    listarTudo('/projetos'),
+    listarTudo('/financiadores'),
+  ])
+  const rubricaPorId = porId(rubricas)
+  const projetoPorId = porId(projetos)
+  const financiadorPorId = porId(financiadores)
+  return deducoes.map((d) => {
+    const rubrica = rubricaPorId.get(d.rubricaId)
+    const projeto = rubrica ? projetoPorId.get(rubrica.projetoId) : null
+    const financiador = projeto ? financiadorPorId.get(projeto.financiadorId) : null
+    return {
+      ...d,
+      rubrica: rubrica?.nome ?? null,
+      projetoId: projeto?.id ?? null,
+      projeto: rotuloProjeto(projeto) ?? null,
+      financiadorId: financiador?.id ?? null,
+      financiador: (financiador && (financiador.sigla || financiador.nome)) ?? null,
+    }
+  })
+}
+
 export async function obterProjeto(id) {
   const p = await api.get(`/projetos/${id}`)
   // ProjetoDetalhadoResponse traz `financiador` (objeto) e `limiares`.
