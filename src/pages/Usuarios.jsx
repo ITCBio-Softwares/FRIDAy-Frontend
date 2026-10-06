@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { servicos } from '../api/servicos'
 import { rotuloDe, statusUsuarioOpcoes } from '../data/dados'
-import { gerarCsv, salvarArquivo } from '../data/csv'
+import { useExportarCsv } from '../hooks/useExportarCsv'
 import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useUsuarios } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
@@ -12,18 +11,16 @@ import DialogoConfirmacao from '../components/DialogoConfirmacao'
 import SeletorCentral from '../components/SeletorCentral'
 import Paginacao from '../components/Paginacao'
 
-// Reserva para quando o backend ainda não tem o endpoint: gera o CSV a partir da lista já carregada.
-function csvLocal(usuarios) {
-  const linhas = [['Nome', 'E-mail', 'Status'], ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo'])]
-  return gerarCsv(linhas)
-}
+const linhasCsv = (usuarios) => [
+  ['Nome', 'E-mail', 'Status'],
+  ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo']),
+]
 
 export default function Usuarios() {
   const ui = useUi()
   const consulta = useUsuarios()
   const atualizar = useAtualizarParcial('usuarios')
   const usuarios = consulta.data ?? []
-  const [exportando, setExportando] = useState(false)
   const [seletor, setSeletor] = useState(null) // usuário cujo status está sendo escolhido (center peek)
   const [pendente, setPendente] = useState(null) // usuário cuja troca de status aguarda confirmação
   const [params, setParams] = useSearchParams()
@@ -35,22 +32,7 @@ export default function Usuarios() {
     setParams(proximo, { replace: true })
   }
 
-  // Pede o arquivo ao backend. Se o endpoint ainda não existir (404/405/501), gera o CSV local.
-  const exportar = async () => {
-    setExportando(true)
-    try {
-      const { blob, nome } = await servicos.usuarios.exportar()
-      salvarArquivo(blob, nome)
-    } catch (erro) {
-      if ([404, 405, 501].includes(erro.status)) {
-        salvarArquivo(csvLocal(usuarios), 'usuarios.csv')
-      } else {
-        ui.showToast(`Não foi possível exportar: ${erro.message}`)
-      }
-    } finally {
-      setExportando(false)
-    }
-  }
+  const { exportar, exportando } = useExportarCsv({ recurso: 'usuarios', nome: 'usuarios.csv', linhas: () => linhasCsv(usuarios) })
 
   // Escolher o status no seletor não grava: só abre a confirmação. Inativar/reativar acontece depois dela.
   const escolherStatus = (u, valor) => {
@@ -91,7 +73,7 @@ export default function Usuarios() {
           <Icon name="adicionar" size={28} />
         </button>
         <button
-          onClick={exportar}
+          onClick={() => exportar()}
           disabled={usuarios.length === 0 || exportando}
           title="Exportar relação de usuários"
           aria-label="Exportar relação de usuários"

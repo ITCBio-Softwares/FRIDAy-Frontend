@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { formatarData, formatarMoeda, rotuloDe, statusFinanceiroOpcoes } from '../data/dados'
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
-import { gerarCsv, salvarArquivo } from '../data/csv'
+import { useExportarCsv } from '../hooks/useExportarCsv'
 import { paginar } from '../data/paginacao'
 import { useDeducoes, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
@@ -9,9 +9,9 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
 
-// CSV da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
-function exportarCsv(deducoes) {
-  const linhas = [
+// Linhas do CSV da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
+function linhasCsv(deducoes) {
+  return [
     ['Data', 'Competência', 'Rubrica', 'Projeto', 'Financiador', 'Valor', 'Situação financeira', 'Nota fiscal'],
     ...deducoes.map((d) => [
       formatarData(d.dataLancamento),
@@ -24,7 +24,6 @@ function exportarCsv(deducoes) {
       d.notaFiscal ?? '',
     ]),
   ]
-  salvarArquivo(gerarCsv(linhas), 'deducoes.csv')
 }
 
 // Consulta de Deduções: todos os lançamentos financeiros do sistema (não só os de uma rubrica), com busca,
@@ -67,6 +66,7 @@ export default function ConsultaDeducoes() {
   }
 
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
+  const { exportar, exportando } = useExportarCsv({ recurso: 'deducoes', nome: 'deducoes.csv', linhas: () => linhasCsv(filtrados) })
   const filtroAtivo = Object.values(filtro).some(Boolean)
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
@@ -83,8 +83,8 @@ export default function ConsultaDeducoes() {
           <Icon name="adicionar" size={28} />
         </button>
         <button
-          onClick={() => exportarCsv(filtrados)}
-          disabled={filtrados.length === 0}
+          onClick={() => exportar(params)}
+          disabled={filtrados.length === 0 || exportando}
           title="Exportar deduções filtradas"
           aria-label="Exportar deduções filtradas"
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"

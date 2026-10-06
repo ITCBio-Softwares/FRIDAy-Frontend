@@ -1,5 +1,6 @@
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
 import { formatarMoeda } from '../../data/dados'
+import { propsTooltip } from './tooltip'
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro
 // e nem todo navegador resolve var(--...) num atributo fill de biblioteca externa.
@@ -25,7 +26,7 @@ export default function GraficoFinanciadores({ dados }) {
                     <Cell key={i} fill={CORES_GRAFICO[i % CORES_GRAFICO.length]} />
                   ))}
                 </Pie>
-                <Tooltip formatter={(v) => formatarMoeda(v)} />
+                <Tooltip {...propsTooltip} formatter={(v) => formatarMoeda(v)} />
               </PieChart>
             </ResponsiveContainer>
             <ul

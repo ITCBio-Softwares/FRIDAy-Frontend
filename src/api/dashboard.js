@@ -19,8 +19,9 @@ function adaptarDashboard(r = {}) {
       nome: f.nome ?? f.financiador,
       valor: Number(f.valor),
     })),
-    execucaoTrimestral: (r.execucaoTrimestral ?? []).map((t) => ({
-      trimestre: t.trimestre,
+    // Orçado x executado por projeto [{ projeto, orcado, executado }].
+    execucaoPorProjeto: (r.execucaoPorProjeto ?? []).map((t) => ({
+      projeto: t.projeto,
       orcado: Number(t.orcado),
       executado: Number(t.executado),
     })),
@@ -38,8 +39,8 @@ function adaptarDashboard(r = {}) {
 }
 
 // Orçado, executado e saldo (executado = gasto anterior + deduções), a distribuição do orçamento por
-// financiador e a evolução do executado por competência. A execução trimestral fica vazia (precisaria do
-// orçamento previsto por trimestre, que o backend não guarda).
+// financiador, a evolução do executado por competência e o orçado x executado de cada projeto (o backend
+// não guarda orçamento por trimestre, então o gráfico é por projeto).
 async function dashboardLocal(instituicao) {
   const [todosProjetos, financiadores, rubricas, deducoes] = await Promise.all([
     listarTudo('/projetos'),
@@ -109,12 +110,25 @@ async function dashboardLocal(instituicao) {
       })),
   }
 
+  const deducaoPorRubrica = new Map()
+  for (const d of deducoesDoRecorte) deducaoPorRubrica.set(d.rubricaId, (deducaoPorRubrica.get(d.rubricaId) ?? 0) + Number(d.valor ?? 0))
+  const executadoPorProjeto = new Map()
+  for (const r of rubricasDoRecorte) {
+    const gasto = Number(r.gastoAnterior ?? 0) + (deducaoPorRubrica.get(r.id) ?? 0)
+    executadoPorProjeto.set(r.projetoId, (executadoPorProjeto.get(r.projetoId) ?? 0) + gasto)
+  }
+  const execucaoPorProjeto = projetos.map((p) => ({
+    projeto: rotuloProjeto(p),
+    orcado: Number(p.valorOrcado ?? 0),
+    executado: executadoPorProjeto.get(p.id) ?? 0,
+  }))
+
   return {
     saldoGlobal: totalOrcado - totalExecutado,
     totalExecutado,
     totalOrcado,
     distribuicaoFinanciadores: [...porFinanciador].map(([nome, valor]) => ({ nome, valor })),
-    execucaoTrimestral: [],
+    execucaoPorProjeto,
     deducoesPorMes,
     rubricasPorNatureza,
   }

@@ -15,13 +15,13 @@ import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
-import { gerarCsv, salvarArquivo } from '../data/csv'
+import { useExportarCsv } from '../hooks/useExportarCsv'
 import { paginar } from '../data/paginacao'
 import Paginacao from '../components/Paginacao'
 
-// CSV da lista filtrada (busca + financiador aplicados).
-function exportarCsv(projetos) {
-  const linhas = [
+// Linhas do CSV da lista filtrada (busca + financiador aplicados).
+function linhasCsv(projetos) {
+  return [
     ['Nome', 'Apelido', 'Financiador', 'Instituição', 'Data início', 'Data fim', 'Valor orçado', 'Status'],
     ...projetos.map((p) => [
       p.nome ?? '',
@@ -34,7 +34,6 @@ function exportarCsv(projetos) {
       (p.status ?? []).map((s) => rotuloDe(statusProjetoOpcoes, s)).join(', '),
     ]),
   ]
-  salvarArquivo(gerarCsv(linhas), 'projetos.csv')
 }
 
 export default function Projetos() {
@@ -65,6 +64,7 @@ export default function Projetos() {
   }
 
   const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
+  const { exportar, exportando } = useExportarCsv({ recurso: 'projetos', nome: 'projetos.csv', linhas: () => linhasCsv(filtrados) })
   const contagem = (id) => projetos.filter((p) => (id === FILTRO_SEM_FINANCIADOR ? !p.financiadorId : p.financiadorId === id)).length
   const semFinanciador = contagem(FILTRO_SEM_FINANCIADOR)
   const filtroAtivo = !!(busca || filtroFinanciador)
@@ -122,8 +122,8 @@ export default function Projetos() {
           <Icon name="adicionar" size={28} />
         </button>
         <button
-          onClick={() => exportarCsv(filtrados)}
-          disabled={filtrados.length === 0}
+          onClick={() => exportar(params)}
+          disabled={filtrados.length === 0 || exportando}
           title="Exportar projetos filtrados"
           aria-label="Exportar projetos filtrados"
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"

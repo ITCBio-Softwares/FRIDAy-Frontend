@@ -32,6 +32,12 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument()
   })
 
+  it('Orçado vs. Executado mostra o gráfico (um grupo de barras por projeto), não o aviso de vazio', async () => {
+    renderizarNaRota(rotas, '/dashboard')
+    await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
+    await waitFor(() => expect(within(secaoDoGrafico('Orçado vs. Executado')).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument())
+  })
+
   it('os números da aba são calculados só com os projetos da instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     const valorDe = (rotulo) => screen.getByText(rotulo).previousElementSibling
