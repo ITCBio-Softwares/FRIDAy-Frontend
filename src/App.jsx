@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Navigate, Routes, Route } from 'react-router-dom'
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from './context/UiContext'
 import AppLayout from './layouts/AppLayout'
@@ -32,46 +32,56 @@ const queryClient = new QueryClient({
   },
 })
 
+// UiProvider usa useNavigate/useLocation: precisa estar dentro do roteador, não em volta dele.
+// Um "roteador de dados" (createBrowserRouter) é o que o useBlocker exige, para avisar antes de sair
+// de um formulário sujo também pela barra lateral ou pelo botão voltar (não só pelo Cancelar/fechar aba).
+function Raiz() {
+  return (
+    <UiProvider>
+      <Suspense fallback={<Carregando />}>
+        <Outlet />
+      </Suspense>
+    </UiProvider>
+  )
+}
+
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<Raiz />}>
+      <Route path="/inicio" element={<Inicio />} />
+
+      <Route element={<AppLayout />}>
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/usuarios" element={<Usuarios />} />
+        <Route path="/financiadores" element={<Financiadores />} />
+        <Route path="/projetos" element={<Projetos />} />
+        <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
+        <Route path="/produtos" element={<Produtos />} />
+        {/* Gantt escondido por enquanto (src/config/recursos.js): a URL redireciona para o início */}
+        <Route path="/cronograma" element={RECURSOS.gantt ? <Cronograma /> : <Navigate to="/inicio" replace />} />
+        <Route path="/novo" element={<NovoElemento />} />
+
+        {/* Duas telas por formulário: /{recurso}/novo e /{recurso}/:id/editar (rotas estáticas
+            têm prioridade sobre /projetos/:id) */}
+        {Object.entries(FORM_SPECS).flatMap(([chave, spec]) => [
+          <Route key={`${chave}-novo`} path={`/${spec.recurso}/novo`} element={<PaginaFormulario formKey={chave} />} />,
+          <Route key={`${chave}-editar`} path={`/${spec.recurso}/:id/editar`} element={<PaginaFormulario formKey={chave} />} />,
+        ])}
+      </Route>
+
+      <Route path="/" element={<Navigate to="/inicio" replace />} />
+      <Route path="*" element={<NaoEncontrado />} />
+    </Route>
+  )
+)
+
 // Autenticação (login/token) foi retirada por enquanto e será implementada depois (ver docs/TODO.md):
 // hoje todas as rotas são abertas.
 export default function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <UiProvider>
-            <Suspense fallback={<Carregando />}>
-              <Routes>
-                <Route path="/inicio" element={<Inicio />} />
-
-                <Route element={<AppLayout />}>
-                  <Route path="/dashboard" element={<Dashboard />} />
-                  <Route path="/usuarios" element={<Usuarios />} />
-                  <Route path="/financiadores" element={<Financiadores />} />
-                  <Route path="/projetos" element={<Projetos />} />
-                  <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
-                  <Route path="/produtos" element={<Produtos />} />
-                  {/* Gantt escondido por enquanto (src/config/recursos.js): a URL redireciona para o início */}
-                  <Route
-                    path="/cronograma"
-                    element={RECURSOS.gantt ? <Cronograma /> : <Navigate to="/inicio" replace />}
-                  />
-                  <Route path="/novo" element={<NovoElemento />} />
-
-                  {/* Duas telas por formulário: /{recurso}/novo e /{recurso}/:id/editar (rotas estáticas
-                      têm prioridade sobre /projetos/:id) */}
-                  {Object.entries(FORM_SPECS).flatMap(([chave, spec]) => [
-                    <Route key={`${chave}-novo`} path={`/${spec.recurso}/novo`} element={<PaginaFormulario formKey={chave} />} />,
-                    <Route key={`${chave}-editar`} path={`/${spec.recurso}/:id/editar`} element={<PaginaFormulario formKey={chave} />} />,
-                  ])}
-                </Route>
-
-                <Route path="/" element={<Navigate to="/inicio" replace />} />
-                <Route path="*" element={<NaoEncontrado />} />
-              </Routes>
-            </Suspense>
-          </UiProvider>
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </QueryClientProvider>
     </ErrorBoundary>
   )

@@ -38,11 +38,27 @@ describe('tela de criação', () => {
     await usuario.type(screen.getByRole('textbox', { name: /Nome do financiador/ }), 'Novo Parceiro')
     await usuario.type(screen.getByRole('textbox', { name: 'Sigla' }), 'NP')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
     expect(localAtual()).toBe('/financiadores')
     expect(screen.getByRole('status')).toHaveTextContent('Financiador — registro salvo')
     const criado = (await servicos.financiadores.listar()).find((f) => f.nome === 'Novo Parceiro')
     expect(criado).toMatchObject({ sigla: 'NP', ativo: true })
+  })
+
+  it('pede confirmação antes de gravar; "Continuar editando" não salva nada', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/novo')
+    await usuario.type(screen.getByRole('textbox', { name: /Nome do financiador/ }), 'Em Dúvida')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+
+    const dialogo = await screen.findByRole('alertdialog')
+    expect(within(dialogo).getByText('Salvar financiador?')).toBeInTheDocument()
+    expect((await servicos.financiadores.listar()).some((f) => f.nome === 'Em Dúvida')).toBe(false)
+
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Continuar editando' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(localAtual()).toBe('/financiadores/novo')
+    expect((await servicos.financiadores.listar()).some((f) => f.nome === 'Em Dúvida')).toBe(false)
   })
 
   it('mostra a mensagem do servidor quando ele recusa (e-mail repetido) e não sai da tela', async () => {
@@ -51,6 +67,7 @@ describe('tela de criação', () => {
     await usuario.type(screen.getByRole('textbox', { name: /E-mail/ }), 'gabriela@exemplo.org')
     await usuario.type(screen.getByLabelText(/Senha/), 'SenhaForte1')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(/Já existe/)
     expect(localAtual()).toBe('/usuarios/novo')
   })
@@ -79,6 +96,19 @@ describe('tela de criação', () => {
 
     await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
     await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Descartar' }))
+    expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
+  })
+
+  it('sair por um link (não só pelo Cancelar) com alterações também pede confirmação', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/financiadores/novo')
+    await usuario.type(screen.getByRole('textbox', { name: /Nome do financiador/ }), 'Rascunho')
+    await usuario.click(screen.getByRole('link', { name: 'Financiadores' })) // trilha no topo do formulário
+
+    const dialogo = await screen.findByRole('alertdialog')
+    expect(within(dialogo).getByText('Descartar alterações?')).toBeInTheDocument()
+    expect(localAtual()).toBe('/financiadores/novo') // ainda não navegou: espera a confirmação
+
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Descartar' }))
     expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
   })
 
@@ -124,6 +154,7 @@ describe('tela de criação', () => {
     await usuario.selectOptions(projeto, 'p1')
     await usuario.type(screen.getByRole('textbox', { name: /Título da entrega/ }), 'Produto do projeto')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     await waitFor(async () => {
       const criado = (await servicos.produtos.listar()).find((p) => p.titulo === 'Produto do projeto')
       expect(criado).toMatchObject({ projetoId: 'p1', metaId: null })
@@ -135,6 +166,7 @@ describe('tela de criação', () => {
     await usuario.type(screen.getByRole('textbox', { name: /Nome do financiador/ }), 'Com Logo')
     await usuario.type(screen.getByRole('textbox', { name: /Logo/ }), 'https://x.org/logo.png')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     await screen.findByText('Tela de financiadores')
     expect((await servicos.financiadores.listar()).find((f) => f.nome === 'Com Logo').logoUrl).toBe('https://x.org/logo.png')
   })
@@ -154,6 +186,7 @@ describe('tela de edição', () => {
     await usuario.clear(nome)
     await usuario.type(nome, 'BNB Renomeado')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
     expect((await servicos.financiadores.obter('f1')).nome).toBe('BNB Renomeado')
     expect(screen.getByRole('status')).toHaveTextContent('registro atualizado')
