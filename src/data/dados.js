@@ -120,6 +120,7 @@ export const coresModulo = {
   financiadores: { cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
   projetos: { cor: 'var(--color-accent-blue)', fundo: 'var(--color-accent-blue-soft)' },
   produtos: { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
+  filtro: { cor: 'var(--color-accent-rose)', fundo: 'var(--color-accent-rose-soft)' },
   cronograma: { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
 }
 

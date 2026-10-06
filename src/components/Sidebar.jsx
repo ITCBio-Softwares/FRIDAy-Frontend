@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import Icon, { IconeColorido } from './Icon'
+import Icon, { IconeColorido, temMascara } from './Icon'
 import { RECURSOS } from '../config/recursos'
 import { coresModulo } from '../data/dados'
 import logoCompleto from '../assets/logo/friday-logo.png'
@@ -12,17 +12,18 @@ const links = [
   { to: '/financiadores', label: 'Financiadores', icon: 'financiadores' },
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/produtos', label: 'Produtos', icon: 'produtos' },
+  { to: '/deducoes', label: 'Consulta de Deduções', icon: 'filtro' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
 ]
   .filter((link) => !link.recurso || RECURSOS[link.recurso])
   .map((link) => ({ ...link, ...coresModulo[link.icon] }))
 
-// 'cronograma' é SVG solto em public/, sem máscara PNG: não dá pra colorir com IconeColorido.
+// 'cronograma' e 'filtro' são SVG soltos em public/, sem máscara PNG: não dá pra colorir com IconeColorido.
 function IconeDoLink({ link, size }) {
-  return link.icon === 'cronograma' ? (
-    <Icon name={link.icon} size={size} />
-  ) : (
+  return temMascara(link.icon) ? (
     <IconeColorido name={link.icon} cor={link.cor} size={size} />
+  ) : (
+    <Icon name={link.icon} size={size} />
   )
 }
 

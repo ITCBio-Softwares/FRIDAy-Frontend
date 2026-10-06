@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom'
-import Icon, { IconeColorido } from '../components/Icon'
+import Icon, { IconeColorido, temMascara } from '../components/Icon'
 import Topbar from '../components/Topbar'
 import { RECURSOS } from '../config/recursos'
 import { coresModulo } from '../data/dados'
@@ -11,6 +11,7 @@ const modulos = [
   { icon: 'financiadores', titulo: 'Financiadores', desc: 'Carteira e projetos por financiador', to: '/financiadores' },
   { icon: 'projetos', titulo: 'Listagem de Projetos', desc: 'Visão geral, execução financeira e planejamento físico', to: '/projetos' },
   { icon: 'produtos', titulo: 'Produtos', desc: 'Acompanhamento planejado e real dos produtos', to: '/produtos' },
+  { icon: 'filtro', titulo: 'Consulta de Deduções', desc: 'Todos os lançamentos, com busca, filtros e ordenação', to: '/deducoes' },
   { icon: 'cronograma', titulo: 'Cronograma Gantt', desc: 'Planejado versus realizado por projeto', to: '/cronograma', recurso: 'gantt' },
 ]
   .filter((m) => !m.recurso || RECURSOS[m.recurso])
@@ -40,8 +41,8 @@ export default function Inicio() {
                 {/* Ícone maior, com o título ao lado */}
                 <span className="flex w-full items-center gap-3.5">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: m.fundo }}>
-                    {/* "cronograma" é SVG solto em public/, sem máscara PNG: fica no ícone simples. */}
-                    {m.icon === 'cronograma' ? <Icon name={m.icon} size={32} /> : <IconeColorido name={m.icon} cor={m.cor} size={32} />}
+                    {/* "cronograma" e "filtro" são SVG soltos em public/, sem máscara PNG: ficam no ícone simples. */}
+                    {temMascara(m.icon) ? <IconeColorido name={m.icon} cor={m.cor} size={32} /> : <Icon name={m.icon} size={32} />}
                   </span>
                   <span className="font-serif text-xl font-semibold leading-tight">{m.titulo}</span>
                 </span>

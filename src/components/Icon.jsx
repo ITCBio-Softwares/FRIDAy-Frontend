@@ -36,6 +36,9 @@ export default function Icon({ name, size = 18, className = '' }) {
   return <img src={PNG[name] ?? `/${name}.svg`} alt="" width={size} height={size} className={className} />
 }
 
+// Só os nomes de `PNG` servem de máscara pro IconeColorido; os de public/*.svg (cronograma, filtro...) não.
+export const temMascara = (name) => Boolean(PNG[name])
+
 // O mesmo ícone pintado de outra cor (ex.: usuário ativo em verde, inativo em vermelho): o PNG serve de
 // máscara e a cor vem do fundo. É decorativo (aria-hidden); o nome acessível fica no botão que o contém.
 export function IconeColorido({ name, cor, size = 18, className = '' }) {
