@@ -81,6 +81,32 @@ describe('opções relacionais', () => {
     expect(resolverOpcoes(meta, listas, { projetoId: 'p1' }).carregando).toBe(false)
   })
 
+  it('filtrarPor também funciona em opções estáticas (natureza da despesa pela categoria da rubrica)', () => {
+    const natureza = FORM_SPECS.rubrica.campos.find((c) => c.chave === 'naturezaDespesa')
+    expect(resolverOpcoes(natureza, {}, {}).opcoes.length).toBeGreaterThan(10) // sem categoria: todas
+    expect(resolverOpcoes(natureza, {}, { categoria: 'MATERIAL_PERMANENTE' }).opcoes.map((o) => o.valor)).toEqual(['EQUIPAMENTO'])
+    expect(resolverOpcoes(natureza, {}, { categoria: 'MATERIAL_CONSUMO' }).opcoes.map((o) => o.valor)).toEqual([
+      'INSUMOS_LABORATORIAIS',
+      'CONSUMIVEIS_EXPEDIENTE',
+      'CONSUMIVEIS_EPI',
+      'CONSUMIVEIS_ALIMENTICIOS',
+      'CONSUMIVEIS_LIMPEZA',
+    ])
+    expect(resolverOpcoes(natureza, {}, { categoria: 'SERVICO_TERCEIRO' }).opcoes.map((o) => o.valor)).toEqual([
+      'LOCACAO_VEICULAR',
+      'DESIGNER',
+      'COMUNICACAO',
+      'DIARIAS',
+      'PASSAGENS_AEREAS',
+      'COMBUSTIVEIS',
+      'ANALISES',
+      'JURIDICO',
+      'MANUTENCAO',
+      'MATERIAIS_GRAFICOS',
+      'ALIMENTACAO_CAPACITACAO',
+    ])
+  })
+
   it('listasNecessarias devolve só as listas que o formulário usa', () => {
     expect(listasNecessarias(FORM_SPECS.produto).sort()).toEqual(['etapas', 'metas', 'projetos'])
     expect(listasNecessarias(FORM_SPECS.financiador)).toEqual([])

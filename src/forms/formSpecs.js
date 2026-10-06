@@ -22,8 +22,10 @@ import { RECURSOS } from '../config/recursos'
 //   minLen / maxLen  tamanho do texto; min / max / positivo (> 0) para números — iguais aos do schema
 //   opcoes           lista estática [{ valor, rotulo }] OU o nome de uma lista vinda da API
 //                    ('financiadores' | 'projetos' | 'rubricas' | 'metas' | 'etapas'), resolvida por resolverOpcoes()
-//   filtrarPor       só para `opcoes` relacionais: mostra só os itens cujo campo de mesmo nome é igual ao valor que o formulário
-//                    tem em outro campo (ex.: a meta do produto só lista metas do projeto escolhido)
+//   filtrarPor       select em cascata: mostra só as opções cujo campo de mesmo nome é igual ao valor que o
+//                    formulário tem em outro campo. Funciona com `opcoes` relacional (ex.: a meta do produto
+//                    só lista metas do projeto escolhido) ou estática (ex.: a natureza da despesa só lista as
+//                    da categoria escolhida — cada opção de `naturezaDespesaOpcoes` carrega a sua `categoria`)
 //   padrao           valor inicial ao CRIAR (valor ou função); o registro passado a openForm() tem precedência
 //   editavelEmEdicao false = travado ao editar; esses campos também não vão no payload de atualização
 //   mostrarSe        (dados, emEdicao, listas) => boolean: campo condicional (`listas` = listas da API já carregadas)
@@ -117,7 +119,7 @@ export const FORM_SPECS = {
       { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true, editavelEmEdicao: false },
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
       { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: categoriaRubricaOpcoes, obrigatorio: true },
-      { chave: 'naturezaDespesa', rotulo: 'Natureza da despesa', tipo: 'select', opcoes: naturezaDespesaOpcoes },
+      { chave: 'naturezaDespesa', rotulo: 'Natureza da despesa', tipo: 'select', opcoes: naturezaDespesaOpcoes, filtrarPor: 'categoria' },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
       { chave: 'valorPrevisto', rotulo: 'Valor previsto (R$)', tipo: 'float', obrigatorio: true, min: 0 },
@@ -238,9 +240,16 @@ const MAPEADORES = {
 // `valores` = o que o formulário já tem preenchido, para os campos com `filtrarPor`: com o campo de referência
 // escolhido, só aparecem os itens ligados a ele; sem escolha, aparecem todos.
 export function resolverOpcoes(campo, listas, valores = {}) {
-  if (Array.isArray(campo.opcoes)) return { opcoes: campo.opcoes, carregando: false }
-  let dados = listas[campo.opcoes]
   const referencia = campo.filtrarPor ? valores[campo.filtrarPor] : undefined
+
+  if (Array.isArray(campo.opcoes)) {
+    // Cascata entre dois selects estáticos (ex.: natureza da despesa filtrada pela categoria da rubrica):
+    // sem valor escolhido no campo de referência, mostra tudo (igual às listas relacionais, abaixo).
+    const opcoes = referencia ? campo.opcoes.filter((o) => o[campo.filtrarPor] === referencia) : campo.opcoes
+    return { opcoes, carregando: false }
+  }
+
+  let dados = listas[campo.opcoes]
   if (dados && referencia) dados = dados.filter((item) => item[campo.filtrarPor] === referencia)
   return { opcoes: (dados ?? []).map(MAPEADORES[campo.opcoes]), carregando: listas[campo.opcoes] === undefined }
 }
