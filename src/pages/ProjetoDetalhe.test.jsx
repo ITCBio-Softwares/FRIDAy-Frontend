@@ -7,13 +7,15 @@ import { localAtual, renderizarNaRota } from '../testes/utilitarios'
 const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
 
 describe('Detalhe do projeto', () => {
-  it('visão geral: título, financiador, instituição, status, botão editar e limiares', async () => {
+  it('visão geral: título, financiador, instituição, status, orçamento, botão editar e limiares', async () => {
     renderizarNaRota(rotas, '/projetos/p1')
     expect(await screen.findByText('PROJ-01')).toBeInTheDocument()
     expect(screen.getByText('Banco do Nordeste do Brasil')).toBeInTheDocument()
     expect(screen.getByText('Instituição:')).toBeInTheDocument()
     expect(screen.getByText('UFPE')).toBeInTheDocument()
     expect(screen.getByText('Em Execução')).toBeInTheDocument()
+    expect(screen.getByText('Valor orçado:')).toBeInTheDocument()
+    expect(screen.getByText(/1\.200\.000,00/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar PROJ-01' })).toBeInTheDocument()
     expect(screen.getByText(/orçamento ≥ 75%/)).toBeInTheDocument()
   })

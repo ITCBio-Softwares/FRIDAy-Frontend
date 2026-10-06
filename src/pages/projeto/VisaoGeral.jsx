@@ -64,6 +64,12 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
               </span>
             </div>
           )}
+          <div className="mb-1.5 text-[var(--color-muted-2)]">
+            Valor orçado:{' '}
+            <span className="font-mono font-semibold text-[var(--color-ink)]">
+              {projeto.valorOrcado != null ? formatarMoeda(projeto.valorOrcado) : '—'}
+            </span>
+          </div>
           <div className="mb-4 text-[var(--color-muted-2)]">
             Coordenador: <span className="text-[var(--color-ink)]">{projeto.coordenador ?? '—'}</span>
           </div>
