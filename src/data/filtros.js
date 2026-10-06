@@ -64,3 +64,12 @@ const COMPARADORES_DEDUCAO = {
 export function ordenarDeducoes(deducoes, criterio = 'data_desc') {
   return [...deducoes].sort(COMPARADORES_DEDUCAO[criterio] ?? COMPARADORES_DEDUCAO.data_desc)
 }
+
+// Primeiro e último dia de um mês "AAAA-MM" (ex.: "2025-06" -> { de: '2025-06-01', ate: '2025-06-30' }),
+// nos nomes de parâmetro que a Consulta de Deduções espera (`de`/`ate`). Usado pelo gráfico Evolução
+// Financeira do Dashboard: clicar num mês abre /deducoes já filtrada nesse período.
+export function periodoDoMes(competencia) {
+  const [ano, mes] = competencia.split('-').map(Number)
+  const ultimoDia = new Date(ano, mes, 0).getDate()
+  return { de: `${competencia}-01`, ate: `${competencia}-${String(ultimoDia).padStart(2, '0')}` }
+}

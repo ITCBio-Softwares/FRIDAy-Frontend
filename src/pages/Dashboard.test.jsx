@@ -6,6 +6,7 @@ import { renderizarNaRota } from '../testes/utilitarios'
 
 const rotas = [<Route key="d" path="/dashboard" element={<Dashboard />} />]
 const cartaoProjetos = () => screen.getByRole('heading', { name: 'Projetos' }).closest('section')
+const secaoDoGrafico = (titulo) => screen.getByText(titulo).closest('section')
 const abas = () => screen.getAllByRole('button', { pressed: undefined }).filter((b) => b.hasAttribute('aria-pressed'))
 
 describe('Dashboard: abas por instituição executora', () => {
@@ -71,19 +72,29 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(await screen.findByText('PROJ-03: limiar crítico de orçamento')).toBeInTheDocument()
   })
 
+  it('Evolução Financeira mostra as deduções por mês, empilhadas por natureza, com um convite a clicar', async () => {
+    renderizarNaRota(rotas, '/dashboard')
+    await screen.findByText('Evolução Financeira')
+    const secao = secaoDoGrafico('Evolução Financeira')
+    // d1 (10/06/2025) e d2 (15/07/2025) são da mesma natureza (Insumos Laboratoriais) em meses diferentes
+    expect(within(secao).getByText('Insumos Laboratoriais')).toBeInTheDocument()
+    expect(within(secao).getByText('Clique num mês para ver as deduções daquele período.')).toBeInTheDocument()
+  })
+
   it('o gráfico de barras empilhadas mostra uma cor por natureza da despesa e filtra por instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     await screen.findByText('Projetos x Natureza das Rubricas')
+    const secao = () => secaoDoGrafico('Projetos x Natureza das Rubricas')
     // "Todos": PROJ-01 (Equipamento, Insumos Laboratoriais, Análises), PROJ-02 (Insumos, Diárias), PROJ-03 (Insumos)
     for (const rotulo of ['Equipamento', 'Insumos Laboratoriais', 'Análises', 'Diárias']) {
-      expect(screen.getByText(rotulo)).toBeInTheDocument()
+      expect(within(secao()).getByText(rotulo)).toBeInTheDocument()
     }
 
     // ITCBIO só tem o PROJ-03 (rubrica de Insumos Laboratoriais): some Equipamento, Análises e Diárias da legenda
     await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
-    await waitFor(() => expect(screen.queryByText('Equipamento')).not.toBeInTheDocument())
-    expect(screen.queryByText('Análises')).not.toBeInTheDocument()
-    expect(screen.queryByText('Diárias')).not.toBeInTheDocument()
-    expect(screen.getByText('Insumos Laboratoriais')).toBeInTheDocument()
+    await waitFor(() => expect(within(secao()).queryByText('Equipamento')).not.toBeInTheDocument())
+    expect(within(secao()).queryByText('Análises')).not.toBeInTheDocument()
+    expect(within(secao()).queryByText('Diárias')).not.toBeInTheDocument()
+    expect(within(secao()).getByText('Insumos Laboratoriais')).toBeInTheDocument()
   })
 })

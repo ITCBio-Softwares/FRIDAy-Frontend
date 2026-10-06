@@ -66,7 +66,7 @@ export default function Dashboard() {
         <GraficoExecucao dados={dash?.execucaoTrimestral ?? []} />
       </div>
 
-      <GraficoEvolucao dados={dash?.evolucaoFinanceira ?? []} />
+      <GraficoEvolucao dados={dash?.deducoesPorMes?.dados ?? []} naturezas={dash?.deducoesPorMes?.naturezas ?? []} />
 
       <GraficoNaturezaRubricas dados={dash?.rubricasPorNatureza?.dados ?? []} naturezas={dash?.rubricasPorNatureza?.naturezas ?? []} />
     </div>

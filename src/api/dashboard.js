@@ -24,11 +24,11 @@ function adaptarDashboard(r = {}) {
       orcado: Number(t.orcado),
       executado: Number(t.executado),
     })),
-    evolucaoFinanceira: (r.curvaS ?? r.evolucaoFinanceira ?? []).map((p) => ({
-      competencia: p.competencia,
-      orcado: Number(p.orcado ?? p.previstoAcum),
-      executado: Number(p.executado ?? p.realAcum),
-    })),
+    // Deduções por mês (competência) e por natureza da despesa da rubrica (gráfico Evolução Financeira).
+    deducoesPorMes: {
+      dados: r.deducoesPorMes?.dados ?? [],
+      naturezas: r.deducoesPorMes?.naturezas ?? [],
+    },
     // Valor previsto de cada rubrica, por projeto e por natureza da despesa (gráfico de barras empilhadas).
     rubricasPorNatureza: {
       dados: r.rubricasPorNatureza?.dados ?? [],
@@ -65,15 +65,29 @@ async function dashboardLocal(instituicao) {
     porFinanciador.set(nome, (porFinanciador.get(nome) ?? 0) + Number(p.valorOrcado ?? 0))
   }
 
-  const porCompetencia = new Map()
+  // Deduções por mês (competência) e por natureza da despesa da rubrica a que pertencem, para o
+  // gráfico Evolução Financeira (barras empilhadas: ao clicar num mês, abre a Consulta de Deduções filtrada nele).
+  const rubricaPorId = porId(rubricasDoRecorte)
+  const naturezasMes = [] // ordem de primeira aparição, sem repetir
+  const porMes = new Map() // competencia -> Map(natureza -> soma do valor)
   for (const d of deducoesDoRecorte) {
     const competencia = d.competencia ?? String(d.dataLancamento ?? '').slice(0, 7)
-    if (competencia) porCompetencia.set(competencia, (porCompetencia.get(competencia) ?? 0) + Number(d.valor ?? 0))
+    const natureza = rubricaPorId.get(d.rubricaId)?.naturezaDespesa
+    if (!competencia || !natureza) continue
+    if (!naturezasMes.includes(natureza)) naturezasMes.push(natureza)
+    const doMes = porMes.get(competencia) ?? new Map()
+    doMes.set(natureza, (doMes.get(natureza) ?? 0) + Number(d.valor ?? 0))
+    porMes.set(competencia, doMes)
   }
-  let acumulado = gastoAnterior
-  const evolucaoFinanceira = [...porCompetencia]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([competencia, valor]) => ({ competencia, orcado: totalOrcado, executado: (acumulado += valor) }))
+  const deducoesPorMes = {
+    naturezas: naturezasMes,
+    dados: [...porMes.keys()]
+      .sort()
+      .map((competencia) => ({
+        competencia,
+        ...Object.fromEntries(naturezasMes.map((n) => [n, porMes.get(competencia).get(n) ?? 0])),
+      })),
+  }
 
   // Valor previsto por projeto e por natureza da despesa, para o gráfico de barras empilhadas.
   const naturezas = [] // ordem de primeira aparição, sem repetir
@@ -101,8 +115,8 @@ async function dashboardLocal(instituicao) {
     totalOrcado,
     distribuicaoFinanciadores: [...porFinanciador].map(([nome, valor]) => ({ nome, valor })),
     execucaoTrimestral: [],
+    deducoesPorMes,
     rubricasPorNatureza,
-    evolucaoFinanceira,
   }
 }
 

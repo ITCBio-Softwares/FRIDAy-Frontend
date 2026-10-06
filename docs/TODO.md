@@ -162,6 +162,7 @@ Como subir: no backend, `uv sync`, `uv run alembic upgrade head`, opcionalmente 
 
 ## Histórico
 
+- 06/10/2026 (3): gráfico Evolução Financeira do Dashboard trocou de orçado/executado acumulado por mês para deduções por mês, empilhadas por natureza da despesa (como o gráfico de barras por projeto); clicar num mês abre a Consulta de Deduções já filtrada naquele período (`periodoDoMes` em `data/filtros.js`).
 - 06/10/2026 (2): novo gráfico no Dashboard — barras empilhadas de Projetos x Natureza das Rubricas (valor previsto), filtrado pela aba de instituição como os demais números (`GraficoNaturezaRubricas.jsx`, `rubricasPorNatureza` em `api/dashboard.js`).
 - 06/10/2026: nova tela `/deducoes` (Consulta de Deduções — FE-01): todos os lançamentos do sistema, com busca, filtro por projeto/financiador/período/faixa de valor e ordenação; `servicos.deducoes.listar` passou a juntar rubrica → projeto → financiador (`listarDeducoes` em `api/listagens.js`).
 - 02/10/2026 (2): aba "Planejamento Físico" renomeada para "Cronograma" e reordenada antes de Execução Financeira (FE-10 reaberto só no nome, sem mudar a URL); center peek de detalhe da rubrica (especificações e deduções) ao clicar no cartão em Execução Financeira; natureza da despesa passou a depender da categoria escolhida (primeira metade de FE-11).

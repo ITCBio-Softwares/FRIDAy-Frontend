@@ -236,7 +236,13 @@ describe('serviços', () => {
       ])
     )
     rotas.set('GET /financiadores', json([{ id: 'f1', nome: 'Banco', sigla: 'BNB' }]))
-    rotas.set('GET /rubricas', json([{ id: 'r1', projeto_id: 'a', gasto_anterior: '100.00' }, { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00' }]))
+    rotas.set(
+      'GET /rubricas',
+      json([
+        { id: 'r1', projeto_id: 'a', gasto_anterior: '100.00', natureza_despesa: 'EQUIPAMENTO' },
+        { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00', natureza_despesa: 'DIARIAS' },
+      ])
+    )
     rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_id: 'r1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_id: 'r2', valor: '30.00', competencia: '2026-03' }]))
 
     const geral = await servicos.dashboard()
@@ -245,7 +251,8 @@ describe('serviços', () => {
 
     const ufrpe = await servicos.dashboard('UFPE')
     expect(ufrpe).toMatchObject({ totalOrcado: 1000, totalExecutado: 150, saldoGlobal: 850 })
-    expect(ufrpe.evolucaoFinanceira).toEqual([{ competencia: '2026-03', orcado: 1000, executado: 150 }])
+    // só a rubrica do projeto 'a' (UFPE) entra: r2 é do projeto 'b' (ITCBIO)
+    expect(ufrpe.deducoesPorMes).toEqual({ naturezas: ['EQUIPAMENTO'], dados: [{ competencia: '2026-03', EQUIPAMENTO: 50 }] })
   })
 
   it('outros erros do /dashboard (ex.: 500) não são engolidos', async () => {
