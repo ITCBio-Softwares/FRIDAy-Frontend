@@ -1,7 +1,8 @@
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
 import { formatarMoeda, formatarMoedaCompacta } from '../../data/dados'
+import { propsTooltip } from './tooltip'
 
-// Barras de orçado x executado por trimestre.
+// Barras de orçado x executado por projeto.
 export default function GraficoExecucao({ dados }) {
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
@@ -14,11 +15,11 @@ export default function GraficoExecucao({ dados }) {
         <ResponsiveContainer width="100%" height={190}>
           <BarChart data={dados}>
             <CartesianGrid stroke="#ececec" vertical={false} />
-            <XAxis dataKey="trimestre" tick={{ fontSize: 12 }} tickMargin={12} height={40} />
+            <XAxis dataKey="projeto" tick={{ fontSize: 12 }} tickMargin={12} height={40} />
             <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
-            <Tooltip formatter={(v) => formatarMoeda(v)} />
-            <Bar dataKey="orcado" fill="#d8d8d8" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="executado" fill="#488399" radius={[4, 4, 0, 0]} />
+            <Tooltip {...propsTooltip} formatter={(v) => formatarMoeda(v)} />
+            <Bar dataKey="orcado" name="Orçado" fill="#d8d8d8" radius={[4, 4, 0, 0]} />
+            <Bar dataKey="executado" name="Executado" fill="#488399" radius={[4, 4, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       )}
