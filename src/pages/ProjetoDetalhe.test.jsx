@@ -59,6 +59,52 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByRole('button', { name: 'Nova dedução em Reagentes' })).toBeInTheDocument()
   })
 
+  it('clicar no cartão (fora dos botões) abre o detalhe da rubrica em center peek', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' }))
+
+    const peek = await screen.findByRole('dialog', { name: 'Reagentes' })
+    expect(within(peek).getByText('Material de Consumo')).toBeInTheDocument()
+    expect(within(peek).getByText('Insumos Laboratoriais')).toBeInTheDocument()
+    expect(within(peek).getByText(/12\.000,00/)).toBeInTheDocument() // gasto anterior
+    expect(within(peek).getByText(/Compras acima de R\$ 5\.000/)).toBeInTheDocument()
+    expect(within(peek).getByText('Deduções (1)')).toBeInTheDocument()
+    expect(within(peek).getByText('NF 1234')).toBeInTheDocument()
+    expect(within(peek).getByText(/48\.500,00/)).toBeInTheDocument()
+  })
+
+  it('Esc fecha o peek da rubrica sem navegar', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' }))
+    await screen.findByRole('dialog', { name: 'Reagentes' })
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog', { name: 'Reagentes' })).not.toBeInTheDocument()
+    expect(localAtual()).toBe('/projetos/p1?aba=financeiro')
+  })
+
+  it('o botão Editar do cartão não abre o peek (só o clique no corpo do cartão abre)', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    await usuario.click(await screen.findByRole('button', { name: 'Editar Reagentes' }))
+    expect(screen.queryByRole('dialog', { name: 'Reagentes' })).not.toBeInTheDocument()
+    expect(localAtual()).toBe('/rubricas/r2/editar')
+  })
+
+  it('"Editar rubrica" no peek leva ao formulário de edição', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' }))
+    const peek = await screen.findByRole('dialog', { name: 'Reagentes' })
+    await usuario.click(within(peek).getByRole('button', { name: 'Editar rubrica' }))
+    expect(localAtual()).toBe('/rubricas/r2/editar')
+  })
+
+  it('editar ou lançar dedução a partir do peek leva ao formulário certo', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' }))
+    const peek = await screen.findByRole('dialog', { name: 'Reagentes' })
+    await usuario.click(within(peek).getByRole('button', { name: /Editar dedução de/ }))
+    expect(localAtual()).toBe('/deducoes/d1/editar')
+  })
+
   it('a busca de rubricas filtra os cartões', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
     await usuario.type(await screen.findByRole('searchbox', { name: 'Buscar rubrica' }), 'reagentes')

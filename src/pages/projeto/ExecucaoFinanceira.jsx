@@ -4,15 +4,20 @@ import { useDeducoes, useRubricasDoProjeto } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
+import DetalheRubrica from '../../components/DetalheRubrica'
 
 // Aba "Execução Financeira": saldo a alocar, busca de rubricas e, em cada rubrica, as suas deduções.
 // `rubricaDestaque` (vem da Visão Geral, pela URL) rola até o cartão da rubrica e o destaca.
+// Clicar num cartão (fora dos botões internos) abre o detalhe completo em center peek (`DetalheRubrica`).
 export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const ui = useUi()
   const [busca, setBusca] = useState('')
+  const [detalheId, setDetalheId] = useState(null)
   const rubricasQ = useRubricasDoProjeto(projeto.id)
   const deducoesQ = useDeducoes()
   const rubricas = rubricasQ.data ?? []
+  const deducoesDaRubricaDetalhada = (deducoesQ.data ?? []).filter((d) => d.rubricaId === detalheId)
+  const rubricaDetalhada = rubricas.find((r) => r.id === detalheId)
 
   useEffect(() => {
     if (!rubricaDestaque || !rubricasQ.isSuccess) return
@@ -76,28 +81,68 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
       ) : (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
           {rubricasFiltradas.map((r) => (
-            <CartaoRubrica key={r.id} rubrica={r} deducoes={(deducoesQ.data ?? []).filter((d) => d.rubricaId === r.id)} destacada={r.id === rubricaDestaque} />
+            <CartaoRubrica
+              key={r.id}
+              rubrica={r}
+              deducoes={(deducoesQ.data ?? []).filter((d) => d.rubricaId === r.id)}
+              destacada={r.id === rubricaDestaque}
+              aoAbrir={() => setDetalheId(r.id)}
+            />
           ))}
         </div>
+      )}
+
+      {rubricaDetalhada && (
+        <DetalheRubrica
+          rubrica={rubricaDetalhada}
+          deducoes={deducoesDaRubricaDetalhada}
+          aoFechar={() => setDetalheId(null)}
+          aoEditarRubrica={() => {
+            setDetalheId(null)
+            ui.openForm('rubrica', rubricaDetalhada)
+          }}
+          aoEditarDeducao={(d) => {
+            setDetalheId(null)
+            ui.openForm('deducao', d)
+          }}
+          aoNovaDeducao={() => {
+            setDetalheId(null)
+            ui.openForm('deducao', { rubricaId: rubricaDetalhada.id })
+          }}
+        />
       )}
     </div>
   )
 }
 
-function CartaoRubrica({ rubrica: r, deducoes, destacada }) {
+function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
   const ui = useUi()
 
   return (
     <div
       id={`rubrica-${r.id}`}
-      className={`rounded-xl border bg-white p-4 ${
+      role="button"
+      tabIndex={0}
+      aria-label={`Ver detalhes da rubrica ${r.nome}`}
+      onClick={aoAbrir}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget) return
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault()
+          aoAbrir()
+        }
+      }}
+      className={`cursor-pointer rounded-xl border bg-white p-4 hover:border-[var(--color-accent)] ${
         destacada ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]' : 'border-[var(--color-border)]'
       }`}
     >
       <div className="mb-2 flex items-center justify-between gap-2">
         <span className="text-[22px] font-semibold">{r.nome}</span>
         <button
-          onClick={() => ui.openForm('rubrica', r)}
+          onClick={(e) => {
+            e.stopPropagation()
+            ui.openForm('rubrica', r)
+          }}
           title="Editar"
           aria-label={`Editar ${r.nome}`}
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
@@ -125,7 +170,10 @@ function CartaoRubrica({ rubrica: r, deducoes, destacada }) {
           </span>
           <span className="font-mono">{formatarMoeda(d.valor)}</span>
           <button
-            onClick={() => ui.openForm('deducao', d)}
+            onClick={(e) => {
+              e.stopPropagation()
+              ui.openForm('deducao', d)
+            }}
             aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
             className="text-[var(--color-accent)]"
           >
@@ -134,7 +182,10 @@ function CartaoRubrica({ rubrica: r, deducoes, destacada }) {
         </div>
       ))}
       <button
-        onClick={() => ui.openForm('deducao', { rubricaId: r.id })}
+        onClick={(e) => {
+          e.stopPropagation()
+          ui.openForm('deducao', { rubricaId: r.id })
+        }}
         aria-label={`Nova dedução em ${r.nome}`}
         className="mt-3 w-fit rounded-md border border-[var(--color-accent)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
       >
