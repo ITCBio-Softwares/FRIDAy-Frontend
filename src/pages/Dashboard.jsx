@@ -63,7 +63,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
         <GraficoFinanciadores dados={dash?.distribuicaoFinanciadores ?? []} />
-        <GraficoExecucao dados={dash?.execucaoTrimestral ?? []} />
+        <GraficoExecucao dados={dash?.execucaoPorProjeto ?? []} />
       </div>
 
       <GraficoEvolucao dados={dash?.deducoesPorMes?.dados ?? []} naturezas={dash?.deducoesPorMes?.naturezas ?? []} />
