@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import {
   corPrioridade,
   corStatusProduto,
@@ -7,11 +8,13 @@ import {
   rotuloDe,
   statusProdutoOpcoes,
 } from '../data/dados'
+import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useProdutos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
 import SeletorCentral from '../components/SeletorCentral'
+import Paginacao from '../components/Paginacao'
 import Icon, { IconeColorido } from '../components/Icon'
 import IconeElemento from '../components/IconeElemento'
 
@@ -19,11 +22,19 @@ export default function Produtos() {
   const [aba, setAba] = useState('planejado')
   const [seletor, setSeletor] = useState(null) // produto cujo status/prioridade está sendo escolhido (center peek)
   const [pendente, setPendente] = useState(null) // { produto, campo, valor } aguardando confirmação
+  const [params, setParams] = useSearchParams()
   const ui = useUi()
   const consulta = useProdutos()
   const atualizar = useAtualizarParcial('produtos')
   const produtos = consulta.data ?? []
   const real = aba === 'real'
+  const { pagina, totalPaginas, visiveis } = paginar(produtos, Number(params.get('pagina')) || 1)
+  const definirPagina = (valor) => {
+    const proximo = new URLSearchParams(params)
+    if (valor > 1) proximo.set('pagina', String(valor))
+    else proximo.delete('pagina')
+    setParams(proximo, { replace: true })
+  }
 
   // Escolher uma opção no seletor não grava: abre a confirmação (a troca de status/prioridade só vale ao confirmar).
   const escolher = (produto, campo, valor) => {
@@ -85,7 +96,7 @@ export default function Produtos() {
           <p className="text-sm text-[var(--color-muted-4)]">Nenhum produto cadastrado ainda.</p>
         ) : (
           <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-            {produtos.map((p) => {
+            {visiveis.map((p) => {
               const cor = real ? corStatusProduto[p.status] : corPrioridade[p.prioridade]
               return (
                 <div key={p.id} className="flex min-h-[132px] flex-col gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4">
@@ -128,6 +139,7 @@ export default function Produtos() {
           </div>
         )}
       </div>
+      <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
 
       {seletor && (
         <SeletorCentral

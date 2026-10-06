@@ -1,68 +1,26 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatarMoeda, rotacaoCores } from '../data/dados'
 import { filtrarFinanciadores } from '../data/filtros'
+import { gerarCsv, salvarArquivo } from '../data/csv'
+import { paginar } from '../data/paginacao'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
+import Paginacao from '../components/Paginacao'
 
-// Faixa horizontal com rolagem por encaixe (scroll-snap). Os cartões têm largura mínima e crescem
-// para ocupar a linha: com poucos financiadores preenchem a página; com muitos, rolam.
-function Carrossel({ rotulo, total, children }) {
-  const faixa = useRef(null)
-  const [pode, setPode] = useState({ esquerda: false, direita: false })
-
-  const atualizar = useCallback(() => {
-    const el = faixa.current
-    if (!el) return
-    setPode({
-      esquerda: el.scrollLeft > 4,
-      direita: el.scrollLeft + el.clientWidth < el.scrollWidth - 4,
-    })
-  }, [])
-
-  useEffect(() => {
-    const el = faixa.current
-    if (!el) return
-    atualizar()
-    const observador = new ResizeObserver(atualizar)
-    observador.observe(el)
-    return () => observador.disconnect()
-  }, [atualizar, total])
-
-  const rolar = (sentido) => faixa.current?.scrollBy({ left: sentido * faixa.current.clientWidth * 0.9, behavior: 'smooth' })
-
-  const seta = (sentido, visivel, texto) =>
-    visivel && (
-      <button
-        type="button"
-        onClick={() => rolar(sentido)}
-        aria-label={texto}
-        className={`absolute top-1/2 z-10 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--color-border)] bg-white text-2xl text-[var(--color-muted-1)] shadow-md hover:bg-[var(--color-app-bg)] ${
-          sentido < 0 ? '-left-3' : '-right-3'
-        }`}
-      >
-        {sentido < 0 ? '‹' : '›'}
-      </button>
-    )
-
-  return (
-    <div className="relative">
-      {seta(-1, pode.esquerda, 'Financiadores anteriores')}
-      {seta(1, pode.direita, 'Próximos financiadores')}
-      <div
-        ref={faixa}
-        onScroll={atualizar}
-        role="region"
-        aria-label={rotulo}
-        tabIndex={0}
-        className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-1 pb-4 pt-1 [scrollbar-width:thin]"
-      >
-        {children}
-      </div>
-    </div>
-  )
+// CSV da lista filtrada (busca aplicada): nome, sigla, site, projetos vinculados, total orçado e status.
+function exportarCsv(financiadores, projetos) {
+  const linhas = [
+    ['Nome', 'Sigla', 'Site', 'Projetos', 'Total orçado', 'Status'],
+    ...financiadores.map((f) => {
+      const doFinanciador = projetos.filter((p) => p.financiadorId === f.id)
+      const orcado = doFinanciador.reduce((soma, p) => soma + Number(p.valorOrcado ?? 0), 0)
+      return [f.nome, f.sigla ?? '', f.site ?? '', doFinanciador.length, formatarMoeda(orcado), f.ativo === false ? 'Inativo' : 'Ativo']
+    }),
+  ]
+  salvarArquivo(gerarCsv(linhas), 'financiadores.csv')
 }
 
 function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
@@ -72,7 +30,7 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
 
   return (
     <article
-      className="grid min-h-[220px] max-w-[520px] shrink-0 grow basis-[300px] snap-start grid-rows-[3rem_1fr_1.25rem_auto] gap-y-2.5 overflow-hidden rounded-xl border border-[var(--color-border)] bg-white p-4 pt-[18px] shadow-sm"
+      className="flex min-h-[220px] max-w-[480px] flex-col overflow-hidden rounded-xl border border-[var(--color-border)] bg-white p-4 pt-[18px] shadow-sm"
       style={{ opacity: f.ativo === false ? 0.7 : 1, borderTop: `3px solid ${cor.cor}` }}
     >
       <div className="flex items-start gap-3">
@@ -109,23 +67,22 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
         </button>
       </div>
 
-      <p className="line-clamp-3 min-h-0 text-sm text-[var(--color-muted-3)]">{f.descricao || 'Sem descrição.'}</p>
+      <p className="mt-2.5 line-clamp-3 text-sm text-[var(--color-muted-3)]">{f.descricao || 'Sem descrição.'}</p>
 
-      {/* A linha do site é sempre reservada: sem ela, os rodapés dos cartões ficariam em alturas diferentes. */}
-      <div className="min-w-0">
-        {f.site && (
-          <a
-            href={f.site}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block truncate text-sm leading-5 text-[var(--color-accent)] hover:underline"
-          >
-            {f.site.replace(/^https?:\/\//, '')}
-          </a>
-        )}
-      </div>
+      {f.site && (
+        <a
+          href={f.site}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1.5 block min-w-0 truncate text-sm leading-5 text-[var(--color-accent)] hover:underline"
+        >
+          {f.site.replace(/^https?:\/\//, '')}
+        </a>
+      )}
 
-      <div className="flex items-end justify-between gap-3 border-t border-[var(--color-border-faint)] pt-3">
+      {/* empurra o rodapé pro final do cartão, não importa o tamanho da descrição acima (cartões esticam
+          até a altura do maior da linha, na grade) */}
+      <div className="mt-auto flex items-end justify-between gap-3 border-t border-[var(--color-border-faint)] pt-3">
         <div>
           <div className="text-sm font-semibold">
             {projetos.length} {projetos.length === 1 ? 'projeto' : 'projetos'}
@@ -157,11 +114,20 @@ export default function Financiadores() {
   const financiadores = consulta.data ?? []
   const projetos = projetosQ.data ?? []
   const filtrados = filtrarFinanciadores(financiadores, busca)
+  const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
   const definirBusca = (valor) => {
     const proximo = new URLSearchParams(params)
     if (valor) proximo.set('q', valor)
     else proximo.delete('q')
+    proximo.delete('pagina')
+    setParams(proximo, { replace: true })
+  }
+
+  const definirPagina = (valor) => {
+    const proximo = new URLSearchParams(params)
+    if (valor > 1) proximo.set('pagina', String(valor))
+    else proximo.delete('pagina')
     setParams(proximo, { replace: true })
   }
 
@@ -203,6 +169,15 @@ export default function Financiadores() {
         >
           <Icon name="adicionar" size={28} />
         </button>
+        <button
+          onClick={() => exportarCsv(filtrados, projetos)}
+          disabled={filtrados.length === 0}
+          title="Exportar financiadores filtrados"
+          aria-label="Exportar financiadores filtrados"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+        >
+          <Icon name="download" size={17} />
+        </button>
       </div>
 
       {consulta.isPending ? (
@@ -227,17 +202,20 @@ export default function Financiadores() {
           {filtrados.length === 0 ? (
             <p className="text-[var(--color-muted-3)]">Nenhum financiador corresponde à busca.</p>
           ) : (
-            <Carrossel key={busca} rotulo="Lista de financiadores" total={filtrados.length}>
-              {filtrados.map((f, i) => (
-                <CartaoFinanciador
-                  key={f.id}
-                  financiador={f}
-                  projetos={projetos.filter((p) => p.financiadorId === f.id)}
-                  aoEditar={() => ui.openForm('financiador', f)}
-                  cor={rotacaoCores[i % rotacaoCores.length]}
-                />
-              ))}
-            </Carrossel>
+            <>
+              <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+                {visiveis.map((f, i) => (
+                  <CartaoFinanciador
+                    key={f.id}
+                    financiador={f}
+                    projetos={projetos.filter((p) => p.financiadorId === f.id)}
+                    aoEditar={() => ui.openForm('financiador', f)}
+                    cor={rotacaoCores[i % rotacaoCores.length]}
+                  />
+                ))}
+              </div>
+              <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
+            </>
           )}
         </>
       )}

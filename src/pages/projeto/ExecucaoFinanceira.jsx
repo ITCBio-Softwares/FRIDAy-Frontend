@@ -3,7 +3,7 @@ import { corSemaforo, formatarData, formatarMoeda, rotuloDe, statusFinanceiroOpc
 import { useDeducoes, useRubricasDoProjeto } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
-import Icon from '../../components/Icon'
+import Icon, { IconeColorido } from '../../components/Icon'
 import DetalheRubrica from '../../components/DetalheRubrica'
 
 // Aba "Execução Financeira": saldo a alocar, busca de rubricas e, em cada rubrica, as suas deduções.
@@ -132,7 +132,7 @@ function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
           aoAbrir()
         }
       }}
-      className={`cursor-pointer rounded-xl border bg-white p-4 hover:border-[var(--color-accent)] ${
+      className={`flex max-w-[420px] cursor-pointer flex-col rounded-xl border bg-white p-4 hover:border-[var(--color-accent)] ${
         destacada ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]' : 'border-[var(--color-border)]'
       }`}
     >
@@ -158,38 +158,42 @@ function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
         <span className="font-mono text-xs text-[var(--color-muted-4)]">Criado em: {formatarData(r.criadoEm)}</span>
         {r.status && <span className="h-2 w-2 rounded-full" style={{ background: corSemaforo[r.status] }} />}
       </div>
-      {deducoes.map((d) => (
-        <div
-          key={d.id}
-          className="mt-2 flex items-center gap-2 border-t border-[var(--color-border-faint)] pt-2 text-sm"
-          style={{ opacity: d.ativo === false ? 0.5 : 1 }}
-        >
-          <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
-          <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
-            {d.notaFiscal || rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro)}
-          </span>
-          <span className="font-mono">{formatarMoeda(d.valor)}</span>
-          <button
-            onClick={(e) => {
-              e.stopPropagation()
-              ui.openForm('deducao', d)
-            }}
-            aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
-            className="text-[var(--color-accent)]"
+      {/* Prévia: só as 3 primeiras cabem sem rolar; as demais ficam num scroll (o peek mostra a lista inteira). */}
+      <div className="max-h-[115px] overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+        {deducoes.map((d) => (
+          <div
+            key={d.id}
+            className="mt-2 flex items-center gap-2 border-t border-[var(--color-border-faint)] pt-2 text-sm"
+            style={{ opacity: d.ativo === false ? 0.5 : 1 }}
           >
-            <Icon name="editar" size={16} />
-          </button>
-        </div>
-      ))}
+            <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
+            <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
+              {d.notaFiscal || rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro)}
+            </span>
+            <span className="font-mono">{formatarMoeda(d.valor)}</span>
+            <button
+              onClick={(e) => {
+                e.stopPropagation()
+                ui.openForm('deducao', d)
+              }}
+              aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
+              className="text-[var(--color-accent)]"
+            >
+              <Icon name="editar" size={16} />
+            </button>
+          </div>
+        ))}
+      </div>
       <button
         onClick={(e) => {
           e.stopPropagation()
           ui.openForm('deducao', { rubricaId: r.id })
         }}
+        title="Nova dedução"
         aria-label={`Nova dedução em ${r.nome}`}
-        className="mt-3 w-fit rounded-md border border-[var(--color-accent)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+        className="mt-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-ok-soft)]"
       >
-        + dedução
+        <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />
       </button>
     </div>
   )

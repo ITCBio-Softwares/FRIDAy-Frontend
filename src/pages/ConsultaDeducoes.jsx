@@ -1,10 +1,31 @@
 import { useSearchParams } from 'react-router-dom'
 import { formatarData, formatarMoeda, rotuloDe, statusFinanceiroOpcoes } from '../data/dados'
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
+import { gerarCsv, salvarArquivo } from '../data/csv'
+import { paginar } from '../data/paginacao'
 import { useDeducoes, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
+import Paginacao from '../components/Paginacao'
+
+// CSV da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
+function exportarCsv(deducoes) {
+  const linhas = [
+    ['Data', 'Competência', 'Rubrica', 'Projeto', 'Financiador', 'Valor', 'Situação financeira', 'Nota fiscal'],
+    ...deducoes.map((d) => [
+      formatarData(d.dataLancamento),
+      d.competencia ?? '',
+      d.rubrica ?? '',
+      d.projeto ?? '',
+      d.financiador ?? '',
+      formatarMoeda(d.valor),
+      rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro),
+      d.notaFiscal ?? '',
+    ]),
+  ]
+  salvarArquivo(gerarCsv(linhas), 'deducoes.csv')
+}
 
 // Consulta de Deduções: todos os lançamentos financeiros do sistema (não só os de uma rubrica), com busca,
 // filtros (projeto, financiador, período, faixa de valor) e ordenação. Tudo fica na URL, como em Projetos.
@@ -34,11 +55,20 @@ export default function ConsultaDeducoes() {
     const proximo = new URLSearchParams(params)
     if (valor) proximo.set(chave, valor)
     else proximo.delete(chave)
+    proximo.delete('pagina')
+    setParams(proximo, { replace: true })
+  }
+
+  const definirPagina = (valor) => {
+    const proximo = new URLSearchParams(params)
+    if (valor > 1) proximo.set('pagina', String(valor))
+    else proximo.delete('pagina')
     setParams(proximo, { replace: true })
   }
 
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
   const filtroAtivo = Object.values(filtro).some(Boolean)
+  const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
   return (
     <div className="mx-auto max-w-[1600px]">
@@ -51,6 +81,15 @@ export default function ConsultaDeducoes() {
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
         >
           <Icon name="adicionar" size={28} />
+        </button>
+        <button
+          onClick={() => exportarCsv(filtrados)}
+          disabled={filtrados.length === 0}
+          title="Exportar deduções filtradas"
+          aria-label="Exportar deduções filtradas"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+        >
+          <Icon name="download" size={17} />
         </button>
       </div>
 
@@ -176,7 +215,7 @@ export default function ConsultaDeducoes() {
 
       {deducoesQ.isSuccess && (
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
-          {filtrados.map((d) => (
+          {visiveis.map((d) => (
             <CartaoDeducao key={d.id} d={d} aoEditar={() => ui.openForm('deducao', d)} />
           ))}
         </div>
@@ -186,6 +225,7 @@ export default function ConsultaDeducoes() {
           {deducoes.length === 0 ? 'Nenhuma dedução lançada ainda.' : 'Nenhuma dedução corresponde ao filtro.'}
         </p>
       )}
+      <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
     </div>
   )
 }
