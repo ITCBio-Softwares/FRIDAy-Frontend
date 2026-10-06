@@ -1,31 +1,21 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { servicos } from '../api/servicos'
 import { rotuloDe, statusUsuarioOpcoes } from '../data/dados'
+import { gerarCsv, salvarArquivo } from '../data/csv'
+import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useUsuarios } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import Icon from '../components/Icon'
 import { Carregando, ErroCarga } from '../components/Estados'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
 import SeletorCentral from '../components/SeletorCentral'
-
-const aspasCsv = (v) => `"${String(v ?? '').replaceAll('"', '""')}"`
-
-function salvarArquivo(blob, nome) {
-  const url = URL.createObjectURL(blob)
-  const a = document.createElement('a')
-  a.href = url
-  a.download = nome
-  a.click()
-  URL.revokeObjectURL(url)
-}
+import Paginacao from '../components/Paginacao'
 
 // Reserva para quando o backend ainda não tem o endpoint: gera o CSV a partir da lista já carregada.
 function csvLocal(usuarios) {
   const linhas = [['Nome', 'E-mail', 'Status'], ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo'])]
-  // BOM no início para o Excel abrir os acentos corretamente
-  return new Blob(['﻿' + linhas.map((l) => l.map(aspasCsv).join(';')).join('\r\n')], {
-    type: 'text/csv;charset=utf-8',
-  })
+  return gerarCsv(linhas)
 }
 
 export default function Usuarios() {
@@ -36,6 +26,14 @@ export default function Usuarios() {
   const [exportando, setExportando] = useState(false)
   const [seletor, setSeletor] = useState(null) // usuário cujo status está sendo escolhido (center peek)
   const [pendente, setPendente] = useState(null) // usuário cuja troca de status aguarda confirmação
+  const [params, setParams] = useSearchParams()
+  const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
+  const definirPagina = (valor) => {
+    const proximo = new URLSearchParams(params)
+    if (valor > 1) proximo.set('pagina', String(valor))
+    else proximo.delete('pagina')
+    setParams(proximo, { replace: true })
+  }
 
   // Pede o arquivo ao backend. Se o endpoint ainda não existir (404/405/501), gera o CSV local.
   const exportar = async () => {
@@ -132,7 +130,7 @@ export default function Usuarios() {
               </tr>
             </thead>
             <tbody>
-              {usuarios.map((u, i) => (
+              {visiveis.map((u, i) => (
                 <tr
                   key={u.id}
                   className="border-b border-[var(--color-border-faint)]"
@@ -182,6 +180,7 @@ export default function Usuarios() {
           </table>
         </div>
       )}
+      <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
 
       {seletor && (
         <SeletorCentral
