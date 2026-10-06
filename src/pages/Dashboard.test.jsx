@@ -70,4 +70,20 @@ describe('Dashboard: abas por instituição executora', () => {
     renderizarNaRota(rotas, '/dashboard')
     expect(await screen.findByText('PROJ-03: limiar crítico de orçamento')).toBeInTheDocument()
   })
+
+  it('o gráfico de barras empilhadas mostra uma cor por natureza da despesa e filtra por instituição', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    await screen.findByText('Projetos x Natureza das Rubricas')
+    // "Todos": PROJ-01 (Equipamento, Insumos Laboratoriais, Análises), PROJ-02 (Insumos, Diárias), PROJ-03 (Insumos)
+    for (const rotulo of ['Equipamento', 'Insumos Laboratoriais', 'Análises', 'Diárias']) {
+      expect(screen.getByText(rotulo)).toBeInTheDocument()
+    }
+
+    // ITCBIO só tem o PROJ-03 (rubrica de Insumos Laboratoriais): some Equipamento, Análises e Diárias da legenda
+    await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
+    await waitFor(() => expect(screen.queryByText('Equipamento')).not.toBeInTheDocument())
+    expect(screen.queryByText('Análises')).not.toBeInTheDocument()
+    expect(screen.queryByText('Diárias')).not.toBeInTheDocument()
+    expect(screen.getByText('Insumos Laboratoriais')).toBeInTheDocument()
+  })
 })

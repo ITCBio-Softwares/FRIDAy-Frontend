@@ -9,6 +9,7 @@ import CartaoValor from './dashboard/CartaoValor'
 import GraficoFinanciadores from './dashboard/GraficoFinanciadores'
 import GraficoExecucao from './dashboard/GraficoExecucao'
 import GraficoEvolucao from './dashboard/GraficoEvolucao'
+import GraficoNaturezaRubricas from './dashboard/GraficoNaturezaRubricas'
 
 const TODOS = 'todos' // aba "Todos" (todas as instituições)
 
@@ -66,6 +67,8 @@ export default function Dashboard() {
       </div>
 
       <GraficoEvolucao dados={dash?.evolucaoFinanceira ?? []} />
+
+      <GraficoNaturezaRubricas dados={dash?.rubricasPorNatureza?.dados ?? []} naturezas={dash?.rubricasPorNatureza?.naturezas ?? []} />
     </div>
   )
 }

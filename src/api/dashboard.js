@@ -1,5 +1,6 @@
 import { api } from './client'
 import { dinheiro, listarTudo, porId, soAtivos } from './colecoes'
+import { rotuloProjeto } from '../data/dados'
 
 // Números do Dashboard. O backend ainda não tem GET /dashboard: enquanto a rota não existir (404/405/501),
 // os números são calculados aqui a partir das listas. Quando existir, a resposta dele é usada.
@@ -28,6 +29,11 @@ function adaptarDashboard(r = {}) {
       orcado: Number(p.orcado ?? p.previstoAcum),
       executado: Number(p.executado ?? p.realAcum),
     })),
+    // Valor previsto de cada rubrica, por projeto e por natureza da despesa (gráfico de barras empilhadas).
+    rubricasPorNatureza: {
+      dados: r.rubricasPorNatureza?.dados ?? [],
+      naturezas: r.rubricasPorNatureza?.naturezas ?? [],
+    },
   }
 }
 
@@ -69,12 +75,33 @@ async function dashboardLocal(instituicao) {
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([competencia, valor]) => ({ competencia, orcado: totalOrcado, executado: (acumulado += valor) }))
 
+  // Valor previsto por projeto e por natureza da despesa, para o gráfico de barras empilhadas.
+  const naturezas = [] // ordem de primeira aparição, sem repetir
+  const porProjeto = new Map() // projetoId -> Map(natureza -> soma do valorPrevisto)
+  for (const r of rubricasDoRecorte) {
+    if (!r.naturezaDespesa) continue
+    if (!naturezas.includes(r.naturezaDespesa)) naturezas.push(r.naturezaDespesa)
+    const doProjeto = porProjeto.get(r.projetoId) ?? new Map()
+    doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + Number(r.valorPrevisto ?? 0))
+    porProjeto.set(r.projetoId, doProjeto)
+  }
+  const rubricasPorNatureza = {
+    naturezas,
+    dados: projetos
+      .filter((p) => porProjeto.has(p.id))
+      .map((p) => ({
+        projeto: rotuloProjeto(p),
+        ...Object.fromEntries(naturezas.map((n) => [n, porProjeto.get(p.id).get(n) ?? 0])),
+      })),
+  }
+
   return {
     saldoGlobal: totalOrcado - totalExecutado,
     totalExecutado,
     totalOrcado,
     distribuicaoFinanciadores: [...porFinanciador].map(([nome, valor]) => ({ nome, valor })),
     execucaoTrimestral: [],
+    rubricasPorNatureza,
     evolucaoFinanceira,
   }
 }
