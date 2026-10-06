@@ -12,7 +12,7 @@ async function metasEEtapas() {
   return { metas: [...metas].sort((a, b) => a.numero - b.numero), etapas: [...etapas].sort((a, b) => a.numero - b.numero) }
 }
 
-// Árvore Meta -> Etapa de um projeto, para a aba "Planejamento Físico".
+// Árvore Meta -> Etapa de um projeto, para a aba "Cronograma" do detalhe do projeto.
 export async function cronogramaDoProjeto(projetoId) {
   const { metas, etapas } = await metasEEtapas()
   const nos = []

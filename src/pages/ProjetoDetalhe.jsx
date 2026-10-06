@@ -7,8 +7,8 @@ import PlanejamentoFisico from './projeto/PlanejamentoFisico'
 
 const ABAS = [
   ['geral', 'Visão Geral'],
+  ['plano', 'Cronograma'],
   ['financeiro', 'Execução Financeira'],
-  ['plano', 'Planejamento Físico'],
 ]
 
 // Detalhe do projeto (`/projetos/:id`): carrega o projeto e mostra a aba escolhida. Cada aba é um componente em

@@ -171,7 +171,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 - ❌ Datas não são checadas contra o período do projeto; sem máscara de moeda; selects sem cascata (natureza x categoria, etapa x meta).
 - ❌ Senha: só os limites do schema (6 a 100), sem confirmação nem redefinição de senha.
 - ❌ O status do projeto é um `<select multiple>`, ruim no celular.
-- ❌ Sair pela barra lateral ou pelo botão voltar **não** pergunta antes de descartar (o roteador em uso não tem bloqueio de navegação; FE-10).
+- ✅ Sair pela barra lateral, pelo botão voltar ou por qualquer link do app com alterações não salvas pergunta antes de descartar (`useBlocker`, FE-10); salvar também pede confirmação antes de gravar.
 
 ---
 
@@ -188,7 +188,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 | `/projetos/:id` | ✅ abas (na URL), "não encontrado", editar projeto, atalhos para criar/editar rubrica, meta, etapa, dedução e limiar, "Saldo a alocar" |
 | `/{recurso}/novo`, `/{recurso}/:id/editar` | ✅ uma tela por formulário (10 recursos), com excluir; ver seção 5 |
 | `/produtos` | ✅ prioridade e status com **confirmação**, edição por cartão |
-| `/cronograma` | ⏸ **Gantt escondido:** sai do menu e da tela inicial e a URL redireciona para `/inicio` (`src/config/recursos.js`; `VITE_RECURSO_GANTT=true` reativa). A aba "Planejamento Físico" do projeto continua ativa |
+| `/cronograma` | ⏸ **Gantt escondido:** sai do menu e da tela inicial e a URL redireciona para `/inicio` (`src/config/recursos.js`; `VITE_RECURSO_GANTT=true` reativa). A aba "Cronograma" do projeto (ex-"Planejamento Físico") continua ativa — nomes parecidos, telas diferentes |
 | `/novo` | ✅ hub de cadastro |
 | `*` | ✅ 404 |
 
