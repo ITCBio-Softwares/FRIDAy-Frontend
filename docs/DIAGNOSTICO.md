@@ -11,7 +11,7 @@ Cada item traz um estado: ✅ resolvido, 🟡 parcial, ⏸ desativado de propós
 **O que foi verificado.** Li o código de `src/`, `scripts/` e `docs/`; `npm run lint` (1 aviso, ver 1.4), `npm run build` (passa), `npm test` (**150 testes, 14 arquivos, passam**) e `npm run validar-backend` (0 erros no front).
 
 **O que não foi verificado.**
-- **Não abri o app num navegador.** Os testes rodam em **jsdom**: não conferem layout, rolagem do carrossel, foco visual nem o desenho de gráficos (Recharts) e do Gantt.
+- **Não abri o app num navegador.** Os testes rodam em **jsdom**: não conferem layout, foco visual nem o desenho de gráficos (Recharts) e do Gantt.
 - **Não testei contra um backend rodando.** O backend (commit `8185786`) já tem routers e services, mas o contrato validado é o do código lido, sem executá-lo.
 - Não medi acessibilidade com leitor de tela nem contraste, e não confirmei o redirect de rotas em nenhuma hospedagem real.
 
@@ -39,7 +39,7 @@ Cada item traz um estado: ✅ resolvido, 🟡 parcial, ⏸ desativado de propós
 | Contratos do backend (enums, nomes de campo, login, datas, Decimal, paginação) | ✅ conferidos por `npm run validar-backend`; divergências corrigidas |
 | Formulários como telas com URL própria (`/{recurso}/novo`, `/{recurso}/:id/editar`) e **Excluir** | ✅ 10 formulários |
 | Confirmação em diálogo nas trocas de status (produtos e usuários) | ✅ |
-| Financiadores: busca e carrossel que preenche a página | ✅ |
+| Financiadores: busca e cartões em grade | ✅ |
 | Projetos: filtro por financiador visível, na URL | ✅ |
 | Dashboard: abas por instituição (ITCBIO e UFPE) e números calculados no front | 🟡 o backend não tem `GET /dashboard` |
 | Gantt (`/cronograma`) | ⏸ escondido por chave de recurso |
@@ -183,7 +183,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 | `/inicio` | ✅ grade de módulos, com numeração contínua (o Gantt não aparece) |
 | `/dashboard` | ✅ cada bloco tem carregando e erro; **abas por instituição** ("Todos", ITCBIO, UFPE) filtram a prévia e os números, que o front calcula (o backend não tem `GET /dashboard`) |
 | `/usuarios` | ✅ **tabela** (`<table>`), criar, editar, inativar/reativar com confirmação, exportar |
-| `/financiadores` | ✅ **busca** (nome, sigla, site, descrição; na URL) e **carrossel** que preenche a largura, com setas e teclado, contagem de projetos, total orçado e atalho "Ver projetos" (listagem já filtrada) |
+| `/financiadores` | ✅ **busca** (nome, sigla, site, descrição; na URL) e cartões em **grade** (era carrossel; trocado), contagem de projetos, total orçado e atalho "Ver projetos" (listagem já filtrada) |
 | `/projetos` | ✅ busca e **filtro por financiador visível** (contagens, "Sem financiador"; tudo na URL), dentro de `<form role="search">` |
 | `/projetos/:id` | ✅ abas (na URL), "não encontrado", editar projeto, atalhos para criar/editar rubrica, meta, etapa, dedução e limiar, "Saldo a alocar" |
 | `/{recurso}/novo`, `/{recurso}/:id/editar` | ✅ uma tela por formulário (10 recursos), com excluir; ver seção 5 |
@@ -238,13 +238,13 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 **Continua pendente:**
 
-- ❌ **Sidebar fixa em 246 ou 74 px, sem modo celular** (A11Y-01).
+- ❌ **Sidebar fixa em 276 ou 84 px, sem modo celular** (A11Y-01).
 - ❌ Abas (Dashboard, Projeto, Produtos) são botões sem `role="tablist"`, `role="tab"` nem `aria-selected` (A11Y-02).
 - ❌ Gráficos do Recharts, gauge e Gantt sem alternativa em texto.
 - ❌ Contraste de `--color-muted-4` e `--color-muted-5` sobre branco abaixo de 4,5:1.
 - ❌ Sem "pular para o conteúdo"; `Inicio.jsx` não usa `<main>`.
 - ❌ "Salvando…" só é anunciado pelo toast; o botão não tem `aria-busy`.
-- ❌ O carrossel de financiadores não foi testado com leitor de tela; os botões ✎ e ⊘ só têm símbolo visível.
+- ❌ Os botões ✎ e ⊘ só têm símbolo visível (têm `aria-label`, mas não foram testados com leitor de tela de verdade).
 
 ---
 
