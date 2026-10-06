@@ -102,7 +102,7 @@ describe('Gantt escondido (src/config/recursos.js)', () => {
     expect(within(menu).queryByRole('link', { name: 'Novo elemento' })).not.toBeInTheDocument()
   })
 
-  it('no detalhe do projeto a aba "Planejamento Físico" continua (não é a página do Gantt)', async () => {
+  it('no detalhe do projeto a aba "Cronograma" continua (não é a página do Gantt)', async () => {
     await abrirApp('/projetos/p1?aba=plano')
     expect(await screen.findByText('Meta 1 — Coleta e triagem de amostras')).toBeInTheDocument()
   })

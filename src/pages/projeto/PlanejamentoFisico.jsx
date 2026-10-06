@@ -7,7 +7,7 @@ import Icon from '../../components/Icon'
 import IconeElemento from '../../components/IconeElemento'
 import { DetalheEtapa, DetalheMeta } from '../../components/DetalhePlanejamento'
 
-// Aba "Planejamento Físico": árvore de metas e etapas, cada linha com status, edição e uma visão detalhada
+// Aba "Cronograma" (planejamento físico): árvore de metas e etapas, cada linha com status, edição e uma visão detalhada
 // que abre ao clicar (objetivo, prazos, ações, produtos). Os três "+" de criar ficam no canto.
 export default function PlanejamentoFisico({ projeto }) {
   const ui = useUi()
