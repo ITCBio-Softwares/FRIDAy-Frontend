@@ -1,5 +1,6 @@
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
 import { formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe } from '../../data/dados'
+import { propsTooltip } from './tooltip'
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro e nem todo navegador
 // resolve var(--...) num atributo fill de biblioteca externa (ver GraficoFinanciadores.jsx).
@@ -22,7 +23,7 @@ export default function GraficoNaturezaRubricas({ dados, naturezas }) {
               <CartesianGrid stroke="#ececec" vertical={false} />
               <XAxis dataKey="projeto" tick={{ fontSize: 12 }} tickMargin={12} height={40} />
               <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
-              <Tooltip formatter={(v, nome) => [formatarMoeda(v), rotuloDe(naturezaDespesaOpcoes, nome)]} />
+              <Tooltip {...propsTooltip} formatter={(v, nome) => [formatarMoeda(v), rotuloDe(naturezaDespesaOpcoes, nome)]} />
               {naturezas.map((n, i) => (
                 <Bar key={n} dataKey={n} stackId="natureza" fill={CORES_NATUREZA[i % CORES_NATUREZA.length]} />
               ))}
