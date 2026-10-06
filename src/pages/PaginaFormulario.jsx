@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQueries } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
 import { useExcluirRegistro, useRegistro, useSalvarRegistro } from '../hooks/useDados'
@@ -43,7 +43,7 @@ function Formulario({ spec, id, inicial }) {
   const [dados, setDados] = useState(inicial)
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
-  const [dialogo, setDialogo] = useState(null) // 'excluir' | 'descartar' | 'recusada'
+  const [dialogo, setDialogo] = useState(null) // 'excluir' | 'descartar' | 'salvar' | 'recusada'
   const saindo = useRef(false)
 
   const nomesListas = listasNecessarias(spec)
@@ -69,6 +69,12 @@ function Formulario({ spec, id, inicial }) {
     return () => window.removeEventListener('beforeunload', aviso)
   }, [sujo])
 
+  // Mesmo aviso, mas pra navegação dentro do app (barra lateral, botão voltar do navegador...):
+  // o Cancelar e o "salvar com sucesso" já marcam `saindo` antes de navegar, então não disparam aqui de novo.
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) => sujo && !saindo.current && currentLocation.pathname !== nextLocation.pathname
+  )
+
   const ir = (caminho) => {
     saindo.current = true
     navigate(caminho, { replace: true })
@@ -93,6 +99,7 @@ function Formulario({ spec, id, inicial }) {
     if (chave) document.getElementById(`campo-${chave}`)?.focus()
   }
 
+  // Valida e, se estiver tudo certo, pede confirmação antes de gravar de verdade (ver confirmarSalvar).
   const enviar = (e) => {
     e.preventDefault()
     if (enviando) return
@@ -105,14 +112,20 @@ function Formulario({ spec, id, inicial }) {
       return
     }
 
+    setDialogo('salvar')
+  }
+
+  const confirmarSalvar = () => {
     salvar.mutate(
       { recurso: spec.recurso, id, dados: montarPayload(spec, dados, emEdicao, listas) },
       {
         onSuccess: (resposta) => {
+          setDialogo(null)
           ui.showToast(`${nomeDoRegistro(spec)} — registro ${emEdicao ? 'atualizado' : 'salvo'}`)
           ir(destinoAoSalvar(resposta))
         },
         onError: (erro) => {
+          setDialogo(null)
           setErros(erro.campos ?? {})
           setErroGeral(erro.message)
           if (erro.campos) setTimeout(() => focarPrimeiroErro(erro.campos), 0)
@@ -229,6 +242,29 @@ function Formulario({ spec, id, inicial }) {
           rotuloCancelar="Continuar editando"
           perigo
           aoConfirmar={() => ir(location.state?.voltar ?? spec.voltarPara?.(dados, id) ?? spec.lista)}
+          aoCancelar={() => setDialogo(null)}
+        />
+      )}
+      {/* Mesmo aviso de "descartar", mas disparado por sair pela barra lateral, pelo voltar do navegador etc. */}
+      {dialogo === null && blocker.state === 'blocked' && (
+        <DialogoConfirmacao
+          titulo="Descartar alterações?"
+          mensagem="O que você preencheu neste formulário será perdido."
+          rotuloConfirmar="Descartar"
+          rotuloCancelar="Continuar editando"
+          perigo
+          aoConfirmar={() => blocker.proceed()}
+          aoCancelar={() => blocker.reset()}
+        />
+      )}
+      {dialogo === 'salvar' && (
+        <DialogoConfirmacao
+          titulo={`Salvar ${nomeDoRegistro(spec).toLowerCase()}?`}
+          mensagem={emEdicao ? 'As alterações serão gravadas no sistema.' : 'O registro será criado no sistema.'}
+          rotuloConfirmar="Salvar"
+          rotuloCancelar="Continuar editando"
+          ocupado={enviando}
+          aoConfirmar={confirmarSalvar}
           aoCancelar={() => setDialogo(null)}
         />
       )}

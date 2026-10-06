@@ -1,6 +1,6 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter, Routes, Route } from 'react-router-dom'
+import { createMemoryRouter, createRoutesFromElements, Outlet, Route, RouterProvider } from 'react-router-dom'
 import LocalAtual from './LocalAtual'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from '../context/UiContext'
@@ -13,22 +13,35 @@ export const rotasDeFormularios = Object.entries(FORM_SPECS).flatMap(([chave, sp
   <Route key={`${chave}-editar`} path={`/${spec.recurso}/:id/editar`} element={<PaginaFormulario formKey={chave} />} />,
 ])
 
+// UiProvider usa useNavigate/useLocation: precisa estar dentro do roteador, não em volta dele.
+function Raiz() {
+  return (
+    <UiProvider>
+      <LocalAtual />
+      <Outlet />
+    </UiProvider>
+  )
+}
+
 // Renderiza uma página com roteador, React Query e o UiProvider, como no app.
 // `rotas`: elementos <Route> das páginas; `url`: onde começar.
+// Roteador "de dados" (createMemoryRouter), igual ao App: PaginaFormulario usa useBlocker, que só
+// funciona dentro de um roteador assim (MemoryRouter/Routes simples não serve mais).
 export function renderizarNaRota(rotas, url) {
   const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   const usuario = userEvent.setup()
+  const router = createMemoryRouter(
+    createRoutesFromElements(
+      <Route element={<Raiz />}>
+        {rotas}
+        {rotasDeFormularios}
+      </Route>
+    ),
+    { initialEntries: [url] }
+  )
   const resultado = render(
     <QueryClientProvider client={cliente}>
-      <MemoryRouter initialEntries={[url]}>
-        <UiProvider>
-          <LocalAtual />
-          <Routes>
-            {rotas}
-            {rotasDeFormularios}
-          </Routes>
-        </UiProvider>
-      </MemoryRouter>
+      <RouterProvider router={router} />
     </QueryClientProvider>
   )
   return { usuario, cliente, ...resultado }
