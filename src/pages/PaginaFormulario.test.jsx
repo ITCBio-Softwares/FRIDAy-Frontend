@@ -79,6 +79,21 @@ describe('tela de criação', () => {
     expect(screen.getByRole('checkbox', { name: 'Rubrica ativa' })).toBeChecked()
   })
 
+  it('rubrica: a natureza da despesa é filtrada pela categoria escolhida', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/rubricas/novo')
+    const categoria = screen.getByRole('combobox', { name: 'Categoria' })
+    const natureza = screen.getByRole('combobox', { name: /Natureza da despesa/ })
+    // sem categoria escolhida: todas as naturezas aparecem
+    expect(within(natureza).getAllByRole('option').length).toBeGreaterThan(10)
+
+    await usuario.selectOptions(categoria, 'MATERIAL_PERMANENTE')
+    expect(within(natureza).getAllByRole('option').map((o) => o.textContent)).toEqual(['Selecione…', 'Equipamento'])
+
+    await usuario.selectOptions(categoria, 'SERVICO_TERCEIRO')
+    expect(within(natureza).getByRole('option', { name: 'Análises' })).toBeInTheDocument()
+    expect(within(natureza).queryByRole('option', { name: 'Equipamento' })).not.toBeInTheDocument()
+  })
+
   it('valores padrão: meta começa "A Iniciar"', async () => {
     renderizarNaRota(destinos, '/metas/novo')
     expect(screen.getByRole('combobox', { name: 'Status' })).toHaveValue('A_INICIAR')

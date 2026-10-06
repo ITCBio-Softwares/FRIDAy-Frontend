@@ -24,8 +24,9 @@ export const formatarData = (iso) => {
 
 // Enums do backend (src/models/enums.py) como { valor, rotulo }. O `valor` é EXATAMENTE o que
 // o backend espera e devolve; o `rotulo` é o que a pessoa lê. `npm run validar-backend`
-// confere estas listas contra o enums.py do repositório do backend.
-const op = (valor, rotulo) => ({ valor, rotulo })
+// confere estas listas contra o enums.py do repositório do backend (só olha `valor`; `extra` é
+// só para o front, ex.: a categoria de uma natureza de despesa, usada no select em cascata).
+const op = (valor, rotulo, extra) => ({ valor, rotulo, ...extra })
 
 export const rotuloDe = (lista, valor) => lista.find((o) => o.valor === valor)?.rotulo ?? valor ?? '—'
 
@@ -58,25 +59,27 @@ export const categoriaRubricaOpcoes = [
   op('OUTROS', 'Outros'),
 ]
 
+// Cada natureza tem a `categoria` (de categoriaRubricaOpcoes) a que pertence: o select em cascata do
+// formulário de rubrica (naturezaDespesa filtrada pela categoria escolhida) usa esse campo.
 export const naturezaDespesaOpcoes = [
-  op('EQUIPAMENTO', 'Equipamento'),
-  op('INSUMOS_LABORATORIAIS', 'Insumos Laboratoriais'),
-  op('CONSUMIVEIS_EXPEDIENTE', 'Consumíveis de Expediente'),
-  op('CONSUMIVEIS_EPI', 'Consumíveis de EPI'),
-  op('CONSUMIVEIS_ALIMENTICIOS', 'Consumíveis Alimentícios'),
-  op('CONSUMIVEIS_LIMPEZA', 'Consumíveis de Limpeza'),
-  op('LOCACAO_VEICULAR', 'Locação Veicular'),
-  op('DESIGNER', 'Designer'),
-  op('COMUNICACAO', 'Comunicação'),
-  op('DIARIAS', 'Diárias'),
-  op('PASSAGENS_AEREAS', 'Passagens Aéreas'),
-  op('COMBUSTIVEIS', 'Combustíveis'),
-  op('ANALISES', 'Análises'),
-  op('JURIDICO', 'Jurídico'),
-  op('MANUTENCAO', 'Manutenção'),
-  op('MATERIAIS_GRAFICOS', 'Materiais Gráficos'),
-  op('ALIMENTACAO_CAPACITACAO', 'Alimentação para Capacitação'),
-  op('OUTROS', 'Outros'),
+  op('EQUIPAMENTO', 'Equipamento', { categoria: 'MATERIAL_PERMANENTE' }),
+  op('INSUMOS_LABORATORIAIS', 'Insumos Laboratoriais', { categoria: 'MATERIAL_CONSUMO' }),
+  op('CONSUMIVEIS_EXPEDIENTE', 'Consumíveis de Expediente', { categoria: 'MATERIAL_CONSUMO' }),
+  op('CONSUMIVEIS_EPI', 'Consumíveis de EPI', { categoria: 'MATERIAL_CONSUMO' }),
+  op('CONSUMIVEIS_ALIMENTICIOS', 'Consumíveis Alimentícios', { categoria: 'MATERIAL_CONSUMO' }),
+  op('CONSUMIVEIS_LIMPEZA', 'Consumíveis de Limpeza', { categoria: 'MATERIAL_CONSUMO' }),
+  op('LOCACAO_VEICULAR', 'Locação Veicular', { categoria: 'SERVICO_TERCEIRO' }),
+  op('DESIGNER', 'Designer', { categoria: 'SERVICO_TERCEIRO' }),
+  op('COMUNICACAO', 'Comunicação', { categoria: 'SERVICO_TERCEIRO' }),
+  op('DIARIAS', 'Diárias', { categoria: 'SERVICO_TERCEIRO' }),
+  op('PASSAGENS_AEREAS', 'Passagens Aéreas', { categoria: 'SERVICO_TERCEIRO' }),
+  op('COMBUSTIVEIS', 'Combustíveis', { categoria: 'SERVICO_TERCEIRO' }),
+  op('ANALISES', 'Análises', { categoria: 'SERVICO_TERCEIRO' }),
+  op('JURIDICO', 'Jurídico', { categoria: 'SERVICO_TERCEIRO' }),
+  op('MANUTENCAO', 'Manutenção', { categoria: 'SERVICO_TERCEIRO' }),
+  op('MATERIAIS_GRAFICOS', 'Materiais Gráficos', { categoria: 'SERVICO_TERCEIRO' }),
+  op('ALIMENTACAO_CAPACITACAO', 'Alimentação para Capacitação', { categoria: 'SERVICO_TERCEIRO' }),
+  op('OUTROS', 'Outros', { categoria: 'OUTROS' }),
 ]
 
 // StatusMeta e StatusEtapa têm exatamente os mesmos três valores no backend.
