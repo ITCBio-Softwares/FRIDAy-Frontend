@@ -98,4 +98,33 @@ describe('Consulta de Deduções', () => {
     await usuario.click(screen.getByRole('button', { name: 'Nova dedução' }))
     expect(localAtual()).toBe('/deducoes/novo')
   })
+
+  it('com poucas deduções (menos de 50), a paginação não aparece', async () => {
+    renderizarNaRota(rotas, '/deducoes')
+    await screen.findAllByRole('article')
+    expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
+  })
+
+  it('exportar gera um CSV só com as deduções filtradas', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/deducoes')
+    await screen.findAllByRole('article')
+    await usuario.selectOptions(screen.getByLabelText('Projeto'), 'p1')
+    expect(await screen.findAllByRole('article')).toHaveLength(1)
+
+    const blobs = []
+    const original = URL.createObjectURL
+    URL.createObjectURL = (b) => {
+      blobs.push(b)
+      return 'blob:teste'
+    }
+    try {
+      await usuario.click(screen.getByRole('button', { name: 'Exportar deduções filtradas' }))
+      expect(blobs).toHaveLength(1)
+      const texto = await blobs[0].text()
+      expect(texto).toContain('NF 1234') // d1, da rubrica Reagentes (PROJ-01)
+      expect(texto).not.toContain('NF 2210') // d2, do PROJ-02
+    } finally {
+      URL.createObjectURL = original
+    }
+  })
 })

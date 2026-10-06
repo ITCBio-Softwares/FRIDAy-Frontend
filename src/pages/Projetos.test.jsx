@@ -55,4 +55,31 @@ describe('Projetos: filtro por financiador', () => {
     await usuario.click(screen.getByRole('button', { name: 'Novo projeto' }))
     expect(localAtual()).toBe('/projetos/novo')
   })
+
+  it('com poucos projetos (menos de 50), a paginação não aparece', async () => {
+    renderizarNaRota(rotas, '/projetos')
+    await screen.findByText('3 de 3 projetos')
+    expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
+  })
+
+  it('exportar gera um CSV só com os projetos filtrados', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos?financiador=f1')
+    await screen.findByText('1 de 3 projetos')
+    const blobs = []
+    const original = URL.createObjectURL
+    URL.createObjectURL = (b) => {
+      blobs.push(b)
+      return 'blob:teste'
+    }
+    try {
+      await usuario.click(screen.getByRole('button', { name: 'Exportar projetos filtrados' }))
+      expect(blobs).toHaveLength(1)
+      const texto = await blobs[0].text()
+      expect(texto).toContain('PROJ-01')
+      expect(texto).not.toContain('PROJ-02')
+      expect(texto).not.toContain('PROJ-03')
+    } finally {
+      URL.createObjectURL = original
+    }
+  })
 })

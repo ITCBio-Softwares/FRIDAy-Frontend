@@ -3,7 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
 import { reiniciarMock } from '../api/mock/handler'
 
-// O jsdom não tem ResizeObserver (usado pelo Recharts e pelo carrossel) nem rolagem por script.
+// O jsdom não tem ResizeObserver (usado pelo Recharts) nem rolagem por script.
 globalThis.ResizeObserver ??= class {
   observe() {}
   unobserve() {}
@@ -12,6 +12,14 @@ globalThis.ResizeObserver ??= class {
 if (typeof window !== 'undefined') {
   window.HTMLElement.prototype.scrollBy ??= function () {}
   window.HTMLElement.prototype.scrollIntoView ??= function () {}
+}
+
+// O jsdom também não implementa criação de URL de blob nem navegação: usados por src/data/csv.js
+// (telas de exportar CSV) ao baixar o arquivo.
+globalThis.URL.createObjectURL ??= () => 'blob:jsdom-fake-url'
+globalThis.URL.revokeObjectURL ??= () => {}
+if (typeof window !== 'undefined') {
+  window.HTMLAnchorElement.prototype.click ??= function () {}
 }
 
 afterEach(() => {

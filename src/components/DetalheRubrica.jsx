@@ -1,6 +1,6 @@
 import { categoriaRubricaOpcoes, corSemaforo, formatarData, formatarMoeda, naturezaDespesaOpcoes, rotuloDe, statusFinanceiroOpcoes } from '../data/dados'
 import { useModalAcessivel } from '../hooks/useModalAcessivel'
-import Icon from './Icon'
+import Icon, { IconeColorido } from './Icon'
 
 function Item({ rotulo, children }) {
   return (
@@ -20,7 +20,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
 
   return (
     <div
-      className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30 p-6"
+      className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && aoFechar()}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
@@ -66,8 +66,14 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
           <div className="mt-4">
             <div className="mb-1.5 flex items-center justify-between">
               <span className="text-xs font-semibold text-[var(--color-muted-2)]">Deduções ({deducoes.length})</span>
-              <button type="button" onClick={aoNovaDeducao} className="text-xs font-medium text-[var(--color-accent)] hover:underline">
-                + dedução
+              <button
+                type="button"
+                onClick={aoNovaDeducao}
+                title="Nova dedução"
+                aria-label="Nova dedução"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-ok-soft)]"
+              >
+                <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />
               </button>
             </div>
             {deducoes.length === 0 ? (

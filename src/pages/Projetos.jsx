@@ -1,10 +1,41 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import { corInstituicao, corInstituicaoSoft, corPorcentagem, formatarData, formatarMoeda, rotuloProjeto } from '../data/dados'
+import {
+  corInstituicao,
+  corInstituicaoSoft,
+  corPorcentagem,
+  formatarData,
+  formatarMoeda,
+  instituicaoOpcoes,
+  rotuloDe,
+  rotuloProjeto,
+  statusProjetoOpcoes,
+} from '../data/dados'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
+import { gerarCsv, salvarArquivo } from '../data/csv'
+import { paginar } from '../data/paginacao'
+import Paginacao from '../components/Paginacao'
+
+// CSV da lista filtrada (busca + financiador aplicados).
+function exportarCsv(projetos) {
+  const linhas = [
+    ['Nome', 'Apelido', 'Financiador', 'Instituição', 'Data início', 'Data fim', 'Valor orçado', 'Status'],
+    ...projetos.map((p) => [
+      p.nome ?? '',
+      p.apelido ?? '',
+      p.financiador ?? 'Sem financiador',
+      p.instituicao ? rotuloDe(instituicaoOpcoes, p.instituicao) : '',
+      formatarData(p.dataInicio),
+      formatarData(p.dataFim),
+      p.valorOrcado != null ? formatarMoeda(p.valorOrcado) : '',
+      (p.status ?? []).map((s) => rotuloDe(statusProjetoOpcoes, s)).join(', '),
+    ]),
+  ]
+  salvarArquivo(gerarCsv(linhas), 'projetos.csv')
+}
 
 export default function Projetos() {
   // Busca e filtro ficam na URL (?q=...&financiador=...): sobrevivem ao F5 e podem ser compartilhados.
@@ -22,6 +53,14 @@ export default function Projetos() {
     const proximo = new URLSearchParams(params)
     if (valor) proximo.set(chave, valor)
     else proximo.delete(chave)
+    proximo.delete('pagina')
+    setParams(proximo, { replace: true })
+  }
+
+  const definirPagina = (valor) => {
+    const proximo = new URLSearchParams(params)
+    if (valor > 1) proximo.set('pagina', String(valor))
+    else proximo.delete('pagina')
     setParams(proximo, { replace: true })
   }
 
@@ -29,6 +68,7 @@ export default function Projetos() {
   const contagem = (id) => projetos.filter((p) => (id === FILTRO_SEM_FINANCIADOR ? !p.financiadorId : p.financiadorId === id)).length
   const semFinanciador = contagem(FILTRO_SEM_FINANCIADOR)
   const filtroAtivo = !!(busca || filtroFinanciador)
+  const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
   return (
     <div className="mx-auto max-w-[1600px]">
@@ -81,6 +121,15 @@ export default function Projetos() {
         >
           <Icon name="adicionar" size={28} />
         </button>
+        <button
+          onClick={() => exportarCsv(filtrados)}
+          disabled={filtrados.length === 0}
+          title="Exportar projetos filtrados"
+          aria-label="Exportar projetos filtrados"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+        >
+          <Icon name="download" size={17} />
+        </button>
       </div>
 
       {projetosQ.isSuccess && (
@@ -103,7 +152,7 @@ export default function Projetos() {
       {projetosQ.isError && <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
-        {filtrados.map((p) => (
+        {visiveis.map((p) => (
           <div
             key={p.id}
             onClick={() => navigate(`/projetos/${p.id}`)}
@@ -118,6 +167,7 @@ export default function Projetos() {
             tabIndex={0}
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
             className="cursor-pointer rounded-xl border border-[var(--color-border)] bg-white p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
+            style={{ borderTop: `3px solid ${corInstituicao[p.instituicao] ?? 'var(--color-border)'}` }}
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2">
@@ -174,6 +224,7 @@ export default function Projetos() {
           {projetos.length === 0 ? 'Nenhum projeto cadastrado ainda.' : 'Nenhum projeto corresponde ao filtro.'}
         </div>
       )}
+      <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
     </div>
   )
 }

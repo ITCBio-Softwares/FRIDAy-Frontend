@@ -19,7 +19,6 @@ describe('Financiadores', () => {
     const bnb = cartoes.find((c) => within(c).queryByText('Banco do Nordeste do Brasil'))
     expect(within(bnb).getByText('1 projeto')).toBeInTheDocument()
     expect(within(bnb).getByText(/1\.200\.000,00 orçados/)).toBeInTheDocument()
-    expect(screen.getByRole('region', { name: 'Lista de financiadores' })).toBeInTheDocument()
   })
 
   it('a busca filtra por várias palavras, por sigla, e vai para a URL', async () => {
@@ -65,5 +64,32 @@ describe('Financiadores', () => {
     await screen.findAllByRole('article')
     await usuario.click(screen.getByRole('button', { name: 'Editar Banco do Nordeste do Brasil' }))
     expect(localAtual()).toBe('/financiadores/f1/editar')
+  })
+
+  it('com poucos financiadores (menos de 50), a paginação não aparece', async () => {
+    renderizarNaRota(rotas, '/financiadores')
+    await screen.findAllByRole('article')
+    expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
+  })
+
+  it('exportar gera um CSV só com os financiadores filtrados', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/financiadores?q=facepe')
+    await screen.findAllByRole('article')
+    const blobs = []
+    const original = URL.createObjectURL
+    URL.createObjectURL = (b) => {
+      blobs.push(b)
+      return 'blob:teste'
+    }
+    try {
+      await usuario.click(screen.getByRole('button', { name: 'Exportar financiadores filtrados' }))
+      expect(blobs).toHaveLength(1)
+      const texto = await blobs[0].text()
+      expect(texto).toContain('FACEPE')
+      expect(texto).not.toContain('Banco do Nordeste')
+      expect(texto).not.toContain('FINEP')
+    } finally {
+      URL.createObjectURL = original
+    }
   })
 })
