@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatarMoeda, rotacaoCores } from '../data/dados'
 import { filtrarFinanciadores } from '../data/filtros'
-import { gerarCsv, salvarArquivo } from '../data/csv'
+import { useExportarCsv } from '../hooks/useExportarCsv'
 import { paginar } from '../data/paginacao'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
@@ -10,9 +10,9 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
 
-// CSV da lista filtrada (busca aplicada): nome, sigla, site, projetos vinculados, total orçado e status.
-function exportarCsv(financiadores, projetos) {
-  const linhas = [
+// Linhas do CSV da lista filtrada (busca aplicada): nome, sigla, site, projetos vinculados, total orçado e status.
+function linhasCsv(financiadores, projetos) {
+  return [
     ['Nome', 'Sigla', 'Site', 'Projetos', 'Total orçado', 'Status'],
     ...financiadores.map((f) => {
       const doFinanciador = projetos.filter((p) => p.financiadorId === f.id)
@@ -20,7 +20,6 @@ function exportarCsv(financiadores, projetos) {
       return [f.nome, f.sigla ?? '', f.site ?? '', doFinanciador.length, formatarMoeda(orcado), f.ativo === false ? 'Inativo' : 'Ativo']
     }),
   ]
-  salvarArquivo(gerarCsv(linhas), 'financiadores.csv')
 }
 
 function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
@@ -114,6 +113,11 @@ export default function Financiadores() {
   const financiadores = consulta.data ?? []
   const projetos = projetosQ.data ?? []
   const filtrados = filtrarFinanciadores(financiadores, busca)
+  const { exportar, exportando } = useExportarCsv({
+    recurso: 'financiadores',
+    nome: 'financiadores.csv',
+    linhas: () => linhasCsv(filtrados, projetos),
+  })
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
   const definirBusca = (valor) => {
@@ -170,8 +174,8 @@ export default function Financiadores() {
           <Icon name="adicionar" size={28} />
         </button>
         <button
-          onClick={() => exportarCsv(filtrados, projetos)}
-          disabled={filtrados.length === 0}
+          onClick={() => exportar(params)}
+          disabled={filtrados.length === 0 || exportando}
           title="Exportar financiadores filtrados"
           aria-label="Exportar financiadores filtrados"
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"

@@ -31,22 +31,30 @@ import { buscarDashboard } from './dashboard'
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
 //   rubricas, deduções e produtos; em metas, etapas e alertas é exclusão física.
 // O que ainda NÃO existe no backend (ver docs/TODO.md, seção 2): /limiares (CRUD), /dashboard e
-// /usuarios/exportar. O dashboard e o CSV têm reserva no próprio front.
+// /usuarios/exportar (e as exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e o
+// CSV têm reserva no próprio front.
+
+// CSV gerado pelo backend e devolvido como anexo: GET {recurso}/exportar?formato=csv, mais a query string dos
+// filtros da tela (`consulta`). Só /usuarios/exportar foi desenhado; os demais seguem o mesmo padrão e, se o
+// backend não tiver a rota, a tela gera o CSV local (useExportarCsv).
+const exportador = (recurso, nomePadrao) => (consulta = '') =>
+  api.baixar(`${recurso}/exportar?formato=csv${consulta ? `&${consulta}` : ''}`, nomePadrao)
 
 export const servicos = {
   saude: () => api.get('/health'),
 
-  financiadores: { ...crud('/financiadores'), listar: listarFinanciadores },
+  financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.csv') },
   projetos: {
     ...crud('/projetos'),
     listar: listarProjetos,
+    exportar: exportador('/projetos', 'projetos.csv'),
     obter: obterProjeto,
     // Não há rota aninhada no backend (ainda): filtra as coleções no cliente.
     rubricas: async (projetoId) => (await listarComProjeto('/rubricas')).filter((r) => r.projetoId === projetoId),
     cronograma: cronogramaDoProjeto,
   },
   rubricas: { ...crud('/rubricas'), listar: () => listarComProjeto('/rubricas') },
-  deducoes: { ...crud('/deducoes'), listar: listarDeducoes },
+  deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.csv') },
   metas: {
     ...crud('/metas'),
     listar: listarMetas,
@@ -66,8 +74,7 @@ export const servicos = {
   limiares: crud('/limiares'),
   usuarios: {
     ...crud('/usuarios'),
-    // O backend gera o arquivo (CSV) e devolve como anexo: GET /usuarios/exportar
-    exportar: () => api.baixar('/usuarios/exportar?formato=csv', 'usuarios.csv'),
+    exportar: exportador('/usuarios', 'usuarios.csv'),
   },
 
   alertas: listarAlertas,

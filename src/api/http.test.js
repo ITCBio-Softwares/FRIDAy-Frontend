@@ -267,4 +267,13 @@ describe('serviços', () => {
     expect(nome).toBe('usuarios.csv')
     expect(pedidos[0].url).toBe('/usuarios/exportar?formato=csv')
   })
+
+  it('exportar projetos, financiadores e deduções segue o mesmo padrão e repassa os filtros da tela', async () => {
+    rotas.set('GET /projetos/exportar', () => ({ status: 200, texto: 'p', cabecalhos: { 'Content-Type': 'text/csv' } }))
+    const { nome } = await servicos.projetos.exportar('busca=abc&financiador=2')
+    expect(nome).toBe('projetos.csv')
+    expect(pedidos[0].url).toBe('/projetos/exportar?formato=csv&busca=abc&financiador=2')
+    expect(servicos.financiadores.exportar).toBeTypeOf('function')
+    expect(servicos.deducoes.exportar).toBeTypeOf('function')
+  })
 })
