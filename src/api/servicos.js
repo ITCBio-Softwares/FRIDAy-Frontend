@@ -2,6 +2,7 @@ import { api } from './client'
 import { crud } from './colecoes'
 import {
   listarComProjeto,
+  listarDeducoes,
   listarEtapas,
   listarFinanciadores,
   listarMetas,
@@ -45,7 +46,7 @@ export const servicos = {
     cronograma: cronogramaDoProjeto,
   },
   rubricas: { ...crud('/rubricas'), listar: () => listarComProjeto('/rubricas') },
-  deducoes: crud('/deducoes'),
+  deducoes: { ...crud('/deducoes'), listar: listarDeducoes },
   metas: {
     ...crud('/metas'),
     listar: listarMetas,
