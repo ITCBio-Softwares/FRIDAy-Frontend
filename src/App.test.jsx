@@ -31,7 +31,8 @@ describe('rotas do app', () => {
     const titulos = ['Dashboard Executivo', 'Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos', 'Produtos']
     for (const t of titulos) {
       const cartao = screen.getByText(t, { selector: 'span' }).closest('button')
-      expect(cartao.querySelector('img')).not.toBeNull() // ícone junto do título
+      // ícone junto do título: <img> para os sem máscara PNG, <span aria-hidden> colorido (IconeColorido) para os demais
+      expect(cartao.querySelector('img, span[aria-hidden="true"]')).not.toBeNull()
       expect(cartao.textContent).not.toMatch(/^\d\d/) // sem a numeração antiga
     }
     expect(screen.queryByText('Cronograma Gantt')).not.toBeInTheDocument()

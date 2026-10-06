@@ -41,7 +41,7 @@ export default function Inicio() {
                 {/* Ícone maior, com o título ao lado */}
                 <span className="flex w-full items-center gap-3.5">
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: m.fundo }}>
-                    {/* "cronograma" e "filtro" são SVG soltos em public/, sem máscara PNG: ficam no ícone simples. */}
+                    {/* "cronograma" é SVG solto em public/, sem máscara PNG: fica no ícone simples. */}
                     {temMascara(m.icon) ? <IconeColorido name={m.icon} cor={m.cor} size={32} /> : <Icon name={m.icon} size={32} />}
                   </span>
                   <span className="font-serif text-xl font-semibold leading-tight">{m.titulo}</span>

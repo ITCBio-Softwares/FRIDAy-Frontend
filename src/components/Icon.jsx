@@ -2,6 +2,7 @@ import adicionar from '../assets/icons/adicionar.png'
 import dashboard from '../assets/icons/dashboard.png'
 import editar from '../assets/icons/editar.png'
 import exportar from '../assets/icons/exportar.png'
+import filtro from '../assets/icons/filtro.png'
 import financiadores from '../assets/icons/financiadores.png'
 import novo from '../assets/icons/novo.png'
 import prioridade from '../assets/icons/prioridade.png'
@@ -21,6 +22,7 @@ const PNG = {
   download: exportar, // o botão de exportar usuários usa o nome "download"
   editar,
   exportar,
+  filtro,
   financiadores,
   novo,
   prioridade,
@@ -36,7 +38,7 @@ export default function Icon({ name, size = 18, className = '' }) {
   return <img src={PNG[name] ?? `/${name}.svg`} alt="" width={size} height={size} className={className} />
 }
 
-// Só os nomes de `PNG` servem de máscara pro IconeColorido; os de public/*.svg (cronograma, filtro...) não.
+// Só os nomes de `PNG` servem de máscara pro IconeColorido; os de public/*.svg (cronograma, menu...) não.
 export const temMascara = (name) => Boolean(PNG[name])
 
 // O mesmo ícone pintado de outra cor (ex.: usuário ativo em verde, inativo em vermelho): o PNG serve de

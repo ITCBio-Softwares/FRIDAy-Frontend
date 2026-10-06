@@ -3,12 +3,12 @@ import { corStatusMetaOuEtapa, rotuloDe, statusMetaOuEtapaOpcoes } from '../../d
 import { useCronogramaDoProjeto, useEtapas, useMetas, useProdutos } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
-import Icon from '../../components/Icon'
+import Icon, { IconeColorido } from '../../components/Icon'
 import IconeElemento from '../../components/IconeElemento'
 import { DetalheEtapa, DetalheMeta } from '../../components/DetalhePlanejamento'
 
 // Aba "Cronograma" (planejamento físico): árvore de metas e etapas, cada linha com status, edição e uma visão detalhada
-// que abre ao clicar (objetivo, prazos, ações, produtos). Os três "+" de criar ficam no canto.
+// que abre ao clicar (objetivo, prazos, ações, produtos). Os três atalhos de criar ficam no canto.
 export default function PlanejamentoFisico({ projeto }) {
   const ui = useUi()
   const cronogramaQ = useCronogramaDoProjeto(projeto.id)
@@ -25,7 +25,8 @@ export default function PlanejamentoFisico({ projeto }) {
 
   return (
     <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
-      {/* Criar meta, etapa ou produto: os três "+" padrão ficam no canto, em vez de repetidos em cada linha. */}
+      {/* Criar meta, etapa ou produto: os três atalhos de criar ficam no canto, em vez de repetidos em cada linha.
+          Mesmo símbolo do botão "Novo elemento" da barra superior, em cinza (não é uma ação de destaque). */}
       <div className="mb-3 flex justify-end gap-2">
         {[
           ['meta', 'Nova meta', { projetoId: projeto.id }],
@@ -38,9 +39,9 @@ export default function PlanejamentoFisico({ projeto }) {
             onClick={() => ui.openForm(form, prefill)}
             title={rotulo}
             aria-label={rotulo}
-            className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
+            className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-app-bg)]"
           >
-            <Icon name="adicionar" size={28} />
+            <IconeColorido name="novo" cor="var(--color-muted-1)" size={22} />
           </button>
         ))}
       </div>
