@@ -16,6 +16,7 @@ const Projetos = lazy(() => import('./pages/Projetos'))
 const ProjetoDetalhe = lazy(() => import('./pages/ProjetoDetalhe'))
 const Financiadores = lazy(() => import('./pages/Financiadores'))
 const Produtos = lazy(() => import('./pages/Produtos'))
+const ConsultaDeducoes = lazy(() => import('./pages/ConsultaDeducoes'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
@@ -57,6 +58,7 @@ const router = createBrowserRouter(
         <Route path="/projetos" element={<Projetos />} />
         <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
         <Route path="/produtos" element={<Produtos />} />
+        <Route path="/deducoes" element={<ConsultaDeducoes />} />
         {/* Gantt escondido por enquanto (src/config/recursos.js): a URL redireciona para o início */}
         <Route path="/cronograma" element={RECURSOS.gantt ? <Cronograma /> : <Navigate to="/inicio" replace />} />
         <Route path="/novo" element={<NovoElemento />} />

@@ -29,3 +29,38 @@ export function filtrarFinanciadores(financiadores, busca = '') {
     return palavras.every((p) => texto.includes(p))
   })
 }
+
+// Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Deduções: projeto, financiador,
+// período de lançamento (dataDe/dataAte, AAAA-MM-DD) e faixa de valor (valorMin/valorMax).
+export function filtrarDeducoes(deducoes, { busca = '', projetoId = '', financiadorId = '', dataDe = '', dataAte = '', valorMin = '', valorMax = '' } = {}) {
+  const termo = normalizar(busca.trim())
+  return deducoes.filter((d) => {
+    if (termo && !normalizar(`${d.rubrica ?? ''} ${d.notaFiscal ?? ''} ${d.observacao ?? ''}`).includes(termo)) return false
+    if (projetoId && d.projetoId !== projetoId) return false
+    if (financiadorId && d.financiadorId !== financiadorId) return false
+    if (dataDe && (!d.dataLancamento || d.dataLancamento < dataDe)) return false
+    if (dataAte && (!d.dataLancamento || d.dataLancamento > dataAte)) return false
+    if (valorMin !== '' && Number(d.valor ?? 0) < Number(valorMin)) return false
+    if (valorMax !== '' && Number(d.valor ?? 0) > Number(valorMax)) return false
+    return true
+  })
+}
+
+// Critério de ordenação da Consulta de Deduções; 'data_desc' (mais recentes primeiro) é o padrão.
+export const ordenacaoDeducoesOpcoes = [
+  { valor: 'data_desc', rotulo: 'Mais recentes' },
+  { valor: 'data_asc', rotulo: 'Mais antigas' },
+  { valor: 'valor_desc', rotulo: 'Maior valor' },
+  { valor: 'valor_asc', rotulo: 'Menor valor' },
+]
+
+const COMPARADORES_DEDUCAO = {
+  data_desc: (a, b) => (b.dataLancamento ?? '').localeCompare(a.dataLancamento ?? ''),
+  data_asc: (a, b) => (a.dataLancamento ?? '').localeCompare(b.dataLancamento ?? ''),
+  valor_desc: (a, b) => Number(b.valor ?? 0) - Number(a.valor ?? 0),
+  valor_asc: (a, b) => Number(a.valor ?? 0) - Number(b.valor ?? 0),
+}
+
+export function ordenarDeducoes(deducoes, criterio = 'data_desc') {
+  return [...deducoes].sort(COMPARADORES_DEDUCAO[criterio] ?? COMPARADORES_DEDUCAO.data_desc)
+}

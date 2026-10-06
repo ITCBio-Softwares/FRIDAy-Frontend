@@ -10,6 +10,7 @@ const titulos = {
   '/financiadores': 'Financiadores',
   '/projetos': 'Listagem de Projetos',
   '/produtos': 'Acompanhamento de Produtos',
+  '/deducoes': 'Consulta de Deduções',
   '/cronograma': 'Cronograma',
   '/novo': 'Novo elemento',
 }
