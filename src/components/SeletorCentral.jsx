@@ -9,7 +9,7 @@ export default function SeletorCentral({ titulo, subtitulo, opcoes, atual, desab
 
   return (
     <div
-      className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30 p-6"
+      className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && aoCancelar()}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {

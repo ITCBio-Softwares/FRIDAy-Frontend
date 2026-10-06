@@ -18,7 +18,7 @@ const links = [
   .filter((link) => !link.recurso || RECURSOS[link.recurso])
   .map((link) => ({ ...link, ...coresModulo[link.icon] }))
 
-// 'cronograma' e 'filtro' são SVG soltos em public/, sem máscara PNG: não dá pra colorir com IconeColorido.
+// 'cronograma' é SVG solto em public/, sem máscara PNG: não dá pra colorir com IconeColorido.
 function IconeDoLink({ link, size }) {
   return temMascara(link.icon) ? (
     <IconeColorido name={link.icon} cor={link.cor} size={size} />

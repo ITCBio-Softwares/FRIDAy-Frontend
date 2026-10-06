@@ -7,7 +7,7 @@ export default function DialogoAviso({ titulo, mensagem, rotuloFechar = 'Entendi
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
       onClick={(e) => e.target === e.currentTarget && aoFechar()}
       onKeyDown={(e) => {
         if (e.key === 'Escape') {
