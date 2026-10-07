@@ -17,7 +17,9 @@ export default function Usuarios() {
   const ui = useUi()
   const consulta = useUsuarios()
   const atualizar = useAtualizarParcial('usuarios')
-  const usuarios = consulta.data ?? []
+  // Ordenado por nome (não pela ordem que a API devolve, que muda quando o backend reordena por
+  // atualização): sem isso, ativar/inativar um usuário fazia a lista inteira pular de posição.
+  const usuarios = [...(consulta.data ?? [])].sort((a, b) => a.nome.localeCompare(b.nome))
   const [params, setParams] = useSearchParams()
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
   const definirPagina = (valor) => {

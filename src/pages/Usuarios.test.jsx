@@ -35,4 +35,14 @@ describe('Usuários: ativar/inativar é um switch direto, sem confirmação', ()
     expect(await screen.findByRole('status')).toHaveTextContent(/reativado/)
     expect(await screen.findByRole('switch', { name: 'Inativar Helena Costa' })).toHaveAttribute('aria-checked', 'true')
   })
+
+  it('a ordem (por nome) não muda ao ativar/inativar um usuário', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/usuarios')
+    const nomes = () => screen.getAllByRole('rowheader').map((th) => th.textContent)
+    await waitFor(() => expect(nomes()).toEqual(['Gabriela Lima', 'Helena Costa', 'Rafael Tavares']))
+
+    await usuario.click(screen.getByRole('switch', { name: 'Inativar Gabriela Lima' }))
+    await waitFor(async () => expect((await servicos.usuarios.obter('u1')).status).toBe('INATIVO'))
+    expect(nomes()).toEqual(['Gabriela Lima', 'Helena Costa', 'Rafael Tavares'])
+  })
 })
