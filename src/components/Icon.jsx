@@ -11,13 +11,11 @@ import prioridade from '../assets/icons/prioridade.png'
 import produtos from '../assets/icons/produtos.png'
 import projetos from '../assets/icons/projetos.png'
 import status from '../assets/icons/status.png'
-import usuarioAtivo from '../assets/icons/usuario-ativo.svg'
-import usuarioInativo from '../assets/icons/usuario-inativo.svg'
 import usuarios from '../assets/icons/usuarios.png'
 
-// Ícones de `src/assets/icons`, com o nome do arquivo de origem: PNG com traço preto e transparência (servem
-// também de máscara para o IconeColorido) e os dois interruptores de usuário, que já vêm coloridos (SVG).
-// Os demais (menu, home, sino, cronograma...) continuam em `public/<nome>.svg`.
+// Ícones de `src/assets/icons`, com o nome do arquivo de origem: PNG com traço preto e transparência, que
+// servem também de máscara para o IconeColorido. Os demais (menu, home, sino, cronograma...) continuam em
+// `public/<nome>.svg`.
 const PNG = {
   adicionar,
   dashboard,
@@ -34,8 +32,6 @@ const PNG = {
   produtos,
   projetos,
   status,
-  'usuario-ativo': usuarioAtivo,
-  'usuario-inativo': usuarioInativo,
   usuarios,
 }
 

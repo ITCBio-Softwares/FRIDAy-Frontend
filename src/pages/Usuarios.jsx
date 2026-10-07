@@ -1,17 +1,14 @@
-import { useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { rotuloDe, statusUsuarioOpcoes } from '../data/dados'
-import { useExportarCsv } from '../hooks/useExportarCsv'
+import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useUsuarios } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import Icon from '../components/Icon'
 import { Carregando, ErroCarga } from '../components/Estados'
-import DialogoConfirmacao from '../components/DialogoConfirmacao'
-import SeletorCentral from '../components/SeletorCentral'
 import Paginacao from '../components/Paginacao'
 
-const linhasCsv = (usuarios) => [
+const linhasExportacao = (usuarios) => [
   ['Nome', 'E-mail', 'Status'],
   ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo']),
 ]
@@ -21,8 +18,6 @@ export default function Usuarios() {
   const consulta = useUsuarios()
   const atualizar = useAtualizarParcial('usuarios')
   const usuarios = consulta.data ?? []
-  const [seletor, setSeletor] = useState(null) // usuário cujo status está sendo escolhido (center peek)
-  const [pendente, setPendente] = useState(null) // usuário cuja troca de status aguarda confirmação
   const [params, setParams] = useSearchParams()
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
   const definirPagina = (valor) => {
@@ -32,31 +27,15 @@ export default function Usuarios() {
     setParams(proximo, { replace: true })
   }
 
-  const { exportar, exportando } = useExportarCsv({ recurso: 'usuarios', nome: 'usuarios.csv', linhas: () => linhasCsv(usuarios) })
+  const { exportar, exportando } = useExportarPlanilha({ recurso: 'usuarios', nome: 'usuarios.xlsx', linhas: () => linhasExportacao(usuarios) })
 
-  // Escolher o status no seletor não grava: só abre a confirmação. Inativar/reativar acontece depois dela.
-  const escolherStatus = (u, valor) => {
-    setSeletor(null)
-    if (valor === u.status) return
-    atualizar.reset()
-    setPendente(u)
-  }
-
-  const opcoesDeStatus = statusUsuarioOpcoes.map((o) => ({
-    ...o,
-    icone: <Icon name={o.valor === 'ATIVO' ? 'usuario-ativo' : 'usuario-inativo'} size={32} />,
-  }))
-
-  const confirmarTroca = () => {
-    const u = pendente
+  const alternarStatus = (u) => {
     const estavaAtivo = u.status === 'ATIVO'
     atualizar.mutate(
       { id: u.id, dados: { status: estavaAtivo ? 'INATIVO' : 'ATIVO' } },
       {
-        onSuccess: () => {
-          ui.showToast(`${u.nome} ${estavaAtivo ? 'inativado' : 'reativado'}`)
-          setPendente(null)
-        },
+        onSuccess: () => ui.showToast(`${u.nome} ${estavaAtivo ? 'inativado' : 'reativado'}`),
+        onError: (erro) => ui.showToast(`Não foi possível atualizar ${u.nome}: ${erro.message}`),
       }
     )
   }
@@ -143,16 +122,22 @@ export default function Usuarios() {
                       >
                         <Icon name="editar" size={18} />
                       </button>
-                      {/* O ícone mostra a situação atual: interruptor verde = ativo, vermelho = inativo. Clicar abre o seletor de status. */}
                       <button
-                        onClick={() => setSeletor(u)}
+                        type="button"
+                        role="switch"
+                        aria-checked={u.status === 'ATIVO'}
+                        onClick={() => alternarStatus(u)}
                         disabled={atualizar.isPending}
-                        title="Alterar status"
-                        aria-label={`Alterar status de ${u.nome}`}
-                        aria-haspopup="dialog"
-                        className="flex items-center disabled:opacity-50"
+                        title={u.status === 'ATIVO' ? 'Inativar' : 'Ativar'}
+                        aria-label={`${u.status === 'ATIVO' ? 'Inativar' : 'Ativar'} ${u.nome}`}
+                        className="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50"
+                        style={{ background: u.status === 'ATIVO' ? 'var(--color-ok)' : 'var(--color-border)' }}
                       >
-                        <Icon name={u.status === 'ATIVO' ? 'usuario-ativo' : 'usuario-inativo'} size={28} />
+                        <span
+                          aria-hidden="true"
+                          className="absolute top-0.5 block h-5 w-5 rounded-full bg-white shadow transition-transform"
+                          style={{ transform: u.status === 'ATIVO' ? 'translateX(22px)' : 'translateX(2px)' }}
+                        />
                       </button>
                     </div>
                   </td>
@@ -163,37 +148,6 @@ export default function Usuarios() {
         </div>
       )}
       <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
-
-      {seletor && (
-        <SeletorCentral
-          titulo="Alterar status"
-          subtitulo={`${seletor.nome} (${seletor.email})`}
-          opcoes={opcoesDeStatus}
-          atual={seletor.status}
-          aoEscolher={(valor) => escolherStatus(seletor, valor)}
-          aoCancelar={() => setSeletor(null)}
-        />
-      )}
-
-      {pendente && (
-        <DialogoConfirmacao
-          titulo={pendente.status === 'ATIVO' ? 'Inativar usuário?' : 'Reativar usuário?'}
-          mensagem={
-            pendente.status === 'ATIVO'
-              ? `${pendente.nome} (${pendente.email}) perderá o acesso ao sistema. Os registros feitos por essa conta são mantidos.`
-              : `${pendente.nome} (${pendente.email}) voltará a ter acesso ao sistema.`
-          }
-          rotuloConfirmar={pendente.status === 'ATIVO' ? 'Inativar' : 'Reativar'}
-          perigo={pendente.status === 'ATIVO'}
-          ocupado={atualizar.isPending}
-          erro={atualizar.isError ? `Não foi possível atualizar: ${atualizar.error.message}` : ''}
-          aoConfirmar={confirmarTroca}
-          aoCancelar={() => {
-            atualizar.reset()
-            setPendente(null)
-          }}
-        />
-      )}
     </div>
   )
 }
