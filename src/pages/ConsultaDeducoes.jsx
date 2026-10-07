@@ -230,7 +230,7 @@ export default function ConsultaDeducoes() {
       {deducoesQ.isError && <ErroCarga erro={deducoesQ.error} aoTentarNovamente={deducoesQ.refetch} />}
 
       {deducoesQ.isSuccess && (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {visiveis.map((d) => (
             <CartaoDeducao key={d.id} d={d} aoEditar={() => ui.openForm('deducao', d)} />
           ))}

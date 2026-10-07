@@ -207,7 +207,7 @@ export default function Financiadores() {
             <p className="text-[var(--color-muted-3)]">Nenhum financiador corresponde à busca.</p>
           ) : (
             <>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,480px))] gap-4">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
                 {visiveis.map((f, i) => (
                   <CartaoFinanciador
                     key={f.id}
