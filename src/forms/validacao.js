@@ -26,6 +26,13 @@ function validarCampo(campo, valor, emEdicao) {
   const exigido = campo.obrigatorio === true || (campo.obrigatorio === 'criacao' && !emEdicao)
 
   if (campo.tipo === 'booleano') return null
+  if (campo.tipo === 'listaResponsaveis') {
+    const linhas = (valor ?? []).filter((l) => l.nome?.trim() || l.email?.trim())
+    if (linhas.some((l) => !l.nome?.trim())) return 'Informe o nome de todos os responsáveis adicionados'
+    const comEmail = linhas.find((l) => l.email?.trim() && !REGEX_EMAIL.test(l.email.trim()))
+    if (comEmail) return `E-mail inválido: ${comEmail.email}`
+    return null
+  }
   if (vazio(typeof valor === 'string' ? valor.trim() : valor)) return exigido ? 'Campo obrigatório' : null
 
   if (typeof valor === 'string') {
@@ -84,6 +91,13 @@ export function montarPayload(spec, dados, emEdicao, listas = {}) {
 
     if (campo.tipo === 'booleano') {
       valor = !!bruto
+    } else if (campo.tipo === 'listaResponsaveis') {
+      // Só nome e e-mail vão pro backend (ResponsavelCreate) — id/etapaId/timestamps, se vierem do registro
+      // carregado pra edição, ficam de fora. Linhas em branco (nenhum campo preenchido) são descartadas.
+      const linhas = (bruto ?? [])
+        .filter((l) => l.nome?.trim() || l.email?.trim())
+        .map((l) => ({ nome: l.nome.trim(), email: l.email?.trim() || null }))
+      valor = emEdicao || linhas.length > 0 ? linhas : undefined
     } else if (vazio(typeof bruto === 'string' ? bruto.trim() : bruto)) {
       valor = emEdicao ? null : undefined
     } else if (campo.tipo === 'float' || campo.tipo === 'inteiro') {

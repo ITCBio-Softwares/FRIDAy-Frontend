@@ -18,7 +18,7 @@ const CAMPOS = {
   rubricas: ['projetoId', 'nome', 'categoria', 'naturezaDespesa', 'dataInicio', 'dataConclusao', 'valorPrevisto', 'gastoAnterior', 'observacao', 'ativo'],
   deducoes: ['rubricaId', 'dataLancamento', 'competencia', 'valor', 'statusFinanceiro', 'notaFiscal', 'observacao', 'ativo'],
   metas: ['projetoId', 'numero', 'titulo', 'objetivo', 'status'],
-  etapas: ['metaId', 'numero', 'titulo', 'responsavel', 'dataInicioPrevista', 'dataFimPrevista', 'dataInicioReal', 'dataFimReal', 'status', 'descricao', 'acoes', 'justificativaAtraso'],
+  etapas: ['metaId', 'numero', 'titulo', 'responsavel', 'responsaveis', 'dataInicioPrevista', 'dataFimPrevista', 'dataInicioReal', 'dataFimReal', 'status', 'descricao', 'acoes', 'justificativaAtraso'],
   produtos: ['projetoId', 'metaId', 'etapaId', 'titulo', 'prioridade', 'status', 'dataInicioPrevista', 'dataEntregaPrevista', 'dataInicioReal', 'dataEntregaReal', 'linkPasta', 'ativo'],
   usuarios: ['nome', 'email', 'status', 'senha'],
 }
