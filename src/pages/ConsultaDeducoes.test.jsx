@@ -49,6 +49,18 @@ describe('Consulta de Deduções', () => {
     expect(screen.getByText(/Insumos de fermentação/)).toBeInTheDocument()
   })
 
+  it('filtra por status financeiro', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/deducoes')
+    await screen.findAllByRole('article')
+
+    await usuario.selectOptions(screen.getByLabelText('Status'), 'A_PAGAR')
+    expect(await screen.findByText('Nenhuma dedução corresponde ao filtro.')).toBeInTheDocument()
+    expect(screen.queryAllByRole('article')).toHaveLength(0)
+
+    await usuario.selectOptions(screen.getByLabelText('Status'), 'PAGO')
+    expect(await screen.findAllByRole('article')).toHaveLength(2)
+  })
+
   it('filtra por faixa de valor e por período', async () => {
     const { usuario } = renderizarNaRota(rotas, '/deducoes')
     await screen.findAllByRole('article')

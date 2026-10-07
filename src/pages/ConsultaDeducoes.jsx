@@ -43,6 +43,7 @@ export default function ConsultaDeducoes() {
     busca: params.get('q') ?? '',
     projetoId: params.get('projeto') ?? '',
     financiadorId: params.get('financiador') ?? '',
+    status: params.get('status') ?? '',
     dataDe: params.get('de') ?? '',
     dataAte: params.get('ate') ?? '',
     valorMin: params.get('valorMin') ?? '',
@@ -136,6 +137,21 @@ export default function ConsultaDeducoes() {
             {financiadores.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.sigla || f.nome}
+              </option>
+            ))}
+          </select>
+        </Campo>
+
+        <Campo rotulo="Status">
+          <select
+            value={filtro.status}
+            onChange={(e) => definir('status', e.target.value)}
+            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+          >
+            <option value="">Todos</option>
+            {statusFinanceiroOpcoes.map((o) => (
+              <option key={o.valor} value={o.valor}>
+                {o.rotulo}
               </option>
             ))}
           </select>
