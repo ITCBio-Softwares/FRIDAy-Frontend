@@ -152,7 +152,7 @@ export default function Projetos() {
       {projetosQ.isPending && <Carregando texto="Carregando projetos…" />}
       {projetosQ.isError && <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />}
 
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
         {visiveis.map((p, i) => (
           <div
             key={p.id}

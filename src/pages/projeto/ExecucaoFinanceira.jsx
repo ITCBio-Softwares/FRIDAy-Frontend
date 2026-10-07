@@ -79,7 +79,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           {rubricas.length === 0 ? 'Nenhuma rubrica cadastrada.' : 'Nenhuma rubrica corresponde à busca.'}
         </p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,420px))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
           {rubricasFiltradas.map((r) => (
             <CartaoRubrica
               key={r.id}
@@ -117,6 +117,11 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 
 function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
   const ui = useUi()
+  // Saldo da rubrica = valor previsto − deduções já lançadas (inativas não contam).
+  const saldo =
+    r.valorPrevisto != null
+      ? Number(r.valorPrevisto) - deducoes.filter((d) => d.ativo !== false).reduce((s, d) => s + Number(d.valor ?? 0), 0)
+      : null
 
   return (
     <div
@@ -151,8 +156,10 @@ function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
         </button>
       </div>
       <div className="mb-1.5 flex items-center gap-2">
-        <span className="text-[13px] text-[var(--color-muted-2)]">Valor Previsto:</span>
-        <span className="font-mono text-sm">{r.valorPrevisto != null ? formatarMoeda(r.valorPrevisto) : '—'}</span>
+        <span className="text-[13px] text-[var(--color-muted-2)]">Saldo:</span>
+        <span className="font-mono text-sm" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
+          {saldo != null ? formatarMoeda(saldo) : '—'}
+        </span>
       </div>
       <div className="flex items-center justify-between">
         <span className="font-mono text-xs text-[var(--color-muted-4)]">Criado em: {formatarData(r.criadoEm)}</span>
