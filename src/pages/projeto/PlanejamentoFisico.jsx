@@ -26,7 +26,8 @@ export default function PlanejamentoFisico({ projeto }) {
   return (
     <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
       {/* Criar meta, etapa ou produto: os três atalhos de criar ficam no canto, em vez de repetidos em cada linha.
-          Mesmo símbolo do botão "Novo elemento" da barra superior, em cinza (não é uma ação de destaque). */}
+          Cada um usa o símbolo do próprio elemento (o mesmo da árvore e do módulo Produtos), em cinza
+          (não é uma ação de destaque). */}
       <div className="mb-3 flex justify-end gap-2">
         {[
           ['meta', 'Nova meta', { projetoId: projeto.id }],
@@ -41,7 +42,7 @@ export default function PlanejamentoFisico({ projeto }) {
             aria-label={rotulo}
             className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-app-bg)]"
           >
-            <IconeColorido name="novo" cor="var(--color-muted-1)" size={22} />
+            <IconeColorido name={form} cor="var(--color-muted-1)" size={22} />
           </button>
         ))}
       </div>
