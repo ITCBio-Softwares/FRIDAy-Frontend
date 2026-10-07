@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import ConsultaDeducoes from './ConsultaDeducoes'
-import { localAtual, renderizarNaRota } from '../testes/utilitarios'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/utilitarios'
 
 const rotas = [<Route key="d" path="/deducoes" element={<ConsultaDeducoes />} />]
 
@@ -117,7 +117,7 @@ describe('Consulta de Deduções', () => {
     expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
   })
 
-  it('exportar gera um CSV só com as deduções filtradas', async () => {
+  it('exportar gera uma planilha só com as deduções filtradas', async () => {
     const { usuario } = renderizarNaRota(rotas, '/deducoes')
     await screen.findAllByRole('article')
     await usuario.selectOptions(screen.getByLabelText('Projeto'), 'p1')
@@ -131,8 +131,8 @@ describe('Consulta de Deduções', () => {
     }
     try {
       await usuario.click(screen.getByRole('button', { name: 'Exportar deduções filtradas' }))
-      expect(blobs).toHaveLength(1)
-      const texto = await blobs[0].text()
+      await waitFor(() => expect(blobs).toHaveLength(1))
+      const texto = await textoDaPlanilha(blobs[0])
       expect(texto).toContain('NF 1234') // d1, da rubrica Reagentes (PROJ-01)
       expect(texto).not.toContain('NF 2210') // d2, do PROJ-02
     } finally {

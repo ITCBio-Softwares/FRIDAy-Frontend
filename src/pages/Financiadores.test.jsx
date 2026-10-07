@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Financiadores from './Financiadores'
 import Projetos from './Projetos'
-import { localAtual, renderizarNaRota } from '../testes/utilitarios'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/utilitarios'
 
 const rotas = [
   <Route key="f" path="/financiadores" element={<Financiadores />} />,
@@ -72,7 +72,7 @@ describe('Financiadores', () => {
     expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
   })
 
-  it('exportar gera um CSV só com os financiadores filtrados', async () => {
+  it('exportar gera uma planilha só com os financiadores filtrados', async () => {
     const { usuario } = renderizarNaRota(rotas, '/financiadores?q=facepe')
     await screen.findAllByRole('article')
     const blobs = []
@@ -83,8 +83,8 @@ describe('Financiadores', () => {
     }
     try {
       await usuario.click(screen.getByRole('button', { name: 'Exportar financiadores filtrados' }))
-      expect(blobs).toHaveLength(1)
-      const texto = await blobs[0].text()
+      await waitFor(() => expect(blobs).toHaveLength(1))
+      const texto = await textoDaPlanilha(blobs[0])
       expect(texto).toContain('FACEPE')
       expect(texto).not.toContain('Banco do Nordeste')
       expect(texto).not.toContain('FINEP')

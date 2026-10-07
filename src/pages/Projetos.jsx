@@ -16,12 +16,12 @@ import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
-import { useExportarCsv } from '../hooks/useExportarCsv'
+import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import Paginacao from '../components/Paginacao'
 
-// Linhas do CSV da lista filtrada (busca + financiador aplicados).
-function linhasCsv(projetos) {
+// Linhas da planilha da lista filtrada (busca + financiador aplicados).
+function linhasExportacao(projetos) {
   return [
     ['Nome', 'Apelido', 'Financiador', 'Instituição', 'Data início', 'Data fim', 'Valor orçado', 'Status'],
     ...projetos.map((p) => [
@@ -65,7 +65,7 @@ export default function Projetos() {
   }
 
   const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
-  const { exportar, exportando } = useExportarCsv({ recurso: 'projetos', nome: 'projetos.csv', linhas: () => linhasCsv(filtrados) })
+  const { exportar, exportando } = useExportarPlanilha({ recurso: 'projetos', nome: 'projetos.xlsx', linhas: () => linhasExportacao(filtrados) })
   const contagem = (id) => projetos.filter((p) => (id === FILTRO_SEM_FINANCIADOR ? !p.financiadorId : p.financiadorId === id)).length
   const semFinanciador = contagem(FILTRO_SEM_FINANCIADOR)
   const filtroAtivo = !!(busca || filtroFinanciador)

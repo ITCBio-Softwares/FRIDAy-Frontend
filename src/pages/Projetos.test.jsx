@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Projetos from './Projetos'
-import { localAtual, renderizarNaRota } from '../testes/utilitarios'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/utilitarios'
 
 const rotas = [<Route key="p" path="/projetos" element={<Projetos />} />]
 const titulos = () => screen.queryAllByRole('button', { name: /^Ver detalhes do projeto/ }).map((b) => b.getAttribute('aria-label').replace('Ver detalhes do projeto ', ''))
@@ -62,7 +62,7 @@ describe('Projetos: filtro por financiador', () => {
     expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
   })
 
-  it('exportar gera um CSV só com os projetos filtrados', async () => {
+  it('exportar gera uma planilha só com os projetos filtrados', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos?financiador=f1')
     await screen.findByText('1 de 3 projetos')
     const blobs = []
@@ -73,8 +73,8 @@ describe('Projetos: filtro por financiador', () => {
     }
     try {
       await usuario.click(screen.getByRole('button', { name: 'Exportar projetos filtrados' }))
-      expect(blobs).toHaveLength(1)
-      const texto = await blobs[0].text()
+      await waitFor(() => expect(blobs).toHaveLength(1))
+      const texto = await textoDaPlanilha(blobs[0])
       expect(texto).toContain('PROJ-01')
       expect(texto).not.toContain('PROJ-02')
       expect(texto).not.toContain('PROJ-03')

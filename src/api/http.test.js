@@ -260,19 +260,27 @@ describe('serviços', () => {
     await expect(servicos.dashboard()).rejects.toMatchObject({ status: 500 })
   })
 
-  it('exportar usuários baixa o CSV do backend', async () => {
-    rotas.set('GET /usuarios/exportar', () => ({ status: 200, texto: 'a;b', cabecalhos: { 'Content-Type': 'text/csv' } }))
+  it('exportar usuários baixa o XLSX do backend', async () => {
+    rotas.set('GET /usuarios/exportar', () => ({
+      status: 200,
+      texto: 'a',
+      cabecalhos: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+    }))
     const { blob, nome } = await servicos.usuarios.exportar()
-    expect(await blob.text()).toBe('a;b')
-    expect(nome).toBe('usuarios.csv')
-    expect(pedidos[0].url).toBe('/usuarios/exportar?formato=csv')
+    expect(await blob.text()).toBe('a')
+    expect(nome).toBe('usuarios.xlsx')
+    expect(pedidos[0].url).toBe('/usuarios/exportar?formato=xlsx')
   })
 
   it('exportar projetos, financiadores e deduções segue o mesmo padrão e repassa os filtros da tela', async () => {
-    rotas.set('GET /projetos/exportar', () => ({ status: 200, texto: 'p', cabecalhos: { 'Content-Type': 'text/csv' } }))
+    rotas.set('GET /projetos/exportar', () => ({
+      status: 200,
+      texto: 'p',
+      cabecalhos: { 'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' },
+    }))
     const { nome } = await servicos.projetos.exportar('busca=abc&financiador=2')
-    expect(nome).toBe('projetos.csv')
-    expect(pedidos[0].url).toBe('/projetos/exportar?formato=csv&busca=abc&financiador=2')
+    expect(nome).toBe('projetos.xlsx')
+    expect(pedidos[0].url).toBe('/projetos/exportar?formato=xlsx&busca=abc&financiador=2')
     expect(servicos.financiadores.exportar).toBeTypeOf('function')
     expect(servicos.deducoes.exportar).toBeTypeOf('function')
   })

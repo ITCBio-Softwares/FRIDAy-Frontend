@@ -281,12 +281,6 @@ export async function tratar(metodo, caminho, corpo) {
   // Alertas: array paginado (limite padrão 50). GET /dashboard não existe no backend: cai no 404 abaixo.
   if (metodo === 'GET' && recurso === 'alertas') return comoBackend(fatiar(fx.alertas, params, 50))
 
-  if (recurso === 'usuarios' && id === 'exportar' && metodo === 'GET') {
-    const linhas = [['Nome', 'E-mail', 'Status'], ...tabelas.usuarios.map((u) => [u.nome, u.email, u.status])]
-    const csv = linhas.map((l) => l.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(';')).join('\r\n')
-    return { conteudo: `﻿${csv}`, tipo: 'text/csv;charset=utf-8', nome: 'usuarios.csv' }
-  }
-
   if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))
 
   throw new ApiError(404, `Rota inexistente no mock: ${metodo} ${caminho}`)

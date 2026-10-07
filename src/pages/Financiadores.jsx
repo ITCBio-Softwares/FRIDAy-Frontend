@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { formatarMoeda, rotacaoCores } from '../data/dados'
 import { filtrarFinanciadores } from '../data/filtros'
-import { useExportarCsv } from '../hooks/useExportarCsv'
+import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
@@ -10,8 +10,8 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
 
-// Linhas do CSV da lista filtrada (busca aplicada): nome, sigla, site, projetos vinculados, total orçado e status.
-function linhasCsv(financiadores, projetos) {
+// Linhas da planilha da lista filtrada (busca aplicada): nome, sigla, site, projetos vinculados, total orçado e status.
+function linhasExportacao(financiadores, projetos) {
   return [
     ['Nome', 'Sigla', 'Site', 'Projetos', 'Total orçado', 'Status'],
     ...financiadores.map((f) => {
@@ -113,10 +113,10 @@ export default function Financiadores() {
   const financiadores = consulta.data ?? []
   const projetos = projetosQ.data ?? []
   const filtrados = filtrarFinanciadores(financiadores, busca)
-  const { exportar, exportando } = useExportarCsv({
+  const { exportar, exportando } = useExportarPlanilha({
     recurso: 'financiadores',
-    nome: 'financiadores.csv',
-    linhas: () => linhasCsv(filtrados, projetos),
+    nome: 'financiadores.xlsx',
+    linhas: () => linhasExportacao(filtrados, projetos),
   })
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 

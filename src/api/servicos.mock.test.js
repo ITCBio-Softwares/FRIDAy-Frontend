@@ -76,10 +76,8 @@ describe('leitura e adaptadores', () => {
     expect(geral.distribuicaoFinanciadores.map((f) => f.nome)).toEqual(['BNB', 'FACEPE', 'FINEP'])
   })
 
-  it('exportação de usuários gera CSV', async () => {
-    const { blob, nome } = await servicos.usuarios.exportar()
-    expect(nome).toBe('usuarios.csv')
-    expect(await blob.text()).toContain('"Nome";"E-mail";"Status"')
+  it('exportação de usuários: sem rota no mock, 404 (a tela gera a planilha local)', async () => {
+    expect((await erroDe(servicos.usuarios.exportar())).status).toBe(404)
   })
 })
 

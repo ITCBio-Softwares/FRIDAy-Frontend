@@ -14,8 +14,8 @@ if (typeof window !== 'undefined') {
   window.HTMLElement.prototype.scrollIntoView ??= function () {}
 }
 
-// O jsdom também não implementa criação de URL de blob nem navegação: usados por src/data/csv.js
-// (telas de exportar CSV) ao baixar o arquivo.
+// O jsdom também não implementa criação de URL de blob nem navegação: usados por src/data/planilha.js
+// (telas de exportar planilha) ao baixar o arquivo.
 globalThis.URL.createObjectURL ??= () => 'blob:jsdom-fake-url'
 globalThis.URL.revokeObjectURL ??= () => {}
 if (typeof window !== 'undefined') {
