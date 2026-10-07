@@ -1,9 +1,11 @@
 import adicionar from '../assets/icons/adicionar.png'
 import dashboard from '../assets/icons/dashboard.png'
 import editar from '../assets/icons/editar.png'
+import etapa from '../assets/icons/etapa.png'
 import exportar from '../assets/icons/exportar.png'
 import filtro from '../assets/icons/filtro.png'
 import financiadores from '../assets/icons/financiadores.png'
+import meta from '../assets/icons/meta.png'
 import novo from '../assets/icons/novo.png'
 import prioridade from '../assets/icons/prioridade.png'
 import produtos from '../assets/icons/produtos.png'
@@ -21,11 +23,14 @@ const PNG = {
   dashboard,
   download: exportar, // o botão de exportar usuários usa o nome "download"
   editar,
+  etapa,
   exportar,
   filtro,
   financiadores,
+  meta,
   novo,
   prioridade,
+  produto: produtos, // atalho "novo produto" do Cronograma usa o mesmo ícone do módulo Produtos
   produtos,
   projetos,
   status,
