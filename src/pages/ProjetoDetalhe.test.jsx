@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import ProjetoDetalhe from './ProjetoDetalhe'
-import { localAtual, renderizarNaRota } from '../testes/utilitarios'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/utilitarios'
 
 const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
 
@@ -23,7 +23,7 @@ describe('Detalhe do projeto', () => {
   it('a aba escolhida fica na URL e a aba inválida cai na visão geral', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
     await screen.findByText('PROJ-01')
-    await usuario.click(screen.getByRole('button', { name: 'Execução Financeira' }))
+    await usuario.click(screen.getByRole('button', { name: 'Orçamento' }))
     expect(localAtual()).toBe('/projetos/p1?aba=financeiro')
     expect(await screen.findByText(/Saldo a alocar/)).toBeInTheDocument()
   })

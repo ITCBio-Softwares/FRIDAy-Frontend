@@ -6,7 +6,7 @@ import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon, { IconeColorido } from '../../components/Icon'
 import DetalheRubrica from '../../components/DetalheRubrica'
 
-// Aba "Execução Financeira": saldo a alocar, busca de rubricas e, em cada rubrica, as suas deduções.
+// Aba "Orçamento": saldo a alocar, busca de rubricas e, em cada rubrica, as suas deduções.
 // `rubricaDestaque` (vem da Visão Geral, pela URL) rola até o cartão da rubrica e o destaca.
 // Clicar num cartão (fora dos botões internos) abre o detalhe completo em center peek (`DetalheRubrica`).
 export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
