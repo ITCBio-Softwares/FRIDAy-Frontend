@@ -10,7 +10,6 @@ const modulos = [
   { icon: 'usuarios', titulo: 'Usuários e Auditoria', desc: 'Contas, status e trilha de auditoria', to: '/usuarios' },
   { icon: 'financiadores', titulo: 'Financiadores', desc: 'Carteira e projetos por financiador', to: '/financiadores' },
   { icon: 'projetos', titulo: 'Listagem de Projetos', desc: 'Visão geral, execução financeira e planejamento físico', to: '/projetos' },
-  { icon: 'produtos', titulo: 'Produtos', desc: 'Acompanhamento planejado e real dos produtos', to: '/produtos' },
   { icon: 'filtro', titulo: 'Consulta de Deduções', desc: 'Todos os lançamentos, com busca, filtros e ordenação', to: '/deducoes' },
   { icon: 'cronograma', titulo: 'Cronograma Gantt', desc: 'Planejado versus realizado por projeto', to: '/cronograma', recurso: 'gantt' },
 ]

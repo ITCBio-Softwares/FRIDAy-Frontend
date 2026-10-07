@@ -28,7 +28,7 @@ describe('rotas do app', () => {
   it('a tela inicial lista os módulos com o título ao lado do ícone, sem números e sem o Gantt', async () => {
     await abrirApp('/inicio')
     await screen.findByText('Selecione um módulo.')
-    const titulos = ['Dashboard Executivo', 'Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos', 'Produtos']
+    const titulos = ['Dashboard Executivo', 'Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos']
     for (const t of titulos) {
       const cartao = screen.getByText(t, { selector: 'span' }).closest('button')
       // ícone junto do título: <img> para os sem máscara PNG, <span aria-hidden> colorido (IconeColorido) para os demais
@@ -97,7 +97,7 @@ describe('Gantt escondido (src/config/recursos.js)', () => {
     await abrirApp('/dashboard')
     const menu = await screen.findByRole('navigation')
     expect(within(menu).queryByRole('link', { name: 'Cronograma Gantt' })).not.toBeInTheDocument()
-    for (const nome of ['Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos', 'Produtos']) {
+    for (const nome of ['Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos']) {
       expect(within(menu).getByRole('link', { name: nome })).toBeInTheDocument()
     }
     expect(within(menu).queryByRole('link', { name: 'Novo elemento' })).not.toBeInTheDocument()

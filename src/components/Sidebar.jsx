@@ -11,7 +11,6 @@ const links = [
   { to: '/usuarios', label: 'Usuários e Auditoria', icon: 'usuarios' },
   { to: '/financiadores', label: 'Financiadores', icon: 'financiadores' },
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
-  { to: '/produtos', label: 'Produtos', icon: 'produtos' },
   { to: '/deducoes', label: 'Consulta de Deduções', icon: 'filtro' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
 ]

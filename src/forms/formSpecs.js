@@ -188,8 +188,9 @@ export const FORM_SPECS = {
   produto: {
     titulo: 'Novo Produto',
     recurso: 'produtos',
-    lista: '/produtos',
+    lista: '/projetos',
     ajuda: 'Entrega formal e auditável, ligada a um projeto e, se quiser, a uma meta e a uma etapa dele.',
+    voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}?aba=plano` : '/projetos'),
     campos: [
       { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true },
       { chave: 'metaId', rotulo: 'Meta (opcional)', tipo: 'select', opcoes: 'metas', filtrarPor: 'projetoId' },
