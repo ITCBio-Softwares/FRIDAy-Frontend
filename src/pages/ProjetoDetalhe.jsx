@@ -8,7 +8,7 @@ import PlanejamentoFisico from './projeto/PlanejamentoFisico'
 const ABAS = [
   ['geral', 'Visão Geral'],
   ['plano', 'Cronograma'],
-  ['financeiro', 'Execução Financeira'],
+  ['financeiro', 'Orçamento'],
 ]
 
 // Detalhe do projeto (`/projetos/:id`): carrega o projeto e mostra a aba escolhida. Cada aba é um componente em
@@ -55,7 +55,7 @@ export default function ProjetoDetalhe() {
       </div>
 
       {aba === 'geral' && (
-        // Clicar numa rubrica abre a Execução Financeira com o cartão dela destacado (?rubrica=).
+        // Clicar numa rubrica abre a aba Orçamento com o cartão dela destacado (?rubrica=).
         <VisaoGeral projeto={projeto} aoAbrirRubrica={(rubricaId) => setParams({ aba: 'financeiro', rubrica: rubricaId })} />
       )}
       {aba === 'financeiro' && <ExecucaoFinanceira projeto={projeto} rubricaDestaque={params.get('rubrica')} />}

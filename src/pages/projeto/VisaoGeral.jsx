@@ -18,7 +18,7 @@ import { RECURSOS } from '../../config/recursos'
 import Icon from '../../components/Icon'
 import Gauge from './Gauge'
 
-// Aba "Visão Geral": dados do projeto, rubricas (clicáveis: abrem a Execução Financeira) e Painel de Risco.
+// Aba "Visão Geral": dados do projeto, rubricas (clicáveis: abrem a aba Orçamento) e Painel de Risco.
 export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
   const ui = useUi()
   const rubricasQ = useRubricasDoProjeto(projeto.id)
