@@ -6,6 +6,7 @@ import {
   formatarData,
   formatarMoeda,
   instituicaoOpcoes,
+  rotacaoCores,
   rotuloDe,
   rotuloProjeto,
   statusProjetoOpcoes,
@@ -152,7 +153,7 @@ export default function Projetos() {
       {projetosQ.isError && <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />}
 
       <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-4">
-        {visiveis.map((p) => (
+        {visiveis.map((p, i) => (
           <div
             key={p.id}
             onClick={() => navigate(`/projetos/${p.id}`)}
@@ -167,7 +168,7 @@ export default function Projetos() {
             tabIndex={0}
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
             className="cursor-pointer rounded-xl border border-[var(--color-border)] bg-white p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
-            style={{ borderTop: `3px solid ${corInstituicao[p.instituicao] ?? 'var(--color-border)'}` }}
+            style={{ borderTop: `3px solid ${rotacaoCores[i % rotacaoCores.length].cor}` }}
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2">
