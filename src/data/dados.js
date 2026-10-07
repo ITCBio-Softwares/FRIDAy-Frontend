@@ -56,6 +56,7 @@ export const categoriaRubricaOpcoes = [
   op('MATERIAL_PERMANENTE', 'Material Permanente'),
   op('MATERIAL_CONSUMO', 'Material de Consumo'),
   op('SERVICO_TERCEIRO', 'Serviço de Terceiro'),
+  op('RECURSOS_HUMANOS', 'Recursos Humanos'),
   op('OUTROS', 'Outros'),
 ]
 
@@ -80,6 +81,7 @@ export const naturezaDespesaOpcoes = [
   op('MATERIAIS_GRAFICOS', 'Materiais Gráficos', { categoria: 'SERVICO_TERCEIRO' }),
   op('ALIMENTACAO_CAPACITACAO', 'Alimentação para Capacitação', { categoria: 'SERVICO_TERCEIRO' }),
   op('OUTROS', 'Outros', { categoria: 'OUTROS' }),
+  op('PAGAMENTO_BOLSAS', 'Pagamento de Bolsas', { categoria: 'RECURSOS_HUMANOS' }),
 ]
 
 // StatusMeta e StatusEtapa têm exatamente os mesmos três valores no backend.
