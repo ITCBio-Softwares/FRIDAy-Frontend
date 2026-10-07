@@ -68,7 +68,7 @@ export const servicos = {
     criar: async (dados) =>
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
-  produtos: { ...crud('/produtos'), listar: listarProdutos },
+  produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
   // O backend ainda não tem o router de limiares (os 4 padrão são criados junto com o projeto); a tela fica
   // escondida por RECURSOS.limiares (src/config/recursos.js).
   limiares: crud('/limiares'),

@@ -25,7 +25,6 @@ const NOME_DA_LISTA = {
   '/financiadores': 'Financiadores',
   '/projetos': 'Projetos',
   '/usuarios': 'Usuários',
-  '/produtos': 'Produtos',
   '/cronograma': 'Cronograma',
   '/dashboard': 'Dashboard',
 }

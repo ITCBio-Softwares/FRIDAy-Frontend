@@ -177,6 +177,31 @@ describe('Detalhe do projeto', () => {
     expect(localAtual()).toBe('/produtos/novo')
   })
 
+  it('planejamento físico: exporta os produtos do projeto (não existe mais a página própria de Produtos)', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
+    await screen.findByText('Meta 1 — Coleta e triagem de amostras')
+    const blobs = []
+    const original = URL.createObjectURL
+    URL.createObjectURL = (b) => {
+      blobs.push(b)
+      return 'blob:teste'
+    }
+    try {
+      await usuario.click(screen.getByRole('button', { name: 'Exportar produtos do projeto' }))
+      await waitFor(() => expect(blobs).toHaveLength(1))
+      const texto = await textoDaPlanilha(blobs[0])
+      expect(texto).toContain('Relatório de bioprospecção')
+      expect(texto).toContain('Protocolo de extração validado')
+    } finally {
+      URL.createObjectURL = original
+    }
+  })
+
+  it('planejamento físico: o botão de exportar fica desabilitado sem produtos', async () => {
+    renderizarNaRota(rotas, '/projetos/p3?aba=plano')
+    expect(await screen.findByRole('button', { name: 'Exportar produtos do projeto' })).toBeDisabled()
+  })
+
   it('cada ✎ leva à tela de edição certa, guardando de onde veio', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
     await usuario.click(await screen.findByRole('button', { name: 'Editar Meta 1 — Coleta e triagem de amostras' }))
