@@ -1,6 +1,6 @@
 import { api } from './client'
 import { dinheiro, listarTudo, porId, soAtivos } from './colecoes'
-import { rotuloProjeto } from '../data/dados'
+import { categoriaRubricaOpcoes, rotuloProjeto } from '../data/dados'
 
 // Números do Dashboard. O backend ainda não tem GET /dashboard: enquanto a rota não existir (404/405/501),
 // os números são calculados aqui a partir das listas. Quando existir, a resposta dele é usada.
@@ -19,22 +19,28 @@ function adaptarDashboard(r = {}) {
       nome: f.nome ?? f.financiador,
       valor: Number(f.valor),
     })),
-    // Orçado x executado por projeto [{ projeto, orcado, executado }].
+    // Orçado x executado por projeto [{ projetoId, projeto, orcado, executado }].
     execucaoPorProjeto: (r.execucaoPorProjeto ?? []).map((t) => ({
+      projetoId: t.projetoId,
       projeto: t.projeto,
       orcado: Number(t.orcado),
       executado: Number(t.executado),
     })),
-    // Deduções por mês (competência) e por natureza da despesa da rubrica (gráfico Evolução Financeira).
+    // Deduções por mês e por categoria da rubrica (gráfico Deduções ocorridas por mês): visão geral do
+    // recorte e uma por projeto, para o toggle da tela.
     deducoesPorMes: {
       dados: r.deducoesPorMes?.dados ?? [],
-      naturezas: r.deducoesPorMes?.naturezas ?? [],
+      categorias: r.deducoesPorMes?.categorias ?? [],
+      porProjeto: r.deducoesPorMes?.porProjeto ?? {},
     },
     // Valor previsto de cada rubrica, por projeto e por natureza da despesa (gráfico de barras empilhadas).
     rubricasPorNatureza: {
       dados: r.rubricasPorNatureza?.dados ?? [],
       naturezas: r.rubricasPorNatureza?.naturezas ?? [],
     },
+    // Saldo (previsto − gasto anterior − deduções) por projeto e natureza, agrupado por categoria — pro
+    // toggle do gráfico Saldo Restante por Projeto.
+    saldoPorCategoria: r.saldoPorCategoria ?? {},
   }
 }
 
@@ -66,28 +72,60 @@ async function dashboardLocal(instituicao) {
     porFinanciador.set(nome, (porFinanciador.get(nome) ?? 0) + Number(p.valorOrcado ?? 0))
   }
 
-  // Deduções por mês (competência) e por natureza da despesa da rubrica a que pertencem, para o
-  // gráfico Evolução Financeira (barras empilhadas: ao clicar num mês, abre a Consulta de Deduções filtrada nele).
+  // Deduções por mês (competência) e por categoria da rubrica a que pertencem, para o gráfico Evolução
+  // Financeira (uma linha por categoria; o hover mostra a quebra por natureza daquele mês/categoria; ao
+  // clicar num ponto, abre a Consulta de Deduções filtrada no mês). Uma visão geral do recorte e uma por
+  // projeto (toggle da tela), com a mesma função.
   const rubricaPorId = porId(rubricasDoRecorte)
-  const naturezasMes = [] // ordem de primeira aparição, sem repetir
-  const porMes = new Map() // competencia -> Map(natureza -> soma do valor)
-  for (const d of deducoesDoRecorte) {
-    const competencia = d.competencia ?? String(d.dataLancamento ?? '').slice(0, 7)
-    const natureza = rubricaPorId.get(d.rubricaId)?.naturezaDespesa
-    if (!competencia || !natureza) continue
-    if (!naturezasMes.includes(natureza)) naturezasMes.push(natureza)
-    const doMes = porMes.get(competencia) ?? new Map()
-    doMes.set(natureza, (doMes.get(natureza) ?? 0) + Number(d.valor ?? 0))
-    porMes.set(competencia, doMes)
+  const deducaoPorRubrica = new Map()
+  for (const d of deducoesDoRecorte) deducaoPorRubrica.set(d.rubricaId, (deducaoPorRubrica.get(d.rubricaId) ?? 0) + Number(d.valor ?? 0))
+  const ORDEM_CATEGORIAS = categoriaRubricaOpcoes.map((c) => c.valor)
+  function deducoesPorMesECategoria(deducoesDoProjeto) {
+    const categoriasComMovimento = new Set()
+    const porMes = new Map() // competencia -> Map(categoria -> soma do valor)
+    const porMesENatureza = new Map() // competencia -> Map(categoria -> Map(natureza -> soma do valor))
+    for (const d of deducoesDoProjeto) {
+      const competencia = d.competencia ?? String(d.dataLancamento ?? '').slice(0, 7)
+      const rubrica = rubricaPorId.get(d.rubricaId)
+      const categoria = rubrica?.categoria
+      if (!competencia || !categoria) continue
+      categoriasComMovimento.add(categoria)
+      const doMes = porMes.get(competencia) ?? new Map()
+      doMes.set(categoria, (doMes.get(categoria) ?? 0) + Number(d.valor ?? 0))
+      porMes.set(competencia, doMes)
+
+      if (rubrica.naturezaDespesa) {
+        const naturezasDoMes = porMesENatureza.get(competencia) ?? new Map()
+        const naturezasDaCategoria = naturezasDoMes.get(categoria) ?? new Map()
+        naturezasDaCategoria.set(rubrica.naturezaDespesa, (naturezasDaCategoria.get(rubrica.naturezaDespesa) ?? 0) + Number(d.valor ?? 0))
+        naturezasDoMes.set(categoria, naturezasDaCategoria)
+        porMesENatureza.set(competencia, naturezasDoMes)
+      }
+    }
+    // Ordem fixa (categoriaRubricaOpcoes), só as categorias com ao menos uma dedução no recorte.
+    const categorias = ORDEM_CATEGORIAS.filter((c) => categoriasComMovimento.has(c))
+    return {
+      categorias,
+      dados: [...porMes.keys()]
+        .sort()
+        .map((competencia) => ({
+          competencia,
+          ...Object.fromEntries(categorias.map((c) => [c, porMes.get(competencia).get(c) ?? 0])),
+          // Quebra por natureza dentro de cada categoria, só pro tooltip (não é dataKey de nenhuma Line).
+          porNatureza: Object.fromEntries(
+            categorias.map((c) => [c, [...(porMesENatureza.get(competencia)?.get(c) ?? [])].map(([natureza, valor]) => ({ natureza, valor }))]),
+          ),
+        })),
+    }
   }
   const deducoesPorMes = {
-    naturezas: naturezasMes,
-    dados: [...porMes.keys()]
-      .sort()
-      .map((competencia) => ({
-        competencia,
-        ...Object.fromEntries(naturezasMes.map((n) => [n, porMes.get(competencia).get(n) ?? 0])),
-      })),
+    ...deducoesPorMesECategoria(deducoesDoRecorte),
+    porProjeto: Object.fromEntries(
+      projetos.map((p) => [
+        p.id,
+        deducoesPorMesECategoria(deducoesDoRecorte.filter((d) => rubricaPorId.get(d.rubricaId)?.projetoId === p.id)),
+      ]),
+    ),
   }
 
   // Valor previsto por projeto e por natureza da despesa, para o gráfico de barras empilhadas.
@@ -110,18 +148,46 @@ async function dashboardLocal(instituicao) {
       })),
   }
 
-  const deducaoPorRubrica = new Map()
-  for (const d of deducoesDoRecorte) deducaoPorRubrica.set(d.rubricaId, (deducaoPorRubrica.get(d.rubricaId) ?? 0) + Number(d.valor ?? 0))
   const executadoPorProjeto = new Map()
   for (const r of rubricasDoRecorte) {
     const gasto = Number(r.gastoAnterior ?? 0) + (deducaoPorRubrica.get(r.id) ?? 0)
     executadoPorProjeto.set(r.projetoId, (executadoPorProjeto.get(r.projetoId) ?? 0) + gasto)
   }
   const execucaoPorProjeto = projetos.map((p) => ({
+    projetoId: p.id,
     projeto: rotuloProjeto(p),
     orcado: Number(p.valorOrcado ?? 0),
     executado: executadoPorProjeto.get(p.id) ?? 0,
   }))
+
+  // Saldo (previsto − gasto anterior − deduções) de cada rubrica, por projeto e por natureza, agrupado por
+  // categoria: o toggle do gráfico Saldo Restante por Projeto filtra pra uma categoria e empilha as barras
+  // de cada projeto pelas naturezas dela.
+  const saldoPorCategoria = {}
+  for (const { valor: categoria } of categoriaRubricaOpcoes) {
+    const rubricasDaCategoria = rubricasDoRecorte.filter((r) => r.categoria === categoria)
+    if (rubricasDaCategoria.length === 0) continue
+    const naturezasDaCategoria = []
+    const porProjetoCategoria = new Map() // projetoId -> Map(natureza -> saldo)
+    for (const r of rubricasDaCategoria) {
+      if (!r.naturezaDespesa) continue
+      if (!naturezasDaCategoria.includes(r.naturezaDespesa)) naturezasDaCategoria.push(r.naturezaDespesa)
+      const saldoRubrica = Number(r.valorPrevisto ?? 0) - Number(r.gastoAnterior ?? 0) - (deducaoPorRubrica.get(r.id) ?? 0)
+      const doProjeto = porProjetoCategoria.get(r.projetoId) ?? new Map()
+      doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + saldoRubrica)
+      porProjetoCategoria.set(r.projetoId, doProjeto)
+    }
+    // Todos os projetos do recorte entram, mesmo sem rubrica nessa categoria (saldo 0): a barra não some,
+    // só fica vazia — senão o projeto também sumiria do eixo X ao trocar de categoria no toggle.
+    saldoPorCategoria[categoria] = {
+      naturezas: naturezasDaCategoria,
+      dados: projetos.map((p) => ({
+        projetoId: p.id,
+        projeto: rotuloProjeto(p),
+        ...Object.fromEntries(naturezasDaCategoria.map((n) => [n, porProjetoCategoria.get(p.id)?.get(n) ?? 0])),
+      })),
+    }
+  }
 
   return {
     saldoGlobal: totalOrcado - totalExecutado,
@@ -131,6 +197,7 @@ async function dashboardLocal(instituicao) {
     execucaoPorProjeto,
     deducoesPorMes,
     rubricasPorNatureza,
+    saldoPorCategoria,
   }
 }
 

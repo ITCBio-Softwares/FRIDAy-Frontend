@@ -11,7 +11,7 @@ const CORES_NATUREZA = ['#488399', '#8366C9', '#E2735F', '#D9A441', '#4F7FBF', '
 export default function GraficoNaturezaRubricas({ dados, naturezas }) {
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
-      <div className="mb-3.5 font-serif font-semibold">Projetos x Natureza das Rubricas</div>
+      <div className="mb-3.5 font-serif font-semibold">Natureza das Rubricas de cada Projeto</div>
       {dados.length === 0 || naturezas.length === 0 ? (
         <div className="flex items-center justify-center text-sm text-[var(--color-muted-4)]" style={{ height: 240 }}>
           Sem rubricas suficientes para exibir o gráfico.
