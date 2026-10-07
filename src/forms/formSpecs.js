@@ -168,7 +168,6 @@ export const FORM_SPECS = {
       { chave: 'metaId', rotulo: 'Meta', tipo: 'select', opcoes: 'metas', obrigatorio: true, editavelEmEdicao: false },
       { chave: 'numero', rotulo: 'Número (sequencial)', tipo: 'inteiro', min: 1 },
       { chave: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
-      { chave: 'responsavel', rotulo: 'Responsável', tipo: 'texto', maxLen: 150 },
       { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusMetaOuEtapaOpcoes, padrao: 'A_INICIAR' },
       { chave: 'dataInicioPrevista', rotulo: 'Início previsto', tipo: 'data' },
       { chave: 'dataFimPrevista', rotulo: 'Término previsto', tipo: 'data' },
@@ -177,6 +176,9 @@ export const FORM_SPECS = {
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
       { chave: 'acoes', rotulo: 'Ações previstas', tipo: 'area' },
       { chave: 'justificativaAtraso', rotulo: 'Justificativa de atraso', tipo: 'area' },
+      // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa).
+      // O PUT substitui a lista inteira pela enviada; por isso o campo manda sempre todos, não só os novos.
+      { chave: 'responsaveis', rotulo: 'Responsáveis', tipo: 'listaResponsaveis' },
     ],
     validar: (d) => ({
       ...ordemDeDatas(d, 'dataInicioPrevista', 'dataFimPrevista', 'O término previsto não pode ser antes do início'),

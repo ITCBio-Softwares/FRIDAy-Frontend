@@ -23,6 +23,7 @@ const TIPO_JSON = {
   booleano: 'boolean',
   select: 'string (enum)',
   multiSelect: 'array de string (enum)',
+  listaResponsaveis: 'array de objeto `{ nome, email }`',
 }
 
 function valoresPermitidos(campo) {
