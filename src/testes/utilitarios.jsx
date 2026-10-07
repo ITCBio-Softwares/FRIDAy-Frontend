@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, createRoutesFromElements, Outlet, Route, RouterProvider } from 'react-router-dom'
+import { readSheet } from 'read-excel-file/node'
 import LocalAtual from './LocalAtual'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from '../context/UiContext'
@@ -48,3 +49,10 @@ export function renderizarNaRota(rotas, url) {
 }
 
 export const localAtual = () => document.querySelector('[data-testid=local]').textContent
+
+// Lê um Blob de planilha (XLSX) gerado pela exportação e devolve todas as células como texto, para os
+// testes que checam se os dados certos (e só eles) foram exportados.
+export async function textoDaPlanilha(blob) {
+  const linhas = await readSheet(Buffer.from(await blob.arrayBuffer()))
+  return linhas.flat().join(' ')
+}

@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { formatarData, formatarMoeda, rotuloDe, statusFinanceiroOpcoes } from '../data/dados'
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
-import { useExportarCsv } from '../hooks/useExportarCsv'
+import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useDeducoes, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
@@ -9,8 +9,8 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
 
-// Linhas do CSV da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
-function linhasCsv(deducoes) {
+// Linhas da planilha da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
+function linhasExportacao(deducoes) {
   return [
     ['Data', 'Competência', 'Rubrica', 'Projeto', 'Financiador', 'Valor', 'Situação financeira', 'Nota fiscal'],
     ...deducoes.map((d) => [
@@ -67,7 +67,7 @@ export default function ConsultaDeducoes() {
   }
 
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
-  const { exportar, exportando } = useExportarCsv({ recurso: 'deducoes', nome: 'deducoes.csv', linhas: () => linhasCsv(filtrados) })
+  const { exportar, exportando } = useExportarPlanilha({ recurso: 'deducoes', nome: 'deducoes.xlsx', linhas: () => linhasExportacao(filtrados) })
   const filtroAtivo = Object.values(filtro).some(Boolean)
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 

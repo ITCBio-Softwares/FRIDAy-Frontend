@@ -147,7 +147,7 @@ async function request(method, path, body) {
   return corpo
 }
 
-// Baixa um arquivo (CSV, PDF...) gerado pelo backend. Devolve { blob, nome }; o nome vem do
+// Baixa um arquivo (XLSX, PDF...) gerado pelo backend. Devolve { blob, nome }; o nome vem do
 // header Content-Disposition (o CORS do backend precisa expor esse header) ou de `nomePadrao`.
 async function baixar(path, nomePadrao = 'arquivo') {
   if (USAR_MOCKS) {
