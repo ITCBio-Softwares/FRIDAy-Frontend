@@ -30,14 +30,18 @@ export function filtrarFinanciadores(financiadores, busca = '') {
   })
 }
 
-// Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Deduções: projeto, financiador,
-// período de lançamento (dataDe/dataAte, AAAA-MM-DD) e faixa de valor (valorMin/valorMax).
-export function filtrarDeducoes(deducoes, { busca = '', projetoId = '', financiadorId = '', dataDe = '', dataAte = '', valorMin = '', valorMax = '' } = {}) {
+// Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Deduções: projeto, financiador, situação
+// financeira, período de lançamento (dataDe/dataAte, AAAA-MM-DD) e faixa de valor (valorMin/valorMax).
+export function filtrarDeducoes(
+  deducoes,
+  { busca = '', projetoId = '', financiadorId = '', status = '', dataDe = '', dataAte = '', valorMin = '', valorMax = '' } = {},
+) {
   const termo = normalizar(busca.trim())
   return deducoes.filter((d) => {
     if (termo && !normalizar(`${d.rubrica ?? ''} ${d.notaFiscal ?? ''} ${d.observacao ?? ''}`).includes(termo)) return false
     if (projetoId && d.projetoId !== projetoId) return false
     if (financiadorId && d.financiadorId !== financiadorId) return false
+    if (status && d.statusFinanceiro !== status) return false
     if (dataDe && (!d.dataLancamento || d.dataLancamento < dataDe)) return false
     if (dataAte && (!d.dataLancamento || d.dataLancamento > dataAte)) return false
     if (valorMin !== '' && Number(d.valor ?? 0) < Number(valorMin)) return false
