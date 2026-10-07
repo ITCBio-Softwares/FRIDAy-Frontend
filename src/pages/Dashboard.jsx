@@ -7,7 +7,7 @@ import PreviaProjetos from './dashboard/PreviaProjetos'
 import PreviaAlertas from './dashboard/PreviaAlertas'
 import CartaoValor from './dashboard/CartaoValor'
 import GraficoFinanciadores from './dashboard/GraficoFinanciadores'
-import GraficoExecucao from './dashboard/GraficoExecucao'
+import GraficoSaldoRestante from './dashboard/GraficoSaldoRestante'
 import GraficoEvolucao from './dashboard/GraficoEvolucao'
 import GraficoNaturezaRubricas from './dashboard/GraficoNaturezaRubricas'
 
@@ -61,12 +61,20 @@ export default function Dashboard() {
         <CartaoValor valor={dash?.totalExecutado} rotulo="Total executado" />
       </div>
 
-      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-[310px_1fr]">
         <GraficoFinanciadores dados={dash?.distribuicaoFinanciadores ?? []} />
-        <GraficoExecucao dados={dash?.execucaoPorProjeto ?? []} />
+        <GraficoSaldoRestante
+          execucaoPorProjeto={dash?.execucaoPorProjeto ?? []}
+          saldoPorCategoria={dash?.saldoPorCategoria ?? {}}
+          projetos={projetos}
+        />
       </div>
 
-      <GraficoEvolucao dados={dash?.deducoesPorMes?.dados ?? []} naturezas={dash?.deducoesPorMes?.naturezas ?? []} />
+      <GraficoEvolucao
+        visaoGeral={{ dados: dash?.deducoesPorMes?.dados ?? [], categorias: dash?.deducoesPorMes?.categorias ?? [] }}
+        porProjeto={dash?.deducoesPorMes?.porProjeto ?? {}}
+        projetos={projetos}
+      />
 
       <GraficoNaturezaRubricas dados={dash?.rubricasPorNatureza?.dados ?? []} naturezas={dash?.rubricasPorNatureza?.naturezas ?? []} />
     </div>

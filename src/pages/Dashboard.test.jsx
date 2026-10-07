@@ -32,12 +32,6 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument()
   })
 
-  it('Orçado vs. Executado mostra o gráfico (um grupo de barras por projeto), não o aviso de vazio', async () => {
-    renderizarNaRota(rotas, '/dashboard')
-    await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
-    await waitFor(() => expect(within(secaoDoGrafico('Orçado vs. Executado')).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument())
-  })
-
   it('os números da aba são calculados só com os projetos da instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     const valorDe = (rotulo) => screen.getByText(rotulo).previousElementSibling
@@ -49,12 +43,34 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(valorDe('Total executado')).toHaveTextContent(/0,00/)
   })
 
-  it('o gráfico de orçamento por financiador tem legenda com nome e valor', async () => {
+  it('Saldo Restante por Projeto mostra o gráfico (um saldo por projeto), não o aviso de vazio', async () => {
+    renderizarNaRota(rotas, '/dashboard')
+    await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
+    await waitFor(() =>
+      expect(within(secaoDoGrafico('Saldo Restante por Projeto')).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument(),
+    )
+  })
+
+  it('Saldo Restante por Projeto: o toggle de categoria filtra as barras sem sumir com o gráfico', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    const secao = () => secaoDoGrafico('Saldo Restante por Projeto')
+    await waitFor(() => expect(within(secao()).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument())
+
+    const seletor = within(secao()).getByRole('combobox', { name: 'Categoria do gráfico Saldo Restante por Projeto' })
+    expect(seletor).toHaveValue('')
+    await usuario.selectOptions(seletor, 'Material de Consumo')
+    await waitFor(() => expect(within(secao()).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument())
+
+    await usuario.selectOptions(seletor, 'Todas as categorias')
+    await waitFor(() => expect(within(secao()).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument())
+  })
+
+  it('o gráfico de orçamento por financiador tem legenda só com o nome (o valor fica no hover)', async () => {
     renderizarNaRota(rotas, '/dashboard')
     const legenda = await screen.findByRole('list', { name: 'Legenda: orçamento por financiador' })
     const itens = within(legenda).getAllByRole('listitem')
     expect(itens.length).toBeGreaterThan(0)
-    expect(itens[0]).toHaveTextContent(/R\$/)
+    expect(itens[0]).not.toHaveTextContent(/R\$/)
   })
 
   it('as instituições são fixas: não há botão para criar nem para editar abas', async () => {
@@ -78,19 +94,36 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(await screen.findByText('PROJ-03: limiar crítico de orçamento')).toBeInTheDocument()
   })
 
-  it('Evolução Financeira mostra as deduções por mês, empilhadas por natureza, com um convite a clicar', async () => {
+  it('Deduções ocorridas por mês mostra uma linha por categoria, com um convite a clicar', async () => {
     renderizarNaRota(rotas, '/dashboard')
-    await screen.findByText('Evolução Financeira')
-    const secao = secaoDoGrafico('Evolução Financeira')
-    // d1 (10/06/2025) e d2 (15/07/2025) são da mesma natureza (Insumos Laboratoriais) em meses diferentes
-    expect(within(secao).getByText('Insumos Laboratoriais')).toBeInTheDocument()
-    expect(within(secao).getByText('Clique num mês para ver as deduções daquele período.')).toBeInTheDocument()
+    await screen.findByText('Deduções ocorridas por mês')
+    const secao = () => secaoDoGrafico('Deduções ocorridas por mês')
+    await waitFor(() => expect(within(secao()).queryByText(/Sem deduções suficientes/)).not.toBeInTheDocument())
+    // d1 (10/06/2025) e d2 (15/07/2025) são da mesma categoria (Material de Consumo) em meses diferentes
+    expect(within(secao()).getByText('Material de Consumo')).toBeInTheDocument()
+    expect(
+      within(secao()).getByText('Passe o mouse num ponto da linha para ver a quebra por natureza; clique nele para ver as deduções daquele período.'),
+    ).toBeInTheDocument()
+  })
+
+  it('Deduções ocorridas por mês: o toggle troca entre a visão geral e um projeto específico', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    await screen.findByText('Deduções ocorridas por mês')
+    const secao = () => secaoDoGrafico('Deduções ocorridas por mês')
+    const seletor = within(secao()).getByRole('combobox', { name: 'Projeto do gráfico Deduções ocorridas por mês' })
+    expect(seletor).toHaveValue('')
+    await waitFor(() => expect(within(seletor).getAllByRole('option').length).toBeGreaterThan(1))
+
+    // PROJ-01 (p1) só tem a dedução d1 (Material de Consumo); PROJ-02 (p2) só tem d2 (Material de Consumo também,
+    // mas em outro mês) — a visão geral tem as duas, mas o projeto isolado só mostra a categoria dele.
+    await usuario.selectOptions(seletor, 'p1')
+    expect(within(secao()).getByText('Material de Consumo')).toBeInTheDocument()
   })
 
   it('o gráfico de barras empilhadas mostra uma cor por natureza da despesa e filtra por instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
-    await screen.findByText('Projetos x Natureza das Rubricas')
-    const secao = () => secaoDoGrafico('Projetos x Natureza das Rubricas')
+    await screen.findByText('Natureza das Rubricas de cada Projeto')
+    const secao = () => secaoDoGrafico('Natureza das Rubricas de cada Projeto')
     // "Todos": PROJ-01 (Equipamento, Insumos Laboratoriais, Análises), PROJ-02 (Insumos, Diárias), PROJ-03 (Insumos)
     for (const rotulo of ['Equipamento', 'Insumos Laboratoriais', 'Análises', 'Diárias']) {
       expect(within(secao()).getByText(rotulo)).toBeInTheDocument()

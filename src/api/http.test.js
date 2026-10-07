@@ -239,8 +239,8 @@ describe('serviços', () => {
     rotas.set(
       'GET /rubricas',
       json([
-        { id: 'r1', projeto_id: 'a', gasto_anterior: '100.00', natureza_despesa: 'EQUIPAMENTO' },
-        { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00', natureza_despesa: 'DIARIAS' },
+        { id: 'r1', projeto_id: 'a', gasto_anterior: '100.00', categoria: 'MATERIAL_PERMANENTE', natureza_despesa: 'EQUIPAMENTO' },
+        { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00', categoria: 'SERVICO_TERCEIRO', natureza_despesa: 'DIARIAS' },
       ])
     )
     rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_id: 'r1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_id: 'r2', valor: '30.00', competencia: '2026-03' }]))
@@ -252,7 +252,16 @@ describe('serviços', () => {
     const ufrpe = await servicos.dashboard('UFPE')
     expect(ufrpe).toMatchObject({ totalOrcado: 1000, totalExecutado: 150, saldoGlobal: 850 })
     // só a rubrica do projeto 'a' (UFPE) entra: r2 é do projeto 'b' (ITCBIO)
-    expect(ufrpe.deducoesPorMes).toEqual({ naturezas: ['EQUIPAMENTO'], dados: [{ competencia: '2026-03', EQUIPAMENTO: 50 }] })
+    expect(ufrpe.deducoesPorMes).toEqual({
+      categorias: ['MATERIAL_PERMANENTE'],
+      dados: [{ competencia: '2026-03', MATERIAL_PERMANENTE: 50, porNatureza: { MATERIAL_PERMANENTE: [{ natureza: 'EQUIPAMENTO', valor: 50 }] } }],
+      porProjeto: {
+        a: {
+          categorias: ['MATERIAL_PERMANENTE'],
+          dados: [{ competencia: '2026-03', MATERIAL_PERMANENTE: 50, porNatureza: { MATERIAL_PERMANENTE: [{ natureza: 'EQUIPAMENTO', valor: 50 }] } }],
+        },
+      },
+    })
   })
 
   it('outros erros do /dashboard (ex.: 500) não são engolidos', async () => {
