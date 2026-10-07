@@ -79,7 +79,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           {rubricas.length === 0 ? 'Nenhuma rubrica cadastrada.' : 'Nenhuma rubrica corresponde à busca.'}
         </p>
       ) : (
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(260px,1fr))] gap-4">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,420px))] gap-4">
           {rubricasFiltradas.map((r) => (
             <CartaoRubrica
               key={r.id}
