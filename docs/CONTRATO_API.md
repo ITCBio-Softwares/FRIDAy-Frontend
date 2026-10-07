@@ -78,8 +78,8 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 |---|---|---|---|---|---|
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
-| `categoria` | string (enum) | sim |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `OUTROS` |
-| `natureza_despesa` | string (enum) | não |  | editável | `EQUIPAMENTO`, `INSUMOS_LABORATORIAIS`, `CONSUMIVEIS_EXPEDIENTE`, `CONSUMIVEIS_EPI`, `CONSUMIVEIS_ALIMENTICIOS`, `CONSUMIVEIS_LIMPEZA`, `LOCACAO_VEICULAR`, `DESIGNER`, `COMUNICACAO`, `DIARIAS`, `PASSAGENS_AEREAS`, `COMBUSTIVEIS`, `ANALISES`, `JURIDICO`, `MANUTENCAO`, `MATERIAIS_GRAFICOS`, `ALIMENTACAO_CAPACITACAO`, `OUTROS` |
+| `categoria` | string (enum) | sim |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `RECURSOS_HUMANOS`, `OUTROS` |
+| `natureza_despesa` | string (enum) | não |  | editável | `EQUIPAMENTO`, `INSUMOS_LABORATORIAIS`, `CONSUMIVEIS_EXPEDIENTE`, `CONSUMIVEIS_EPI`, `CONSUMIVEIS_ALIMENTICIOS`, `CONSUMIVEIS_LIMPEZA`, `LOCACAO_VEICULAR`, `DESIGNER`, `COMUNICACAO`, `DIARIAS`, `PASSAGENS_AEREAS`, `COMBUSTIVEIS`, `ANALISES`, `JURIDICO`, `MANUTENCAO`, `MATERIAIS_GRAFICOS`, `ALIMENTACAO_CAPACITACAO`, `OUTROS`, `PAGAMENTO_BOLSAS` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_conclusao` | string `AAAA-MM-DD` | não |  | editável |  |
 | `valor_previsto` | number | sim | ≥ 0 | editável |  |
@@ -126,7 +126,6 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 | `meta_id` | string (id) | sim |  | travado | id de `metas` |
 | `numero` | integer | não | ≥ 1 | editável |  |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
-| `responsavel` | string | não | ≤ 150 caracteres | editável |  |
 | `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA` |
 | `data_inicio_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
@@ -135,6 +134,7 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 | `descricao` | string | não |  | editável |  |
 | `acoes` | string | não |  | editável |  |
 | `justificativa_atraso` | string | não |  | editável |  |
+| `responsaveis` | array de objeto `{ nome, email }` | não |  | editável |  |
 
 ## Produto (`produto`)
 

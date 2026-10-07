@@ -121,13 +121,12 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 - 🟡 **O mock é fiel ao que o código do backend permite prever, não a um backend rodando.** Vale rodar o roteiro de aceite da seção 7 de `docs/TODO.md` contra a API de verdade.
 
-### 4.3 Exportação de usuários
+### 4.3 Exportação (Usuários, Financiadores, Projetos, Consulta de Deduções)
 
-`GET /usuarios/exportar?formato=csv` → o backend devolve o CSV como anexo. Se responder 404, 405 ou 501, a tela **gera o CSV local** (reserva). Qualquer outro erro vira toast.
+`GET /{recurso}/exportar?formato=xlsx` → o backend devolveria a planilha como anexo. Nenhuma das quatro rotas existe ainda (404/405/501 ou 422, quando `/exportar` cai em `/{id}`): a tela sempre **gera a planilha local** (`write-excel-file`, reserva), com a lista já filtrada e ordenada que a tela mostra, nunca a lista inteira nem a paginada. Qualquer outro erro vira toast.
 
-- ❌ O nome do arquivo vem do header, então o CORS do backend precisa expor `Content-Disposition`.
+- ❌ O nome do arquivo viria do header `Content-Disposition`, então, quando a rota existir, o CORS do backend precisa expô-lo.
 - 🟡 A reserva local **mascara** a falta do endpoint em produção (FE-16).
-- ❌ A exportação usa a lista completa, sem filtros nem paginação.
 
 ### 4.4 Contrato de envio
 
@@ -138,7 +137,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 ### 4.5 Pontos frágeis da integração
 
-- **Faltam no backend:** `/limiares` (as telas ficam escondidas), `GET /dashboard` (o front calcula) e `GET /usuarios/exportar` (o front gera o CSV). As demais rotas existem e foram conferidas no código (BACK-01 resolvido).
+- **Faltam no backend:** `/limiares` (as telas ficam escondidas), `GET /dashboard` (o front calcula) e `GET /{recurso}/exportar` de usuários, financiadores, projetos e deduções (o front gera a planilha). As demais rotas existem e foram conferidas no código (BACK-01 resolvido).
 - **As abas do Dashboard são a `instituicao` do projeto** (`ITCBIO` ou `UFPE`): não há cadastro nem formulário para elas.
 - **`status` do projeto é multi-select** (lista); o schema do backend também aceita lista.
 - **Campos travados na edição não vão no `PUT`.** Se o backend exigir o objeto completo, remova o filtro em `forms/validacao.js` (`campoEditavel`).
@@ -216,12 +215,12 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 - ✅ **150 testes em 14 arquivos** (`npm test`; Vitest + Testing Library + jsdom), com o backend falso sem latência, reiniciado a cada teste. Cobrem:
   - **Formulários:** validação, montagem do payload, integridade das specs e valores de enum do backend.
   - **API:** o cliente HTTP e os serviços contra um **servidor HTTP de mentira** (snake/camel, datas, 422, mensagens por status, download, erro de rede, paginação por `skip`/`limit`, `PUT`, dashboard calculado), e os serviços com o backend falso (adaptadores, criação, edição, exclusão com travas e cascatas).
-  - **Telas:** Financiadores, filtro de Projetos, confirmação de status (Produtos e Usuários), abas por instituição do Dashboard, detalhe do projeto e as telas de formulário (criar, editar, excluir, erros do servidor).
+  - **Telas:** Financiadores, filtro de Projetos, confirmação de status (Usuários), abas por instituição do Dashboard, detalhe do projeto e as telas de formulário (criar, editar, excluir, erros do servidor).
   - **Roles:** `table`, `search` e `form`.
   - **Rotas do app:** raiz, 404, precedência de `/projetos/novo`, Gantt escondido e reativado, e a configuração de redirect.
 - ✅ Checagem de sanidade: reativando o Gantt, 5 testes falham; escondido (padrão), todos passam.
 - ❌ São testes em **jsdom**, não em navegador; falta um teste ponta a ponta (QUAL-11).
-- ❌ Sem medição de cobertura; faltam testes de `Produtos` (edição), `Cronograma` e `Inicio` isolados.
+- ❌ Sem medição de cobertura; faltam testes de `Cronograma` e `Inicio` isolados.
 - ❌ Sem CI: nada roda os testes a cada alteração (QUAL-04).
 
 ---
@@ -239,7 +238,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 **Continua pendente:**
 
 - ❌ **Sidebar fixa em 276 ou 84 px, sem modo celular** (A11Y-01).
-- ❌ Abas (Dashboard, Projeto, Produtos) são botões sem `role="tablist"`, `role="tab"` nem `aria-selected` (A11Y-02).
+- ❌ Abas (Dashboard, Projeto) são botões sem `role="tablist"`, `role="tab"` nem `aria-selected` (A11Y-02).
 - ❌ Gráficos do Recharts, gauge e Gantt sem alternativa em texto.
 - ❌ Contraste de `--color-muted-4` e `--color-muted-5` sobre branco abaixo de 4,5:1.
 - ❌ Sem "pular para o conteúdo"; `Inicio.jsx` não usa `<main>`.
@@ -253,7 +252,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 - ❌ Sem autenticação, **toda tela e toda rota da API ficam abertas** a quem alcançar a URL (seção 3). Quando ela voltar, a checagem real precisa estar no backend; o front é só conforto de interface.
 - 🟡 A senha do usuário vai no corpo de `POST /usuarios` como texto: exige HTTPS em produção e o backend não pode logar o corpo.
 - ✅ Não há `dangerouslySetInnerHTML`; o React escapa tudo que renderiza.
-- ❌ O CSV gerado localmente (reserva) **não neutraliza fórmulas** (`=`, `+`, `-`, `@` no início de célula); o do servidor também precisa (FE-15).
+- ✅ A exportação trocou de CSV para XLSX (`write-excel-file`): toda célula de texto é escrita com tipo `String` explícito, nunca `Formula`, então o Excel não interpreta `=`, `+`, `-` ou `@` no início como fórmula — o risco de injeção que existia no CSV em texto puro não existe mais (FE-15 resolvido). Vale a mesma atenção se, um dia, a exportação passar a ser gerada pelo backend.
 - ❌ Sem cabeçalhos de segurança (CSP etc.): é da hospedagem, mas as fontes externas do Google complicam uma CSP restrita.
 
 ---
@@ -275,9 +274,8 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 1. Backend: routers e services (BACK-01), corrigir `ProdutoCreate.projeto_id` (BACK-02) e o `numero` obrigatório (BACK-03).
 2. Travar mocks em produção (QUAL-03).
-3. Expor `Content-Disposition` no CORS e decidir sobre a reserva local do CSV.
-4. Neutralizar fórmulas no CSV (FE-15).
-5. Ligar `npm test`, `lint`, `build` e `validar-backend` a um CI (QUAL-04).
+3. Expor `Content-Disposition` no CORS e decidir sobre a reserva local da planilha.
+4. Ligar `npm test`, `lint`, `build` e `validar-backend` a um CI (QUAL-04).
 
 **Funcionalidade**
 
