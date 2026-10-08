@@ -80,6 +80,10 @@ export default function Sidebar() {
             <NavLink
               key={link.to}
               to={link.to}
+              // Marca a navegação como vinda do menu lateral: o botão "Voltar" da Topbar fica desabilitado
+              // depois dela (ver src/components/Topbar.jsx) — voltar não faz sentido como "desfazer" um
+              // salto deliberado entre seções, só faz sentido depois de um link dentro da própria tela.
+              state={{ viaMenu: true }}
               aria-label={link.label}
               className="flex items-center gap-3 rounded-[10px] p-2 text-left text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
             >
