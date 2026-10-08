@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 // O Gantt usa a biblioteca frappe-gantt (SVG), que o jsdom não desenha: aqui basta saber que a página abre.
 vi.mock('./components/GanttChart', () => ({ default: () => <div>Gráfico de Gantt (simulado)</div> }))
@@ -63,6 +64,33 @@ describe('rotas do app', () => {
   it('caminho inexistente mostra a página 404', async () => {
     await abrirApp('/isto-nao-existe')
     expect(await screen.findByText('Página não encontrada')).toBeInTheDocument()
+  })
+
+  it('"Voltar" só aparece depois de uma navegação dentro do app (não ao abrir a URL direto)', async () => {
+    const usuario = userEvent.setup()
+    await abrirApp('/financiadores')
+    await screen.findAllByRole('article')
+    expect(screen.queryByRole('button', { name: 'Voltar' })).not.toBeInTheDocument()
+
+    // Link da própria tela (não da barra lateral): "Ver projetos" de um financiador.
+    await usuario.click(screen.getAllByRole('link', { name: 'Ver projetos' })[0])
+    expect(await screen.findByRole('button', { name: 'Voltar' })).toBeInTheDocument()
+    expect(window.location.pathname).toBe('/projetos')
+
+    await usuario.click(screen.getByRole('button', { name: 'Voltar' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/financiadores'))
+  })
+
+  it('"Voltar" fica desabilitado (cinza) depois de uma navegação pela barra lateral', async () => {
+    const usuario = userEvent.setup()
+    await abrirApp('/financiadores')
+    await screen.findAllByRole('article')
+    await usuario.click(screen.getAllByRole('link', { name: 'Ver projetos' })[0])
+    expect(await screen.findByRole('button', { name: 'Voltar' })).toBeEnabled()
+
+    await usuario.click(screen.getByRole('link', { name: 'Dashboard Executivo' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Voltar' })).toBeDisabled())
   })
 
   it('/projetos/novo abre o formulário e não o detalhe de um projeto chamado "novo"', async () => {

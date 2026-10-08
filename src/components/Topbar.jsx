@@ -38,7 +38,24 @@ export default function Topbar({ mostrarHome = true }) {
 
   return (
     <header className="flex h-[62px] shrink-0 items-center justify-between gap-4 border-b border-[var(--color-border)] bg-white px-6">
-      <div className="flex min-w-0 items-baseline gap-2.5">
+      <div className="flex min-w-0 items-center gap-2.5">
+        {/* Só aparece quando há de onde voltar nesta sessão (location.key muda a cada navegação; um F5 ou
+            link aberto direto na URL zera pra "default"). Cobre quem chegou aqui por um link dentro da
+            tela (ex.: "Ver projetos" de um financiador, um cartão do Dashboard) e não pela barra lateral.
+            Fica desabilitado (cinza) quando a navegação mais recente foi pela barra lateral
+            (state.viaMenu, posto pelo NavLink em Sidebar.jsx): trocar de seção pelo menu é um salto
+            deliberado, não faz sentido "desfazer" com o Voltar. */}
+        {location.key !== 'default' && (
+          <button
+            onClick={() => navigate(-1)}
+            disabled={location.state?.viaMenu === true}
+            title="Voltar"
+            aria-label="Voltar"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:cursor-not-allowed disabled:text-[var(--color-muted-4)] disabled:hover:bg-transparent"
+          >
+            <span aria-hidden="true" className="text-lg leading-none">←</span>
+          </button>
+        )}
         <span className="truncate font-semibold">{titulo}</span>
       </div>
 
