@@ -114,7 +114,7 @@ describe('Dashboard: abas por instituição executora', () => {
     // d1 (10/06/2025) e d2 (15/07/2025) são da mesma categoria (Material de Consumo) em meses diferentes
     expect(within(secao()).getByText('Material de Consumo')).toBeInTheDocument()
     expect(
-      within(secao()).getByText('Passe o mouse num ponto da linha para ver a quebra por natureza; clique nele para ver as deduções daquele período.'),
+      within(secao()).getByText('Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver as deduções daquele período.'),
     ).toBeInTheDocument()
   })
 
