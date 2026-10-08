@@ -65,6 +65,18 @@ describe('Dashboard: abas por instituição executora', () => {
     await waitFor(() => expect(within(secao()).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument())
   })
 
+  it('Saldo Restante por Projeto: uma categoria sem nenhuma rubrica no recorte mostra "sem dados", não o saldo geral', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    const secao = () => secaoDoGrafico('Saldo Restante por Projeto')
+    await waitFor(() => expect(within(secao()).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument())
+
+    // Nenhuma rubrica das fixtures é "Outros": a categoria nem aparece em saldoPorCategoria (api/dashboard.js
+    // só inclui categorias com ao menos uma rubrica) — escolher "Outros" não pode cair pro saldo geral.
+    const seletor = within(secao()).getByRole('combobox', { name: 'Categoria do gráfico Saldo Restante por Projeto' })
+    await usuario.selectOptions(seletor, 'Outros')
+    await waitFor(() => expect(within(secao()).getByText(/Sem dados suficientes/)).toBeInTheDocument())
+  })
+
   it('o gráfico de orçamento por financiador tem legenda só com o nome (o valor fica no hover)', async () => {
     renderizarNaRota(rotas, '/dashboard')
     const legenda = await screen.findByRole('list', { name: 'Legenda: orçamento por financiador' })
