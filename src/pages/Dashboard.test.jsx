@@ -2,9 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Dashboard from './Dashboard'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { servicos } from '../api/servicos'
+import { localAtual, renderizarNaRota } from '../testes/utilitarios'
 
-const rotas = [<Route key="d" path="/dashboard" element={<Dashboard />} />]
+const rotas = [
+  <Route key="d" path="/dashboard" element={<Dashboard />} />,
+  <Route key="f" path="/financiadores" element={<div>Tela de financiadores</div>} />,
+]
 const cartaoProjetos = () => screen.getByRole('heading', { name: 'Projetos' }).closest('section')
 const secaoDoGrafico = (titulo) => screen.getByText(titulo).closest('section')
 const abas = () => screen.getAllByRole('button', { pressed: undefined }).filter((b) => b.hasAttribute('aria-pressed'))
@@ -83,6 +87,25 @@ describe('Dashboard: abas por instituição executora', () => {
     const itens = within(legenda).getAllByRole('listitem')
     expect(itens.length).toBeGreaterThan(0)
     expect(itens[0]).not.toHaveTextContent(/R\$/)
+  })
+
+  it('clicar num financiador do gráfico (fatia ou legenda) abre Financiadores já filtrado pelo nome dele', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    const legenda = await screen.findByRole('list', { name: 'Legenda: orçamento por financiador' })
+    // f1 (BNB) é financiador de p1: aparece na legenda como sigla, igual ao rótulo calculado em api/dashboard.js.
+    await usuario.click(within(legenda).getByRole('button', { name: 'BNB' }))
+    await waitFor(() => expect(localAtual()).toBe('/financiadores?q=BNB'))
+  })
+
+  it('"Sem financiador" no gráfico não é clicável (não existe de verdade em Financiadores)', async () => {
+    // Projeto sem financiador: só assim o balde "Sem financiador" (api/dashboard.js) aparece no recorte.
+    await servicos.projetos.criar({ nome: 'Projeto órfão', instituicao: 'UFPE', valorOrcado: 1000 })
+    renderizarNaRota(rotas, '/dashboard')
+    const legenda = await screen.findByRole('list', { name: 'Legenda: orçamento por financiador' })
+    await waitFor(() => expect(within(legenda).getByText('Sem financiador')).toBeInTheDocument())
+    expect(within(legenda).queryByRole('button', { name: 'Sem financiador' })).not.toBeInTheDocument()
+    // Os financiadores de verdade continuam clicáveis normalmente.
+    expect(within(legenda).getByRole('button', { name: 'BNB' })).toBeInTheDocument()
   })
 
   it('as instituições são fixas: não há botão para criar nem para editar abas', async () => {
