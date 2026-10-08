@@ -95,7 +95,6 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(screen.queryByRole('button', { name: /Novo escopo|Nova instituição/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Editar o escopo/ })).not.toBeInTheDocument()
   })
-
   it('Deduções ocorridas por mês mostra uma linha por categoria, com um convite a clicar', async () => {
     renderizarNaRota(rotas, '/dashboard')
     await screen.findByText('Deduções ocorridas por mês')
@@ -137,5 +136,38 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(within(secao()).queryByText('Análises')).not.toBeInTheDocument()
     expect(within(secao()).queryByText('Diárias')).not.toBeInTheDocument()
     expect(within(secao()).getByText('Insumos Laboratoriais')).toBeInTheDocument()
+  })
+
+  it('Natureza das Rubricas: o filtro de projetos (pop-up pelo ícone) marca/desmarca e "Marcar todos" volta a mostrar tudo', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    await screen.findByText('Natureza das Rubricas de cada Projeto')
+    const secao = () => secaoDoGrafico('Natureza das Rubricas de cada Projeto')
+    await within(secao()).findByRole('button', { name: 'Filtrar projetos' }) // espera os dados carregarem
+    const botaoFiltro = () => within(secao()).getByRole('button', { name: 'Filtrar projetos' })
+
+    expect(within(secao()).queryByRole('checkbox')).not.toBeInTheDocument() // fechado por padrão
+    await usuario.click(botaoFiltro())
+    await waitFor(() => expect(within(secao()).getByRole('checkbox', { name: 'PROJ-01' })).toBeChecked())
+    expect(within(secao()).getByRole('checkbox', { name: 'PROJ-02' })).toBeChecked()
+    expect(within(secao()).getByRole('checkbox', { name: 'PROJ-03' })).toBeChecked()
+    expect(within(secao()).getByRole('button', { name: 'Marcar todos' })).toBeDisabled()
+
+    // Equipamento e Análises só vêm de rubricas do PROJ-01: desmarcá-lo tira as duas da legenda, mas
+    // Insumos Laboratoriais (também do PROJ-02/03) e Diárias (do PROJ-02) continuam.
+    await usuario.click(within(secao()).getByRole('checkbox', { name: 'PROJ-01' }))
+    await waitFor(() => expect(within(secao()).queryByText('Equipamento')).not.toBeInTheDocument())
+    expect(within(secao()).queryByText('Análises')).not.toBeInTheDocument()
+    expect(within(secao()).getByText('Insumos Laboratoriais')).toBeInTheDocument()
+    expect(within(secao()).getByText('Diárias')).toBeInTheDocument()
+    expect(botaoFiltro()).toHaveTextContent('1') // emblema: 1 projeto escondido
+
+    await usuario.click(within(secao()).getByRole('button', { name: 'Marcar todos' }))
+    expect(within(secao()).getByRole('checkbox', { name: 'PROJ-01' })).toBeChecked()
+    await waitFor(() => expect(within(secao()).getByText('Equipamento')).toBeInTheDocument())
+    expect(within(secao()).getByText('Análises')).toBeInTheDocument()
+
+    // Esc fecha o pop-up.
+    await usuario.keyboard('{Escape}')
+    await waitFor(() => expect(within(secao()).queryByRole('checkbox')).not.toBeInTheDocument())
   })
 })
