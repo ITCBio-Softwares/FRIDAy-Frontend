@@ -73,8 +73,13 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
   const valorMaximo = Math.max(1, ...dados.flatMap((d) => categorias.map((c) => Number(d[c] ?? 0))))
   const limiarSobreposicao = valorMaximo * 0.06
 
-  const aoClicarNoMes = (ponto) => {
-    const competencia = ponto?.payload?.competencia
+  // `activeLabel` é o valor do eixo X (a competência) mais perto do clique — não depende de acertar o
+  // pixel exato de um ponto (dataKey="competencia" no XAxis). Por isso o clique vai no <LineChart>, não no
+  // onClick de dot/activeDot: no recharts 3, o onClick do `activeDot` (a camada que de fato recebe o clique,
+  // já que o normal é passar o mouse — ativando-o — antes de clicar) é montado sobre o objeto de config cru
+  // passado em `activeDot`, sem o payload do ponto; só o `dot` "parado" (não o ativo) recebe o payload certo.
+  const aoClicarNoMes = (estado) => {
+    const competencia = estado?.activeLabel
     if (!competencia) return
     const { de, ate } = periodoDoMes(competencia)
     navigate(`/deducoes?de=${de}&ate=${ate}`)
@@ -105,7 +110,7 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
       ) : (
         <>
           <ResponsiveContainer width="100%" height={280}>
-            <LineChart data={dados}>
+            <LineChart data={dados} onClick={aoClicarNoMes} className="cursor-pointer">
               <CartesianGrid stroke="#ececec" vertical={false} />
               <XAxis dataKey="competencia" tick={{ fontSize: 12 }} tickMargin={12} height={40} />
               <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
@@ -124,20 +129,14 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
                   // transparente de rastreio do mouse por cima das curvas (pro tooltip por proximidade no
                   // eixo X), que intercepta o hover antes de chegar no <path>. Os pontos (dot/activeDot) são
                   // a camada mais alta e de fato recebem o hover — por isso o gancho vai neles.
-                  dot={{ r: 3, cursor: 'pointer', onClick: aoClicarNoMes, onMouseEnter: () => setCategoriaAtiva(c), onMouseLeave: () => setCategoriaAtiva(null) }}
-                  activeDot={{
-                    r: 5,
-                    cursor: 'pointer',
-                    onClick: aoClicarNoMes,
-                    onMouseEnter: () => setCategoriaAtiva(c),
-                    onMouseLeave: () => setCategoriaAtiva(null),
-                  }}
+                  dot={{ r: 3, cursor: 'pointer', onMouseEnter: () => setCategoriaAtiva(c), onMouseLeave: () => setCategoriaAtiva(null) }}
+                  activeDot={{ r: 5, cursor: 'pointer', onMouseEnter: () => setCategoriaAtiva(c), onMouseLeave: () => setCategoriaAtiva(null) }}
                 />
               ))}
             </LineChart>
           </ResponsiveContainer>
           <p className="mt-1 text-center text-xs text-[var(--color-muted-4)]">
-            Passe o mouse num ponto da linha para ver a quebra por natureza; clique nele para ver as deduções daquele período.
+            Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver as deduções daquele período.
           </p>
           <div className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-[var(--color-muted-2)]">
             {categorias.map((c) => (
