@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
 import { categoriaRubricaOpcoes, formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe } from '../../data/dados'
 import { propsTooltip } from './tooltip'
@@ -32,8 +33,12 @@ function clarear(hex, fator) {
 // daquela categoria, em tons da cor do projeto (mais clara a cada natureza seguinte).
 export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCategoria, projetos }) {
   const [categoria, setCategoria] = useState('')
+  const navigate = useNavigate()
 
   const corDoProjeto = Object.fromEntries(projetos.map((p, i) => [p.id, CORES_PROJETO[i % CORES_PROJETO.length]]))
+  // Mesma ideia do clique no gráfico de financiadores: a barra (ou qualquer fatia dela, se estiver
+  // empilhada por natureza) leva pra visão geral do projeto.
+  const aoClicarNoProjeto = (entry) => entry?.projetoId && navigate(`/projetos/${entry.projetoId}`)
 
   // `saldoPorCategoria` só tem entrada pras categorias com ao menos uma rubrica no recorte (ver
   // api/dashboard.js) — escolher uma sem entrada (ex.: Outros, sem nenhuma rubrica) tem que mostrar "sem
@@ -88,7 +93,14 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
               />
               {naturezas ? (
                 naturezas.map((natureza, i) => (
-                  <Bar key={natureza} dataKey={natureza} stackId="pilha" radius={i === naturezas.length - 1 ? [4, 4, 0, 0] : undefined}>
+                  <Bar
+                    key={natureza}
+                    dataKey={natureza}
+                    stackId="pilha"
+                    radius={i === naturezas.length - 1 ? [4, 4, 0, 0] : undefined}
+                    onClick={aoClicarNoProjeto}
+                    cursor="pointer"
+                  >
                     {dados.map((d) => (
                       <Cell
                         key={d.projetoId}
@@ -98,7 +110,7 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
                   </Bar>
                 ))
               ) : (
-                <Bar dataKey="saldo" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="saldo" radius={[4, 4, 0, 0]} onClick={aoClicarNoProjeto} cursor="pointer">
                   {dados.map((d) => (
                     <Cell key={d.projetoId} fill={corDoProjeto[d.projetoId]} />
                   ))}
