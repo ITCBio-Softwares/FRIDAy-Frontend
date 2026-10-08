@@ -35,11 +35,15 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
 
   const corDoProjeto = Object.fromEntries(projetos.map((p, i) => [p.id, CORES_PROJETO[i % CORES_PROJETO.length]]))
 
+  // `saldoPorCategoria` só tem entrada pras categorias com ao menos uma rubrica no recorte (ver
+  // api/dashboard.js) — escolher uma sem entrada (ex.: Outros, sem nenhuma rubrica) tem que mostrar "sem
+  // dados", não cair pro saldo geral: por isso o branch é por `categoria` (o que foi escolhido), não por
+  // `porCategoria` (o que veio pra essa escolha, que pode não existir).
   const porCategoria = categoria ? saldoPorCategoria[categoria] : null
-  const dados = porCategoria
-    ? porCategoria.dados
+  const dados = categoria
+    ? (porCategoria?.dados ?? [])
     : execucaoPorProjeto.map((t) => ({ projetoId: t.projetoId, projeto: t.projeto, saldo: Number(t.orcado ?? 0) - Number(t.executado ?? 0) }))
-  const naturezas = porCategoria?.naturezas ?? null
+  const naturezas = categoria ? (porCategoria?.naturezas ?? null) : null
 
   const largura = Math.max(dados.length * LARGURA_POR_BARRA, LARGURA_MINIMA)
 
