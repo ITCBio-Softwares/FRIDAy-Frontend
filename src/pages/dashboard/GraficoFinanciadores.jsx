@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
 import { formatarMoeda } from '../../data/dados'
 import { propsTooltip } from './tooltip'
@@ -6,8 +7,18 @@ import { propsTooltip } from './tooltip'
 // e nem todo navegador resolve var(--...) num atributo fill de biblioteca externa.
 const CORES_GRAFICO = ['#488399', '#8366C9', '#E2735F', '#D9A441', '#4F7FBF', '#7ED957', '#9abac6', '#d8d8d8']
 
+// "Sem financiador" (api/dashboard.js) é um balde, não um financiador de verdade: não leva a lugar nenhum.
+const SEM_FINANCIADOR = 'Sem financiador'
+
 // Rosca do orçamento por financiador, com a legenda (só o nome; o valor aparece no hover) à direita dela.
+// Clicar numa fatia ou no nome na legenda abre Financiadores já filtrado por aquele nome.
 export default function GraficoFinanciadores({ dados }) {
+  const navigate = useNavigate()
+  const aoClicarNoFinanciador = (nome) => {
+    if (nome === SEM_FINANCIADOR) return
+    navigate(`/financiadores?q=${encodeURIComponent(nome)}`)
+  }
+
   return (
     <section className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-[var(--color-border)] bg-white p-5">
       <div className="text-center font-serif font-semibold">Orçamento por financiador</div>
@@ -22,9 +33,13 @@ export default function GraficoFinanciadores({ dados }) {
           <>
             <ResponsiveContainer width={130} height={130} className="shrink-0">
               <PieChart>
-                <Pie data={dados} dataKey="valor" nameKey="nome" innerRadius={38} outerRadius={62}>
-                  {dados.map((_, i) => (
-                    <Cell key={i} fill={CORES_GRAFICO[i % CORES_GRAFICO.length]} />
+                <Pie data={dados} dataKey="valor" nameKey="nome" innerRadius={38} outerRadius={62} onClick={(entry) => aoClicarNoFinanciador(entry.nome)}>
+                  {dados.map((f, i) => (
+                    <Cell
+                      key={i}
+                      fill={CORES_GRAFICO[i % CORES_GRAFICO.length]}
+                      cursor={f.nome === SEM_FINANCIADOR ? 'default' : 'pointer'}
+                    />
                   ))}
                 </Pie>
                 <Tooltip {...propsTooltip} formatter={(v) => formatarMoeda(v)} />
@@ -38,7 +53,18 @@ export default function GraficoFinanciadores({ dados }) {
                     className="block h-3 w-3 shrink-0 rounded"
                     style={{ background: CORES_GRAFICO[i % CORES_GRAFICO.length] }}
                   />
-                  <span className="min-w-0 break-words">{f.nome}</span>
+                  {f.nome === SEM_FINANCIADOR ? (
+                    <span className="min-w-0 break-words">{f.nome}</span>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => aoClicarNoFinanciador(f.nome)}
+                      title={`Ver ${f.nome} em Financiadores`}
+                      className="min-w-0 break-words text-left hover:text-[var(--color-accent)] hover:underline"
+                    >
+                      {f.nome}
+                    </button>
+                  )}
                 </li>
               ))}
             </ul>
