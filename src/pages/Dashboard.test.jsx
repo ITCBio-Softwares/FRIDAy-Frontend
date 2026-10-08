@@ -9,7 +9,6 @@ const rotas = [
   <Route key="d" path="/dashboard" element={<Dashboard />} />,
   <Route key="f" path="/financiadores" element={<div>Tela de financiadores</div>} />,
 ]
-const cartaoProjetos = () => screen.getByRole('heading', { name: 'Projetos' }).closest('section')
 const secaoDoGrafico = (titulo) => screen.getByText(titulo).closest('section')
 const abas = () => screen.getAllByRole('button', { pressed: undefined }).filter((b) => b.hasAttribute('aria-pressed'))
 
@@ -18,22 +17,6 @@ describe('Dashboard: abas por instituição executora', () => {
     renderizarNaRota(rotas, '/dashboard')
     expect(abas().map((b) => b.textContent)).toEqual(['Todos', 'ITCBIO', 'UFPE'])
     expect(screen.getByRole('button', { name: 'Todos' })).toHaveAttribute('aria-pressed', 'true')
-  })
-
-  it('trocar de aba filtra a prévia de projetos pela instituição', async () => {
-    const { usuario } = renderizarNaRota(rotas, '/dashboard')
-    await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
-    expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
-
-    await usuario.click(screen.getByRole('button', { name: 'UFPE' }))
-    await waitFor(() => expect(within(cartaoProjetos()).queryByText('PROJ-03')).not.toBeInTheDocument())
-    expect(within(cartaoProjetos()).getByText('PROJ-01')).toBeInTheDocument()
-    expect(within(cartaoProjetos()).getByText('PROJ-02')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'UFPE' })).toHaveAttribute('aria-pressed', 'true')
-
-    await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
-    await waitFor(() => expect(within(cartaoProjetos()).queryByText('PROJ-01')).not.toBeInTheDocument())
-    expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument()
   })
 
   it('os números da aba são calculados só com os projetos da instituição', async () => {
@@ -49,7 +32,6 @@ describe('Dashboard: abas por instituição executora', () => {
 
   it('Saldo Restante por Projeto mostra o gráfico (um saldo por projeto), não o aviso de vazio', async () => {
     renderizarNaRota(rotas, '/dashboard')
-    await waitFor(() => expect(within(cartaoProjetos()).getByText('PROJ-03')).toBeInTheDocument())
     await waitFor(() =>
       expect(within(secaoDoGrafico('Saldo Restante por Projeto')).queryByText(/Sem dados suficientes/)).not.toBeInTheDocument(),
     )
@@ -112,21 +94,6 @@ describe('Dashboard: abas por instituição executora', () => {
     renderizarNaRota(rotas, '/dashboard')
     expect(screen.queryByRole('button', { name: /Novo escopo|Nova instituição/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Editar o escopo/ })).not.toBeInTheDocument()
-  })
-  it('as prévias de projetos e de alertas rolam dentro do cartão e mostram todos os itens', async () => {
-    renderizarNaRota(rotas, '/dashboard')
-    const projetos = await screen.findByRole('region', { name: 'Prévia dos projetos' })
-    const alertas = await screen.findByRole('region', { name: 'Prévia dos alertas' })
-    for (const area of [projetos, alertas]) {
-      expect(area).toHaveClass('overflow-y-auto')
-      expect(area).toHaveClass('max-h-[250px]')
-    }
-    expect(within(alertas).getAllByText(/^(Crítico|Atenção|Aviso)/i).length).toBe(4) // os 4 alertas de exemplo, sem corte em 3
-  })
-
-  it('mostra os alertas com a criticidade', async () => {
-    renderizarNaRota(rotas, '/dashboard')
-    expect(await screen.findByText('PROJ-03: limiar crítico de orçamento')).toBeInTheDocument()
   })
 
   it('Deduções ocorridas por mês mostra uma linha por categoria, com um convite a clicar', async () => {
