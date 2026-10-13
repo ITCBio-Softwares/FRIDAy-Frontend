@@ -60,13 +60,16 @@ Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
+| `carater` | string (enum) | sim |  | editável | `FINANCEIRO`, `CRONOGRAMA` |
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
-| `tipo` | string (enum) | sim |  | editável | `ORCAMENTO`, `CRONOGRAMA` |
-| `nivel` | string (enum) | sim |  | editável | `AVISO`, `ATENCAO`, `CRITICO` |
-| `porcentagem` | number | sim (conforme o tipo) | ≥ 0, ≤ 100 | editável |  |
-| `dias_antecedencia` | integer | sim (conforme o tipo) | ≥ 1 | editável |  |
-| `entidade` | string (enum) | não |  | editável | `RUBRICA`, `ETAPA`, `PRODUTO`, `PROJETO` |
-| `mensagem` | string | não | ≤ 200 caracteres | editável |  |
+| `meta_relacionada` | undefined | não (conforme o tipo) |  | editável |  |
+| `etapa_relacionada` | undefined | não (conforme o tipo) |  | editável |  |
+| `produto_relacionado` | undefined | não (conforme o tipo) |  | editável |  |
+| `rubrica_selecionada` | string (id) | não (conforme o tipo) |  | editável | id de `rubricas` |
+| `valor_dias` | integer | sim (conforme o tipo) | ≥ 1 | editável |  |
+| `valor_percentual` | number | sim (conforme o tipo) | ≥ 0, ≤ 100 | editável |  |
+| `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
+| `cor` | undefined | sim |  | editável | `#488399`, `#8366C9`, `#E2735F`, `#D9A441`, `#4F7FBF`, `#7ED957`, `#C45B8A`, `#9ABAC6` |
 | `ativo` | boolean | não |  | editável |  |
 
 ## Rubrica (`rubrica`)
@@ -79,7 +82,7 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
 | `categoria` | string (enum) | sim |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `RECURSOS_HUMANOS`, `OUTROS` |
-| `natureza_despesa` | string (enum) | não |  | editável | `EQUIPAMENTO`, `INSUMOS_LABORATORIAIS`, `CONSUMIVEIS_EXPEDIENTE`, `CONSUMIVEIS_EPI`, `CONSUMIVEIS_ALIMENTICIOS`, `CONSUMIVEIS_LIMPEZA`, `LOCACAO_VEICULAR`, `DESIGNER`, `COMUNICACAO`, `DIARIAS`, `PASSAGENS_AEREAS`, `COMBUSTIVEIS`, `ANALISES`, `JURIDICO`, `MANUTENCAO`, `MATERIAIS_GRAFICOS`, `ALIMENTACAO_CAPACITACAO`, `OUTROS`, `PAGAMENTO_BOLSAS` |
+| `natureza_despesa` | string (enum) | não |  | editável | `EQUIPAMENTO`, `INSUMOS_LABORATORIAIS`, `CONSUMIVEIS_EXPEDIENTE`, `CONSUMIVEIS_EPI`, `CONSUMIVEIS_ALIMENTICIOS`, `CONSUMIVEIS_LIMPEZA`, `REDISTRIBUICAO_CONSUMIVEIS`, `LOCACAO_VEICULAR`, `DESIGNER`, `COMUNICACAO`, `DIARIAS`, `PASSAGENS_AEREAS`, `COMBUSTIVEIS`, `ANALISES`, `JURIDICO`, `MANUTENCAO`, `MATERIAIS_GRAFICOS`, `ALIMENTACAO_CAPACITACAO`, `OUTROS`, `PAGAMENTO_BOLSAS`, `REDISTRIBUICAO_BOLSAS` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_conclusao` | string `AAAA-MM-DD` | não |  | editável |  |
 | `valor_previsto` | number | sim | ≥ 0 | editável |  |
@@ -97,9 +100,12 @@ Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.
 | `rubrica_id` | string (id) | sim |  | travado | id de `rubricas` |
 | `data_lancamento` | string `AAAA-MM-DD` | sim |  | editável |  |
 | `valor` | number | sim | > 0 | editável |  |
-| `status_financeiro` | string (enum) | sim |  | editável | `A_PAGAR`, `PAGO`, `A_RECEBER`, `RECEBIDO`, `PEDIDO_FEITO`, `ENTREGUE`, `AGUARDANDO_NF`, `AGUARDANDO_CC` |
+| `situacao_financeira` | string (enum) | sim |  | editável | `A_PAGAR`, `PAGO` |
+| `situacao_envio` | string (enum) | não |  | editável | `A_RECEBER`, `RECEBIDO` |
+| `situacao_nota_fiscal` | string (enum) | não |  | editável | `AGUARDANDO_NOTA_FISCAL`, `NOTA_FISCAL_OK`, `AGUARDANDO_CC`, `CARTA_CORRECAO_OK` |
 | `competencia` | string `AAAA-MM` | não | ≤ 7 caracteres | editável |  |
 | `nota_fiscal` | string | não | ≤ 100 caracteres | editável |  |
+| `justificativa` | string | não |  | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
@@ -147,7 +153,6 @@ Telas do front: `/produtos/novo` e `/produtos/:id/editar`.
 | `meta_id` | string (id) | não |  | editável | id de `metas` |
 | `etapa_id` | string (id) | não |  | editável | id de `etapas` |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
-| `prioridade` | string (enum) | não |  | editável | `DESEJAVEL`, `BAIXA`, `MEDIA`, `ALTA`, `ALTISSIMA` |
 | `status` | string (enum) | não |  | editável | `PLANEJADO`, `EM_ANDAMENTO`, `CONCLUIDO`, `ENTREGUE`, `CANCELADO` |
 | `data_inicio_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_entrega_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
