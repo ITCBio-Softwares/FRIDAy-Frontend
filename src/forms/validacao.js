@@ -33,6 +33,22 @@ function validarCampo(campo, valor, emEdicao) {
     if (comEmail) return `E-mail inválido: ${comEmail.email}`
     return null
   }
+  if (campo.tipo === 'limiares') {
+    // Linha "começada" (algum campo preenchido) exige os 4; uma linha totalmente vazia é descartada em
+    // silêncio (igual à listaResponsaveis) — é só o rascunho de quem clicou em "+" e desistiu.
+    const linhas = (valor ?? []).filter((l) => l.nome?.trim() || l.valor !== '' || l.carater || l.cor)
+    if (linhas.some((l) => !l.carater)) return 'Escolha o caráter de todos os limiares adicionados'
+    if (linhas.some((l) => l.valor === '' || l.valor == null || Number.isNaN(Number(l.valor))))
+      return 'Informe o valor de todos os limiares adicionados'
+    if (linhas.some((l) => !l.nome?.trim())) return 'Informe o nome de todos os limiares adicionados'
+    if (linhas.some((l) => !l.cor)) return 'Escolha a cor de todos os limiares adicionados'
+    const foraDoIntervalo = linhas.find((l) => {
+      const n = Number(l.valor)
+      return l.carater === 'FINANCEIRO' ? n < 0 || n > 100 : n < 1
+    })
+    if (foraDoIntervalo) return foraDoIntervalo.carater === 'FINANCEIRO' ? 'O valor deve estar entre 0 e 100' : 'O valor mínimo é 1'
+    return null
+  }
   if (vazio(typeof valor === 'string' ? valor.trim() : valor)) return exigido ? 'Campo obrigatório' : null
 
   if (typeof valor === 'string') {
@@ -86,6 +102,9 @@ export function montarPayload(spec, dados, emEdicao, listas = {}) {
   const payload = {}
   for (const campo of spec.campos) {
     if (!campoVisivel(campo, dados, emEdicao, listas) || !campoEditavel(campo, emEdicao)) continue
+    // Nunca é um campo de verdade do recurso: vira POST /limiares à parte, depois que o recurso salvar
+    // (ver criarLimiaresNovos em PaginaFormulario.jsx).
+    if (campo.tipo === 'limiares') continue
     const bruto = dados[campo.chave]
     let valor
 

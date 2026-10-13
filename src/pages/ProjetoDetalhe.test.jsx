@@ -17,7 +17,8 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByText('Valor orçado:')).toBeInTheDocument()
     expect(screen.getByText(/1\.200\.000,00/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar PROJ-01' })).toBeInTheDocument()
-    expect(screen.getByText('Orçamento do projeto')).toBeInTheDocument()
+    // Os limiares vêm de uma consulta à parte (GET /limiares?projeto_id=), não embutidos no projeto: esperam.
+    expect(await screen.findByText('Orçamento do projeto')).toBeInTheDocument()
     expect(screen.getByText('Atenção Orçamentária')).toBeInTheDocument()
   })
 
@@ -44,7 +45,8 @@ describe('Detalhe do projeto', () => {
     const painel = await screen.findByRole('region', { name: 'Painel de Risco' })
     // p1 (fixtures): 2 limiares de orçamento do projeto (mesma barra), 1 de cronograma do projeto,
     // 1 da rubrica Reagentes (r2) e 1 da meta Caracterização dos compostos (m2) — 4 barras ao todo.
-    expect(within(painel).getByText('Orçamento do projeto')).toBeInTheDocument()
+    // Os limiares vêm de uma consulta à parte (GET /limiares?projeto_id=), não embutidos no projeto: esperam.
+    expect(await within(painel).findByText('Orçamento do projeto')).toBeInTheDocument()
     expect(within(painel).getByText('Cronograma do projeto')).toBeInTheDocument()
     // Os títulos de rubrica/meta dependem de listas carregadas à parte (useRubricasDoProjeto/useMetas): esperam.
     expect(await within(painel).findByText('Reagentes')).toBeInTheDocument()
@@ -55,11 +57,14 @@ describe('Detalhe do projeto', () => {
     expect(within(painel).getByText('Meta em risco de atraso')).toBeInTheDocument()
   })
 
-  it('Painel de Risco: o botão "+" abre o formulário de novo limiar já com o projeto preenchido', async () => {
+  it('Painel de Risco: "Editar limiares" abre o modal com os limiares do projeto e a área de Novo limiar', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
     await screen.findByText('Painel de Risco')
-    await usuario.click(screen.getByRole('button', { name: 'Novo limiar' }))
-    expect(localAtual()).toBe('/limiares/novo?projetoId=p1')
+    await usuario.click(screen.getByRole('button', { name: 'Editar limiares' }))
+    const modal = await screen.findByRole('dialog', { name: 'Limiares de alerta' })
+    expect(within(modal).getByDisplayValue('Atenção Orçamentária')).toBeInTheDocument()
+    expect(within(modal).getByText('Novo limiar')).toBeInTheDocument()
+    expect(within(modal).getByRole('combobox', { name: 'Caráter' })).toBeInTheDocument()
   })
 
   it('Painel de Risco: sem limiares, mostra o aviso em vez de barras', async () => {

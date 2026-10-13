@@ -21,6 +21,11 @@ export const useGantt = (opcoes) => useLista('cronograma', servicos.cronograma, 
 
 export const useDeducoes = (opcoes) => useLista('deducoes', servicos.deducoes.listar, opcoes)
 
+// Todos os limiares de um projeto (qualquer escopo), pela rota /limiares — não pela lista embutida em
+// GET /projetos/{id} (Painel de Risco e os formulários com escopoLimiar, ver formSpecs.js, usam este hook).
+export const useLimiaresDoProjeto = (projetoId) =>
+  useQuery({ queryKey: ['limiares', 'porProjeto', projetoId], queryFn: () => servicos.limiares.porProjeto(projetoId), enabled: !!projetoId })
+
 // Um registro qualquer, para a tela de edição (GET /recurso/{id}).
 export const useRegistro = (recurso, id) =>
   useQuery({ queryKey: [recurso, id], queryFn: () => servicos[recurso].obter(id), enabled: !!id })

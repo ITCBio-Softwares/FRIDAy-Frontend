@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import { caracterLimiarOpcoes, corLimiarOpcoes } from '../data/dados'
 
-const CLASSE_INPUT =
+// Exportada pra quem monta um campo avulso fora do fluxo normal do formulário usar a mesma aparência
+// (ex. o modal de limiares do Painel de Risco, ver GerenciarLimiaresModal.jsx).
+export const CLASSE_INPUT =
   'w-full rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)] disabled:bg-[var(--color-app-bg)] disabled:text-[var(--color-muted-3)] aria-[invalid=true]:border-[var(--color-critical)]'
 
 const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', senha: 'password', float: 'number', inteiro: 'number', data: 'date', mes: 'month' }
@@ -125,6 +128,114 @@ function ListaResponsaveis({ campo, valor, desabilitado, aoMudar }) {
   )
 }
 
+// Limiares novos a criar junto com este elemento (projeto/rubrica/meta/etapa/produto): cada linha vira um
+// POST /limiares à parte, feito só depois que o elemento salvar com sucesso (ver PaginaFormulario.jsx),
+// já com escopo/escopoId resolvidos pelo formulário — por isso cada linha só pede o que o limiar tem de
+// próprio, nos mesmos termos do formulário "Novo Limiar de Alerta": caráter, valor (rótulo conforme o
+// caráter), nome e cor.
+function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
+  const linhas = valor ?? []
+  const existentes = linhas.filter((l) => l.id)
+  const atualizarLinha = (i, patch) => aoMudar(linhas.map((l, idx) => (idx === i ? { ...l, ...patch } : l)))
+  const remover = (i) => aoMudar(linhas.filter((_, idx) => idx !== i))
+
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">{campo.rotulo}</legend>
+      {linhas.length === 0 && <p className="text-sm text-[var(--color-muted-4)]">Nenhum limiar adicionado.</p>}
+      <div className="flex flex-col gap-3">
+        {linhas.map((linha, i) => {
+          const existente = Boolean(linha.id)
+          return (
+            <div key={linha.id ?? `novo-${i}`} className="rounded-md border border-[var(--color-border)] p-3">
+              <div className="mb-2 flex items-start gap-2">
+                {existente ? (
+                  <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-[var(--color-app-bg)] text-[var(--color-muted-2)]`}>
+                    {caracterLimiarOpcoes.find((o) => o.valor === linha.carater)?.rotulo ?? linha.carater}
+                  </div>
+                ) : (
+                  <select
+                    value={linha.carater ?? ''}
+                    onChange={(e) => atualizarLinha(i, { carater: e.target.value, valor: '' })}
+                    disabled={desabilitado}
+                    aria-label={`Caráter do limiar ${i + 1}`}
+                    className={`${CLASSE_INPUT} !w-auto min-w-0 flex-1 bg-white`}
+                  >
+                    <option value="">Selecione o caráter…</option>
+                    {caracterLimiarOpcoes.map((o) => (
+                      <option key={o.valor} value={o.valor}>
+                        {o.rotulo}
+                      </option>
+                    ))}
+                  </select>
+                )}
+                <input
+                  type="number"
+                  placeholder={linha.carater === 'CRONOGRAMA' ? 'Dias' : linha.carater === 'FINANCEIRO' ? '%' : 'Valor'}
+                  value={linha.valor ?? ''}
+                  onChange={(e) => atualizarLinha(i, { valor: e.target.value })}
+                  disabled={desabilitado || !linha.carater}
+                  min={linha.carater === 'CRONOGRAMA' ? 1 : 0}
+                  max={linha.carater === 'FINANCEIRO' ? 100 : undefined}
+                  aria-label={`Valor do limiar ${i + 1}`}
+                  className={`${CLASSE_INPUT} !w-24 shrink-0`}
+                />
+                {!existente && (
+                  <button
+                    type="button"
+                    onClick={() => remover(i)}
+                    disabled={desabilitado}
+                    aria-label={`Remover limiar ${i + 1}`}
+                    className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+              <input
+                type="text"
+                placeholder="Nome do limiar"
+                value={linha.nome ?? ''}
+                onChange={(e) => atualizarLinha(i, { nome: e.target.value })}
+                disabled={desabilitado}
+                aria-label={`Nome do limiar ${i + 1}`}
+                className={`${CLASSE_INPUT} mb-2`}
+              />
+              <div role="radiogroup" aria-label={`Cor do limiar ${i + 1}`} className="flex flex-wrap gap-2">
+                {corLimiarOpcoes.map((o) => (
+                  <button
+                    key={o.valor}
+                    type="button"
+                    role="radio"
+                    aria-checked={linha.cor === o.valor}
+                    aria-label={o.rotulo}
+                    title={o.rotulo}
+                    disabled={desabilitado}
+                    onClick={() => atualizarLinha(i, { cor: o.valor })}
+                    className="flex h-6 w-6 items-center justify-center rounded-full disabled:opacity-50"
+                    style={{ background: o.valor, outline: linha.cor === o.valor ? '2px solid var(--color-ink)' : 'none', outlineOffset: '2px' }}
+                  />
+                ))}
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      {existentes.length > 0 && (
+        <div className="mb-1 mt-3 text-sm font-medium text-[var(--color-muted-1)]">Novo limiar</div>
+      )}
+      <button
+        type="button"
+        onClick={() => aoMudar([...linhas, { carater: '', valor: '', nome: '', cor: '' }])}
+        disabled={desabilitado}
+        className="mt-2 text-sm font-medium text-[var(--color-accent)] hover:underline disabled:opacity-50"
+      >
+        + Adicionar limiar
+      </button>
+    </fieldset>
+  )
+}
+
 // Um campo de formulário dirigido por uma entrada de FORM_SPECS (src/forms/formSpecs.js).
 // `opcoes` = { lista: [{ valor, rotulo }], mensagemVazia } para selects.
 export default function CampoFormulario({ campo, valor, erro, desabilitado, opcoes, aoMudar }) {
@@ -190,6 +301,8 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
     )
   } else if (campo.tipo === 'listaResponsaveis') {
     controle = <ListaResponsaveis campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
+  } else if (campo.tipo === 'limiares') {
+    controle = <ListaLimiares campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
   } else if (campo.tipo === 'booleano') {
     controle = (
       <label className="flex items-center gap-2 text-sm text-[var(--color-muted-1)]">
@@ -222,7 +335,7 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
 
   return (
     <div>
-      {campo.tipo !== 'booleano' && campo.tipo !== 'listaResponsaveis' && (
+      {campo.tipo !== 'booleano' && campo.tipo !== 'listaResponsaveis' && campo.tipo !== 'limiares' && (
         <label htmlFor={id} className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
           {campo.rotulo}
           {campo.obrigatorio && <span aria-hidden="true" className="text-[var(--color-critical)]"> *</span>}

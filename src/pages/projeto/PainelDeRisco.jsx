@@ -1,6 +1,7 @@
-import { useDeducoes, useEtapas, useMetas, useProdutos } from '../../hooks/useDados'
-import { useUi } from '../../context/useUi'
+import { useState } from 'react'
+import { useDeducoes, useEtapas, useLimiaresDoProjeto, useMetas, useProdutos } from '../../hooks/useDados'
 import Icon from '../../components/Icon'
+import GerenciarLimiaresModal from './GerenciarLimiaresModal'
 
 const clamp = (n) => Math.max(0, Math.min(100, n))
 
@@ -80,7 +81,8 @@ function infoDoElemento(escopo, escopoId, carater, ctx) {
 // tempo passa ou deduções são lançadas; cada limiar da barra é uma linha vertical pontilhada na posição do
 // seu valor, com o nome (na cor configurada nele) alternando acima/abaixo da barra para não sobrepor.
 export default function PainelDeRisco({ projeto, rubricas }) {
-  const ui = useUi()
+  const [gerenciando, setGerenciando] = useState(false)
+  const limiaresQ = useLimiaresDoProjeto(projeto.id)
   const metasQ = useMetas()
   const etapasQ = useEtapas()
   const produtosQ = useProdutos()
@@ -108,7 +110,7 @@ export default function PainelDeRisco({ projeto, rubricas }) {
   // Agrupa os limiares ativos por elemento + caráter: cada combinação vira uma barra, e os limiares dela
   // (podem ser vários, ex. "atenção" e "crítico" do mesmo orçamento) viram as linhas pontilhadas dela.
   const grupos = new Map()
-  for (const bruto of (projeto.limiares ?? []).filter((l) => l.ativo !== false)) {
+  for (const bruto of (limiaresQ.data ?? []).filter((l) => l.ativo !== false)) {
     const l = normalizarLimiar(bruto)
     const chave = `${l.escopo}:${l.escopoId ?? 'projeto'}:${l.carater}`
     if (!grupos.has(chave)) grupos.set(chave, { escopo: l.escopo, escopoId: l.escopoId, carater: l.carater, limiares: [] })
@@ -121,12 +123,12 @@ export default function PainelDeRisco({ projeto, rubricas }) {
       <div className="mb-3 flex items-center justify-between">
         <div className="text-lg font-semibold">Painel de Risco</div>
         <button
-          onClick={() => ui.openForm('limiar', { projetoId: projeto.id })}
-          title="Novo limiar"
-          aria-label="Novo limiar"
+          onClick={() => setGerenciando(true)}
+          title="Editar limiares"
+          aria-label="Editar limiares"
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
         >
-          <Icon name="adicionar" size={28} />
+          <Icon name="editar" size={20} />
         </button>
       </div>
 
@@ -163,6 +165,14 @@ export default function PainelDeRisco({ projeto, rubricas }) {
             </div>
           ))}
         </div>
+      )}
+
+      {gerenciando && (
+        <GerenciarLimiaresModal
+          projeto={projeto}
+          listas={{ rubricas, metas: metasQ.data, etapas: etapasQ.data, produtos: produtosQ.data }}
+          aoFechar={() => setGerenciando(false)}
+        />
       )}
     </section>
   )
