@@ -10,7 +10,6 @@ import { FORM_SPECS } from './forms/formSpecs'
 import { RECURSOS } from './config/recursos'
 
 // Cada página vira um pedaço separado do bundle, baixado só quando a rota é aberta.
-const Inicio = lazy(() => import('./pages/Inicio'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Projetos = lazy(() => import('./pages/Projetos'))
 const ProjetoDetalhe = lazy(() => import('./pages/ProjetoDetalhe'))
@@ -48,8 +47,6 @@ function Raiz() {
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Raiz />}>
-      <Route path="/inicio" element={<Inicio />} />
-
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
@@ -57,8 +54,8 @@ const router = createBrowserRouter(
         <Route path="/projetos" element={<Projetos />} />
         <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
         <Route path="/deducoes" element={<ConsultaDeducoes />} />
-        {/* Gantt escondido por enquanto (src/config/recursos.js): a URL redireciona para o início */}
-        <Route path="/cronograma" element={RECURSOS.gantt ? <Cronograma /> : <Navigate to="/inicio" replace />} />
+        {/* Gantt escondido por enquanto (src/config/recursos.js): a URL redireciona para o Dashboard */}
+        <Route path="/cronograma" element={RECURSOS.gantt ? <Cronograma /> : <Navigate to="/dashboard" replace />} />
         <Route path="/novo" element={<NovoElemento />} />
 
         {/* Duas telas por formulário: /{recurso}/novo e /{recurso}/:id/editar (rotas estáticas
@@ -69,7 +66,7 @@ const router = createBrowserRouter(
         ])}
       </Route>
 
-      <Route path="/" element={<Navigate to="/inicio" replace />} />
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
       <Route path="*" element={<NaoEncontrado />} />
     </Route>
   )

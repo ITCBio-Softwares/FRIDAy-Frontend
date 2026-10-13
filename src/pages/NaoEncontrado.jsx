@@ -6,8 +6,8 @@ export default function NaoEncontrado() {
       <div className="font-mono text-sm text-[var(--color-muted-4)]">404</div>
       <h1 className="font-serif text-2xl font-semibold">Página não encontrada</h1>
       <p className="text-[var(--color-muted-2)]">O endereço acessado não existe.</p>
-      <Link to="/inicio" className="font-medium text-[var(--color-accent)] hover:underline">
-        Ir para o início
+      <Link to="/dashboard" className="font-medium text-[var(--color-accent)] hover:underline">
+        Ir para o Dashboard
       </Link>
     </div>
   )
