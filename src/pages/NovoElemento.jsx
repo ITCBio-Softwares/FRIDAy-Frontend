@@ -4,8 +4,8 @@ import IconeElemento from '../components/IconeElemento'
 import { RECURSOS } from '../config/recursos'
 
 // O ícone de cada opção é o do que vai ser criado: os mesmos usados no menu e nas telas (financiador, projeto,
-// meta, etapa, produto, usuário). Rubrica, dedução e limiar não têm ícone próprio no conjunto: usam o gráfico
-// (orçamento), a seta de saída (valor deduzido) e o sino (alerta).
+// meta, etapa, produto, usuário, limiar). Rubrica e dedução não têm ícone próprio no conjunto: usam o
+// gráfico (orçamento) e a seta de saída (valor deduzido).
 const opcoes = [
   ['financiador', 'Novo financiador', { icone: 'financiadores' }],
   ['projeto', 'Novo projeto', { icone: 'projetos' }],
@@ -14,7 +14,7 @@ const opcoes = [
   ['meta', 'Nova meta', { elemento: 'meta' }],
   ['etapa', 'Nova etapa', { elemento: 'etapa' }],
   ['produto', 'Novo produto', { elemento: 'produto' }],
-  ['limiar', 'Novo limiar de alerta', { icone: 'sino' }],
+  ['limiar', 'Novo limiar de alerta', { icone: 'limiar' }],
   ['usuario', 'Novo usuário', { icone: 'usuarios' }],
 ]
 
