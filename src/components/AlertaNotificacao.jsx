@@ -6,7 +6,7 @@ const COR_PADRAO = '#488399'
 
 // Alerta de notificação ao entrar no app: diz qual elemento atingiu qual limiar e de quê (prazo ou
 // orçamento), avisa que o sistema repete a notificação até o elemento ser concluído e mostra o intervalo.
-// Dois botões, na cor do limiar: "Mudar intervalo" (abre `MudancaDeIntervalo`) e "Ok" (concorda com o
+// Dois botões, na cor do limiar (o foco do teclado também: anel interno na cor do limiar; no Ok, que já é sólido, na cor do texto): "Mudar intervalo" (abre `MudancaDeIntervalo`) e "Ok" (concorda com o
 // intervalo). Sem Esc nem clique fora: a pessoa precisa escolher uma das duas.
 export default function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
   const ref = useModalAcessivel(true)
@@ -21,7 +21,7 @@ export default function AlertaNotificacao({ alerta, aoConfirmar, aoMudarInterval
         aria-labelledby="titulo-alerta-notificacao"
         aria-describedby="texto-alerta-notificacao"
         className="w-full max-w-lg overflow-hidden rounded-2xl border-2 bg-white shadow-xl"
-        style={{ borderColor: cor }}
+        style={{ borderColor: cor, '--cor-alerta': cor }}
       >
         <h2 id="titulo-alerta-notificacao" className="px-6 pt-5 text-center font-serif text-xl font-semibold">
           Alerta
@@ -35,7 +35,7 @@ export default function AlertaNotificacao({ alerta, aoConfirmar, aoMudarInterval
           <button
             type="button"
             onClick={aoMudarIntervalo}
-            className="border-r-2 px-4 py-3 font-medium text-[var(--color-ink)] hover:brightness-95"
+            className="border-r-2 px-4 py-3 font-medium text-[var(--color-ink)] outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
             style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
           >
             Mudar intervalo
@@ -43,8 +43,8 @@ export default function AlertaNotificacao({ alerta, aoConfirmar, aoMudarInterval
           <button
             type="button"
             onClick={aoConfirmar}
-            className="px-4 py-3 font-semibold hover:brightness-95"
-            style={{ background: cor, color: textoSobre(cor) }}
+            className="px-4 py-3 font-semibold outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--foco)]"
+            style={{ background: cor, color: textoSobre(cor), '--foco': textoSobre(cor) }}
           >
             Ok
           </button>
@@ -82,7 +82,7 @@ export function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancela
           if (valido && !salvando) aoSalvar(novo)
         }}
         className="w-full max-w-sm overflow-hidden rounded-2xl border-2 bg-white shadow-xl"
-        style={{ borderColor: cor }}
+        style={{ borderColor: cor, '--cor-alerta': cor }}
       >
         <div className="flex flex-col gap-3 px-6 py-5">
           <h2 id="titulo-mudanca-intervalo" className="text-center font-serif text-xl font-semibold">
@@ -101,7 +101,7 @@ export function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancela
               value={texto}
               onChange={(e) => setTexto(e.target.value)}
               aria-invalid={texto !== '' && !valido}
-              className="w-24 rounded-md border border-[var(--color-border)] px-2 py-1 text-center"
+              className="w-24 rounded-md border-2 border-[var(--color-border)] px-2 py-1 text-center outline-none focus:border-[var(--cor-alerta)]"
             />
           </label>
           {texto !== '' && !valido && <p role="alert" className="text-center text-sm text-[var(--color-critical)]">Informe um número inteiro de dias, 1 ou mais.</p>}
@@ -111,7 +111,7 @@ export function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancela
           <button
             type="button"
             onClick={aoCancelar}
-            className="border-r-2 px-4 py-3 font-medium text-[var(--color-ink)] hover:brightness-95"
+            className="border-r-2 px-4 py-3 font-medium text-[var(--color-ink)] outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
             style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
           >
             Cancelar
@@ -119,8 +119,8 @@ export function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancela
           <button
             type="submit"
             disabled={!valido || salvando}
-            className="px-4 py-3 font-semibold hover:brightness-95 disabled:opacity-50"
-            style={{ background: cor, color: textoSobre(cor) }}
+            className="px-4 py-3 font-semibold outline-none hover:brightness-95 disabled:opacity-50 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--foco)]"
+            style={{ background: cor, color: textoSobre(cor), '--foco': textoSobre(cor) }}
           >
             {salvando ? 'Salvando…' : 'Salvar'}
           </button>
