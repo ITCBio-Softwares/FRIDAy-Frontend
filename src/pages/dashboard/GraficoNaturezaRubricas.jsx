@@ -2,15 +2,17 @@ import { useState } from 'react'
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
 import { formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe } from '../../data/dados'
 import { propsTooltip } from './tooltip'
-import { corPorIndice } from './cores'
+import { distribuirCores } from './cores'
 import FiltroDeProjetos from './FiltroDeProjetos'
 
 // Cor de cada natureza pela posição FIXA dela em naturezaDespesaOpcoes (não pela posição entre as
-// visíveis no recorte atual): assim a cor de uma natureza nunca muda ao trocar o filtro de projetos, e
-// nunca se repete nem fica parecida com outra — mesmo havendo mais naturezas (21) do que cores na paleta
-// de marca (8); ver corPorIndice em cores.js.
+// visíveis no recorte atual): assim a cor de uma natureza nunca muda ao trocar o filtro de projetos. Com
+// 21 naturezas e só 11 cores na paleta (cores.js), repetir é inevitável — `distribuirCores` monta o array
+// uma vez, repetindo sempre a cor menos usada até ali, então duas naturezas da mesma cor nunca ficam lado
+// a lado no gráfico.
 const INDICE_DA_NATUREZA = new Map(naturezaDespesaOpcoes.map((o, i) => [o.valor, i]))
-const corDaNatureza = (n) => corPorIndice(INDICE_DA_NATUREZA.get(n) ?? 0)
+const CORES_POR_NATUREZA = distribuirCores(naturezaDespesaOpcoes.length)
+const corDaNatureza = (n) => CORES_POR_NATUREZA[INDICE_DA_NATUREZA.get(n) ?? 0]
 
 // Barras empilhadas: valor previsto das rubricas de cada projeto, por natureza da despesa.
 // `dados`/`naturezas` vêm de src/api/dashboard.js (rubricasPorNatureza). Um checkbox por projeto filtra
@@ -61,7 +63,7 @@ export default function GraficoNaturezaRubricas({ dados, naturezas }) {
               <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
               <Tooltip {...propsTooltip} formatter={(v, nome) => [formatarMoeda(v), rotuloDe(naturezaDespesaOpcoes, nome)]} />
               {naturezasVisiveis.map((n) => (
-                <Bar key={n} dataKey={n} stackId="natureza" fill={corDaNatureza(n)} />
+                <Bar key={n} dataKey={n} stackId="natureza" fill={corDaNatureza(n)} isAnimationActive={false} />
               ))}
             </BarChart>
           </ResponsiveContainer>
