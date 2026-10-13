@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from './Icon'
 import { useUi } from '../context/useUi'
-import { useNotificacoes, useProjeto } from '../hooks/useDados'
+import { useProjeto } from '../hooks/useDados'
 import { FORM_SPECS } from '../forms/formSpecs'
 import { rotuloProjeto } from '../data/dados'
 
@@ -21,9 +21,6 @@ export default function Topbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const ui = useUi()
-  // Selo do sino: notificações já entregues e ainda não resolvidas.
-  const notificacoes = useNotificacoes()
-  const pendentes = (notificacoes.data ?? []).filter((n) => n.ultimoEnvio).length
 
   // Telas de formulário: /{recurso}/novo e /{recurso}/{id}/editar
   const partes = location.pathname.split('/').filter(Boolean)
@@ -76,15 +73,10 @@ export default function Topbar() {
         <button
           onClick={ui.openAlertas}
           title="Alertas"
-          aria-label={pendentes > 0 ? `Alertas, ${pendentes} pendentes` : 'Alertas'}
-          className="relative flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
+          aria-label="Alertas"
+          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
         >
           <Icon name="sino" size={18} />
-          {pendentes > 0 && (
-            <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[var(--color-critical)] px-1 text-[10px] font-bold text-white">
-              {pendentes}
-            </span>
-          )}
         </button>
       </div>
     </header>
