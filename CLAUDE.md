@@ -20,7 +20,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 
 ## Arquitetura (página → hook → serviço → cliente)
 - `src/api/client.js`: fetch, converte camelCase⇄snake_case, datas `DD/MM/AAAA`→ISO, `ApiError` (com `campos` do 422), desvia para `api/mock/` com `VITE_USE_MOCKS=true`.
-- `src/api/servicos.js`: **único** lugar com URLs; só compõe os módulos `colecoes.js` (paginação `skip`/`limit`, `soAtivos`, `crud`), `listagens.js`, `cronograma.js`, `alertas.js`, `dashboard.js`.
+- `src/api/servicos.js`: **único** lugar com URLs; só compõe os módulos `colecoes.js` (paginação `skip`/`limit`, `soAtivos`, `crud`), `listagens.js`, `cronograma.js`, `dashboard.js`.
 - `src/hooks/useDados.js`: um hook por dado (React Query); gravar invalida o cache todo.
 - `src/forms/formSpecs.js`: 9 formulários declarativos (financiador, projeto, limiar, rubrica, dedução, meta, etapa, produto, usuário); `validacao.js` valida e monta o payload; `PaginaFormulario.jsx` gera as telas `/{recurso}/novo` e `/{recurso}/:id/editar` (rotas geradas em `App.jsx`).
 - `src/pages/` (telas; `projeto/` e `dashboard/` guardam os componentes de cada aba/bloco), `src/components/`, `src/context/` (`UiContext.jsx` = provedor; `useUi.js` = hook), `src/data/dados.js` (enums como `{valor, rotulo}`, formatadores), `src/config/recursos.js` (flags de telas escondidas).
