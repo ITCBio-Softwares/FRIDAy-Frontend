@@ -12,7 +12,6 @@ import {
   proximoNumero,
 } from './listagens'
 import { cronogramaDoProjeto, tarefasGantt } from './cronograma'
-import { listarAlertas } from './alertas'
 import { buscarDashboard } from './dashboard'
 
 // ÚNICO lugar que conhece as URLs do backend e monta, por recurso, o que as telas chamam.
@@ -22,7 +21,6 @@ import { buscarDashboard } from './dashboard'
 //   colecoes.js    paginação por skip/limit, esconder inativos, CRUD genérico
 //   listagens.js   listagens com nomes no lugar de ids (financiador, projeto, meta)
 //   cronograma.js  árvore meta/etapa do projeto e tarefas do Gantt
-//   alertas.js     alertas agrupados por tipo
 //   dashboard.js   números do Dashboard (GET /dashboard, ou calculados aqui quando a rota não existe)
 //
 // O que o backend define (src/routers, src/services, src/schemas, docs/diagrams/schema.dbml):
@@ -73,13 +71,17 @@ export const servicos = {
   // RECURSOS.limiares (src/config/recursos.js); o "+" do Painel de Risco do projeto não depende dela.
   limiares: crud('/limiares'),
   // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
-  notificacoes: { ...crud('/notificacoes'), listar: () => listarTudo('/notificacoes?resolvido=false') },
+  notificacoes: {
+    ...crud('/notificacoes'),
+    listar: () => listarTudo('/notificacoes?resolvido=false'),
+    // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
+    listarEntregues: async () => (await listarTudo('/notificacoes')).filter((n) => n.ultimoEnvio),
+  },
   usuarios: {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
   },
 
-  alertas: listarAlertas,
   dashboard: buscarDashboard,
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]
   cronograma: tarefasGantt,

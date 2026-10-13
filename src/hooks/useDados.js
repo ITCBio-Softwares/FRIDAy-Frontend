@@ -15,7 +15,7 @@ export const useProdutos = (opcoes) => useLista('produtos', servicos.produtos.li
 export const useUsuarios = (opcoes) => useLista('usuarios', servicos.usuarios.listar, opcoes)
 export const useLimiares = (opcoes) => useLista('limiares', servicos.limiares.listar, opcoes)
 export const useNotificacoes = (opcoes) => useLista('notificacoes', servicos.notificacoes.listar, opcoes)
-export const useAlertas = (opcoes) => useLista('alertas', servicos.alertas, opcoes)
+export const useNotificacoesEntregues = (opcoes) => useLista('notificacoes-entregues', servicos.notificacoes.listarEntregues, opcoes)
 // Números do painel; com `instituicao` (ITCBIO ou UFPE), só dos projetos dela.
 export const useDashboard = (instituicao) =>
   useQuery({ queryKey: ['dashboard', instituicao ?? null], queryFn: () => servicos.dashboard(instituicao) })

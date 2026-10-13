@@ -129,13 +129,6 @@ export const usuarios = [
   { id: 'u3', nome: 'Helena Costa', email: 'helena@exemplo.org', status: 'INATIVO' },
 ]
 
-export const alertas = [
-  { id: 'a1', projetoId: 'p3', tipo: 'ORCAMENTO_CRITICO', nivel: 'CRITICO', titulo: 'PROJ-03: limiar crítico de orçamento', mensagem: 'O consumo do orçamento passou de 90%.', criadoEm: '2026-09-20T09:30:00' },
-  { id: 'a2', projetoId: 'p2', tipo: 'ORCAMENTO_ATENCAO', nivel: 'ATENCAO', titulo: 'PROJ-02: rubrica em atenção', mensagem: 'A rubrica "Insumos de fermentação" atingiu 75% do previsto.', criadoEm: '2026-09-18T14:10:00' },
-  { id: 'a3', projetoId: 'p2', tipo: 'VIGENCIA_VENCENDO', nivel: 'AVISO', titulo: 'PROJ-02: vigência termina em 30 dias', mensagem: 'A vigência do convênio termina em 31/07/2026.', criadoEm: '2026-09-15T08:00:00' },
-  { id: 'a4', projetoId: 'p1', tipo: 'PRODUTO_ATRASADO', nivel: 'CRITICO', titulo: 'PROJ-01: produto com entrega vencida', mensagem: 'O produto "Relatório de bioprospecção" passou da data prevista.', criadoEm: '2026-09-10T16:45:00' },
-]
-
 export const curvaS = [
   { competencia: '2026-01', previstoAcum: 200000, realAcum: 150000 },
   { competencia: '2026-02', previstoAcum: 420000, realAcum: 340000 },

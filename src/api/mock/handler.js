@@ -283,8 +283,6 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
-  // Alertas: array paginado (limite padrão 50). GET /dashboard não existe no backend: cai no 404 abaixo.
-  if (metodo === 'GET' && recurso === 'alertas') return comoBackend(fatiar(fx.alertas, params, 50))
 
   if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))
 
