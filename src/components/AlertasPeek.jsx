@@ -8,7 +8,7 @@ import { Carregando, ErroCarga } from './Estados'
 const COR_PADRAO = '#488399'
 const POR_PAGINA = 10 // cards mostrados de início e a cada "Ver mais"
 
-// Um card por notificação já entregue. Só o texto, na cor do limiar.
+// Um card por notificação já entregue. Só o texto; borda e fundo na cor do limiar (como o alerta de entrada).
 function CartaoAlerta({ a }) {
   const cor = a.cor ?? COR_PADRAO
   const caraterRotulo = rotuloDe(caracterLimiarOpcoes, a.carater).toLowerCase()
@@ -16,7 +16,10 @@ function CartaoAlerta({ a }) {
   const esse = fem ? 'essa' : 'esse'
   const concluido = fem ? 'marcada como concluída' : 'marcado como concluído'
   return (
-    <li className="rounded-[9px] border border-[var(--color-border)] bg-white p-3.5 text-[15px] leading-relaxed" style={{ borderLeft: `4px solid ${cor}` }}>
+    <li
+      className="rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed"
+      style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 12%, white)` }}
+    >
       {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de seu {caraterRotulo} no dia{' '}
       <strong>{formatarData(a.ultimoEnvio)}</strong>. {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
       <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará notificações periódicas até que {esse} {a.tipoElemento}{' '}

@@ -54,4 +54,15 @@ describe('Alertas do sino: histórico de notificações entregues', () => {
     await screen.findByRole('list', { name: 'Notificações entregues' })
     expect(screen.queryByRole('button', { name: /Ver mais/ })).not.toBeInTheDocument()
   })
+
+  it('cada card tem a cor do limiar a que corresponde (borda e fundo)', async () => {
+    renderizarNaRota(rotas, '/')
+    const cards = await screen.findAllByRole('listitem')
+    // n2 → limiar verde (#7ED957), n1 → coral (#E2735F), n3 → azul (#4F7FBF), na ordem da lista
+    const corDaBorda = (c) => c.style.borderColor.toLowerCase()
+    expect(corDaBorda(cards[0])).toMatch(/#7ed957|rgb\(126, 217, 87\)/)
+    expect(corDaBorda(cards[1])).toMatch(/#e2735f|rgb\(226, 115, 95\)/)
+    expect(corDaBorda(cards[2])).toMatch(/#4f7fbf|rgb\(79, 127, 191\)/)
+    expect(cards[0].style.background).toMatch(/7ED957|rgb\(126, 217, 87\)/i)
+  })
 })
