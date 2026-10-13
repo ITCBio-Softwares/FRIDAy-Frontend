@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { caracterLimiarOpcoes, formatarData, rotuloDe } from '../data/dados'
 import { montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
 import { useNotificacoesEntregues } from '../hooks/useDados'
@@ -5,6 +6,7 @@ import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { Carregando, ErroCarga } from './Estados'
 
 const COR_PADRAO = '#488399'
+const POR_PAGINA = 10 // cards mostrados de início e a cada "Ver mais"
 
 // Um card por notificação já entregue. Só o texto, na cor do limiar.
 function CartaoAlerta({ a }) {
@@ -23,8 +25,10 @@ function CartaoAlerta({ a }) {
   )
 }
 
-// Conteúdo do sino: o histórico das notificações que o sistema já entregou, da mais recente para a mais antiga.
+// Conteúdo do sino: o histórico das notificações que o sistema já entregou, da mais recente para a mais antiga,
+// 10 de cada vez.
 export default function AlertasPeek() {
+  const [limite, setLimite] = useState(POR_PAGINA)
   const entreguesQ = useNotificacoesEntregues()
   const entregues = entreguesQ.data ?? []
   const elementos = useElementosDeAlerta(entregues.length > 0)
@@ -41,10 +45,21 @@ export default function AlertasPeek() {
     .sort((x, y) => Date.parse(y.ultimoEnvio) - Date.parse(x.ultimoEnvio))
 
   return (
-    <ul aria-label="Notificações entregues" className="flex flex-col gap-2.5">
-      {alertas.map((a) => (
-        <CartaoAlerta key={a.id} a={a} />
-      ))}
-    </ul>
+    <div className="flex flex-col gap-3">
+      <ul aria-label="Notificações entregues" className="flex flex-col gap-2.5">
+        {alertas.slice(0, limite).map((a) => (
+          <CartaoAlerta key={a.id} a={a} />
+        ))}
+      </ul>
+      {alertas.length > limite && (
+        <button
+          type="button"
+          onClick={() => setLimite((l) => l + POR_PAGINA)}
+          className="self-center rounded-md border border-[var(--color-border-soft)] px-4 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+        >
+          Ver mais ({alertas.length - limite} {alertas.length - limite === 1 ? 'restante' : 'restantes'})
+        </button>
+      )}
+    </div>
   )
 }

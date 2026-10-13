@@ -145,7 +145,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | `Paginacao.jsx` | Navegação "‹ Página N de M ›" entre páginas de uma listagem; some sozinha quando cabe tudo numa página (ver `data/paginacao.js`). |
 | `DetalheRubrica.jsx` | **Center peek** só de leitura: especificações da rubrica (categoria, natureza, vigência, valores, observação) e a lista completa de deduções, com atalhos para editar a rubrica, editar uma dedução ou lançar uma nova. Abre ao clicar no cartão da rubrica em `ExecucaoFinanceira.jsx` (fora dos botões internos). |
 | `NotificacoesAoEntrar.jsx` / `AlertaNotificacao.jsx` | Ao entrar no app, alerta por notificação de limiar (elemento, limiar, intervalo) com Ok e Mudar intervalo (`MudancaDeIntervalo`); lógica de quando mostrar em `data/notificacoes.js`. |
-| `AlertasModal.jsx` / `AlertasPeek.jsx` | O sino da barra superior: modal com o histórico das notificações **já entregues** (`ultimoEnvio`), um card de texto por notificação, da mais recente à mais antiga (sem botões; só leitura). O selo do sino conta as entregues ainda não resolvidas. Esc e clique fora fecham. |
+| `AlertasModal.jsx` / `AlertasPeek.jsx` | O sino da barra superior: modal com o histórico das notificações **já entregues** (`ultimoEnvio`), um card de texto por notificação, da mais recente à mais antiga (10 por vez, com "Ver mais" para o resto; o sino não tem selo numérico). Esc e clique fora fecham. |
 | `GanttChart.jsx` | Wrapper da `frappe-gantt`; limpa o gráfico ao trocar de tarefas ou desmontar. |
 | `Estados.jsx` | `Carregando` e `ErroCarga` (com "Tentar novamente"). |
 | `ErrorBoundary.jsx` | Evita a tela em branco quando algo lança erro ao renderizar. |

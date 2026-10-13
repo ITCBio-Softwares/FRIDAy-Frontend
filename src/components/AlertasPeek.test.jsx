@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import AlertasPeek from './AlertasPeek'
+import { servicos } from '../api/servicos'
 import { renderizarNaRota } from '../testes/utilitarios'
 
 const rotas = [<Route key="a" path="/" element={<AlertasPeek />} />]
@@ -30,5 +31,27 @@ describe('Alertas do sino: histórico de notificações entregues', () => {
     renderizarNaRota(rotas, '/')
     await screen.findByRole('list', { name: 'Notificações entregues' })
     await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument())
+  })
+
+  it('mostra 10 cards de início e libera mais 10 a cada "Ver mais"', async () => {
+    for (let i = 0; i < 22; i++) {
+      await servicos.notificacoes.criar({ limiarId: 'l2', intervaloNotificacao: 7, ultimoEnvio: `2026-10-${String(i + 1).padStart(2, '0')}T08:00:00` })
+    }
+    const { usuario } = renderizarNaRota(rotas, '/') // 22 novas + 3 das fixtures = 25
+    const lista = await screen.findByRole('list', { name: 'Notificações entregues' })
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(10)
+
+    await usuario.click(screen.getByRole('button', { name: 'Ver mais (15 restantes)' }))
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(20)
+
+    await usuario.click(screen.getByRole('button', { name: 'Ver mais (5 restantes)' }))
+    expect(within(lista).getAllByRole('listitem')).toHaveLength(25)
+    expect(screen.queryByRole('button', { name: /Ver mais/ })).not.toBeInTheDocument()
+  })
+
+  it('com 10 ou menos cards não aparece o "Ver mais"', async () => {
+    renderizarNaRota(rotas, '/')
+    await screen.findByRole('list', { name: 'Notificações entregues' })
+    expect(screen.queryByRole('button', { name: /Ver mais/ })).not.toBeInTheDocument()
   })
 })
