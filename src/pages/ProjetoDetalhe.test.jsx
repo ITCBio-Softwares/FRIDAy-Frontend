@@ -17,7 +17,8 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByText('Valor orçado:')).toBeInTheDocument()
     expect(screen.getByText(/1\.200\.000,00/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar PROJ-01' })).toBeInTheDocument()
-    expect(screen.getByText(/orçamento ≥ 75%/)).toBeInTheDocument()
+    expect(screen.getByText('Orçamento do projeto')).toBeInTheDocument()
+    expect(screen.getByText('Atenção Orçamentária')).toBeInTheDocument()
   })
 
   it('a aba escolhida fica na URL e a aba inválida cai na visão geral', async () => {
@@ -38,11 +39,33 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByRole('button', { name: 'Editar Equipamentos de bancada' }).closest('[id^="rubrica-"]')).not.toHaveClass('ring-2')
   })
 
-  it('os limiares aparecem só para leitura: sem criar nem editar (o backend não tem o router)', async () => {
+  it('Painel de Risco: uma barra por elemento com limiar, com o nome do limiar na linha pontilhada', async () => {
     renderizarNaRota(rotas, '/projetos/p1')
-    expect(await screen.findByText('Limiares de alerta')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: '+ limiar' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Editar limiar' })).not.toBeInTheDocument()
+    const painel = await screen.findByRole('region', { name: 'Painel de Risco' })
+    // p1 (fixtures): 2 limiares de orçamento do projeto (mesma barra), 1 de cronograma do projeto,
+    // 1 da rubrica Reagentes (r2) e 1 da meta Caracterização dos compostos (m2) — 4 barras ao todo.
+    expect(within(painel).getByText('Orçamento do projeto')).toBeInTheDocument()
+    expect(within(painel).getByText('Cronograma do projeto')).toBeInTheDocument()
+    // Os títulos de rubrica/meta dependem de listas carregadas à parte (useRubricasDoProjeto/useMetas): esperam.
+    expect(await within(painel).findByText('Reagentes')).toBeInTheDocument()
+    expect(await within(painel).findByText('Caracterização dos compostos')).toBeInTheDocument()
+    expect(within(painel).getByText('Atenção Orçamentária')).toBeInTheDocument()
+    expect(within(painel).getByText('Crítico Orçamentário')).toBeInTheDocument()
+    expect(within(painel).getByText('Rubrica quase no limite')).toBeInTheDocument()
+    expect(within(painel).getByText('Meta em risco de atraso')).toBeInTheDocument()
+  })
+
+  it('Painel de Risco: o botão "+" abre o formulário de novo limiar já com o projeto preenchido', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
+    await screen.findByText('Painel de Risco')
+    await usuario.click(screen.getByRole('button', { name: 'Novo limiar' }))
+    expect(localAtual()).toBe('/limiares/novo?projetoId=p1')
+  })
+
+  it('Painel de Risco: sem limiares, mostra o aviso em vez de barras', async () => {
+    renderizarNaRota(rotas, '/projetos/p2')
+    await screen.findByText('Painel de Risco')
+    expect(screen.getByText('Nenhum limiar configurado.')).toBeInTheDocument()
   })
 
   it('aba inválida na URL mostra a visão geral', async () => {
@@ -177,7 +200,7 @@ describe('Detalhe do projeto', () => {
     expect(localAtual()).toBe('/produtos/novo')
   })
 
-  it('planejamento físico: exporta os produtos do projeto (não existe mais a página própria de Produtos)', async () => {
+  it('planejamento físico: exporta o cronograma do projeto em 3 planilhas (metas, etapas, produtos)', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
     await screen.findByText('Meta 1 — Coleta e triagem de amostras')
     const blobs = []
@@ -187,19 +210,20 @@ describe('Detalhe do projeto', () => {
       return 'blob:teste'
     }
     try {
-      await usuario.click(screen.getByRole('button', { name: 'Exportar produtos do projeto' }))
+      await usuario.click(screen.getByRole('button', { name: 'Exportar cronograma do projeto' }))
       await waitFor(() => expect(blobs).toHaveLength(1))
       const texto = await textoDaPlanilha(blobs[0])
-      expect(texto).toContain('Relatório de bioprospecção')
-      expect(texto).toContain('Protocolo de extração validado')
+      expect(texto).toContain('Coleta e triagem de amostras') // meta
+      expect(texto).toContain('Relatório de bioprospecção') // produto
+      expect(texto).toContain('Protocolo de extração validado') // produto
     } finally {
       URL.createObjectURL = original
     }
   })
 
-  it('planejamento físico: o botão de exportar fica desabilitado sem produtos', async () => {
+  it('planejamento físico: o botão de exportar fica desabilitado sem metas, etapas nem produtos', async () => {
     renderizarNaRota(rotas, '/projetos/p3?aba=plano')
-    expect(await screen.findByRole('button', { name: 'Exportar produtos do projeto' })).toBeDisabled()
+    expect(await screen.findByRole('button', { name: 'Exportar cronograma do projeto' })).toBeDisabled()
   })
 
   it('cada ✎ leva à tela de edição certa, guardando de onde veio', async () => {
