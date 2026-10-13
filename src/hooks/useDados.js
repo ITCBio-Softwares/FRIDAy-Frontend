@@ -13,6 +13,8 @@ export const useMetas = (opcoes) => useLista('metas', servicos.metas.listar, opc
 export const useEtapas = (opcoes) => useLista('etapas', servicos.etapas.listar, opcoes)
 export const useProdutos = (opcoes) => useLista('produtos', servicos.produtos.listar, opcoes)
 export const useUsuarios = (opcoes) => useLista('usuarios', servicos.usuarios.listar, opcoes)
+export const useLimiares = (opcoes) => useLista('limiares', servicos.limiares.listar, opcoes)
+export const useNotificacoes = (opcoes) => useLista('notificacoes', servicos.notificacoes.listar, opcoes)
 export const useAlertas = (opcoes) => useLista('alertas', servicos.alertas, opcoes)
 // Números do painel; com `instituicao` (ITCBIO ou UFPE), só dos projetos dela.
 export const useDashboard = (instituicao) =>
