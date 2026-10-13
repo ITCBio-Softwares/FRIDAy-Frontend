@@ -53,7 +53,7 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 
 ## Limiar de Alerta (`limiar`)
 
-> **O backend ainda não tem o router de limiares.** Os 4 limiares padrão nascem junto com o projeto e a tela do projeto só os lista; este formulário fica escondido (`VITE_RECURSO_LIMIARES`).
+> **Não há limiares padrão:** valem só os cadastrados no banco (escopo polimórfico: projeto, rubrica, meta, etapa, produto ou dedução).
 
 `POST /limiares` · `GET /limiares/{id}` · `PUT /limiares/{id}` · `DELETE /limiares/{id}`
 Telas do front: `/limiares/novo` e `/limiares/:id/editar`.

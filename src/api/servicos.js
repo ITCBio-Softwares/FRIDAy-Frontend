@@ -69,7 +69,7 @@ export const servicos = {
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
   produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
-  // Os 4 limiares padrão são criados junto com o projeto. O atalho no hub de cadastro fica escondido por
+  // Não há limiares padrão: valem só os cadastrados no banco. O atalho no hub de cadastro fica escondido por
   // RECURSOS.limiares (src/config/recursos.js); o "+" do Painel de Risco do projeto não depende dela.
   limiares: crud('/limiares'),
   // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.

@@ -68,7 +68,7 @@ for (const [chave, spec] of Object.entries(FORM_SPECS)) {
   const rota = `/${spec.recurso}`
   linhas.push(`## ${spec.titulo.replace(/^(Novo|Nova) /, '')} (\`${chave}\`)`, '')
   if (spec.proposto) linhas.push('> **Proposto pelo front:** ainda não existe tabela nem schema no backend (ver `docs/TODO.md`).', '')
-  if (chave === 'limiar') linhas.push('> **O backend ainda não tem o router de limiares.** Os 4 limiares padrão nascem junto com o projeto e a tela do projeto só os lista; este formulário fica escondido (`VITE_RECURSO_LIMIARES`).', '')
+  if (chave === 'limiar') linhas.push('> **Não há limiares padrão:** valem só os cadastrados no banco (escopo polimórfico: projeto, rubrica, meta, etapa, produto ou dedução).', '')
   const excluir = spec.excluir === false ? '' : ` · \`DELETE ${rota}/{id}\``
   linhas.push(`\`POST ${rota}\` · \`GET ${rota}/{id}\` · \`PUT ${rota}/{id}\`${excluir}`)
   linhas.push(`Telas do front: \`/${spec.recurso}/novo\` e \`/${spec.recurso}/:id/editar\`.${spec.excluir === false ? ' Sem exclusão (a conta é inativada).' : ''}`, '')
