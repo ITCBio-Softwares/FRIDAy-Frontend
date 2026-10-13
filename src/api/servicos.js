@@ -12,7 +12,6 @@ import {
   proximoNumero,
 } from './listagens'
 import { cronogramaDoProjeto, tarefasGantt } from './cronograma'
-import { listarAlertas } from './alertas'
 import { buscarDashboard } from './dashboard'
 
 // ÚNICO lugar que conhece as URLs do backend e monta, por recurso, o que as telas chamam.
@@ -22,7 +21,6 @@ import { buscarDashboard } from './dashboard'
 //   colecoes.js    paginação por skip/limit, esconder inativos, CRUD genérico
 //   listagens.js   listagens com nomes no lugar de ids (financiador, projeto, meta)
 //   cronograma.js  árvore meta/etapa do projeto e tarefas do Gantt
-//   alertas.js     alertas agrupados por tipo
 //   dashboard.js   números do Dashboard (GET /dashboard, ou calculados aqui quando a rota não existe)
 //
 // O que o backend define (src/routers, src/services, src/schemas, docs/diagrams/schema.dbml):
@@ -69,15 +67,20 @@ export const servicos = {
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
   produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
-  // Os 4 limiares padrão são criados junto com o projeto. O atalho no hub de cadastro fica escondido por
+  // Não há limiares padrão: valem só os cadastrados no banco. O atalho no hub de cadastro fica escondido por
   // RECURSOS.limiares (src/config/recursos.js); o botão do Painel de Risco do projeto não depende dela.
   limiares: {
     ...crud('/limiares'),
-    // Todos os limiares de um projeto (qualquer escopo — projeto, rubrica, meta, etapa, produto, dedução):
-    // usado pra mostrar os limiares já existentes no Painel de Risco e nos formulários (ver PaginaFormulario.jsx).
+    // Todos os limiares de um projeto (qualquer escopo): usado no Painel de Risco e nos formulários.
     porProjeto: (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`),
   },
-    // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
+  // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
+  notificacoes: {
+    ...crud('/notificacoes'),
+    listar: () => listarTudo('/notificacoes?resolvido=false'),
+    // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
+    listarEntregues: async () => (await listarTudo('/notificacoes')).filter((n) => n.ultimoEnvio),
+  },
   notificacoes: {
     ...crud('/notificacoes'),
     listar: () => listarTudo('/notificacoes?resolvido=false'),
@@ -89,7 +92,6 @@ export const servicos = {
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
   },
 
-  alertas: listarAlertas,
   dashboard: buscarDashboard,
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]
   cronograma: tarefasGantt,

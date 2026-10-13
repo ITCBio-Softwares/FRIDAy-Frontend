@@ -4,25 +4,12 @@ import AlertasModal from '../components/AlertasModal'
 import { caminhoEdicao, caminhoNovo } from '../forms/rotas'
 import { UiContext } from './useUi'
 
-const CHAVE_LIDOS = 'integrabio_alertas_lidos'
-
-function lerLidos() {
-  try {
-    const salvo = JSON.parse(localStorage.getItem(CHAVE_LIDOS))
-    return Array.isArray(salvo) ? salvo : []
-  } catch {
-    return []
-  }
-}
-
-// Estado de interface compartilhado: peek de alertas, toast, alertas marcados como lidos (só no
-// navegador, o backend não guarda) e o atalho para abrir as telas de formulário.
+// Estado de interface compartilhado: modal de alertas (o sino), toast e o atalho para abrir as telas de formulário.
 export function UiProvider({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [alertasAberto, setAlertasAberto] = useState(false)
   const [toastMsg, setToastMsg] = useState(null)
-  const [alertasLidos, setAlertasLidos] = useState(lerLidos)
   const timerToast = useRef(null)
 
   useEffect(() => () => clearTimeout(timerToast.current), [])
@@ -51,27 +38,13 @@ export function UiProvider({ children }) {
     [navigate]
   )
 
-  const alternarAlertaLido = useCallback((id) => {
-    setAlertasLidos((atual) => {
-      const proximo = atual.includes(id) ? atual.filter((x) => x !== id) : [...atual, id]
-      try {
-        localStorage.setItem(CHAVE_LIDOS, JSON.stringify(proximo))
-      } catch {
-        // sem armazenamento: o "lido" vale só nesta sessão da página
-      }
-      return proximo
-    })
-  }, [])
-
   const valor = useMemo(
     () => ({
       openForm,
       showToast,
       openAlertas: () => setAlertasAberto(true),
-      alertasLidos,
-      alternarAlertaLido,
     }),
-    [openForm, showToast, alertasLidos, alternarAlertaLido]
+    [openForm, showToast]
   )
 
   return (

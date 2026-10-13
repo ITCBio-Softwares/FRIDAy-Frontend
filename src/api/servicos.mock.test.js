@@ -59,12 +59,6 @@ describe('leitura e adaptadores', () => {
     expect(gantt.every((t) => t.start <= t.end)).toBe(true)
   })
 
-  it('alertas são agrupados pelo tipo', async () => {
-    const alertas = await servicos.alertas()
-    expect(alertas.find((a) => a.tipo === 'VIGENCIA_VENCENDO').grupo).toBe('cronograma')
-    expect(alertas.find((a) => a.tipo === 'ORCAMENTO_CRITICO').grupo).toBe('orcamento')
-  })
-
   it('dashboard (calculado no front, o backend não tem a rota): geral e por instituição', async () => {
     expect((await servicos.dashboard()).totalOrcado).toBe(2450000)
     expect((await servicos.dashboard('UFPE')).totalOrcado).toBe(2000000)

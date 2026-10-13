@@ -141,8 +141,6 @@ export const rotacaoCores = [
 
 export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo')]
 
-export const nivelAlertaOpcoes = [op('AVISO', 'Aviso'), op('ATENCAO', 'Atenção'), op('CRITICO', 'Crítico')]
-
 // Caráter do limiar (CaracterLimiar do backend): qual métrica ele monitora.
 export const caracterLimiarOpcoes = [op('FINANCEIRO', 'Orçamento'), op('CRONOGRAMA', 'Cronograma')]
 
@@ -182,12 +180,6 @@ export const iconeStatusProduto = {
   CONCLUIDO: '✓',
   ENTREGUE: '✓',
   CANCELADO: '✕',
-}
-
-export const corNivelAlerta = {
-  AVISO: 'var(--color-warn)',
-  ATENCAO: 'var(--color-warn)',
-  CRITICO: 'var(--color-critical)',
 }
 
 // Nome de exibição de um projeto: o apelido é o "código" curto (ex.: PROJ-01).
