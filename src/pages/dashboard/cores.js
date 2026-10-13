@@ -1,15 +1,23 @@
-// Paleta dos gráficos do Dashboard, em hexadecimal — mesmas cores de src/index.css: o recharts desenha em
-// SVG puro e nem todo navegador resolve var(--...) num atributo fill de biblioteca externa.
-export const PALETA = ['#488399', '#8366C9', '#E2735F', '#D9A441', '#4F7FBF', '#7ED957', '#C45B8A', '#9abac6']
+// Paleta do gráfico "Natureza das Rubricas de cada Projeto" (11 cores escolhidas, 13/10/2026) — em
+// hexadecimal: o recharts desenha em SVG puro e nem todo navegador resolve var(--...) num atributo fill de
+// biblioteca externa.
+export const PALETA = ['#AACC96', '#25533F', '#F4BEAE', '#52A5CE', '#FF7BAC', '#876029', '#6D1F42', '#D3B6D3', '#EFCE7B', '#B8CEE8', '#EF6F3C']
 
-// Uma cor por índice que nunca se repete nem fica parecida com outra, mesmo com mais itens do que cores na
-// paleta: os primeiros usam a paleta de marca (a mesma dos outros gráficos do Dashboard); a partir daí, matizes
-// HSL espaçados pelo ângulo áureo (~137,5°) — a técnica padrão pra gerar N cores categóricas sempre bem
-// distantes entre si no círculo de cores, por maior que N seja (diferente de clarear a mesma base em "voltas":
-// testado e um dos 8 tons de marca (cinza azulado) já É, por design, um tom claro do primeiro (petróleo), então
-// clarear o primeiro de novo pra uma posição alta acabava batendo quase exatamente nele).
-export function corPorIndice(indice, paleta = PALETA) {
-  if (indice < paleta.length) return paleta[indice]
-  const matiz = (indice * 137.508) % 360
-  return `hsl(${matiz.toFixed(1)}, 60%, 55%)`
+// Uma cor pra cada um dos `quantidade` itens (na ordem deles), repetindo as cores da paleta quando há mais
+// itens do que cores (há 21 naturezas de despesa pra 11 cores — ver GraficoNaturezaRubricas.jsx): a cada
+// item, escolhe a cor MENOS usada até ali (nunca a mesma da posição anterior, pra repetições nunca ficarem
+// lado a lado). Monte o array uma vez, pela quantidade fixa de itens, e indexe pela posição fixa de cada um
+// nela — assim a cor de um item não muda se outros desaparecerem de um recorte filtrado.
+export function distribuirCores(quantidade, paleta = PALETA) {
+  const usos = new Array(paleta.length).fill(0)
+  const cores = []
+  let anterior = -1
+  for (let i = 0; i < quantidade; i++) {
+    const porUso = paleta.map((_, indice) => indice).sort((a, b) => usos[a] - usos[b])
+    const escolhida = porUso.find((indice) => indice !== anterior) ?? porUso[0]
+    cores.push(paleta[escolhida])
+    usos[escolhida]++
+    anterior = escolhida
+  }
+  return cores
 }
