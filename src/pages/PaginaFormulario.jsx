@@ -8,6 +8,7 @@ import { FORM_SPECS, listasNecessarias, montarOpcoesDoCampo, valorPadrao } from 
 import { prefillDaUrl } from '../forms/rotas'
 import { campoEditavel, campoVisivel, montarPayload, validarFormulario } from '../forms/validacao'
 import CampoFormulario from '../components/CampoFormulario'
+import SaldoDaRubrica from '../components/SaldoDaRubrica'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
 import DialogoAviso from '../components/DialogoAviso'
 import { Carregando, ErroCarga } from '../components/Estados'
@@ -248,7 +249,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
             .filter((campo) => campoVisivel(campo, dados, emEdicao, listas))
             .map((campo) => {
               const { opcoes, semOpcoes } = montarOpcoesDoCampo(campo, dados, listas)
-              return (
+              const controle = (
                 <CampoFormulario
                   key={campo.chave}
                   campo={campo}
@@ -258,6 +259,15 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
                   opcoes={opcoes}
                   aoMudar={alterar(campo.chave)}
                 />
+              )
+              // `mostrarSaldo`: o saldo restante da rubrica escolhida aparece ao lado do select (dedução).
+              if (!campo.mostrarSaldo) return controle
+              const rubrica = (listas.rubricas ?? []).find((r) => r.id === dados[campo.chave])
+              return (
+                <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start">
+                  <div className="min-w-0 flex-1">{controle}</div>
+                  <SaldoDaRubrica rubrica={rubrica} />
+                </div>
               )
             })}
         </div>

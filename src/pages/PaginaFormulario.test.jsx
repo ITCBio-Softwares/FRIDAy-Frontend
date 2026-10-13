@@ -13,6 +13,18 @@ const destinos = [
   <Route key="dash" path="/dashboard" element={<div>Tela do dashboard</div>} />,
 ]
 
+describe('formulário de dedução: saldo da rubrica', () => {
+  it('mostra, ao lado da rubrica escolhida, o saldo restante dela (previsto − gasto anterior − deduções)', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/deducoes/novo')
+    const saldo = await screen.findByRole('status', { name: 'Saldo restante da rubrica' })
+    expect(saldo).toHaveTextContent('—') // nenhuma rubrica escolhida
+
+    await usuario.selectOptions(screen.getByRole('combobox', { name: /Rubrica/ }), await screen.findByRole('option', { name: /Reagentes/ }))
+    // Reagentes: previsto 250.000 − gasto anterior 12.000 − dedução de 48.500
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/189\.500,00/))
+  })
+})
+
 describe('tela de criação', () => {
   it('é um formulário com nome acessível, título, ajuda e sem botão Excluir', async () => {
     renderizarNaRota(destinos, '/financiadores/novo')

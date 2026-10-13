@@ -245,7 +245,7 @@ export const FORM_SPECS = {
     lista: '/projetos',
     ajuda: 'Lançamento financeiro (pagamento) descontado do valor previsto de uma rubrica. Excluir estorna o valor para o saldo da rubrica.',
     campos: [
-      { chave: 'rubricaId', rotulo: 'Rubrica', tipo: 'select', opcoes: 'rubricas', obrigatorio: true, editavelEmEdicao: false },
+      { chave: 'rubricaId', rotulo: 'Rubrica', tipo: 'select', opcoes: 'rubricas', obrigatorio: true, editavelEmEdicao: false, mostrarSaldo: true },
       { chave: 'dataLancamento', rotulo: 'Data do lançamento', tipo: 'data', obrigatorio: true, padrao: hoje },
       { chave: 'valor', rotulo: 'Valor (R$)', tipo: 'float', obrigatorio: true, positivo: true },
       { chave: 'situacaoFinanceira', rotulo: 'Situação financeira', tipo: 'select', opcoes: situacaoFinanceiraOpcoes, obrigatorio: true, padrao: 'A_PAGAR' },
