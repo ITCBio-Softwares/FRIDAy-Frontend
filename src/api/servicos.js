@@ -69,11 +69,21 @@ export const servicos = {
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
   produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
-  // Não há limiares padrão: valem só os cadastrados no banco. O atalho no hub de cadastro fica escondido por
-  // RECURSOS.limiares (src/config/recursos.js); o "+" do Painel de Risco do projeto não depende dela.
-  limiares: crud('/limiares'),
-  // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
-  notificacoes: { ...crud('/notificacoes'), listar: () => listarTudo('/notificacoes?resolvido=false') },
+  // Os 4 limiares padrão são criados junto com o projeto. O atalho no hub de cadastro fica escondido por
+  // RECURSOS.limiares (src/config/recursos.js); o botão do Painel de Risco do projeto não depende dela.
+  limiares: {
+    ...crud('/limiares'),
+    // Todos os limiares de um projeto (qualquer escopo — projeto, rubrica, meta, etapa, produto, dedução):
+    // usado pra mostrar os limiares já existentes no Painel de Risco e nos formulários (ver PaginaFormulario.jsx).
+    porProjeto: (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`),
+  },
+    // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
+  notificacoes: {
+    ...crud('/notificacoes'),
+    listar: () => listarTudo('/notificacoes?resolvido=false'),
+    // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
+    listarEntregues: async () => (await listarTudo('/notificacoes')).filter((n) => n.ultimoEnvio),
+  },
   usuarios: {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),

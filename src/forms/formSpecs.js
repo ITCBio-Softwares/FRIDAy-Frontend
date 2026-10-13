@@ -60,6 +60,7 @@ export const FORM_SPECS = {
     lista: '/projetos',
     ajuda: 'Dados contratuais do convênio. Rubricas, metas e limiares de alerta são cadastrados na tela do projeto. Um projeto com execução financeira não pode ser excluído.',
     voltarPara: (d, id) => (id ? `/projetos/${id}` : '/projetos'),
+    escopoLimiar: 'PROJETO', // pra onde "+ Adicionar limiar" manda os limiares novos (ver criarLimiaresNovos)
     campos: [
       { chave: 'nome', rotulo: 'Nome oficial', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
       { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
@@ -74,6 +75,7 @@ export const FORM_SPECS = {
       { chave: 'linkPasta', rotulo: 'Link da pasta compartilhada', tipo: 'url' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Projeto ativo', tipo: 'booleano', padrao: true },
+      { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
     validar: (d) => ordemDeDatas(d, 'dataInicio', 'dataFim', 'O término não pode ser antes do início'),
   },
@@ -221,6 +223,7 @@ export const FORM_SPECS = {
     lista: '/projetos',
     ajuda: 'Linha do orçamento do projeto. Uma rubrica que já tem deduções (pagamentos) lançadas não pode ser excluída.',
     voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}?aba=financeiro` : '/projetos'),
+    escopoLimiar: 'RUBRICA',
     campos: [
       { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true, editavelEmEdicao: false },
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
@@ -232,6 +235,7 @@ export const FORM_SPECS = {
       { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
       { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Rubrica ativa', tipo: 'booleano', padrao: true },
+      { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
     validar: (d) => ordemDeDatas(d, 'dataInicio', 'dataConclusao', 'A conclusão não pode ser antes do início'),
   },
@@ -260,12 +264,14 @@ export const FORM_SPECS = {
     lista: '/projetos',
     ajuda: 'Meta física do convênio. Excluir uma meta remove também as suas etapas.',
     voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}?aba=plano` : '/projetos'),
+    escopoLimiar: 'META',
     campos: [
       { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true, editavelEmEdicao: false },
       { chave: 'numero', rotulo: 'Número (sequencial)', tipo: 'inteiro', min: 1 },
       { chave: 'titulo', rotulo: 'Título', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
       { chave: 'objetivo', rotulo: 'Objetivo', tipo: 'area' },
       { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusMetaOuEtapaOpcoes, padrao: 'A_INICIAR' },
+      { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
   },
   etapa: {
@@ -273,6 +279,7 @@ export const FORM_SPECS = {
     recurso: 'etapas',
     lista: RECURSOS.gantt ? '/cronograma' : '/projetos', // o Gantt está escondido (src/config/recursos.js)
     ajuda: 'Etapa operacional de uma meta, com prazos planejados e reais. Produtos ligados a ela ficam sem etapa se ela for excluída.',
+    escopoLimiar: 'ETAPA',
     campos: [
       { chave: 'metaId', rotulo: 'Meta', tipo: 'select', opcoes: 'metas', obrigatorio: true, editavelEmEdicao: false },
       { chave: 'numero', rotulo: 'Número (sequencial)', tipo: 'inteiro', min: 1 },
@@ -288,6 +295,7 @@ export const FORM_SPECS = {
       // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa).
       // O PUT substitui a lista inteira pela enviada; por isso o campo manda sempre todos, não só os novos.
       { chave: 'responsaveis', rotulo: 'Responsáveis', tipo: 'listaResponsaveis' },
+      { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
     validar: (d) => ({
       ...ordemDeDatas(d, 'dataInicioPrevista', 'dataFimPrevista', 'O término previsto não pode ser antes do início'),
@@ -300,6 +308,7 @@ export const FORM_SPECS = {
     lista: '/projetos',
     ajuda: 'Entrega formal e auditável, ligada a um projeto e, se quiser, a uma meta e a uma etapa dele.',
     voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}?aba=plano` : '/projetos'),
+    escopoLimiar: 'PRODUTO',
     campos: [
       { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true },
       { chave: 'metaId', rotulo: 'Meta (opcional)', tipo: 'select', opcoes: 'metas', filtrarPor: 'projetoId' },
@@ -312,6 +321,7 @@ export const FORM_SPECS = {
       { chave: 'dataEntregaReal', rotulo: 'Entrega real', tipo: 'data' },
       { chave: 'linkPasta', rotulo: 'Link da pasta com o produto', tipo: 'url' },
       { chave: 'ativo', rotulo: 'Produto ativo', tipo: 'booleano', padrao: true },
+      { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
     validar: (d) => ({
       ...ordemDeDatas(d, 'dataInicioPrevista', 'dataEntregaPrevista', 'A entrega prevista não pode ser antes do início'),
@@ -373,6 +383,31 @@ export function resolverOpcoes(campo, listas, valores = {}) {
   let dados = listas[campo.opcoes]
   if (dados && referencia) dados = dados.filter((item) => item[campo.filtrarPor] === referencia)
   return { opcoes: (dados ?? []).map(MAPEADORES[campo.opcoes]), carregando: listas[campo.opcoes] === undefined }
+}
+
+// Monta a prop `opcoes` de CampoFormulario.jsx para um campo select/multiSelect/corLimiar/elementoRelacionado
+// (os únicos tipos que a usam). Extraído do laço de renderização de PaginaFormulario.jsx pra ser reaproveitado
+// por telas que montam um campo avulso fora do fluxo normal do formulário (ex.: o "Novo limiar" do Painel de Risco).
+export function montarOpcoesDoCampo(campo, dados, listas) {
+  if (campo.tipo === 'select' || campo.tipo === 'multiSelect' || campo.tipo === 'corLimiar') {
+    const { opcoes: lista, carregando } = resolverOpcoes(campo, listas, dados)
+    const semOpcoes = lista.length === 0
+    return { opcoes: { lista, mensagemVazia: carregando ? 'Carregando…' : semOpcoes ? 'Sem opções cadastradas' : undefined }, semOpcoes }
+  }
+  if (campo.tipo === 'elementoRelacionado') {
+    // Combina mais de uma lista da API (ex.: metas + produtos sem meta/etapa) num só select, agrupado por
+    // tipo — cada opção carrega o tipo no valor (ver marcarElemento, acima).
+    const grupos = campo
+      .fontes(dados, listas)
+      .map((g) => ({
+        rotulo: g.rotulo,
+        opcoes: g.itens.map((item) => ({ valor: `${g.tipo}:${item.id}`, rotulo: item.titulo ?? item.nome ?? item.rotulo ?? item.id })),
+      }))
+      .filter((g) => g.opcoes.length > 0)
+    const semOpcoes = grupos.length === 0
+    return { opcoes: { grupos, mensagemVazia: semOpcoes ? 'Nenhuma opção disponível' : undefined }, semOpcoes }
+  }
+  return { opcoes: { lista: [] }, semOpcoes: false }
 }
 
 // Quais listas da API o formulário precisa carregar (só as que ele usa). `requerListas`: campos cujas
