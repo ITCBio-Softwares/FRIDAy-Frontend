@@ -1,4 +1,4 @@
-import { corStatusProduto, formatarData, prioridadeOpcoes, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../data/dados'
+import { corStatusProduto, formatarData, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../data/dados'
 import Icon from './Icon'
 import IconeElemento from './IconeElemento'
 
@@ -28,7 +28,6 @@ function ListaDeProdutos({ produtos, titulo, aoEditar }) {
               <span className="text-xs font-bold" style={{ color: corStatusProduto[p.status] }}>
                 {rotuloDe(statusProdutoOpcoes, p.status)}
               </span>
-              <span className="text-xs text-[var(--color-muted-3)]">{rotuloDe(prioridadeOpcoes, p.prioridade)}</span>
               <span className="font-mono text-xs text-[var(--color-muted-3)]">entrega {formatarData(p.dataEntregaPrevista)}</span>
               {p.linkPasta && (
                 <a href={p.linkPasta} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-[var(--color-accent)] hover:underline">

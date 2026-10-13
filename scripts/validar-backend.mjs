@@ -108,16 +108,17 @@ const adiantados = [] // propostas do front que o backend ainda não tem (não s
 // 1) Enums
 const ENUMS_DO_FRONT = {
   statusProjetoOpcoes: ['StatusProjeto'],
-  statusFinanceiroOpcoes: ['StatusFinanceiro'],
+  situacaoFinanceiraOpcoes: ['SituacaoFinanceira'],
+  situacaoEnvioOpcoes: ['SituacaoEnvio'],
+  situacaoNotaFiscalOpcoes: ['SituacaoNotaFiscal'],
   categoriaRubricaOpcoes: ['CategoriaRubrica'],
   naturezaDespesaOpcoes: ['NaturezaDespesa'],
   statusMetaOuEtapaOpcoes: ['StatusMeta', 'StatusEtapa'],
   statusProdutoOpcoes: ['StatusProduto'],
-  prioridadeOpcoes: ['PrioridadeProduto'],
   statusUsuarioOpcoes: ['StatusUsuario'],
   nivelAlertaOpcoes: ['NivelAlerta'],
-  tipoLimiarOpcoes: ['TipoLimiar'],
-  entidadeAlertaOpcoes: ['EntidadeAlerta'],
+  caracterLimiarOpcoes: ['CaracterLimiar'],
+  corLimiarOpcoes: ['CorLimiar'],
 }
 for (const [lista, nomesEnum] of Object.entries(ENUMS_DO_FRONT)) {
   const doFront = new Set(dados[lista].map((o) => o.valor))
@@ -156,7 +157,10 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
     const c = create[nome]
     if (!c) {
       if (campo.pendenteBackend) adiantados.push(`${onde}: o campo proposto "${nome}" ainda não existe no schema (o front só o mostra quando a API tiver os dados)`)
-      else erros.push(`${onde}: o campo "${nome}" não existe no schema; o backend o ignora ou rejeita`)
+      // `virtual`: campo só do front, montado em UI (ex.: os níveis de cascata do limiar) que o
+      // `paraPayload` do spec traduz pros campos de verdade antes de enviar — não existe no schema
+      // por definição, não é uma divergência.
+      else if (!campo.virtual) erros.push(`${onde}: o campo "${nome}" não existe no schema; o backend o ignora ou rejeita`)
       continue
     }
     if (campo.obrigatorio === true && !c.obrigatorio && campo.padrao === undefined && !campo.mostrarSe) avisos.push(`${onde}: "${nome}" é obrigatório no front e opcional no backend`)
@@ -181,7 +185,8 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
   const colunas = colunasDoModelo(arquivoModelo, modelo)
   for (const [nome, c] of Object.entries(create)) {
     // Campo que o schema exige mas o modelo nem tem é defeito do backend (listado abaixo), não do front.
-    if (!doFront[nome] && c.obrigatorio && !AUTOMATICOS.has(nome) && colunas.has(nome)) {
+    // `produzCampos` do spec: nomes que o `paraPayload` monta a partir de campos virtuais (ver acima).
+    if (!doFront[nome] && !spec.produzCampos?.includes(nome) && c.obrigatorio && !AUTOMATICOS.has(nome) && colunas.has(nome)) {
       erros.push(`${onde}: o schema exige "${nome}" e o formulário não tem esse campo`)
     }
   }

@@ -19,6 +19,7 @@ const LISTAS = {
   rubricas: servicos.rubricas.listar,
   metas: servicos.metas.listar,
   etapas: servicos.etapas.listar,
+  produtos: servicos.produtos.listar,
 }
 
 const NOME_DA_LISTA = {
@@ -31,7 +32,7 @@ const NOME_DA_LISTA = {
 
 const nomeDoRegistro = (spec) => spec.titulo.replace(/^(Novo|Nova) /, '')
 
-function Formulario({ spec, id, inicial }) {
+function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const emEdicao = id != null
   const navigate = useNavigate()
   const location = useLocation()
@@ -44,13 +45,6 @@ function Formulario({ spec, id, inicial }) {
   const [erroGeral, setErroGeral] = useState('')
   const [dialogo, setDialogo] = useState(null) // 'excluir' | 'descartar' | 'salvar' | 'recusada'
   const saindo = useRef(false)
-
-  const nomesListas = listasNecessarias(spec)
-  const consultas = useQueries({
-    queries: nomesListas.map((nome) => ({ queryKey: [nome], queryFn: LISTAS[nome] })),
-  })
-  const listas = Object.fromEntries(nomesListas.map((nome, i) => [nome, consultas[i].data]))
-  const falhaAoCarregar = consultas.some((c) => c.isError)
 
   const titulo = emEdicao ? spec.titulo.replace(/^(Novo|Nova) /, 'Editar ') : spec.titulo
   const sujo = JSON.stringify(dados) !== JSON.stringify(inicial)
@@ -178,13 +172,25 @@ function Formulario({ spec, id, inicial }) {
             .map((campo) => {
               let opcoes = { lista: [] }
               let semOpcoes = false
-              if (campo.tipo === 'select' || campo.tipo === 'multiSelect') {
+              if (campo.tipo === 'select' || campo.tipo === 'multiSelect' || campo.tipo === 'corLimiar') {
                 const { opcoes: lista, carregando } = resolverOpcoes(campo, listas, dados)
                 semOpcoes = lista.length === 0
                 opcoes = {
                   lista,
                   mensagemVazia: carregando ? 'Carregando…' : semOpcoes ? 'Sem opções cadastradas' : undefined,
                 }
+              } else if (campo.tipo === 'elementoRelacionado') {
+                // Combina mais de uma lista da API (ex.: metas + produtos sem meta/etapa) num só select,
+                // agrupado por tipo — cada opção carrega o tipo no valor (ver marcarElemento em formSpecs.js).
+                const grupos = campo
+                  .fontes(dados, listas)
+                  .map((g) => ({
+                    rotulo: g.rotulo,
+                    opcoes: g.itens.map((item) => ({ valor: `${g.tipo}:${item.id}`, rotulo: item.titulo ?? item.nome ?? item.rotulo ?? item.id })),
+                  }))
+                  .filter((g) => g.opcoes.length > 0)
+                semOpcoes = grupos.length === 0
+                opcoes = { grupos, mensagemVazia: semOpcoes ? 'Nenhuma opção disponível' : undefined }
               }
               return (
                 <CampoFormulario
@@ -302,6 +308,15 @@ export default function PaginaFormulario({ formKey }) {
   const [params] = useSearchParams()
   const registroQ = useRegistro(spec.recurso, id)
 
+  // As listas dos selects (aqui, não dentro de Formulario) porque `paraFormulario` — a reconstrução de
+  // campos como os níveis de cascata do limiar a partir do registro — também precisa delas.
+  const nomesListas = listasNecessarias(spec)
+  const consultas = useQueries({
+    queries: nomesListas.map((nome) => ({ queryKey: [nome], queryFn: LISTAS[nome] })),
+  })
+  const listas = Object.fromEntries(nomesListas.map((nome, i) => [nome, consultas[i].data]))
+  const falhaAoCarregar = consultas.some((c) => c.isError)
+
   if (id) {
     if (registroQ.isPending) return <Carregando texto="Carregando registro…" />
     if (registroQ.isError) {
@@ -318,15 +333,21 @@ export default function PaginaFormulario({ formKey }) {
       }
       return <ErroCarga erro={registroQ.error} aoTentarNovamente={registroQ.refetch} />
     }
+    // `paraFormulario` (ex.: limiar) reconstrói campos a partir das listas: espera elas carregarem antes de
+    // montar o formulário, senão a reconstrução rodaria com listas vazias.
+    if (spec.paraFormulario && consultas.some((c) => c.isPending)) return <Carregando texto="Carregando registro…" />
   }
 
-  // Criar: valores padrão + o que veio na URL (ex.: ?projetoId=p1). Editar: o registro da API.
+  // Criar: valores padrão + o que veio na URL (ex.: ?projetoId=p1). Editar: o registro da API (ou, com
+  // `paraFormulario`, o registro traduzido para os campos que o formulário usa).
   const inicial = id
-    ? registroQ.data
+    ? spec.paraFormulario
+      ? spec.paraFormulario(registroQ.data, listas)
+      : registroQ.data
     : {
         ...Object.fromEntries(spec.campos.filter((c) => c.padrao !== undefined).map((c) => [c.chave, valorPadrao(c)])),
         ...prefillDaUrl(spec, params),
       }
 
-  return <Formulario key={`${formKey}:${id ?? 'novo'}`} spec={spec} id={id} inicial={inicial} />
+  return <Formulario key={`${formKey}:${id ?? 'novo'}`} spec={spec} id={id} inicial={inicial} listas={listas} falhaAoCarregar={falhaAoCarregar} />
 }

@@ -24,8 +24,8 @@ describe('leitura e adaptadores', () => {
     const p = await servicos.projetos.obter('p1')
     expect(p.financiador).toBe('Banco do Nordeste do Brasil')
     expect(p.instituicao).toBe('UFPE')
-    expect(p.limiares).toHaveLength(3)
-    expect(p.limiares[0].porcentagem).toBe('75.00')
+    expect(p.limiares).toHaveLength(5)
+    expect(p.limiares[0]).toMatchObject({ nome: 'Atenção Orçamentária', valor: '75.00', carater: 'FINANCEIRO', escopo: 'PROJETO' })
   })
 
   it('id inexistente dá 404', async () => {
@@ -103,7 +103,10 @@ describe('criação e edição', () => {
     expect(curto.status).toBe(422)
     expect(curto.campos.titulo).toMatch(/at least 3/)
     expect((await erroDe(servicos.deducoes.criar({ rubricaId: 'r1', valor: 0 }))).campos.valor).toBeTruthy()
-    expect((await erroDe(servicos.limiares.criar({ projetoId: 'p1', tipo: 'ORCAMENTO' }))).campos.porcentagem).toBeTruthy()
+    const erroLimiar = await erroDe(servicos.limiares.criar({ projetoId: 'p1' }))
+    expect(erroLimiar.campos.valor).toBeTruthy()
+    expect(erroLimiar.campos.carater).toBeTruthy()
+    expect(erroLimiar.campos.nome).toBeTruthy()
     expect((await erroDe(servicos.usuarios.criar({ nome: 'Novo', email: 'gabriela@exemplo.org', senha: SENHA }))).status).toBe(400)
     expect((await erroDe(servicos.projetos.criar({ nome: 'Projeto de Teste', apelido: 'PROJ-01' }))).status).toBe(400)
   })
@@ -128,20 +131,21 @@ describe('criação e edição', () => {
     const projeto = await servicos.projetos.criar({ nome: 'Projeto Novo' })
     expect(projeto.instituicao).toBe('ITCBIO')
     const detalhado = await servicos.projetos.obter(projeto.id)
-    expect(detalhado.limiares.map((l) => `${l.tipo}:${l.nivel}`)).toEqual([
-      'ORCAMENTO:ATENCAO',
-      'ORCAMENTO:CRITICO',
-      'CRONOGRAMA:ATENCAO',
-      'CRONOGRAMA:CRITICO',
+    expect(detalhado.limiares.map((l) => `${l.nome}:${l.carater}`)).toEqual([
+      'Atenção Orçamentária:FINANCEIRO',
+      'Crítico Orçamentário:FINANCEIRO',
+      'Aviso de Prazo:CRONOGRAMA',
+      'Urgência de Prazo:CRONOGRAMA',
     ])
   })
 
-  it('produto exige o projeto; meta e etapa são opcionais; prioridade e status têm padrão', async () => {
+  it('produto exige o projeto; meta e etapa são opcionais; status tem padrão (não tem mais prioridade)', async () => {
     const semProjeto = await erroDe(servicos.produtos.criar({ titulo: 'Entrega X' }))
     expect(semProjeto.status).toBe(422)
     expect(semProjeto.campos.projetoId).toBeTruthy()
     const produto = await servicos.produtos.criar({ projetoId: 'p1', titulo: 'Entrega X' })
-    expect(produto).toMatchObject({ status: 'PLANEJADO', prioridade: 'MEDIA', metaId: null })
+    expect(produto).toMatchObject({ status: 'PLANEJADO', metaId: null })
+    expect(produto.prioridade).toBeUndefined()
     expect((await servicos.produtos.listar()).find((p) => p.id === produto.id).projeto).toBe('PROJ-01')
   })
 
@@ -219,7 +223,7 @@ describe('exclusão: travas e inativação', () => {
     await servicos.produtos.remover(produto.id)
     expect((await servicos.produtos.listar()).some((p) => p.id === produto.id)).toBe(false)
 
-    const d = await servicos.deducoes.criar({ rubricaId: 'r1', valor: 5, statusFinanceiro: 'PAGO' })
+    const d = await servicos.deducoes.criar({ rubricaId: 'r1', valor: 5, situacaoFinanceira: 'PAGO' })
     await servicos.deducoes.remover(d.id)
     expect((await servicos.deducoes.listar()).some((x) => x.id === d.id)).toBe(false)
   })

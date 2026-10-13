@@ -30,9 +30,9 @@ import { buscarDashboard } from './dashboard'
 //   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
 //   rubricas, deduções e produtos; em metas, etapas e alertas é exclusão física.
-// O que ainda NÃO existe no backend (ver docs/TODO.md, seção 2): /limiares (CRUD), /dashboard e
-// /usuarios/exportar (e as exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e a
-// planilha têm reserva no próprio front.
+// O que ainda NÃO existe no backend (ver docs/TODO.md, seção 2): /dashboard e /usuarios/exportar (e as
+// exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e a planilha têm reserva
+// no próprio front.
 
 // XLSX gerado pelo backend e devolvido como anexo: GET {recurso}/exportar?formato=xlsx, mais a query string dos
 // filtros da tela (`consulta`). Só /usuarios/exportar foi desenhado; os demais seguem o mesmo padrão e, se o
@@ -69,8 +69,8 @@ export const servicos = {
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
   produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
-  // O backend ainda não tem o router de limiares (os 4 padrão são criados junto com o projeto); a tela fica
-  // escondida por RECURSOS.limiares (src/config/recursos.js).
+  // Os 4 limiares padrão são criados junto com o projeto. O atalho no hub de cadastro fica escondido por
+  // RECURSOS.limiares (src/config/recursos.js); o "+" do Painel de Risco do projeto não depende dela.
   limiares: crud('/limiares'),
   usuarios: {
     ...crud('/usuarios'),

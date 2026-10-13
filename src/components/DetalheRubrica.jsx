@@ -1,4 +1,4 @@
-import { categoriaRubricaOpcoes, corSemaforo, formatarData, formatarMoeda, naturezaDespesaOpcoes, rotuloDe, statusFinanceiroOpcoes } from '../data/dados'
+import { categoriaRubricaOpcoes, corSemaforo, formatarData, formatarMoeda, naturezaDespesaOpcoes, rotuloDe, situacaoFinanceiraOpcoes } from '../data/dados'
 import { useModalAcessivel } from '../hooks/useModalAcessivel'
 import Icon, { IconeColorido } from './Icon'
 
@@ -88,7 +88,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
                   >
                     <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
                     <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
-                      {d.notaFiscal || rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro)}
+                      {d.notaFiscal || rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
                     </span>
                     <span className="font-mono font-semibold">{formatarMoeda(d.valor)}</span>
                     <button

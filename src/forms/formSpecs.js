@@ -1,15 +1,15 @@
 import {
   statusProjetoOpcoes,
-  statusFinanceiroOpcoes,
+  situacaoFinanceiraOpcoes,
+  situacaoEnvioOpcoes,
+  situacaoNotaFiscalOpcoes,
   categoriaRubricaOpcoes,
   naturezaDespesaOpcoes,
   statusMetaOuEtapaOpcoes,
   statusProdutoOpcoes,
-  prioridadeOpcoes,
   instituicaoOpcoes,
-  nivelAlertaOpcoes,
-  tipoLimiarOpcoes,
-  entidadeAlertaOpcoes,
+  caracterLimiarOpcoes,
+  corLimiarOpcoes,
 } from '../data/dados'
 import { RECURSOS } from '../config/recursos'
 
@@ -81,33 +81,139 @@ export const FORM_SPECS = {
     titulo: 'Novo Limiar de Alerta',
     recurso: 'limiares',
     lista: '/projetos',
-    ajuda: 'Regra que dispara um alerta quando o consumo do orçamento ou a proximidade de um prazo passa do valor definido.',
+    ajuda: 'Regra que monitora o orçamento ou o cronograma — do projeto inteiro, ou de uma rubrica, meta, etapa ou produto específico dele — e dispara um alerta ao passar do valor definido.',
     voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}` : '/projetos'),
     campos: [
+      { chave: 'carater', rotulo: 'Caráter', tipo: 'select', opcoes: caracterLimiarOpcoes, obrigatorio: true },
       { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true, editavelEmEdicao: false },
-      { chave: 'tipo', rotulo: 'Métrica monitorada', tipo: 'select', opcoes: tipoLimiarOpcoes, obrigatorio: true },
-      { chave: 'nivel', rotulo: 'Severidade', tipo: 'select', opcoes: nivelAlertaOpcoes, obrigatorio: true, padrao: 'ATENCAO' },
+      // Cronograma: elemento monitorado em até 3 níveis (meta → etapa → produto), cada um opcional — parar
+      // de escolher em qualquer nível monitora "o de cima" (ex.: só a meta, sem descer a uma etapa dela).
+      // Produtos sem meta/etapa aparecem já no 1º nível; produtos de uma meta sem etapa, no 2º.
       {
-        chave: 'porcentagem',
-        rotulo: 'Consumo do orçamento (%)',
+        chave: 'metaRelacionada',
+        rotulo: 'Meta relacionada (opcional; vazio monitora o cronograma do projeto inteiro)',
+        tipo: 'elementoRelacionado',
+        virtual: true, // monta escopo/escopoId em paraPayload; não existe por esse nome no schema
+        requerListas: ['metas', 'produtos'],
+        fontes: (d, listas) => [
+          { rotulo: 'Metas', tipo: 'META', itens: (listas.metas ?? []).filter((m) => m.projetoId === d.projetoId) },
+          {
+            rotulo: 'Produtos sem meta nem etapa',
+            tipo: 'PRODUTO',
+            itens: (listas.produtos ?? []).filter((p) => p.projetoId === d.projetoId && !p.metaId && !p.etapaId),
+          },
+        ],
+        mostrarSe: (d) => d.carater === 'CRONOGRAMA',
+      },
+      {
+        chave: 'etapaRelacionada',
+        rotulo: 'Etapa relacionada (opcional; vazio monitora a meta inteira)',
+        tipo: 'elementoRelacionado',
+        virtual: true,
+        requerListas: ['etapas', 'produtos'],
+        fontes: (d, listas) => {
+          const meta = desmarcarElemento(d.metaRelacionada)
+          if (meta?.tipo !== 'META') return []
+          return [
+            { rotulo: 'Etapas', tipo: 'ETAPA', itens: (listas.etapas ?? []).filter((e) => e.metaId === meta.id) },
+            { rotulo: 'Produtos desta meta sem etapa', tipo: 'PRODUTO', itens: (listas.produtos ?? []).filter((p) => p.metaId === meta.id && !p.etapaId) },
+          ]
+        },
+        mostrarSe: (d) => d.carater === 'CRONOGRAMA' && desmarcarElemento(d.metaRelacionada)?.tipo === 'META',
+      },
+      {
+        chave: 'produtoRelacionado',
+        rotulo: 'Produto relacionado (opcional; vazio monitora a etapa inteira)',
+        tipo: 'elementoRelacionado',
+        virtual: true,
+        requerListas: ['produtos'],
+        fontes: (d, listas) => {
+          const etapa = desmarcarElemento(d.etapaRelacionada)
+          if (etapa?.tipo !== 'ETAPA') return []
+          return [{ rotulo: 'Produtos', tipo: 'PRODUTO', itens: (listas.produtos ?? []).filter((p) => p.etapaId === etapa.id) }]
+        },
+        mostrarSe: (d) => d.carater === 'CRONOGRAMA' && desmarcarElemento(d.etapaRelacionada)?.tipo === 'ETAPA',
+      },
+      // Orçamento: a rubrica monitorada (opcional; vazia monitora o orçamento do projeto inteiro).
+      {
+        chave: 'rubricaSelecionada',
+        rotulo: 'Rubrica selecionada (opcional; vazio monitora o orçamento do projeto inteiro)',
+        tipo: 'select',
+        opcoes: 'rubricas',
+        filtrarPor: 'projetoId',
+        virtual: true,
+        mostrarSe: (d) => d.carater === 'FINANCEIRO',
+      },
+      {
+        chave: 'valorDias',
+        rotulo: 'Valor (dias de antecedência)',
+        tipo: 'inteiro',
+        obrigatorio: true,
+        min: 1,
+        virtual: true,
+        mostrarSe: (d) => d.carater === 'CRONOGRAMA',
+      },
+      {
+        chave: 'valorPercentual',
+        rotulo: 'Valor (%)',
         tipo: 'float',
         obrigatorio: true,
         min: 0,
         max: 100,
-        mostrarSe: (d) => d.tipo === 'ORCAMENTO',
+        virtual: true,
+        mostrarSe: (d) => d.carater === 'FINANCEIRO',
       },
-      {
-        chave: 'diasAntecedencia',
-        rotulo: 'Antecedência do prazo (dias)',
-        tipo: 'inteiro',
-        obrigatorio: true,
-        min: 1,
-        mostrarSe: (d) => d.tipo === 'CRONOGRAMA',
-      },
-      { chave: 'entidade', rotulo: 'Aplicar a (opcional; vazio = todos os prazos)', tipo: 'select', opcoes: entidadeAlertaOpcoes },
-      { chave: 'mensagem', rotulo: 'Mensagem personalizada', tipo: 'texto', maxLen: 200 },
+      { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
+      { chave: 'cor', rotulo: 'Cor', tipo: 'corLimiar', opcoes: corLimiarOpcoes, obrigatorio: true },
       { chave: 'ativo', rotulo: 'Monitoramento ativo', tipo: 'booleano', padrao: true },
     ],
+    // Nomes que paraPayload monta a partir dos campos `virtual` acima (pra npm run validar-backend não
+    // acusar "valor" como campo faltando: ele existe, só que sintetizado, não declarado em `campos`).
+    produzCampos: ['escopo', 'escopoId', 'valor'],
+    // Os 3 níveis de cascata (meta/etapa/produto) e a rubrica são campos só do front: viram escopo/escopoId
+    // (o par que o backend espera) aqui, não são enviados do jeito que o usuário os preencheu.
+    paraPayload: (payload) => {
+      const { metaRelacionada, etapaRelacionada, produtoRelacionado, rubricaSelecionada, valorDias, valorPercentual, ...resto } = payload
+      const elemento = desmarcarElemento(produtoRelacionado) ?? desmarcarElemento(etapaRelacionada) ?? desmarcarElemento(metaRelacionada)
+      return {
+        ...resto,
+        escopo: rubricaSelecionada ? 'RUBRICA' : elemento ? elemento.tipo : 'PROJETO',
+        escopoId: rubricaSelecionada ?? elemento?.id ?? null,
+        valor: valorDias ?? valorPercentual ?? null,
+      }
+    },
+    // Caminho inverso, pra editar um limiar existente: reconstrói os 3 níveis de cascata a partir de
+    // escopo/escopoId (precisa de metas/etapas/produtos já carregados — ver PaginaFormulario.jsx).
+    paraFormulario: (registro, listas) => {
+      const base = {
+        ...registro,
+        valorDias: registro.carater === 'CRONOGRAMA' ? registro.valor : undefined,
+        valorPercentual: registro.carater === 'FINANCEIRO' ? registro.valor : undefined,
+        rubricaSelecionada: registro.escopo === 'RUBRICA' ? registro.escopoId : undefined,
+      }
+      if (registro.escopo === 'PRODUTO') {
+        const produto = (listas.produtos ?? []).find((p) => p.id === registro.escopoId)
+        if (produto?.etapaId) {
+          const etapa = (listas.etapas ?? []).find((e) => e.id === produto.etapaId)
+          return {
+            ...base,
+            metaRelacionada: etapa ? marcarElemento('META', etapa.metaId) : marcarElemento('PRODUTO', produto.id),
+            etapaRelacionada: etapa ? marcarElemento('ETAPA', produto.etapaId) : undefined,
+            produtoRelacionado: etapa ? marcarElemento('PRODUTO', produto.id) : undefined,
+          }
+        }
+        if (produto?.metaId) {
+          return { ...base, metaRelacionada: marcarElemento('META', produto.metaId), etapaRelacionada: marcarElemento('PRODUTO', produto.id) }
+        }
+        return { ...base, metaRelacionada: marcarElemento('PRODUTO', registro.escopoId) }
+      }
+      if (registro.escopo === 'ETAPA') {
+        const etapa = (listas.etapas ?? []).find((e) => e.id === registro.escopoId)
+        return { ...base, metaRelacionada: etapa ? marcarElemento('META', etapa.metaId) : undefined, etapaRelacionada: marcarElemento('ETAPA', registro.escopoId) }
+      }
+      if (registro.escopo === 'META') return { ...base, metaRelacionada: marcarElemento('META', registro.escopoId) }
+      return base
+    },
   },
   rubrica: {
     titulo: 'Nova Rubrica',
@@ -138,9 +244,12 @@ export const FORM_SPECS = {
       { chave: 'rubricaId', rotulo: 'Rubrica', tipo: 'select', opcoes: 'rubricas', obrigatorio: true, editavelEmEdicao: false },
       { chave: 'dataLancamento', rotulo: 'Data do lançamento', tipo: 'data', obrigatorio: true, padrao: hoje },
       { chave: 'valor', rotulo: 'Valor (R$)', tipo: 'float', obrigatorio: true, positivo: true },
-      { chave: 'statusFinanceiro', rotulo: 'Situação financeira', tipo: 'select', opcoes: statusFinanceiroOpcoes, obrigatorio: true },
+      { chave: 'situacaoFinanceira', rotulo: 'Situação financeira', tipo: 'select', opcoes: situacaoFinanceiraOpcoes, obrigatorio: true, padrao: 'A_PAGAR' },
+      { chave: 'situacaoEnvio', rotulo: 'Situação de envio (opcional)', tipo: 'select', opcoes: situacaoEnvioOpcoes },
+      { chave: 'situacaoNotaFiscal', rotulo: 'Situação da nota fiscal (opcional)', tipo: 'select', opcoes: situacaoNotaFiscalOpcoes },
       { chave: 'competencia', rotulo: 'Competência', tipo: 'mes', maxLen: 7 },
       { chave: 'notaFiscal', rotulo: 'Nota fiscal / recibo / empenho', tipo: 'texto', maxLen: 100 },
+      { chave: 'justificativa', rotulo: 'Justificativa', tipo: 'area' },
       { chave: 'observacao', rotulo: 'Favorecido e descrição', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Lançamento ativo', tipo: 'booleano', padrao: true },
     ],
@@ -196,7 +305,6 @@ export const FORM_SPECS = {
       { chave: 'metaId', rotulo: 'Meta (opcional)', tipo: 'select', opcoes: 'metas', filtrarPor: 'projetoId' },
       { chave: 'etapaId', rotulo: 'Etapa (opcional)', tipo: 'select', opcoes: 'etapas', filtrarPor: 'metaId' },
       { chave: 'titulo', rotulo: 'Título da entrega', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
-      { chave: 'prioridade', rotulo: 'Prioridade', tipo: 'select', opcoes: prioridadeOpcoes, padrao: 'MEDIA' },
       { chave: 'status', rotulo: 'Status', tipo: 'select', opcoes: statusProdutoOpcoes, padrao: 'PLANEJADO' },
       { chave: 'dataInicioPrevista', rotulo: 'Início previsto', tipo: 'data' },
       { chave: 'dataEntregaPrevista', rotulo: 'Entrega prevista', tipo: 'data' },
@@ -229,6 +337,16 @@ function ordemDeDatas(d, inicio, fim, mensagem) {
   return d[inicio] && d[fim] && d[fim] < d[inicio] ? { [fim]: mensagem } : {}
 }
 
+// Marca um valor de select em cascata com o tipo de elemento que ele representa (ex.: "META:abc123"),
+// usado pelos campos `elementoRelacionado` do limiar — meta, etapa e produto são UUIDs no mesmo formato,
+// então o valor sozinho não diz de qual tabela veio. Ver FORM_SPECS.limiar.
+const marcarElemento = (tipo, id) => `${tipo}:${id}`
+function desmarcarElemento(v) {
+  if (!v) return null
+  const i = v.indexOf(':')
+  return { tipo: v.slice(0, i), id: v.slice(i + 1) }
+}
+
 // Transforma a lista da API em [{ valor, rotulo }] para um campo relacional.
 const MAPEADORES = {
   financiadores: (f) => ({ valor: f.id, rotulo: f.sigla ? `${f.sigla} — ${f.nome}` : f.nome }),
@@ -257,9 +375,12 @@ export function resolverOpcoes(campo, listas, valores = {}) {
   return { opcoes: (dados ?? []).map(MAPEADORES[campo.opcoes]), carregando: listas[campo.opcoes] === undefined }
 }
 
-// Quais listas da API o formulário precisa carregar (só as que ele usa).
+// Quais listas da API o formulário precisa carregar (só as que ele usa). `requerListas`: campos cujas
+// opções não vêm de uma `opcoes` relacional simples (ex.: `elementoRelacionado`, que combina mais de uma lista).
 export function listasNecessarias(spec) {
-  return [...new Set(spec.campos.map((c) => c.opcoes).filter((o) => typeof o === 'string'))]
+  const deOpcoes = spec.campos.map((c) => c.opcoes).filter((o) => typeof o === 'string')
+  const deRequerListas = spec.campos.flatMap((c) => c.requerListas ?? [])
+  return [...new Set([...deOpcoes, ...deRequerListas])]
 }
 
 // Valor inicial de um campo ao criar (`padrao` pode ser função, como a data de hoje).

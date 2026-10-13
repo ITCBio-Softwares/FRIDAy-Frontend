@@ -41,15 +41,23 @@ export const statusProjetoOpcoes = [
   op('EM_TERMO_ADITIVO', 'Em Termo Aditivo'),
 ]
 
-export const statusFinanceiroOpcoes = [
+// A antiga `statusFinanceiro` (um campo só) virou três dimensões ortogonais da dedução: situação de
+// pagamento, de envio/recebimento e da nota fiscal — cada uma com seu próprio enum no backend.
+export const situacaoFinanceiraOpcoes = [
   op('A_PAGAR', 'A Pagar'),
   op('PAGO', 'Pago'),
+]
+
+export const situacaoEnvioOpcoes = [
   op('A_RECEBER', 'A Receber'),
   op('RECEBIDO', 'Recebido'),
-  op('PEDIDO_FEITO', 'Pedido Feito'),
-  op('ENTREGUE', 'Entregue'),
-  op('AGUARDANDO_NF', 'Aguardando Nota Fiscal'),
-  op('AGUARDANDO_CC', 'Aguardando CC'),
+]
+
+export const situacaoNotaFiscalOpcoes = [
+  op('AGUARDANDO_NOTA_FISCAL', 'Aguardando Nota Fiscal'),
+  op('NOTA_FISCAL_OK', 'Nota Fiscal OK'),
+  op('AGUARDANDO_CC', 'Aguardando Carta de Correção'),
+  op('CARTA_CORRECAO_OK', 'Carta de Correção OK'),
 ]
 
 export const categoriaRubricaOpcoes = [
@@ -69,6 +77,7 @@ export const naturezaDespesaOpcoes = [
   op('CONSUMIVEIS_EPI', 'Consumíveis de EPI', { categoria: 'MATERIAL_CONSUMO' }),
   op('CONSUMIVEIS_ALIMENTICIOS', 'Consumíveis Alimentícios', { categoria: 'MATERIAL_CONSUMO' }),
   op('CONSUMIVEIS_LIMPEZA', 'Consumíveis de Limpeza', { categoria: 'MATERIAL_CONSUMO' }),
+  op('REDISTRIBUICAO_CONSUMIVEIS', 'Redistribuição de Consumíveis', { categoria: 'MATERIAL_CONSUMO' }),
   op('LOCACAO_VEICULAR', 'Locação Veicular', { categoria: 'SERVICO_TERCEIRO' }),
   op('DESIGNER', 'Designer', { categoria: 'SERVICO_TERCEIRO' }),
   op('COMUNICACAO', 'Comunicação', { categoria: 'SERVICO_TERCEIRO' }),
@@ -82,6 +91,7 @@ export const naturezaDespesaOpcoes = [
   op('ALIMENTACAO_CAPACITACAO', 'Alimentação para Capacitação', { categoria: 'SERVICO_TERCEIRO' }),
   op('OUTROS', 'Outros', { categoria: 'OUTROS' }),
   op('PAGAMENTO_BOLSAS', 'Pagamento de Bolsas', { categoria: 'RECURSOS_HUMANOS' }),
+  op('REDISTRIBUICAO_BOLSAS', 'Redistribuição de Bolsas', { categoria: 'RECURSOS_HUMANOS' }),
 ]
 
 // StatusMeta e StatusEtapa têm exatamente os mesmos três valores no backend.
@@ -97,14 +107,6 @@ export const statusProdutoOpcoes = [
   op('CONCLUIDO', 'Concluído'),
   op('ENTREGUE', 'Entregue'),
   op('CANCELADO', 'Cancelado'),
-]
-
-export const prioridadeOpcoes = [
-  op('DESEJAVEL', 'Desejável'),
-  op('BAIXA', 'Baixa'),
-  op('MEDIA', 'Média'),
-  op('ALTA', 'Alta'),
-  op('ALTISSIMA', 'Altíssima'),
 ]
 
 // Instituição executora do projeto (enum InstituicaoExecutora do backend). Também são as abas do Dashboard.
@@ -141,26 +143,20 @@ export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo
 
 export const nivelAlertaOpcoes = [op('AVISO', 'Aviso'), op('ATENCAO', 'Atenção'), op('CRITICO', 'Crítico')]
 
-export const tipoLimiarOpcoes = [
-  op('ORCAMENTO', 'Orçamento (% consumido)'),
-  op('CRONOGRAMA', 'Cronograma (dias de antecedência)'),
-]
+// Caráter do limiar (CaracterLimiar do backend): qual métrica ele monitora.
+export const caracterLimiarOpcoes = [op('FINANCEIRO', 'Orçamento'), op('CRONOGRAMA', 'Cronograma')]
 
-export const entidadeAlertaOpcoes = [
-  op('RUBRICA', 'Rubrica'),
-  op('ETAPA', 'Etapa'),
-  op('PRODUTO', 'Produto'),
-  op('PROJETO', 'Projeto'),
+// Paleta fixa de cores do limiar (CorLimiar do backend): o `valor` já É o hex — é o que a API espera e devolve.
+export const corLimiarOpcoes = [
+  op('#488399', 'Petróleo'),
+  op('#8366C9', 'Roxo'),
+  op('#E2735F', 'Coral'),
+  op('#D9A441', 'Dourado'),
+  op('#4F7FBF', 'Azul'),
+  op('#7ED957', 'Verde'),
+  op('#C45B8A', 'Rosa'),
+  op('#9ABAC6', 'Cinza Azulado'),
 ]
-
-// Cores indexadas pelo `valor` do enum (não pelo rótulo).
-export const corPrioridade = {
-  DESEJAVEL: 'var(--color-info)',
-  BAIXA: 'var(--color-ok)',
-  MEDIA: 'var(--color-warn)',
-  ALTA: 'var(--color-high)',
-  ALTISSIMA: 'var(--color-critical)',
-}
 
 export const corStatusProduto = {
   PLANEJADO: 'var(--color-muted-2)',

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { corSemaforo, formatarData, formatarMoeda, rotuloDe, statusFinanceiroOpcoes } from '../../data/dados'
+import { corSemaforo, formatarData, formatarMoeda, rotuloDe, situacaoFinanceiraOpcoes } from '../../data/dados'
 import { useDeducoes, useRubricasDoProjeto } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
@@ -175,7 +175,7 @@ function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
           >
             <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
             <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
-              {d.notaFiscal || rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro)}
+              {d.notaFiscal || rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
             </span>
             <span className="font-mono">{formatarMoeda(d.valor)}</span>
             <button

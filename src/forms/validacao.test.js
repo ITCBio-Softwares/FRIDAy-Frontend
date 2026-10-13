@@ -20,7 +20,7 @@ describe('validarFormulario', () => {
     expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'invalido', senha: 'Senha1234' }, false).email).toMatch(/e-mail válido/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'www.x.com' }, false).site).toMatch(/http/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'https://x.com' }, false)).toEqual({})
-    const base = { rubricaId: 'r1', dataLancamento: '2026-01-01', valor: '10', statusFinanceiro: 'PAGO' }
+    const base = { rubricaId: 'r1', dataLancamento: '2026-01-01', valor: '10', situacaoFinanceira: 'PAGO' }
     expect(validarFormulario(FORM_SPECS.deducao, { ...base, competencia: '2026-13' }, false).competencia).toMatch(/AAAA-MM/)
     expect(validarFormulario(FORM_SPECS.deducao, { ...base, competencia: '2026-09' }, false)).toEqual({})
   })
@@ -28,11 +28,11 @@ describe('validarFormulario', () => {
   it('valida números: negativo, inteiro, positivo, mínimo e máximo', () => {
     const projeto = { nome: 'Abc', valorOrcado: '-5' }
     expect(validarFormulario(FORM_SPECS.projeto, projeto, false).valorOrcado).toMatch(/negativo/)
-    const base = { rubricaId: 'r1', dataLancamento: '2026-01-01', statusFinanceiro: 'PAGO' }
+    const base = { rubricaId: 'r1', dataLancamento: '2026-01-01', situacaoFinanceira: 'PAGO' }
     expect(validarFormulario(FORM_SPECS.deducao, { ...base, valor: '0' }, false).valor).toMatch(/maior que zero/)
     expect(validarFormulario(FORM_SPECS.meta, { projetoId: 'p1', titulo: 'Meta', numero: '1.5' }, false).numero).toMatch(/inteiro/)
-    const limiar = { projetoId: 'p1', tipo: 'ORCAMENTO', nivel: 'CRITICO' }
-    expect(validarFormulario(FORM_SPECS.limiar, { ...limiar, porcentagem: '120' }, false).porcentagem).toMatch(/máximo é 100/)
+    const limiar = { projetoId: 'p1', carater: 'FINANCEIRO', nome: 'Teste', cor: '#488399' }
+    expect(validarFormulario(FORM_SPECS.limiar, { ...limiar, valorPercentual: '120' }, false).valorPercentual).toMatch(/máximo é 100/)
   })
 
   it('valida a ordem das datas', () => {
@@ -40,10 +40,10 @@ describe('validarFormulario', () => {
     expect(e.dataFim).toMatch(/antes do início/)
   })
 
-  it('só exige os campos condicionais do tipo escolhido (limiar)', () => {
-    const e = validarFormulario(FORM_SPECS.limiar, { projetoId: 'p1', tipo: 'ORCAMENTO', nivel: 'CRITICO' }, false)
-    expect(e.porcentagem).toBe('Campo obrigatório')
-    expect(e.diasAntecedencia).toBeUndefined()
+  it('só exige os campos condicionais do caráter escolhido (limiar)', () => {
+    const e = validarFormulario(FORM_SPECS.limiar, { projetoId: 'p1', carater: 'FINANCEIRO', nome: 'Teste', cor: '#488399' }, false)
+    expect(e.valorPercentual).toBe('Campo obrigatório')
+    expect(e.valorDias).toBeUndefined()
   })
 
   it('a senha segue a regra do backend: 8+ caracteres, maiúscula, minúscula e número', () => {

@@ -41,7 +41,7 @@ export function filtrarDeducoes(
     if (termo && !normalizar(`${d.rubrica ?? ''} ${d.notaFiscal ?? ''} ${d.observacao ?? ''}`).includes(termo)) return false
     if (projetoId && d.projetoId !== projetoId) return false
     if (financiadorId && d.financiadorId !== financiadorId) return false
-    if (status && d.statusFinanceiro !== status) return false
+    if (status && d.situacaoFinanceira !== status) return false
     if (dataDe && (!d.dataLancamento || d.dataLancamento < dataDe)) return false
     if (dataAte && (!d.dataLancamento || d.dataLancamento > dataAte)) return false
     if (valorMin !== '' && Number(d.valor ?? 0) < Number(valorMin)) return false

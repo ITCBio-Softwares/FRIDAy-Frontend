@@ -154,6 +154,40 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
     )
   } else if (campo.tipo === 'multiSelect') {
     controle = <ListaSuspensaMultipla props={props} campo={campo} valor={valor ?? []} opcoes={opcoes} aoMudar={aoMudar} />
+  } else if (campo.tipo === 'elementoRelacionado') {
+    controle = (
+      <select {...props} value={valor ?? ''} onChange={texto} className={`${CLASSE_INPUT} bg-white`}>
+        <option value="">{opcoes.mensagemVazia ?? 'Nenhum (opcional)'}</option>
+        {opcoes.grupos.map((g) => (
+          <optgroup key={g.rotulo} label={g.rotulo}>
+            {g.opcoes.map((o) => (
+              <option key={o.valor} value={o.valor}>
+                {o.rotulo}
+              </option>
+            ))}
+          </optgroup>
+        ))}
+      </select>
+    )
+  } else if (campo.tipo === 'corLimiar') {
+    controle = (
+      <div role="radiogroup" aria-label={campo.rotulo} className="flex flex-wrap gap-2.5">
+        {opcoes.lista.map((o) => (
+          <button
+            key={o.valor}
+            type="button"
+            role="radio"
+            aria-checked={valor === o.valor}
+            aria-label={o.rotulo}
+            title={o.rotulo}
+            disabled={props.disabled}
+            onClick={() => aoMudar(o.valor)}
+            className="flex h-8 w-8 items-center justify-center rounded-full disabled:opacity-50"
+            style={{ background: o.valor, outline: valor === o.valor ? '2px solid var(--color-ink)' : 'none', outlineOffset: '2px' }}
+          />
+        ))}
+      </div>
+    )
   } else if (campo.tipo === 'listaResponsaveis') {
     controle = <ListaResponsaveis campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
   } else if (campo.tipo === 'booleano') {
