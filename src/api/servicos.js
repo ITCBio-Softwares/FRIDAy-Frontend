@@ -1,5 +1,5 @@
 import { api } from './client'
-import { crud } from './colecoes'
+import { crud, listarTudo } from './colecoes'
 import {
   listarComProjeto,
   listarDeducoes,
@@ -70,8 +70,13 @@ export const servicos = {
   },
   produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
   // Os 4 limiares padrão são criados junto com o projeto. O atalho no hub de cadastro fica escondido por
-  // RECURSOS.limiares (src/config/recursos.js); o "+" do Painel de Risco do projeto não depende dela.
-  limiares: crud('/limiares'),
+  // RECURSOS.limiares (src/config/recursos.js); o botão do Painel de Risco do projeto não depende dela.
+  limiares: {
+    ...crud('/limiares'),
+    // Todos os limiares de um projeto (qualquer escopo — projeto, rubrica, meta, etapa, produto, dedução):
+    // usado pra mostrar os limiares já existentes no Painel de Risco e nos formulários (ver PaginaFormulario.jsx).
+    porProjeto: (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`),
+  },
   usuarios: {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
