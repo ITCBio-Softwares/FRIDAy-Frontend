@@ -2,11 +2,15 @@ import { useState } from 'react'
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
 import { formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe } from '../../data/dados'
 import { propsTooltip } from './tooltip'
+import { corPorIndice } from './cores'
 import FiltroDeProjetos from './FiltroDeProjetos'
 
-// Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro e nem todo navegador
-// resolve var(--...) num atributo fill de biblioteca externa (ver GraficoFinanciadores.jsx).
-const CORES_NATUREZA = ['#488399', '#8366C9', '#E2735F', '#D9A441', '#4F7FBF', '#7ED957', '#C45B8A', '#9abac6']
+// Cor de cada natureza pela posição FIXA dela em naturezaDespesaOpcoes (não pela posição entre as
+// visíveis no recorte atual): assim a cor de uma natureza nunca muda ao trocar o filtro de projetos, e
+// nunca se repete nem fica parecida com outra — mesmo havendo mais naturezas (21) do que cores na paleta
+// de marca (8); ver corPorIndice em cores.js.
+const INDICE_DA_NATUREZA = new Map(naturezaDespesaOpcoes.map((o, i) => [o.valor, i]))
+const corDaNatureza = (n) => corPorIndice(INDICE_DA_NATUREZA.get(n) ?? 0)
 
 // Barras empilhadas: valor previsto das rubricas de cada projeto, por natureza da despesa.
 // `dados`/`naturezas` vêm de src/api/dashboard.js (rubricasPorNatureza). Um checkbox por projeto filtra
@@ -56,15 +60,15 @@ export default function GraficoNaturezaRubricas({ dados, naturezas }) {
               <XAxis dataKey="projeto" tick={{ fontSize: 12 }} tickMargin={12} height={40} />
               <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
               <Tooltip {...propsTooltip} formatter={(v, nome) => [formatarMoeda(v), rotuloDe(naturezaDespesaOpcoes, nome)]} />
-              {naturezasVisiveis.map((n, i) => (
-                <Bar key={n} dataKey={n} stackId="natureza" fill={CORES_NATUREZA[i % CORES_NATUREZA.length]} />
+              {naturezasVisiveis.map((n) => (
+                <Bar key={n} dataKey={n} stackId="natureza" fill={corDaNatureza(n)} />
               ))}
             </BarChart>
           </ResponsiveContainer>
           <div className="mt-2.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-[var(--color-muted-2)]">
-            {naturezasVisiveis.map((n, i) => (
+            {naturezasVisiveis.map((n) => (
               <span key={n} className="flex items-center gap-1.5">
-                <span aria-hidden="true" className="block h-3 w-3 rounded" style={{ background: CORES_NATUREZA[i % CORES_NATUREZA.length] }} />
+                <span aria-hidden="true" className="block h-3 w-3 rounded" style={{ background: corDaNatureza(n) }} />
                 {rotuloDe(naturezaDespesaOpcoes, n)}
               </span>
             ))}
