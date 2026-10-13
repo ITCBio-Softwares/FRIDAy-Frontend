@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useDeducoes, useEtapas, useLimiares, useMetas, useNotificacoes, useProdutos, useProjetos, useRubricas, useSalvarRegistro } from '../hooks/useDados'
+import { useNotificacoes, useSalvarRegistro } from '../hooks/useDados'
+import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { useUi } from '../context/useUi'
 import { deveMostrar, lerVistas, marcarVista, montarAlerta } from '../data/notificacoes'
 import AlertaNotificacao, { MudancaDeIntervalo } from './AlertaNotificacao'
@@ -15,23 +16,10 @@ export default function NotificacoesAoEntrar() {
 
   // Só busca o resto (limiar e nome do elemento) quando há algo a mostrar.
   const precisa = candidatas.length > 0
-  const consultas = [
-    useLimiares({ enabled: precisa }),
-    useProjetos({ enabled: precisa }),
-    useRubricas({ enabled: precisa }),
-    useMetas({ enabled: precisa }),
-    useEtapas({ enabled: precisa }),
-    useProdutos({ enabled: precisa }),
-    useDeducoes({ enabled: precisa }),
-  ]
-  const [limiaresQ, projetosQ, rubricasQ, metasQ, etapasQ, produtosQ, deducoesQ] = consultas
-  const pronto = precisa && consultas.every((q) => q.isSuccess)
+  const { pronto, limiares, dados } = useElementosDeAlerta(precisa)
 
   const [fila, setFila] = useState(null) // montada uma única vez: dar ciência ou salvar não a reembaralha
-  if (pronto && fila === null) {
-    const dados = { projetos: projetosQ.data, rubricas: rubricasQ.data, metas: metasQ.data, etapas: etapasQ.data, produtos: produtosQ.data, deducoes: deducoesQ.data }
-    setFila(candidatas.map((n) => montarAlerta(n, limiaresQ.data, dados)).filter(Boolean))
-  }
+  if (pronto && fila === null) setFila(candidatas.map((n) => montarAlerta(n, limiares, dados)).filter(Boolean))
 
   const [mudando, setMudando] = useState(false)
   const [erro, setErro] = useState(null)

@@ -86,8 +86,17 @@ export function montarAlerta(notificacao, limiares, dados) {
     elemento: nome,
     // "de seu prazo (cronograma) / orçamento (financeiro)"
     metrica: limiar.carater === 'CRONOGRAMA' ? 'prazo' : 'orçamento',
+    // Para o histórico do sino
+    carater: limiar.carater,
+    valor: Number(limiar.valor),
+    ultimoEnvio: notificacao.ultimoEnvio,
+    resolvido: Boolean(notificacao.resolvido),
   }
 }
+
+// Valor do limiar como a pessoa lê: orçamento é porcentagem consumida, cronograma é antecedência em dias.
+export const rotuloValorLimiar = (carater, valor) =>
+  carater === 'CRONOGRAMA' ? rotuloIntervalo(valor) : `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`
 
 export const rotuloIntervalo = (dias) => `${dias} ${dias === 1 ? 'dia' : 'dias'}`
 

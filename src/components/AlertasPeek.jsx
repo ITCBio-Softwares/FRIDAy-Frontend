@@ -1,78 +1,50 @@
-import { corNivelAlerta, formatarData, nivelAlertaOpcoes, rotuloDe } from '../data/dados'
-import { useAlertas } from '../hooks/useDados'
-import { useUi } from '../context/useUi'
+import { caracterLimiarOpcoes, formatarData, rotuloDe } from '../data/dados'
+import { montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
+import { useNotificacoesEntregues } from '../hooks/useDados'
+import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { Carregando, ErroCarga } from './Estados'
-import Icon from './Icon'
 
-// Fundo suave do círculo do alerta, na mesma cor do nível (sem criar outro token: é só a cor com baixa opacidade).
-const fundoNivel = (nivel) => `color-mix(in srgb, ${corNivelAlerta[nivel]} 16%, white)`
+const COR_PADRAO = '#488399'
 
-function Coluna({ titulo, itens, lidos, marcar }) {
+// Um card por notificação já entregue. Só o texto, na cor do limiar.
+function CartaoAlerta({ a }) {
+  const cor = a.cor ?? COR_PADRAO
+  const caraterRotulo = rotuloDe(caracterLimiarOpcoes, a.carater).toLowerCase()
+  const fem = a.artigoElemento === 'A'
+  const esse = fem ? 'essa' : 'esse'
+  const concluido = fem ? 'marcada como concluída' : 'marcado como concluído'
   return (
-    <section>
-      <div className="mb-3 text-center text-[17px] text-[var(--color-muted-2)]">{titulo}</div>
-      {itens.length === 0 ? (
-        <p className="text-center text-sm text-[var(--color-muted-4)]">Nenhum alerta nesta categoria.</p>
-      ) : (
-        <div className="flex flex-col gap-2.5">
-          {itens.map((a) => {
-            const lido = lidos.includes(a.id)
-            return (
-              <div
-                key={a.id}
-                className="flex gap-3 rounded-[9px] border border-[var(--color-border)] bg-white p-3"
-                style={{ opacity: lido ? 0.45 : 1, borderLeft: `3px solid ${corNivelAlerta[a.nivel]}` }}
-              >
-                <div
-                  aria-hidden="true"
-                  className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full font-bold"
-                  style={{ background: fundoNivel(a.nivel), color: corNivelAlerta[a.nivel] }}
-                >
-                  !
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-start justify-between gap-2.5">
-                    <span className="font-semibold">{a.titulo}</span>
-                    <button
-                      onClick={() => marcar(a.id)}
-                      title={lido ? 'Marcar como não lido' : 'Marcar como lido'}
-                      aria-label={`${lido ? 'Marcar como não lido' : 'Marcar como lido'}: ${a.titulo}`}
-                      className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-[var(--color-border-soft)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
-                    >
-                      <Icon name="check" size={14} className={lido ? 'opacity-40' : ''} />
-                    </button>
-                  </div>
-                  <div className="my-0.5 mb-2 text-[var(--color-muted-2)]">{a.mensagem || a.contexto || 'Sem descrição.'}</div>
-                  <div className="flex items-center justify-between gap-2.5 text-xs">
-                    <span className="font-bold" style={{ color: corNivelAlerta[a.nivel] }}>
-                      {rotuloDe(nivelAlertaOpcoes, a.nivel)}
-                    </span>
-                    <span className="font-mono text-[var(--color-muted-4)]">{formatarData(a.criadoEm)}</span>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-    </section>
+    <li className="rounded-[9px] border border-[var(--color-border)] bg-white p-3.5 text-[15px] leading-relaxed" style={{ borderLeft: `4px solid ${cor}` }}>
+      {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de seu {caraterRotulo} no dia{' '}
+      <strong>{formatarData(a.ultimoEnvio)}</strong>. {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
+      <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará notificações periódicas até que {esse} {a.tipoElemento}{' '}
+      seja {concluido}. O intervalo entre as notificações foi definido para <strong>{rotuloIntervalo(a.intervalo)}</strong>.
+    </li>
   )
 }
 
+// Conteúdo do sino: o histórico das notificações que o sistema já entregou, da mais recente para a mais antiga.
 export default function AlertasPeek() {
-  const { alertasLidos, alternarAlertaLido } = useUi()
-  const consulta = useAlertas()
+  const entreguesQ = useNotificacoesEntregues()
+  const entregues = entreguesQ.data ?? []
+  const elementos = useElementosDeAlerta(entregues.length > 0)
 
-  if (consulta.isPending) return <Carregando texto="Carregando alertas…" />
-  if (consulta.isError) return <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />
+  if (entreguesQ.isPending) return <Carregando texto="Carregando alertas…" />
+  if (entreguesQ.isError) return <ErroCarga erro={entreguesQ.error} aoTentarNovamente={entreguesQ.refetch} />
+  if (entregues.length === 0) return <p className="text-center text-sm text-[var(--color-muted-4)]">Nenhuma notificação entregue ainda.</p>
+  if (elementos.erro) return <ErroCarga erro={elementos.erro} aoTentarNovamente={elementos.refazer} />
+  if (!elementos.pronto) return <Carregando texto="Carregando alertas…" />
 
-  const cronograma = consulta.data.filter((a) => a.grupo === 'cronograma')
-  const orcamento = consulta.data.filter((a) => a.grupo === 'orcamento')
+  const alertas = entregues
+    .map((n) => montarAlerta(n, elementos.limiares, elementos.dados))
+    .filter(Boolean)
+    .sort((x, y) => Date.parse(y.ultimoEnvio) - Date.parse(x.ultimoEnvio))
 
   return (
-    <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2">
-      <Coluna titulo="Cronograma" itens={cronograma} lidos={alertasLidos} marcar={alternarAlertaLido} />
-      <Coluna titulo="Orçamento" itens={orcamento} lidos={alertasLidos} marcar={alternarAlertaLido} />
-    </div>
+    <ul aria-label="Notificações entregues" className="flex flex-col gap-2.5">
+      {alertas.map((a) => (
+        <CartaoAlerta key={a.id} a={a} />
+      ))}
+    </ul>
   )
 }
