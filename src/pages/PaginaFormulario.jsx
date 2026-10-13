@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { useQueries } from '@tanstack/react-query'
+import { useQueries, useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
-import { useExcluirRegistro, useRegistro, useSalvarRegistro } from '../hooks/useDados'
+import { useExcluirRegistro, useLimiaresDoProjeto, useRegistro, useSalvarRegistro } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
-import { FORM_SPECS, listasNecessarias, resolverOpcoes, valorPadrao } from '../forms/formSpecs'
+import { FORM_SPECS, listasNecessarias, montarOpcoesDoCampo, valorPadrao } from '../forms/formSpecs'
 import { prefillDaUrl } from '../forms/rotas'
 import { campoEditavel, campoVisivel, montarPayload, validarFormulario } from '../forms/validacao'
 import CampoFormulario from '../components/CampoFormulario'
@@ -32,10 +32,77 @@ const NOME_DA_LISTA = {
 
 const nomeDoRegistro = (spec) => spec.titulo.replace(/^(Novo|Nova) /, '')
 
+// Mesmo nome de campo em todo formulário com `escopoLimiar` (ver formSpecs.js): projeto, rubrica, meta,
+// etapa e produto.
+const CAMPO_LIMIARES = 'novosLimiares'
+
+// `projetoId` é sempre obrigatório num limiar, mesmo quando o escopo é outra coisa. Com escopo PROJETO, o
+// próprio elemento salvo É o projeto. A maioria dos outros formulários já tem o campo direto; etapa só tem
+// `metaId`, então resolve pela meta escolhida (já carregada: toda etapa precisa de `metas` pro próprio select).
+function resolverProjetoId(spec, dados, listas, elementoId) {
+  if (spec.escopoLimiar === 'PROJETO') return elementoId
+  if (dados.projetoId) return dados.projetoId
+  if (spec.escopoLimiar === 'ETAPA' && dados.metaId) return (listas.metas ?? []).find((m) => m.id === dados.metaId)?.projetoId
+  return null
+}
+
+// Mesma lógica, mas a partir do registro cru da API (antes de ter `dados` do formulário) — usada ao montar
+// o valor inicial de `novosLimiares` na edição, pra saber que projeto consultar em GET /limiares.
+function projetoIdParaLimiares(spec, id, registro, listas) {
+  if (!spec.escopoLimiar) return null
+  if (spec.escopoLimiar === 'PROJETO') return id // não depende do registro ter carregado: já é o próprio id da URL
+  if (!registro) return null
+  if (registro.projetoId) return registro.projetoId
+  if (spec.escopoLimiar === 'ETAPA' && registro.metaId) return (listas.metas ?? []).find((m) => m.id === registro.metaId)?.projetoId
+  return null
+}
+
+// Os limiares já existentes do elemento sendo editado (escopo + escopoId batendo com ele), no formato que
+// ListaLimiares espera — cada um com `id`, pra CampoFormulario.jsx saber que é existente (editável só em
+// nome/valor/cor, sem botão de remover) e sincronizarLimiares saber que é PUT, não POST.
+function limiaresExistentes(spec, id, limiares) {
+  if (!spec.escopoLimiar) return []
+  const escopoIdAlvo = spec.escopoLimiar === 'PROJETO' ? null : id
+  return (limiares ?? [])
+    .filter((l) => l.ativo !== false && l.escopo === spec.escopoLimiar && (l.escopoId ?? null) === escopoIdAlvo)
+    .map((l) => ({ id: l.id, carater: l.carater, valor: String(l.valor), nome: l.nome, cor: l.cor }))
+}
+
+// O campo `novosLimiares` (ver CampoFormulario.jsx) mistura limiares existentes (têm `id`: viram PUT, só
+// nome/valor/cor podem ter mudado) com linhas novas do "+ Adicionar limiar" (sem `id`: viram POST, com
+// escopo/escopoId resolvidos aqui — PROJETO usa escopoId null, mesma convenção dos 4 limiares padrão).
+// Linhas novas em branco (ninguém preencheu nada) são ignoradas.
+async function sincronizarLimiares(spec, dados, elementoId, listas) {
+  if (!spec.escopoLimiar || !elementoId) return
+  const linhas = dados[CAMPO_LIMIARES] ?? []
+  if (linhas.length === 0) return
+  const projetoId = resolverProjetoId(spec, dados, listas, elementoId)
+  const operacoes = []
+  for (const l of linhas) {
+    if (l.id) {
+      operacoes.push(servicos.limiares.atualizar(l.id, { nome: l.nome.trim(), valor: Number(l.valor), cor: l.cor }))
+    } else if (l.nome?.trim() && l.valor !== '' && l.carater && l.cor && projetoId) {
+      operacoes.push(
+        servicos.limiares.criar({
+          projetoId,
+          escopo: spec.escopoLimiar,
+          escopoId: spec.escopoLimiar === 'PROJETO' ? null : elementoId,
+          carater: l.carater,
+          valor: Number(l.valor),
+          nome: l.nome.trim(),
+          cor: l.cor,
+        })
+      )
+    }
+  }
+  if (operacoes.length > 0) await Promise.all(operacoes)
+}
+
 function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const emEdicao = id != null
   const navigate = useNavigate()
   const location = useLocation()
+  const queryClient = useQueryClient()
   const ui = useUi()
   const salvar = useSalvarRegistro()
   const excluir = useExcluirRegistro()
@@ -112,9 +179,19 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     salvar.mutate(
       { recurso: spec.recurso, id, dados: montarPayload(spec, dados, emEdicao, listas) },
       {
-        onSuccess: (resposta) => {
+        onSuccess: async (resposta) => {
           setDialogo(null)
-          ui.showToast(`${nomeDoRegistro(spec)} — registro ${emEdicao ? 'atualizado' : 'salvo'}`)
+          const elementoId = emEdicao ? id : resposta?.id
+          try {
+            await sincronizarLimiares(spec, dados, elementoId, listas)
+            ui.showToast(`${nomeDoRegistro(spec)} — registro ${emEdicao ? 'atualizado' : 'salvo'}`)
+          } catch (erro) {
+            // O registro principal já salvou; só um limiar extra falhou — não vale travar a navegação por isso.
+            ui.showToast(`${nomeDoRegistro(spec)} salvo, mas um limiar não pôde ser criado: ${erro.message}`)
+          }
+          // useSalvarRegistro já invalidou o cache, mas antes dos limiares novos existirem: invalida de
+          // novo pra quem os criou (ex. o Painel de Risco) não ficar com a lista desatualizada.
+          queryClient.invalidateQueries()
           ir(destinoAoSalvar(resposta))
         },
         onError: (erro) => {
@@ -170,28 +247,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
           {spec.campos
             .filter((campo) => campoVisivel(campo, dados, emEdicao, listas))
             .map((campo) => {
-              let opcoes = { lista: [] }
-              let semOpcoes = false
-              if (campo.tipo === 'select' || campo.tipo === 'multiSelect' || campo.tipo === 'corLimiar') {
-                const { opcoes: lista, carregando } = resolverOpcoes(campo, listas, dados)
-                semOpcoes = lista.length === 0
-                opcoes = {
-                  lista,
-                  mensagemVazia: carregando ? 'Carregando…' : semOpcoes ? 'Sem opções cadastradas' : undefined,
-                }
-              } else if (campo.tipo === 'elementoRelacionado') {
-                // Combina mais de uma lista da API (ex.: metas + produtos sem meta/etapa) num só select,
-                // agrupado por tipo — cada opção carrega o tipo no valor (ver marcarElemento em formSpecs.js).
-                const grupos = campo
-                  .fontes(dados, listas)
-                  .map((g) => ({
-                    rotulo: g.rotulo,
-                    opcoes: g.itens.map((item) => ({ valor: `${g.tipo}:${item.id}`, rotulo: item.titulo ?? item.nome ?? item.rotulo ?? item.id })),
-                  }))
-                  .filter((g) => g.opcoes.length > 0)
-                semOpcoes = grupos.length === 0
-                opcoes = { grupos, mensagemVazia: semOpcoes ? 'Nenhuma opção disponível' : undefined }
-              }
+              const { opcoes, semOpcoes } = montarOpcoesDoCampo(campo, dados, listas)
               return (
                 <CampoFormulario
                   key={campo.chave}
@@ -317,6 +373,12 @@ export default function PaginaFormulario({ formKey }) {
   const listas = Object.fromEntries(nomesListas.map((nome, i) => [nome, consultas[i].data]))
   const falhaAoCarregar = consultas.some((c) => c.isError)
 
+  // Limiares já existentes do elemento sendo editado (escopo/escopoId correspondentes), pra "Limiares de
+  // alerta" (CampoFormulario.jsx) não nascer vazio na edição — busca via GET /limiares?projeto_id=, não pela
+  // lista embutida em GET /projetos/{id} (que só existe pra projeto, não pra rubrica/meta/etapa/produto).
+  const limiaresProjetoId = id && spec.escopoLimiar ? projetoIdParaLimiares(spec, id, registroQ.data, listas) : null
+  const limiaresQ = useLimiaresDoProjeto(limiaresProjetoId)
+
   if (id) {
     if (registroQ.isPending) return <Carregando texto="Carregando registro…" />
     if (registroQ.isError) {
@@ -336,14 +398,18 @@ export default function PaginaFormulario({ formKey }) {
     // `paraFormulario` (ex.: limiar) reconstrói campos a partir das listas: espera elas carregarem antes de
     // montar o formulário, senão a reconstrução rodaria com listas vazias.
     if (spec.paraFormulario && consultas.some((c) => c.isPending)) return <Carregando texto="Carregando registro…" />
+    // Mesma lógica pros limiares já existentes: sem isso, "novosLimiares" nasceria vazio e, ao salvar,
+    // sincronizarLimiares não teria como saber que já existiam (criaria duplicados em vez de atualizar).
+    if (spec.escopoLimiar && !falhaAoCarregar && limiaresQ.isPending) return <Carregando texto="Carregando registro…" />
   }
 
   // Criar: valores padrão + o que veio na URL (ex.: ?projetoId=p1). Editar: o registro da API (ou, com
-  // `paraFormulario`, o registro traduzido para os campos que o formulário usa).
+  // `paraFormulario`, o registro traduzido para os campos que o formulário usa) mais os limiares já existentes.
   const inicial = id
-    ? spec.paraFormulario
-      ? spec.paraFormulario(registroQ.data, listas)
-      : registroQ.data
+    ? {
+        ...(spec.paraFormulario ? spec.paraFormulario(registroQ.data, listas) : registroQ.data),
+        ...(spec.escopoLimiar ? { [CAMPO_LIMIARES]: limiaresExistentes(spec, id, limiaresQ.data) } : {}),
+      }
     : {
         ...Object.fromEntries(spec.campos.filter((c) => c.padrao !== undefined).map((c) => [c.chave, valorPadrao(c)])),
         ...prefillDaUrl(spec, params),
