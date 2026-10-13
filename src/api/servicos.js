@@ -81,12 +81,6 @@ export const servicos = {
     // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
     listarEntregues: async () => (await listarTudo('/notificacoes')).filter((n) => n.ultimoEnvio),
   },
-  notificacoes: {
-    ...crud('/notificacoes'),
-    listar: () => listarTudo('/notificacoes?resolvido=false'),
-    // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
-    listarEntregues: async () => (await listarTudo('/notificacoes')).filter((n) => n.ultimoEnvio),
-  },
   usuarios: {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
