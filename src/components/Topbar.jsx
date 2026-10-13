@@ -1,8 +1,9 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from './Icon'
 import { useUi } from '../context/useUi'
-import { useAlertas } from '../hooks/useDados'
+import { useAlertas, useProjeto } from '../hooks/useDados'
 import { FORM_SPECS } from '../forms/formSpecs'
+import { rotuloProjeto } from '../data/dados'
 
 const titulos = {
   '/dashboard': 'Dashboard Executivo',
@@ -16,7 +17,7 @@ const titulos = {
 
 // O menu do usuário (nome, e-mail e logout) foi retirado junto com a autenticação; volta com ela
 // (ver docs/TODO.md).
-export default function Topbar({ mostrarHome = true }) {
+export default function Topbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const ui = useUi()
@@ -27,13 +28,17 @@ export default function Topbar({ mostrarHome = true }) {
   // Telas de formulário: /{recurso}/novo e /{recurso}/{id}/editar
   const partes = location.pathname.split('/').filter(Boolean)
   const formulario = Object.values(FORM_SPECS).find((s) => s.recurso === partes[0])
+  // Detalhe do projeto (/projetos/:id, sem /novo nem /editar): busca o projeto só pelo nome ao lado do
+  // título. Mesma queryKey de ProjetoDetalhe.jsx (useProjeto), então lê do cache em vez de pedir de novo.
+  const idProjetoDetalhe = partes[0] === 'projetos' && partes.length === 2 ? partes[1] : null
+  const projetoQ = useProjeto(idProjetoDetalhe)
   const titulo =
     formulario && partes.at(-1) === 'novo'
       ? formulario.titulo
       : formulario && partes.at(-1) === 'editar'
         ? formulario.titulo.replace(/^(Novo|Nova) /, 'Editar ')
-        : location.pathname.startsWith('/projetos/') && location.pathname !== '/projetos'
-          ? 'Detalhe do Projeto'
+        : idProjetoDetalhe
+          ? `Detalhe do Projeto${projetoQ.data ? ` — ${rotuloProjeto(projetoQ.data)}` : ''}`
           : titulos[location.pathname] || 'FRIDAy'
 
   return (
@@ -68,16 +73,6 @@ export default function Topbar({ mostrarHome = true }) {
         >
           <Icon name="novo" size={18} />
         </button>
-        {mostrarHome && (
-          <button
-            onClick={() => navigate('/inicio')}
-            title="Menu inicial"
-            aria-label="Menu inicial"
-            className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
-          >
-            <Icon name="home" size={18} />
-          </button>
-        )}
         <button
           onClick={ui.openAlertas}
           title="Alertas"

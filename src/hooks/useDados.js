@@ -26,7 +26,7 @@ export const useRegistro = (recurso, id) =>
   useQuery({ queryKey: [recurso, id], queryFn: () => servicos[recurso].obter(id), enabled: !!id })
 
 export const useProjeto = (id) =>
-  useQuery({ queryKey: ['projetos', id], queryFn: () => servicos.projetos.obter(id) })
+  useQuery({ queryKey: ['projetos', id], queryFn: () => servicos.projetos.obter(id), enabled: !!id })
 export const useRubricasDoProjeto = (id) =>
   useQuery({ queryKey: ['projetos', id, 'rubricas'], queryFn: () => servicos.projetos.rubricas(id) })
 export const useCronogramaDoProjeto = (id) =>
@@ -59,7 +59,7 @@ export function useExcluirRegistro() {
   })
 }
 
-// Alteração parcial (PATCH): trocar status/prioridade de um produto, ativar/inativar usuário.
+// Alteração parcial (PATCH): hoje só para ativar/inativar usuário.
 export function useAtualizarParcial(recurso) {
   const cliente = useQueryClient()
   return useMutation({
