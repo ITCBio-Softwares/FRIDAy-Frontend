@@ -6,6 +6,11 @@ export function gerarPlanilha(linhas) {
   return writeExcelFile(linhas).toBlob()
 }
 
+// Um arquivo com várias planilhas (abas), cada uma com suas próprias linhas (mesmo formato de `gerarPlanilha`).
+export function gerarPlanilhaComAbas(abas) {
+  return writeExcelFile(abas.map(({ nome, linhas }) => ({ data: linhas, sheet: nome }))).toBlob()
+}
+
 export function salvarArquivo(blob, nome) {
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')

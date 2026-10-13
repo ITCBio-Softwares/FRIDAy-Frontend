@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { corStatusMetaOuEtapa, formatarData, prioridadeOpcoes, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../../data/dados'
-import { useExportarPlanilha } from '../../hooks/useExportarPlanilha'
+import { corStatusMetaOuEtapa, formatarData, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../../data/dados'
+import { gerarPlanilhaComAbas, salvarArquivo } from '../../data/planilha'
 import { useCronogramaDoProjeto, useEtapas, useMetas, useProdutos } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
@@ -8,16 +8,39 @@ import Icon, { IconeColorido } from '../../components/Icon'
 import IconeElemento from '../../components/IconeElemento'
 import { DetalheEtapa, DetalheMeta } from '../../components/DetalhePlanejamento'
 
-// Linhas da planilha dos produtos do projeto (o módulo Produtos, com acompanhamento planejado e real, foi
-// incorporado a esta aba): título, meta, etapa, prioridade, status e as quatro datas.
+// Linhas de cada planilha do arquivo de cronograma (uma aba por tipo: metas, etapas, produtos).
+function linhasExportacaoMetas(metas) {
+  return [
+    ['Número', 'Título', 'Objetivo', 'Status'],
+    ...metas.map((m) => [m.numero ?? '', m.titulo, m.objetivo ?? '', rotuloDe(statusMetaOuEtapaOpcoes, m.status)]),
+  ]
+}
+
+function linhasExportacaoEtapas(etapas, metasPorId) {
+  return [
+    ['Número', 'Meta', 'Título', 'Status', 'Início previsto', 'Término previsto', 'Início real', 'Término real'],
+    ...etapas.map((e) => [
+      e.numero ?? '',
+      metasPorId.get(e.metaId)?.titulo ?? '',
+      e.titulo,
+      rotuloDe(statusMetaOuEtapaOpcoes, e.status),
+      formatarData(e.dataInicioPrevista),
+      formatarData(e.dataFimPrevista),
+      formatarData(e.dataInicioReal),
+      formatarData(e.dataFimReal),
+    ]),
+  ]
+}
+
+// Título, meta, etapa, status e as quatro datas (o módulo Produtos, com acompanhamento
+// planejado e real, foi incorporado a esta aba).
 function linhasExportacaoProdutos(produtos, metasPorId, etapasPorId) {
   return [
-    ['Título', 'Meta', 'Etapa', 'Prioridade', 'Status', 'Início previsto', 'Entrega prevista', 'Início real', 'Entrega real'],
+    ['Título', 'Meta', 'Etapa', 'Status', 'Início previsto', 'Entrega prevista', 'Início real', 'Entrega real'],
     ...produtos.map((p) => [
       p.titulo,
       metasPorId.get(p.metaId)?.titulo ?? '',
       etapasPorId.get(p.etapaId)?.titulo ?? '',
-      rotuloDe(prioridadeOpcoes, p.prioridade),
       rotuloDe(statusProdutoOpcoes, p.status),
       formatarData(p.dataInicioPrevista),
       formatarData(p.dataEntregaPrevista),
@@ -28,8 +51,8 @@ function linhasExportacaoProdutos(produtos, metasPorId, etapasPorId) {
 }
 
 // Aba "Cronograma" (planejamento físico): árvore de metas e etapas, cada linha com status, edição e uma visão detalhada
-// que abre ao clicar (objetivo, prazos, ações, produtos). Os três atalhos de criar e o de exportar os produtos
-// do projeto ficam no canto.
+// que abre ao clicar (objetivo, prazos, ações, produtos). Os três atalhos de criar e o de exportar o cronograma
+// do projeto (metas, etapas e produtos, uma planilha por tipo no mesmo arquivo) ficam no canto.
 export default function PlanejamentoFisico({ projeto }) {
   const ui = useUi()
   const cronogramaQ = useCronogramaDoProjeto(projeto.id)
@@ -37,21 +60,39 @@ export default function PlanejamentoFisico({ projeto }) {
   const etapasQ = useEtapas()
   const produtosQ = useProdutos()
   const [expandidos, setExpandidos] = useState([])
+  const [exportando, setExportando] = useState(false)
 
   const alternarDetalhe = (nid) => setExpandidos((l) => (l.includes(nid) ? l.filter((x) => x !== nid) : [...l, nid]))
   const cronograma = cronogramaQ.data ?? []
   const metasPorId = new Map((metasQ.data ?? []).map((m) => [m.id, m]))
   const etapasPorId = new Map((etapasQ.data ?? []).map((e) => [e.id, e]))
+  const metasDoProjeto = (metasQ.data ?? []).filter((m) => m.projetoId === projeto.id)
+  const idsMetasDoProjeto = new Set(metasDoProjeto.map((m) => m.id))
+  const etapasDoProjeto = (etapasQ.data ?? []).filter((e) => idsMetasDoProjeto.has(e.metaId))
   const produtosDoProjeto = (produtosQ.data ?? []).filter((p) => p.projetoId === projeto.id)
-  const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'produtos',
-    nome: `produtos-${projeto.apelido || projeto.id}.xlsx`,
-    linhas: () => linhasExportacaoProdutos(produtosDoProjeto, metasPorId, etapasPorId),
-  })
+  const nadaParaExportar = metasDoProjeto.length === 0 && etapasDoProjeto.length === 0 && produtosDoProjeto.length === 0
+
+  // Sem endpoint correspondente no backend (é um recorte combinado de três recursos, não a listagem de um
+  // só): a planilha é sempre gerada no front, uma aba por tipo, diferente do padrão de useExportarPlanilha.
+  const exportarCronograma = async () => {
+    setExportando(true)
+    try {
+      const blob = await gerarPlanilhaComAbas([
+        { nome: 'Metas', linhas: linhasExportacaoMetas(metasDoProjeto) },
+        { nome: 'Etapas', linhas: linhasExportacaoEtapas(etapasDoProjeto, metasPorId) },
+        { nome: 'Produtos', linhas: linhasExportacaoProdutos(produtosDoProjeto, metasPorId, etapasPorId) },
+      ])
+      salvarArquivo(blob, `cronograma-${projeto.apelido || projeto.id}.xlsx`)
+    } catch (erro) {
+      ui.showToast(`Não foi possível exportar: ${erro.message}`)
+    } finally {
+      setExportando(false)
+    }
+  }
 
   return (
     <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
-      {/* Criar meta, etapa ou produto, e exportar os produtos do projeto: os atalhos ficam no canto, em vez de
+      {/* Criar meta, etapa ou produto, e exportar o cronograma do projeto: os atalhos ficam no canto, em vez de
           repetidos em cada linha. Cada "+" usa o símbolo do próprio elemento (o mesmo da árvore), em cinza
           (não é uma ação de destaque). */}
       <div className="mb-3 flex justify-end gap-2">
@@ -73,10 +114,10 @@ export default function PlanejamentoFisico({ projeto }) {
         ))}
         <button
           type="button"
-          onClick={() => exportar(new URLSearchParams({ projetoId: projeto.id }))}
-          disabled={produtosDoProjeto.length === 0 || exportando}
-          title="Exportar produtos do projeto"
-          aria-label="Exportar produtos do projeto"
+          onClick={exportarCronograma}
+          disabled={nadaParaExportar || exportando}
+          title="Exportar cronograma do projeto"
+          aria-label="Exportar cronograma do projeto"
           className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
         >
           <Icon name="download" size={16} />
