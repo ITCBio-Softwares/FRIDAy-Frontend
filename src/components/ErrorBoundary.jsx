@@ -20,7 +20,7 @@ export default class ErrorBoundary extends Component {
         <p className="text-[var(--color-muted-2)]">Ocorreu um erro inesperado ao exibir esta tela.</p>
         <button
           type="button"
-          onClick={() => window.location.assign('/inicio')}
+          onClick={() => window.location.assign('/dashboard')}
           className="rounded-lg bg-[var(--color-accent)] px-5 py-2 font-medium text-white hover:bg-[var(--color-accent-hover)]"
         >
           Recarregar
