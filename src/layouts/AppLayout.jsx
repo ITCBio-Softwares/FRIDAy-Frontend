@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import Sidebar from '../components/Sidebar'
 import Topbar from '../components/Topbar'
 import { Carregando } from '../components/Estados'
+import NotificacoesAoEntrar from '../components/NotificacoesAoEntrar'
 
 export default function AppLayout() {
   return (
@@ -16,6 +17,7 @@ export default function AppLayout() {
           </Suspense>
         </main>
       </div>
+      <NotificacoesAoEntrar />
     </div>
   )
 }

@@ -1,0 +1,99 @@
+import { formatarMoeda, rotuloEtapa, rotuloMeta, rotuloProjeto } from './dados'
+
+// Notificações de limiar (backend: /notificacoes). O backend guarda só a configuração de disparo
+// (intervalo em dias, último envio, resolvida) e NÃO guarda quem já viu: a ciência de cada pessoa fica no
+// navegador (`integrabio_notificacoes_vistas`: { [id da notificação]: ISO de quando deu OK }).
+export const INTERVALO_PADRAO_DIAS = 7
+const CHAVE_VISTAS = 'integrabio_notificacoes_vistas'
+const MS_DIA = 24 * 60 * 60 * 1000
+
+export function lerVistas() {
+  try {
+    const salvo = JSON.parse(localStorage.getItem(CHAVE_VISTAS))
+    return salvo && typeof salvo === 'object' && !Array.isArray(salvo) ? salvo : {}
+  } catch {
+    return {}
+  }
+}
+
+// Guarda que a pessoa deu ciência agora; depois do intervalo a notificação volta a aparecer.
+export function marcarVista(id, quando = new Date()) {
+  try {
+    localStorage.setItem(CHAVE_VISTAS, JSON.stringify({ ...lerVistas(), [id]: quando.toISOString() }))
+  } catch {
+    // sem armazenamento: vale só nesta sessão (o aviso reaparece no próximo acesso)
+  }
+}
+
+const emMs = (data) => {
+  const t = Date.parse(data)
+  return Number.isNaN(t) ? null : t
+}
+
+// Uma notificação deve ser mostrada ao entrar quando não está resolvida, já foi disparada pelo sistema
+// (`ultimoEnvio`) e: a pessoa nunca deu ciência, o sistema disparou de novo depois da ciência (ex.: no
+// período entre o logout e o login), ou já passou o intervalo desde a ciência.
+export function deveMostrar(notificacao, vistas, agora = Date.now()) {
+  if (notificacao.resolvido) return false
+  const envio = emMs(notificacao.ultimoEnvio)
+  if (envio === null) return false // configurada, mas o limiar ainda não foi atingido
+  const vista = emMs(vistas[notificacao.id])
+  if (vista === null) return true
+  if (envio > vista) return true
+  return agora - vista >= Number(notificacao.intervaloNotificacao) * MS_DIA
+}
+
+const TIPO_DO_ESCOPO = {
+  PROJETO: 'projeto',
+  RUBRICA: 'rubrica',
+  META: 'meta',
+  ETAPA: 'etapa',
+  PRODUTO: 'produto',
+  DEDUCAO: 'dedução',
+}
+
+// Nome legível do elemento a que o limiar se aplica (escopo polimórfico). Sem `escopoId`, é o projeto do limiar.
+function elementoDoLimiar(limiar, { projetos, rubricas, metas, etapas, produtos, deducoes }) {
+  const achar = (lista, id) => lista.find((i) => i.id === id)
+  const projeto = achar(projetos, limiar.projetoId)
+  const tipo = TIPO_DO_ESCOPO[limiar.escopo] ?? 'elemento'
+  if (limiar.escopo === 'PROJETO' || !limiar.escopoId) return { tipo: 'projeto', nome: rotuloProjeto(projeto) ?? 'projeto' }
+  const id = limiar.escopoId
+  const nome =
+    limiar.escopo === 'RUBRICA' ? achar(rubricas, id)?.nome
+    : limiar.escopo === 'META' ? rotuloMeta(achar(metas, id))
+    : limiar.escopo === 'ETAPA' ? rotuloEtapa(achar(etapas, id))
+    : limiar.escopo === 'PRODUTO' ? achar(produtos, id)?.titulo
+    : limiar.escopo === 'DEDUCAO' ? deducoes.find((d) => d.id === id) && `${formatarMoeda(achar(deducoes, id).valor)}${achar(deducoes, id).notaFiscal ? ` (${achar(deducoes, id).notaFiscal})` : ''}`
+    : undefined
+  return { tipo, nome: nome ?? 'elemento removido' }
+}
+
+// Junta a notificação ao limiar e ao elemento: tudo o que o diálogo de alerta mostra.
+// Sem limiar (ou com limiar inativo) não há o que dizer: devolve null e a notificação é ignorada.
+export function montarAlerta(notificacao, limiares, dados) {
+  const limiar = limiares.find((l) => l.id === notificacao.limiarId)
+  if (!limiar || limiar.ativo === false) return null
+  const { tipo, nome } = elementoDoLimiar(limiar, dados)
+  return {
+    id: notificacao.id,
+    intervalo: Number(notificacao.intervaloNotificacao),
+    limiar: limiar.nome,
+    cor: limiar.cor || null,
+    tipoElemento: tipo,
+    elemento: nome,
+    // "de seu prazo (cronograma) / orçamento (financeiro)"
+    metrica: limiar.carater === 'CRONOGRAMA' ? 'prazo' : 'orçamento',
+  }
+}
+
+export const rotuloIntervalo = (dias) => `${dias} ${dias === 1 ? 'dia' : 'dias'}`
+
+// Cor do texto legível sobre a cor do limiar (hex #rrggbb): escura nos tons claros (verde, dourado...).
+export function textoSobre(hex) {
+  const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex ?? '')
+  if (!m) return '#ffffff'
+  const [r, g, b] = m.slice(1).map((c) => parseInt(c, 16) / 255)
+  const luminancia = 0.2126 * r + 0.7152 * g + 0.0722 * b
+  return luminancia > 0.55 ? '#2b2a2a' : '#ffffff'
+}

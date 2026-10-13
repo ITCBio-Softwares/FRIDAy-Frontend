@@ -145,6 +145,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | `SeletorCentral.jsx` | **Center peek**: cartão no centro da tela para escolher um valor (status, prioridade), com o ícone em cada opção e o atual marcado. Escolher não grava: quem usa decide (hoje, abrir a confirmação). Usado em Usuários. |
 | `Paginacao.jsx` | Navegação "‹ Página N de M ›" entre páginas de uma listagem; some sozinha quando cabe tudo numa página (ver `data/paginacao.js`). |
 | `DetalheRubrica.jsx` | **Center peek** só de leitura: especificações da rubrica (categoria, natureza, vigência, valores, observação) e a lista completa de deduções, com atalhos para editar a rubrica, editar uma dedução ou lançar uma nova. Abre ao clicar no cartão da rubrica em `ExecucaoFinanceira.jsx` (fora dos botões internos). |
+| `NotificacoesAoEntrar.jsx` / `AlertaNotificacao.jsx` | Ao entrar no app, alerta por notificação de limiar (elemento, limiar, intervalo) com Ok e Mudar intervalo (`MudancaDeIntervalo`); lógica de quando mostrar em `data/notificacoes.js`. |
 | `AlertasModal.jsx` / `AlertasPeek.jsx` | Modal de alertas e seu conteúdo (colunas Cronograma/Orçamento). Cada modal fecha com Esc/clique fora sem afetar o outro. |
 | `GanttChart.jsx` | Wrapper da `frappe-gantt`; limpa o gráfico ao trocar de tarefas ou desmontar. |
 | `Estados.jsx` | `Carregando` e `ErroCarga` (com "Tentar novamente"). |

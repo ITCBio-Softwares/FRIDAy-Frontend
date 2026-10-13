@@ -81,6 +81,15 @@ export const limiares = [
   { id: 'l5', projetoId: 'p1', nome: 'Meta em risco de atraso', valor: 70, carater: 'CRONOGRAMA', escopo: 'META', escopoId: 'm2', cor: '#7ED957', ativo: true },
 ]
 
+// Notificações de limiar (intervalo em dias). n1: o limiar crítico de orçamento do PROJ-01 foi atingido;
+// n2: o limiar da meta em risco; n3 já foi resolvida; n4 foi configurada mas o limiar ainda não foi atingido.
+export const notificacoes = [
+  { id: 'n1', limiarId: 'l2', intervaloNotificacao: 7, ultimoEnvio: '2026-10-10T08:00:00', resolvido: false, resolvidoEm: null },
+  { id: 'n2', limiarId: 'l5', intervaloNotificacao: 3, ultimoEnvio: '2026-10-11T08:00:00', resolvido: false, resolvidoEm: null },
+  { id: 'n3', limiarId: 'l3', intervaloNotificacao: 7, ultimoEnvio: '2026-09-01T08:00:00', resolvido: true, resolvidoEm: '2026-09-05T10:00:00' },
+  { id: 'n4', limiarId: 'l1', intervaloNotificacao: 7, ultimoEnvio: null, resolvido: false, resolvidoEm: null },
+]
+
 export const rubricas = [
   { id: 'r1', projetoId: 'p1', nome: 'Equipamentos de bancada', categoria: 'MATERIAL_PERMANENTE', naturezaDespesa: 'EQUIPAMENTO', dataInicio: null, dataConclusao: null, valorPrevisto: 400000, gastoAnterior: 0, observacao: null, ativo: true },
   { id: 'r2', projetoId: 'p1', nome: 'Reagentes', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorPrevisto: 250000, gastoAnterior: 12000, observacao: 'Compras acima de R$ 5.000 exigem aprovação.', ativo: true },

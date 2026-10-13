@@ -1,5 +1,5 @@
 import { api } from './client'
-import { crud } from './colecoes'
+import { crud, listarTudo } from './colecoes'
 import {
   listarComProjeto,
   listarDeducoes,
@@ -72,6 +72,8 @@ export const servicos = {
   // Os 4 limiares padrão são criados junto com o projeto. O atalho no hub de cadastro fica escondido por
   // RECURSOS.limiares (src/config/recursos.js); o "+" do Painel de Risco do projeto não depende dela.
   limiares: crud('/limiares'),
+  // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
+  notificacoes: { ...crud('/notificacoes'), listar: () => listarTudo('/notificacoes?resolvido=false') },
   usuarios: {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),

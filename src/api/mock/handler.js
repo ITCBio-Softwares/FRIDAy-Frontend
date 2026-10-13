@@ -33,6 +33,7 @@ const CAMPOS = {
   etapas: ['metaId', 'numero', 'titulo', 'responsavel', 'responsaveis', 'dataInicioPrevista', 'dataFimPrevista', 'dataInicioReal', 'dataFimReal', 'status', 'descricao', 'acoes', 'justificativaAtraso'],
   produtos: ['projetoId', 'metaId', 'etapaId', 'titulo', 'status', 'dataInicioPrevista', 'dataEntregaPrevista', 'dataInicioReal', 'dataEntregaReal', 'linkPasta', 'ativo'],
   usuarios: ['nome', 'email', 'status', 'senha'],
+  notificacoes: ['limiarId', 'intervaloNotificacao', 'ultimoEnvio', 'resolvido', 'resolvidoEm'],
 }
 
 // Obrigatórios ao criar e tamanho mínimo do texto.
@@ -46,6 +47,7 @@ const OBRIGATORIOS = {
   etapas: { metaId: 0, numero: 0, titulo: 3 },
   produtos: { projetoId: 0, titulo: 3 },
   usuarios: { nome: 2, email: 0, senha: 8 },
+  notificacoes: { limiarId: 0, intervaloNotificacao: 0 },
 }
 
 const UNICOS = { financiadores: ['nome'], projetos: ['nome', 'apelido'], usuarios: ['email'] }
@@ -60,6 +62,7 @@ const PADROES = {
   etapas: { status: 'A_INICIAR' },
   produtos: { metaId: null, etapaId: null, status: 'PLANEJADO', ativo: true },
   usuarios: { status: 'ATIVO' },
+  notificacoes: { ultimoEnvio: null, resolvido: false, resolvidoEm: null },
 }
 
 const criarTabelas = () =>
@@ -87,7 +90,7 @@ function comoBackend(valor, chave = '') {
   if (valor && typeof valor === 'object') {
     return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, comoBackend(v, k)]))
   }
-  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}/.test(valor) && (chave.startsWith('data') || chave === 'criadoEm' || chave === 'atualizadoEm')) {
+  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}/.test(valor) && (chave.startsWith('data') || ['criadoEm', 'atualizadoEm', 'ultimoEnvio', 'resolvidoEm'].includes(chave))) {
     return valor.length > 10 ? `${BR(valor.slice(0, 10))} ${valor.slice(11, 19)}` : BR(valor)
   }
   if (CHAVES_DECIMAL.has(chave) && valor !== null && valor !== undefined) return Number(valor).toFixed(2)
@@ -117,6 +120,7 @@ function validar(tabela, dados, { criando, idAtual }) {
     if ((criando && ausente) || (!criando && chave in dados && ausente)) campos[chave] = 'Field required'
     else if (!ausente && typeof v === 'string' && v.trim().length < minimo) campos[chave] = `String should have at least ${minimo} characters`
   }
+  if (tabela === 'notificacoes' && dados.intervaloNotificacao != null && !(Number(dados.intervaloNotificacao) > 0)) campos.intervaloNotificacao = 'Input should be greater than 0'
   if (tabela === 'deducoes' && dados.valor != null && Number(dados.valor) <= 0) campos.valor = 'Input should be greater than 0'
   if (tabela === 'usuarios' && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) campos.email = 'value is not a valid email address'
   if (tabela === 'usuarios' && dados.senha && !campos.senha) {
@@ -142,6 +146,7 @@ function validar(tabela, dados, { criando, idAtual }) {
 const PAIS = {
   projetos: { financiadorId: ['financiadores', 'Órgão financiador'] },
   limiares: { projetoId: ['projetos', 'Projeto'] },
+  notificacoes: { limiarId: ['limiares', 'Limiar'] },
   rubricas: { projetoId: ['projetos', 'Projeto'] },
   deducoes: { rubricaId: ['rubricas', 'Rubrica'] },
   metas: { projetoId: ['projetos', 'Projeto'] },
@@ -165,6 +170,10 @@ function listaVisivel(tabela, itens, params) {
   let lista = itens
   if ((tabela === 'rubricas' || tabela === 'deducoes') && params.get('apenas_ativas') !== 'false') lista = lista.filter((i) => i.ativo !== false)
   if (params.get('apenas_ativos') === 'true') lista = lista.filter((i) => (i.ativo ?? i.status === 'ATIVO') !== false)
+  if (tabela === 'notificacoes') {
+    if (params.get('resolvido')) lista = lista.filter((i) => String(i.resolvido) === params.get('resolvido'))
+    if (params.get('limiar_id')) lista = lista.filter((i) => i.limiarId === params.get('limiar_id'))
+  }
   for (const [param, campo] of Object.entries(FILTROS)) {
     if (params.get(param)) lista = lista.filter((i) => i[campo] === params.get(param))
   }
