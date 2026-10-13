@@ -9,11 +9,9 @@ import { propsTooltip } from './tooltip'
 // verdade pra calcular os tons (ver GraficoFinanciadores.jsx).
 const CORES_PROJETO = ['#488399', '#8366C9', '#E2735F', '#D9A441', '#4F7FBF', '#7ED957', '#C45B8A', '#9abac6']
 
-// Larguras de referência pra centralizar o gráfico em vez de esticar as barras pela área inteira quando há
-// poucos projetos (cada barra "pede" uma fatia de ~130px, o bastante pro nome do projeto caber na horizontal
-// sem inclinar; nunca menos que 280px no total).
-const LARGURA_POR_BARRA = 130
-const LARGURA_MINIMA = 280
+// O gráfico sempre ocupa a largura inteira do cartão: ao trocar a instituição (menos ou mais projetos), só as
+// colunas mudam de largura. `MAX_LARGURA_BARRA` evita colunas gigantes quando sobra só um ou dois projetos.
+const MAX_LARGURA_BARRA = 200
 
 // Clareia uma cor hex em direção ao branco (fator 0 = cor original, 1 = branco): usado pra dar um tom
 // diferente por natureza dentro da barra empilhada de um mesmo projeto.
@@ -50,10 +48,8 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
     : execucaoPorProjeto.map((t) => ({ projetoId: t.projetoId, projeto: t.projeto, saldo: Number(t.orcado ?? 0) - Number(t.executado ?? 0) }))
   const naturezas = categoria ? (porCategoria?.naturezas ?? null) : null
 
-  const largura = Math.max(dados.length * LARGURA_POR_BARRA, LARGURA_MINIMA)
-
   return (
-    <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
+    <section className="min-w-0 rounded-xl border border-[var(--color-border)] bg-white p-5">
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <div className="font-serif font-semibold">Saldo Restante por Projeto</div>
         <select
@@ -76,12 +72,11 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
         </div>
       ) : (
         // Só o nome embaixo da barra identifica o projeto (sem legenda por cor repetindo os mesmos nomes
-        // embaixo do gráfico); com essa linha a menos, a altura cresceu (190 → 240) para ocupar o espaço
-        // que sobrou. Margem direita igual à largura do eixo Y (72px, zerando a esquerda) centraliza as
-        // barras de verdade — sem isso, o eixo Y empurra a área do gráfico pra direita dentro da caixa.
-        <div className="mx-auto" style={{ maxWidth: largura }}>
+        // embaixo do gráfico). Margem direita igual à largura do eixo Y (72px, zerando a esquerda) centraliza
+        // as barras de verdade — sem isso, o eixo Y empurra a área do gráfico pra direita dentro da caixa.
+        <div className="w-full">
           <ResponsiveContainer width="100%" height={240}>
-            <BarChart data={dados} margin={{ top: 5, right: 72, bottom: 5, left: 0 }}>
+            <BarChart data={dados} maxBarSize={MAX_LARGURA_BARRA} margin={{ top: 5, right: 72, bottom: 5, left: 0 }}>
               <CartesianGrid stroke="#ececec" vertical={false} />
               {/* interval={0}: nenhum projeto fica sem o próprio nome embaixo da barra, mesmo com muitos
                   projetos. */}
