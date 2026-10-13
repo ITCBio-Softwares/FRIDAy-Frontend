@@ -1,12 +1,10 @@
 import {
   corInstituicao,
   corInstituicaoSoft,
-  corNivelAlerta,
   corSemaforo,
   formatarData,
   formatarMoeda,
   instituicaoOpcoes,
-  nivelAlertaOpcoes,
   rotuloDe,
   rotuloProjeto,
   statusProjetoOpcoes,
@@ -14,9 +12,8 @@ import {
 import { useRubricasDoProjeto } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
-import { RECURSOS } from '../../config/recursos'
 import Icon from '../../components/Icon'
-import Gauge from './Gauge'
+import PainelDeRisco from './PainelDeRisco'
 
 // Aba "Visão Geral": dados do projeto, rubricas (clicáveis: abrem a aba Orçamento) e Painel de Risco.
 export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
@@ -113,73 +110,8 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
           )}
         </div>
 
-        <div className="flex flex-col items-start gap-4">
-          <div className="text-lg font-semibold">Painel de Risco</div>
-          <Gauge
-            percentual={projeto.consumo ?? null}
-            valor={projeto.consumo != null ? `${projeto.consumo}%` : '—'}
-            sufixo="consumo"
-            rotulo="Orçamento"
-          />
-          <Gauge
-            percentual={null}
-            valor={projeto.atrasoMeses != null ? `${projeto.atrasoMeses}` : '—'}
-            sufixo="meses atraso"
-            rotulo="Cronograma"
-          />
-          <Limiares projeto={projeto} />
-        </div>
+        <PainelDeRisco projeto={projeto} rubricas={rubricas} />
       </div>
     </section>
-  )
-}
-
-// Limiares de alerta do projeto. Criar e editar só aparecem com RECURSOS.limiares (o backend não tem o router).
-function Limiares({ projeto }) {
-  const ui = useUi()
-
-  return (
-    <div className="w-full">
-      <div className="mb-2 flex items-center justify-between">
-        <div className="font-semibold">Limiares de alerta</div>
-        {RECURSOS.limiares && (
-          <button
-            onClick={() => ui.openForm('limiar', { projetoId: projeto.id })}
-            className="text-sm font-medium text-[var(--color-accent)] hover:underline"
-          >
-            + limiar
-          </button>
-        )}
-      </div>
-      {projeto.limiares.length === 0 ? (
-        <p className="text-sm text-[var(--color-muted-4)]">Nenhum limiar configurado.</p>
-      ) : (
-        <div className="flex flex-col gap-1">
-          {projeto.limiares.map((l) => (
-            <div
-              key={l.id}
-              className="flex items-center gap-2 rounded-md border border-[var(--color-border-soft)] px-2.5 py-1.5 text-sm"
-              style={{ opacity: l.ativo ? 1 : 0.5 }}
-            >
-              <span className="font-bold" style={{ color: corNivelAlerta[l.nivel] }}>
-                {rotuloDe(nivelAlertaOpcoes, l.nivel)}
-              </span>
-              <span className="text-[var(--color-muted-2)]">
-                {l.tipo === 'ORCAMENTO' ? `orçamento ≥ ${Number(l.porcentagem)}%` : `${l.diasAntecedencia} dias de antecedência`}
-              </span>
-              {RECURSOS.limiares && (
-                <button
-                  onClick={() => ui.openForm('limiar', l)}
-                  aria-label="Editar limiar"
-                  className="ml-auto text-[var(--color-accent)]"
-                >
-                  <Icon name="editar" size={16} />
-                </button>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
   )
 }
