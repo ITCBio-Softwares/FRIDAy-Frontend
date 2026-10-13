@@ -59,12 +59,6 @@ describe('leitura e adaptadores', () => {
     expect(gantt.every((t) => t.start <= t.end)).toBe(true)
   })
 
-  it('alertas são agrupados pelo tipo', async () => {
-    const alertas = await servicos.alertas()
-    expect(alertas.find((a) => a.tipo === 'VIGENCIA_VENCENDO').grupo).toBe('cronograma')
-    expect(alertas.find((a) => a.tipo === 'ORCAMENTO_CRITICO').grupo).toBe('orcamento')
-  })
-
   it('dashboard (calculado no front, o backend não tem a rota): geral e por instituição', async () => {
     expect((await servicos.dashboard()).totalOrcado).toBe(2450000)
     expect((await servicos.dashboard('UFPE')).totalOrcado).toBe(2000000)
@@ -127,16 +121,11 @@ describe('criação e edição', () => {
     expect((await servicos.usuarios.parcial('u1', { status: 'INATIVO' })).status).toBe('INATIVO')
   })
 
-  it('projeto novo: instituição padrão ITCBIO e 4 limiares padrão', async () => {
+  it('projeto novo: instituição padrão ITCBIO e nenhum limiar (só os cadastrados valem)', async () => {
     const projeto = await servicos.projetos.criar({ nome: 'Projeto Novo' })
     expect(projeto.instituicao).toBe('ITCBIO')
     const detalhado = await servicos.projetos.obter(projeto.id)
-    expect(detalhado.limiares.map((l) => `${l.nome}:${l.carater}`)).toEqual([
-      'Atenção Orçamentária:FINANCEIRO',
-      'Crítico Orçamentário:FINANCEIRO',
-      'Aviso de Prazo:CRONOGRAMA',
-      'Urgência de Prazo:CRONOGRAMA',
-    ])
+    expect(detalhado.limiares).toEqual([])
   })
 
   it('produto exige o projeto; meta e etapa são opcionais; status tem padrão (não tem mais prioridade)', async () => {

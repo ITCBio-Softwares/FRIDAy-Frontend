@@ -116,7 +116,6 @@ const ENUMS_DO_FRONT = {
   statusMetaOuEtapaOpcoes: ['StatusMeta', 'StatusEtapa'],
   statusProdutoOpcoes: ['StatusProduto'],
   statusUsuarioOpcoes: ['StatusUsuario'],
-  nivelAlertaOpcoes: ['NivelAlerta'],
   caracterLimiarOpcoes: ['CaracterLimiar'],
   corLimiarOpcoes: ['CorLimiar'],
 }
