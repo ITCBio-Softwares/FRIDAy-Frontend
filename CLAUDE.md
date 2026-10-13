@@ -30,7 +30,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - Edição é **`PUT`** (corpo parcial). Listas são **arrays** com `?skip=&limit=` (máx. 500). Erros: `422` por campo, `400` duplicado, `409` trava, `404`.
 - Excluir **inativa** (`ativo=false`) projeto, financiador, rubrica, dedução e produto (o front esconde inativos); meta e etapa são apagadas; usuário vira `INATIVO`. Financiador só sai se nenhum projeto (nem inativo) o referenciar: o front mostra a recusa num alerta (`DialogoAviso`).
 - Projeto tem `instituicao` (`ITCBIO` ou `UFPE`): **são as abas do Dashboard** (não existem mais "escopos"). Produto exige `projeto_id`; meta/etapa são opcionais. Senha de usuário: 8+, maiúscula, minúscula, número. Financiador tem `logo_url`.
-- **Não existem no backend:** `/limiares` (telas escondidas, `VITE_RECURSO_LIMIARES`), `GET /dashboard` (o front calcula em `api/dashboard.js`), `GET /usuarios/exportar` (CSV gerado no front), consumo/saldo/semáforo (telas mostram "—"), autenticação.
+- **Não existem no backend:** `GET /dashboard` (o front calcula em `api/dashboard.js`), `GET /usuarios/exportar` (CSV gerado no front), consumo/saldo/semáforo (telas mostram "—"), autenticação. `/limiares` já existe (escopo polimórfico: `nome`, `valor`, `carater`, `escopo`, `escopoId`, `cor`); o atalho no hub `/novo` continua opcional por `VITE_RECURSO_LIMIARES` (o "+" do Painel de Risco do projeto não depende dela).
 - `numero` de meta/etapa ainda é obrigatório no schema: o front sugere o próximo (`proximoNumero`).
 
 ## Decisões já tomadas (não reabrir sem pedir)
@@ -52,4 +52,4 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - Servidor de dev iniciado em segundo plano precisa ser encerrado (porta 3000 fixa).
 
 ## Pendências abertas (resumo; lista completa em `docs/TODO.md`)
-Router de limiares (BACK-12, P0 do backend) e consumo/saldo/semáforo (BACK-04); rodar o **roteiro de aceite** (`docs/TODO.md`, seção 7) contra o backend de verdade, ainda não feito; tela de Auditoria (`GET /logs` existe); produtos sem meta não aparecem na árvore do Planejamento Físico; testes E2E (Playwright) e CI no GitHub (`.github/workflows/ci.yml`, ainda não executado no GitHub).
+Consumo/saldo/semáforo (BACK-04); rodar o **roteiro de aceite** (`docs/TODO.md`, seção 7) contra o backend de verdade, ainda não feito; tela de Auditoria (`GET /logs` existe); produtos sem meta não aparecem na árvore do Planejamento Físico; testes E2E (Playwright) e CI no GitHub (`.github/workflows/ci.yml`, ainda não executado no GitHub).

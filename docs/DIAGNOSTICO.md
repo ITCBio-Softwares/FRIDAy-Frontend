@@ -89,7 +89,7 @@ Um aviso `only-export-components`, em `UiContext.jsx`: o arquivo exporta o prove
 
 A autenticação por token **foi removida do front** e será implementada depois (plano em `TODO.md`, itens `AUTH-*`). Hoje:
 
-- Não existe tela de login, contexto de sessão, guarda de rota, menu do usuário nem logout. Todas as rotas são abertas; `/` leva a `/inicio`.
+- Não existe tela de login, contexto de sessão, guarda de rota, menu do usuário nem logout. Todas as rotas são abertas; `/` leva direto a `/dashboard`.
 - Nenhuma chamada envia `Authorization`, e um `401` da API é tratado como um erro comum.
 - Não há restrição por perfil no front (o backend também não tem perfis: "todos os usuários ativos têm acesso completo").
 - O **cadastro de usuários** continua (tela `/usuarios`, formulário com senha, inativar/reativar por `status`): é gestão de contas e não depende de sessão.
@@ -178,16 +178,15 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 
 | Rota | Estado |
 |---|---|
-| `/` | ✅ vai para `/inicio` |
-| `/inicio` | ✅ grade de módulos, com numeração contínua (o Gantt não aparece) |
-| `/dashboard` | ✅ cada bloco tem carregando e erro; **abas por instituição** ("Todos", ITCBIO, UFPE) filtram a prévia e os números, que o front calcula (o backend não tem `GET /dashboard`) |
+| `/` | ✅ vai direto para `/dashboard` (não existe mais uma tela "Início" separada) |
+| `/dashboard` | ✅ é a página inicial do app; cada bloco tem carregando e erro; **abas por instituição** ("Todos", ITCBIO, UFPE) filtram a prévia e os números, que o front calcula (o backend não tem `GET /dashboard`) |
 | `/usuarios` | ✅ **tabela** (`<table>`), criar, editar, inativar/reativar com confirmação, exportar |
 | `/financiadores` | ✅ **busca** (nome, sigla, site, descrição; na URL) e cartões em **grade** (era carrossel; trocado), contagem de projetos, total orçado e atalho "Ver projetos" (listagem já filtrada) |
 | `/projetos` | ✅ busca e **filtro por financiador visível** (contagens, "Sem financiador"; tudo na URL), dentro de `<form role="search">` |
 | `/projetos/:id` | ✅ abas (na URL), "não encontrado", editar projeto, atalhos para criar/editar rubrica, meta, etapa, dedução e limiar, "Saldo a alocar" |
 | `/{recurso}/novo`, `/{recurso}/:id/editar` | ✅ uma tela por formulário (10 recursos), com excluir; ver seção 5 |
 | `/produtos` | ✅ prioridade e status com **confirmação**, edição por cartão |
-| `/cronograma` | ⏸ **Gantt escondido:** sai do menu e da tela inicial e a URL redireciona para `/inicio` (`src/config/recursos.js`; `VITE_RECURSO_GANTT=true` reativa). A aba "Cronograma" do projeto (ex-"Planejamento Físico") continua ativa — nomes parecidos, telas diferentes |
+| `/cronograma` | ⏸ **Gantt escondido:** sai do menu e a URL redireciona para `/dashboard` (`src/config/recursos.js`; `VITE_RECURSO_GANTT=true` reativa). A aba "Cronograma" do projeto (ex-"Planejamento Físico") continua ativa — nomes parecidos, telas diferentes |
 | `/novo` | ✅ hub de cadastro |
 | `*` | ✅ 404 |
 
@@ -220,7 +219,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
   - **Rotas do app:** raiz, 404, precedência de `/projetos/novo`, Gantt escondido e reativado, e a configuração de redirect.
 - ✅ Checagem de sanidade: reativando o Gantt, 5 testes falham; escondido (padrão), todos passam.
 - ❌ São testes em **jsdom**, não em navegador; falta um teste ponta a ponta (QUAL-11).
-- ❌ Sem medição de cobertura; faltam testes de `Cronograma` e `Inicio` isolados.
+- ❌ Sem medição de cobertura; falta um teste de `Cronograma` isolado.
 - ❌ Sem CI: nada roda os testes a cada alteração (QUAL-04).
 
 ---
@@ -241,7 +240,7 @@ página → hook (useDados.js) → servicos.js → client.js → fetch  (ou mock
 - ❌ Abas (Dashboard, Projeto) são botões sem `role="tablist"`, `role="tab"` nem `aria-selected` (A11Y-02).
 - ❌ Gráficos do Recharts, gauge e Gantt sem alternativa em texto.
 - ❌ Contraste de `--color-muted-4` e `--color-muted-5` sobre branco abaixo de 4,5:1.
-- ❌ Sem "pular para o conteúdo"; `Inicio.jsx` não usa `<main>`.
+- ❌ Sem "pular para o conteúdo"; `Dashboard.jsx` não usa `<main>`.
 - ❌ "Salvando…" só é anunciado pelo toast; o botão não tem `aria-busy`.
 - ❌ Os botões ✎ e ⊘ só têm símbolo visível (têm `aria-label`, mas não foram testados com leitor de tela de verdade).
 
