@@ -27,7 +27,7 @@ export default function AlertaNotificacao({ alerta, aoConfirmar, aoMudarInterval
           Alerta
         </h2>
         <p id="texto-alerta-notificacao" className="px-6 py-5 text-center text-[15px] leading-relaxed text-[var(--color-ink)]">
-          O {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu seu limiar <strong style={{ color: cor }}>{alerta.limiar}</strong> de seu{' '}
+          {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu seu limiar <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{alerta.limiar}</strong> de seu{' '}
           {alerta.metrica}. O sistema enviará notificações periódicas até que <strong>{alerta.elemento}</strong> seja marcado como concluído. O intervalo entre as
           notificações é de <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
         </p>

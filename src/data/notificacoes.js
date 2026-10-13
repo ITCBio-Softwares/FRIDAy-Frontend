@@ -43,21 +43,22 @@ export function deveMostrar(notificacao, vistas, agora = Date.now()) {
   return agora - vista >= Number(notificacao.intervaloNotificacao) * MS_DIA
 }
 
+// Tipo do elemento e o artigo dele ("O projeto", "A rubrica"...).
 const TIPO_DO_ESCOPO = {
-  PROJETO: 'projeto',
-  RUBRICA: 'rubrica',
-  META: 'meta',
-  ETAPA: 'etapa',
-  PRODUTO: 'produto',
-  DEDUCAO: 'dedução',
+  PROJETO: ['O', 'projeto'],
+  RUBRICA: ['A', 'rubrica'],
+  META: ['A', 'meta'],
+  ETAPA: ['A', 'etapa'],
+  PRODUTO: ['O', 'produto'],
+  DEDUCAO: ['A', 'dedução'],
 }
 
 // Nome legível do elemento a que o limiar se aplica (escopo polimórfico). Sem `escopoId`, é o projeto do limiar.
 function elementoDoLimiar(limiar, { projetos, rubricas, metas, etapas, produtos, deducoes }) {
   const achar = (lista, id) => lista.find((i) => i.id === id)
   const projeto = achar(projetos, limiar.projetoId)
-  const tipo = TIPO_DO_ESCOPO[limiar.escopo] ?? 'elemento'
-  if (limiar.escopo === 'PROJETO' || !limiar.escopoId) return { tipo: 'projeto', nome: rotuloProjeto(projeto) ?? 'projeto' }
+  const [artigo, tipo] = TIPO_DO_ESCOPO[limiar.escopo] ?? ['O', 'elemento']
+  if (limiar.escopo === 'PROJETO' || !limiar.escopoId) return { artigo: 'O', tipo: 'projeto', nome: rotuloProjeto(projeto) ?? 'projeto' }
   const id = limiar.escopoId
   const nome =
     limiar.escopo === 'RUBRICA' ? achar(rubricas, id)?.nome
@@ -66,7 +67,7 @@ function elementoDoLimiar(limiar, { projetos, rubricas, metas, etapas, produtos,
     : limiar.escopo === 'PRODUTO' ? achar(produtos, id)?.titulo
     : limiar.escopo === 'DEDUCAO' ? deducoes.find((d) => d.id === id) && `${formatarMoeda(achar(deducoes, id).valor)}${achar(deducoes, id).notaFiscal ? ` (${achar(deducoes, id).notaFiscal})` : ''}`
     : undefined
-  return { tipo, nome: nome ?? 'elemento removido' }
+  return { artigo, tipo, nome: nome ?? 'elemento removido' }
 }
 
 // Junta a notificação ao limiar e ao elemento: tudo o que o diálogo de alerta mostra.
@@ -74,12 +75,13 @@ function elementoDoLimiar(limiar, { projetos, rubricas, metas, etapas, produtos,
 export function montarAlerta(notificacao, limiares, dados) {
   const limiar = limiares.find((l) => l.id === notificacao.limiarId)
   if (!limiar || limiar.ativo === false) return null
-  const { tipo, nome } = elementoDoLimiar(limiar, dados)
+  const { artigo, tipo, nome } = elementoDoLimiar(limiar, dados)
   return {
     id: notificacao.id,
     intervalo: Number(notificacao.intervaloNotificacao),
     limiar: limiar.nome,
     cor: limiar.cor || null,
+    artigoElemento: artigo,
     tipoElemento: tipo,
     elemento: nome,
     // "de seu prazo (cronograma) / orçamento (financeiro)"

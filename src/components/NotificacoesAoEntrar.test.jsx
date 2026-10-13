@@ -16,7 +16,7 @@ describe('Alerta de notificação ao entrar', () => {
     expect(primeiro).toHaveTextContent('O intervalo entre as notificações é de 7 dias')
 
     await usuario.click(screen.getByRole('button', { name: 'Ok' }))
-    await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('O meta Meta 2 — Caracterização dos compostos atingiu seu limiar Meta em risco de atraso de seu prazo'))
+    await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('A meta Meta 2 — Caracterização dos compostos atingiu seu limiar Meta em risco de atraso de seu prazo'))
     expect(screen.getByRole('alertdialog')).toHaveTextContent('é de 3 dias')
 
     await usuario.click(screen.getByRole('button', { name: 'Ok' }))
