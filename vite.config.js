@@ -45,6 +45,12 @@ export default defineConfig(({ mode }) => ({
     include: ['src/**/*.test.{js,jsx}'],
     css: false,
     // Fixa o ambiente para o resultado não depender do .env de quem roda os testes.
-    env: { VITE_USE_MOCKS: 'true', VITE_MOCK_LATENCIA_MS: '0', VITE_RECURSO_GANTT: 'false', VITE_API_CASE: 'snake' },
+    env: {
+      VITE_USE_MOCKS: 'true',
+      VITE_MOCK_LATENCIA_MS: '0',
+      VITE_RECURSO_GANTT: 'false',
+      VITE_RECURSO_LIMIARES: 'false',
+      VITE_API_CASE: 'snake',
+    },
   },
 }))

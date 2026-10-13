@@ -6,7 +6,7 @@ import * as fx from './fixtures'
 // silêncio), datas saem como DD/MM/AAAA, Decimal como texto, as listas são arrays paginados por
 // skip/limit, editar é PUT e excluir inativa (ativo=false) projetos, financiadores, rubricas, deduções e
 // produtos (como os services do backend). Duplicados dão 400; travas de exclusão dão 409. Como no backend,
-// ainda NÃO existem /dashboard nem o router de limiares. O estado vale até recarregar a página.
+// ainda NÃO existe /dashboard. O estado vale até recarregar a página.
 // Latência simulada (ms). Os testes usam VITE_MOCK_LATENCIA_MS=0.
 const LATENCIA_MS = Number(import.meta.env.VITE_MOCK_LATENCIA_MS ?? 300)
 
@@ -14,12 +14,24 @@ const LATENCIA_MS = Number(import.meta.env.VITE_MOCK_LATENCIA_MS ?? 300)
 const CAMPOS = {
   financiadores: ['nome', 'sigla', 'descricao', 'site', 'logoUrl', 'ativo'],
   projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'instituicao', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
-  limiares: ['projetoId', 'tipo', 'nivel', 'diasAntecedencia', 'porcentagem', 'entidade', 'mensagem', 'ativo'],
+  limiares: ['projetoId', 'nome', 'valor', 'carater', 'escopo', 'escopoId', 'cor', 'ativo'],
   rubricas: ['projetoId', 'nome', 'categoria', 'naturezaDespesa', 'dataInicio', 'dataConclusao', 'valorPrevisto', 'gastoAnterior', 'observacao', 'ativo'],
-  deducoes: ['rubricaId', 'dataLancamento', 'competencia', 'valor', 'statusFinanceiro', 'notaFiscal', 'observacao', 'ativo'],
+  deducoes: [
+    'rubricaId',
+    'dataLancamento',
+    'competencia',
+    'valor',
+    'situacaoFinanceira',
+    'situacaoEnvio',
+    'situacaoNotaFiscal',
+    'notaFiscal',
+    'justificativa',
+    'observacao',
+    'ativo',
+  ],
   metas: ['projetoId', 'numero', 'titulo', 'objetivo', 'status'],
   etapas: ['metaId', 'numero', 'titulo', 'responsavel', 'responsaveis', 'dataInicioPrevista', 'dataFimPrevista', 'dataInicioReal', 'dataFimReal', 'status', 'descricao', 'acoes', 'justificativaAtraso'],
-  produtos: ['projetoId', 'metaId', 'etapaId', 'titulo', 'prioridade', 'status', 'dataInicioPrevista', 'dataEntregaPrevista', 'dataInicioReal', 'dataEntregaReal', 'linkPasta', 'ativo'],
+  produtos: ['projetoId', 'metaId', 'etapaId', 'titulo', 'status', 'dataInicioPrevista', 'dataEntregaPrevista', 'dataInicioReal', 'dataEntregaReal', 'linkPasta', 'ativo'],
   usuarios: ['nome', 'email', 'status', 'senha'],
 }
 
@@ -27,7 +39,7 @@ const CAMPOS = {
 const OBRIGATORIOS = {
   financiadores: { nome: 2 },
   projetos: { nome: 3 },
-  limiares: { projetoId: 0, tipo: 0 },
+  limiares: { projetoId: 0, nome: 2, valor: 0, carater: 0 },
   rubricas: { projetoId: 0, nome: 2 },
   deducoes: { rubricaId: 0, valor: 0 },
   metas: { projetoId: 0, numero: 0, titulo: 3 },
@@ -41,12 +53,12 @@ const UNICOS = { financiadores: ['nome'], projetos: ['nome', 'apelido'], usuario
 const PADROES = {
   financiadores: { ativo: true },
   projetos: { ativo: true, instituicao: 'ITCBIO', status: ['EM_PROCESSO'], valorOrcado: 0 },
-  limiares: { nivel: 'ATENCAO', ativo: true },
+  limiares: { escopo: 'PROJETO', ativo: true },
   rubricas: { ativo: true, gastoAnterior: 0 },
-  deducoes: { ativo: true, statusFinanceiro: 'PAGO' },
+  deducoes: { ativo: true, situacaoFinanceira: 'A_PAGAR' },
   metas: { status: 'A_INICIAR' },
   etapas: { status: 'A_INICIAR' },
-  produtos: { metaId: null, etapaId: null, prioridade: 'MEDIA', status: 'PLANEJADO', ativo: true },
+  produtos: { metaId: null, etapaId: null, status: 'PLANEJADO', ativo: true },
   usuarios: { status: 'ATIVO' },
 }
 
@@ -67,7 +79,7 @@ const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
 const agora = () => new Date().toISOString().slice(0, 19)
 
 // --- Formato de saída do backend --------------------------------------------------------------
-const CHAVES_DECIMAL = new Set(['valorOrcado', 'valorPrevisto', 'gastoAnterior', 'valor', 'porcentagem'])
+const CHAVES_DECIMAL = new Set(['valorOrcado', 'valorPrevisto', 'gastoAnterior', 'valor'])
 const BR = (iso) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')
 
 function comoBackend(valor, chave = '') {
@@ -106,10 +118,6 @@ function validar(tabela, dados, { criando, idAtual }) {
     else if (!ausente && typeof v === 'string' && v.trim().length < minimo) campos[chave] = `String should have at least ${minimo} characters`
   }
   if (tabela === 'deducoes' && dados.valor != null && Number(dados.valor) <= 0) campos.valor = 'Input should be greater than 0'
-  if (tabela === 'limiares' && criando) {
-    if (dados.tipo === 'ORCAMENTO' && dados.porcentagem == null) campos.porcentagem = "Para limiares do tipo ORCAMENTO, o campo 'porcentagem' é obrigatório."
-    if (dados.tipo === 'CRONOGRAMA' && dados.diasAntecedencia == null) campos.diasAntecedencia = "Para limiares do tipo CRONOGRAMA, o campo 'dias_antecedencia' é obrigatório."
-  }
   if (tabela === 'usuarios' && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) campos.email = 'value is not a valid email address'
   if (tabela === 'usuarios' && dados.senha && !campos.senha) {
     // validar_formato_senha do backend: 8+ caracteres, 1 maiúscula, 1 minúscula e 1 número.
@@ -163,14 +171,14 @@ function listaVisivel(tabela, itens, params) {
   return lista
 }
 
-// Cada projeto novo ganha 4 limiares padrão (ProjetoService.criar no backend).
+// Cada projeto novo ganha 4 limiares padrão, escopo PROJETO (ProjetoService.criar no backend).
 function criarLimiaresPadrao(projeto) {
-  const base = { projetoId: projeto.id, ativo: true, entidade: null, mensagem: null }
+  const base = { projetoId: projeto.id, escopo: 'PROJETO', escopoId: null, ativo: true }
   const padroes = [
-    { tipo: 'ORCAMENTO', nivel: 'ATENCAO', porcentagem: 75, diasAntecedencia: null },
-    { tipo: 'ORCAMENTO', nivel: 'CRITICO', porcentagem: 90, diasAntecedencia: null },
-    { tipo: 'CRONOGRAMA', nivel: 'ATENCAO', porcentagem: null, diasAntecedencia: 60 },
-    { tipo: 'CRONOGRAMA', nivel: 'CRITICO', porcentagem: null, diasAntecedencia: 30 },
+    { nome: 'Atenção Orçamentária', valor: 75, carater: 'FINANCEIRO', cor: '#D9A441' },
+    { nome: 'Crítico Orçamentário', valor: 90, carater: 'FINANCEIRO', cor: '#E2735F' },
+    { nome: 'Aviso de Prazo', valor: 30, carater: 'CRONOGRAMA', cor: '#4F7FBF' },
+    { nome: 'Urgência de Prazo', valor: 15, carater: 'CRONOGRAMA', cor: '#E2735F' },
   ]
   for (const l of padroes) tabelas.limiares.push({ id: `l${++sequencia}`, ...base, ...l })
 }

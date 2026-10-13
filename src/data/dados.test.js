@@ -3,11 +3,11 @@ import {
   corPorcentagem,
   formatarData,
   formatarMoeda,
-  prioridadeOpcoes,
   rotuloDe,
   rotuloEtapa,
   rotuloMeta,
   rotuloProjeto,
+  situacaoNotaFiscalOpcoes,
   statusProdutoOpcoes,
 } from './dados'
 import { FILTRO_SEM_FINANCIADOR, filtrarFinanciadores, filtrarProjetos, normalizar } from './filtros'
@@ -26,7 +26,7 @@ describe('formatação', () => {
   })
 
   it('rótulos', () => {
-    expect(rotuloDe(prioridadeOpcoes, 'ALTISSIMA')).toBe('Altíssima')
+    expect(rotuloDe(situacaoNotaFiscalOpcoes, 'NOTA_FISCAL_OK')).toBe('Nota Fiscal OK')
     expect(rotuloDe(statusProdutoOpcoes, 'XYZ')).toBe('XYZ')
     expect(rotuloProjeto({ id: 'p1', apelido: 'PROJ-01', nome: 'Longo' })).toBe('PROJ-01')
     expect(rotuloProjeto({ id: 'p1', nome: 'Longo' })).toBe('Longo')

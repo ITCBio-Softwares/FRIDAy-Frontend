@@ -1,5 +1,12 @@
 import { useSearchParams } from 'react-router-dom'
-import { formatarData, formatarMoeda, rotuloDe, statusFinanceiroOpcoes } from '../data/dados'
+import {
+  formatarData,
+  formatarMoeda,
+  rotuloDe,
+  situacaoEnvioOpcoes,
+  situacaoFinanceiraOpcoes,
+  situacaoNotaFiscalOpcoes,
+} from '../data/dados'
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -12,7 +19,19 @@ import Paginacao from '../components/Paginacao'
 // Linhas da planilha da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
 function linhasExportacao(deducoes) {
   return [
-    ['Data', 'Competência', 'Rubrica', 'Projeto', 'Financiador', 'Valor', 'Situação financeira', 'Nota fiscal'],
+    [
+      'Data',
+      'Competência',
+      'Rubrica',
+      'Projeto',
+      'Financiador',
+      'Valor',
+      'Situação financeira',
+      'Situação de envio',
+      'Situação da nota fiscal',
+      'Nota fiscal',
+      'Justificativa',
+    ],
     ...deducoes.map((d) => [
       formatarData(d.dataLancamento),
       d.competencia ?? '',
@@ -20,8 +39,11 @@ function linhasExportacao(deducoes) {
       d.projeto ?? '',
       d.financiador ?? '',
       formatarMoeda(d.valor),
-      rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro),
+      rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira),
+      d.situacaoEnvio ? rotuloDe(situacaoEnvioOpcoes, d.situacaoEnvio) : '',
+      d.situacaoNotaFiscal ? rotuloDe(situacaoNotaFiscalOpcoes, d.situacaoNotaFiscal) : '',
       d.notaFiscal ?? '',
+      d.justificativa ?? '',
     ]),
   ]
 }
@@ -149,7 +171,7 @@ export default function ConsultaDeducoes() {
             className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
           >
             <option value="">Todos</option>
-            {statusFinanceiroOpcoes.map((o) => (
+            {situacaoFinanceiraOpcoes.map((o) => (
               <option key={o.valor} value={o.valor}>
                 {o.rotulo}
               </option>
@@ -273,7 +295,7 @@ function CartaoDeducao({ d, aoEditar }) {
         </button>
       </div>
       <div className="mb-2 text-xs font-semibold text-[var(--color-accent)]">
-        {rotuloDe(statusFinanceiroOpcoes, d.statusFinanceiro)}
+        {rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
         {d.ativo === false && <span className="ml-2 text-[var(--color-critical)]">Inativa</span>}
       </div>
       <div className="text-[var(--color-muted-1)]">

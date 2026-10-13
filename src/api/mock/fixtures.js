@@ -74,9 +74,11 @@ export const projetos = [
 ]
 
 export const limiares = [
-  { id: 'l1', projetoId: 'p1', tipo: 'ORCAMENTO', nivel: 'ATENCAO', diasAntecedencia: null, porcentagem: 75, entidade: null, mensagem: null, ativo: true },
-  { id: 'l2', projetoId: 'p1', tipo: 'ORCAMENTO', nivel: 'CRITICO', diasAntecedencia: null, porcentagem: 90, entidade: null, mensagem: null, ativo: true },
-  { id: 'l3', projetoId: 'p1', tipo: 'CRONOGRAMA', nivel: 'AVISO', diasAntecedencia: 30, porcentagem: null, entidade: 'ETAPA', mensagem: 'Faltam 30 dias para o prazo da etapa.', ativo: true },
+  { id: 'l1', projetoId: 'p1', nome: 'Atenção Orçamentária', valor: 75, carater: 'FINANCEIRO', escopo: 'PROJETO', escopoId: null, cor: '#D9A441', ativo: true },
+  { id: 'l2', projetoId: 'p1', nome: 'Crítico Orçamentário', valor: 90, carater: 'FINANCEIRO', escopo: 'PROJETO', escopoId: null, cor: '#E2735F', ativo: true },
+  { id: 'l3', projetoId: 'p1', nome: 'Aviso de Prazo', valor: 30, carater: 'CRONOGRAMA', escopo: 'PROJETO', escopoId: null, cor: '#4F7FBF', ativo: true },
+  { id: 'l4', projetoId: 'p1', nome: 'Rubrica quase no limite', valor: 80, carater: 'FINANCEIRO', escopo: 'RUBRICA', escopoId: 'r2', cor: '#8366C9', ativo: true },
+  { id: 'l5', projetoId: 'p1', nome: 'Meta em risco de atraso', valor: 70, carater: 'CRONOGRAMA', escopo: 'META', escopoId: 'm2', cor: '#7ED957', ativo: true },
 ]
 
 export const rubricas = [
@@ -89,8 +91,8 @@ export const rubricas = [
 ]
 
 export const deducoes = [
-  { id: 'd1', rubricaId: 'r2', dataLancamento: '2025-06-10', competencia: '2025-06', valor: 48500, statusFinanceiro: 'PAGO', notaFiscal: 'NF 1234', observacao: 'Reagentes — Fornecedor Alfa Ltda.', ativo: true },
-  { id: 'd2', rubricaId: 'r4', dataLancamento: '2025-07-15', competencia: '2025-07', valor: 90000, statusFinanceiro: 'PAGO', notaFiscal: 'NF 2210', observacao: null, ativo: true },
+  { id: 'd1', rubricaId: 'r2', dataLancamento: '2025-06-10', competencia: '2025-06', valor: 48500, situacaoFinanceira: 'PAGO', situacaoEnvio: 'RECEBIDO', situacaoNotaFiscal: 'NOTA_FISCAL_OK', notaFiscal: 'NF 1234', justificativa: null, observacao: 'Reagentes — Fornecedor Alfa Ltda.', ativo: true },
+  { id: 'd2', rubricaId: 'r4', dataLancamento: '2025-07-15', competencia: '2025-07', valor: 90000, situacaoFinanceira: 'PAGO', situacaoEnvio: null, situacaoNotaFiscal: null, notaFiscal: 'NF 2210', justificativa: null, observacao: null, ativo: true },
 ]
 
 export const metas = [
@@ -107,9 +109,9 @@ export const etapas = [
 ]
 
 export const produtos = [
-  { id: 'pr1', projetoId: 'p1', metaId: 'm2', etapaId: 'e3', titulo: 'Relatório de bioprospecção', prioridade: 'ALTA', status: 'EM_ANDAMENTO', dataInicioPrevista: '2025-10-01', dataEntregaPrevista: '2026-08-31', dataInicioReal: '2025-10-15', dataEntregaReal: null, linkPasta: null, ativo: true },
-  { id: 'pr2', projetoId: 'p1', metaId: 'm1', etapaId: null, titulo: 'Protocolo de extração validado', prioridade: 'MEDIA', status: 'CONCLUIDO', dataInicioPrevista: '2025-03-01', dataEntregaPrevista: '2025-09-30', dataInicioReal: '2025-03-10', dataEntregaReal: '2025-09-20', linkPasta: 'https://drive.google.com/drive/folders/exemplo', ativo: true },
-  { id: 'pr3', projetoId: 'p2', metaId: 'm3', etapaId: null, titulo: 'Lote piloto de enzima', prioridade: 'ALTISSIMA', status: 'PLANEJADO', dataInicioPrevista: '2026-01-01', dataEntregaPrevista: '2026-06-30', dataInicioReal: null, dataEntregaReal: null, linkPasta: null, ativo: true },
+  { id: 'pr1', projetoId: 'p1', metaId: 'm2', etapaId: 'e3', titulo: 'Relatório de bioprospecção', status: 'EM_ANDAMENTO', dataInicioPrevista: '2025-10-01', dataEntregaPrevista: '2026-08-31', dataInicioReal: '2025-10-15', dataEntregaReal: null, linkPasta: null, ativo: true },
+  { id: 'pr2', projetoId: 'p1', metaId: 'm1', etapaId: null, titulo: 'Protocolo de extração validado', status: 'CONCLUIDO', dataInicioPrevista: '2025-03-01', dataEntregaPrevista: '2025-09-30', dataInicioReal: '2025-03-10', dataEntregaReal: '2025-09-20', linkPasta: 'https://drive.google.com/drive/folders/exemplo', ativo: true },
+  { id: 'pr3', projetoId: 'p2', metaId: 'm3', etapaId: null, titulo: 'Lote piloto de enzima', status: 'PLANEJADO', dataInicioPrevista: '2026-01-01', dataEntregaPrevista: '2026-06-30', dataInicioReal: null, dataEntregaReal: null, linkPasta: null, ativo: true },
 ]
 
 export const usuarios = [

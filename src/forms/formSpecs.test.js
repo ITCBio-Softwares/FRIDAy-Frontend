@@ -26,10 +26,18 @@ describe('FORM_SPECS', () => {
   it('valores dos enums são os do backend (amostras do enums.py)', () => {
     const valores = (chave, campo) => FORM_SPECS[chave].campos.find((c) => c.chave === campo).opcoes.map((o) => o.valor)
     expect(valores('projeto', 'status')).toContain('PRESTACAO_CONTAS_PARCIAL')
-    expect(valores('deducao', 'statusFinanceiro')).toContain('AGUARDANDO_NF')
+    expect(valores('deducao', 'situacaoFinanceira')).toEqual(['A_PAGAR', 'PAGO'])
+    expect(valores('deducao', 'situacaoEnvio')).toEqual(['A_RECEBER', 'RECEBIDO'])
+    expect(valores('deducao', 'situacaoNotaFiscal')).toContain('CARTA_CORRECAO_OK')
     expect(valores('rubrica', 'categoria')).toContain('MATERIAL_CONSUMO')
     expect(valores('rubrica', 'naturezaDespesa')).toContain('CONSUMIVEIS_EXPEDIENTE')
-    expect(valores('produto', 'prioridade')).toEqual(['DESEJAVEL', 'BAIXA', 'MEDIA', 'ALTA', 'ALTISSIMA'])
+    expect(valores('rubrica', 'naturezaDespesa')).toContain('REDISTRIBUICAO_BOLSAS')
+    expect(valores('limiar', 'carater')).toEqual(['FINANCEIRO', 'CRONOGRAMA'])
+    expect(valores('limiar', 'cor')).toContain('#488399')
+  })
+
+  it('produto não tem mais campo de prioridade (coluna removida do backend)', () => {
+    expect(FORM_SPECS.produto.campos.some((c) => c.chave === 'prioridade')).toBe(false)
   })
 
   it('só o usuário não tem exclusão', () => {
@@ -91,6 +99,7 @@ describe('opções relacionais', () => {
       'CONSUMIVEIS_EPI',
       'CONSUMIVEIS_ALIMENTICIOS',
       'CONSUMIVEIS_LIMPEZA',
+      'REDISTRIBUICAO_CONSUMIVEIS',
     ])
     expect(resolverOpcoes(natureza, {}, { categoria: 'SERVICO_TERCEIRO' }).opcoes.map((o) => o.valor)).toEqual([
       'LOCACAO_VEICULAR',
@@ -110,6 +119,9 @@ describe('opções relacionais', () => {
   it('listasNecessarias devolve só as listas que o formulário usa', () => {
     expect(listasNecessarias(FORM_SPECS.produto).sort()).toEqual(['etapas', 'metas', 'projetos'])
     expect(listasNecessarias(FORM_SPECS.financiador)).toEqual([])
+    // limiar: 'projetos'/'rubricas' vêm de `opcoes`; 'metas'/'etapas'/'produtos' vêm de `requerListas`
+    // dos 3 campos elementoRelacionado (cascata meta → etapa → produto).
+    expect(listasNecessarias(FORM_SPECS.limiar).sort()).toEqual(['etapas', 'metas', 'produtos', 'projetos', 'rubricas'])
   })
 })
 
