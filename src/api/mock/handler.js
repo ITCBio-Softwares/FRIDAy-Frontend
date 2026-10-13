@@ -180,17 +180,6 @@ function listaVisivel(tabela, itens, params) {
   return lista
 }
 
-// Cada projeto novo ganha 4 limiares padrão, escopo PROJETO (ProjetoService.criar no backend).
-function criarLimiaresPadrao(projeto) {
-  const base = { projetoId: projeto.id, escopo: 'PROJETO', escopoId: null, ativo: true }
-  const padroes = [
-    { nome: 'Atenção Orçamentária', valor: 75, carater: 'FINANCEIRO', cor: '#D9A441' },
-    { nome: 'Crítico Orçamentário', valor: 90, carater: 'FINANCEIRO', cor: '#E2735F' },
-    { nome: 'Aviso de Prazo', valor: 30, carater: 'CRONOGRAMA', cor: '#4F7FBF' },
-    { nome: 'Urgência de Prazo', valor: 15, carater: 'CRONOGRAMA', cor: '#E2735F' },
-  ]
-  for (const l of padroes) tabelas.limiares.push({ id: `l${++sequencia}`, ...base, ...l })
-}
 // Devolve o registro como o backend: sem senha, com carimbos de data.
 // ProjetoResponse só tem o id do financiador; ProjetoDetalhadoResponse (GET /projetos/{id}) acrescenta o objeto.
 function ler(_tabela, item) {
@@ -217,7 +206,6 @@ function crud(metodo, tabela, id, corpo, params) {
       checarPais(tabela, dados)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
-      if (tabela === 'projetos') criarLimiaresPadrao(novo)
       return ler(tabela, novo)
     }
   }
