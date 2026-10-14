@@ -15,7 +15,7 @@ const CAMPOS = {
   financiadores: ['nome', 'sigla', 'descricao', 'site', 'logoUrl', 'ativo'],
   projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'instituicao', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
   limiares: ['projetoId', 'nome', 'valor', 'carater', 'escopo', 'escopoId', 'cor', 'ativo'],
-  rubricas: ['projetoId', 'nome', 'categoria', 'naturezaDespesa', 'dataInicio', 'dataConclusao', 'valorPrevisto', 'gastoAnterior', 'observacao', 'ativo'],
+  rubricas: ['projetoId', 'nome', 'categoria', 'naturezaDespesa', 'dataInicio', 'dataConclusao', 'valorOrcado', 'gastoAnterior', 'observacao', 'ativo'],
   deducoes: [
     'rubricaId',
     'dataLancamento',
@@ -82,7 +82,7 @@ const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
 const agora = () => new Date().toISOString().slice(0, 19)
 
 // --- Formato de saída do backend --------------------------------------------------------------
-const CHAVES_DECIMAL = new Set(['valorOrcado', 'valorPrevisto', 'gastoAnterior', 'valor'])
+const CHAVES_DECIMAL = new Set(['valorOrcado', 'gastoAnterior', 'valor'])
 const BR = (iso) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')
 
 function comoBackend(valor, chave = '') {

@@ -74,7 +74,7 @@ describe('validarFormulario', () => {
   })
 
   it('ignora campos travados na edição', () => {
-    expect(validarFormulario(FORM_SPECS.rubrica, { nome: 'Rb', categoria: 'OUTROS', valorPrevisto: '5' }, true)).toEqual({})
+    expect(validarFormulario(FORM_SPECS.rubrica, { nome: 'Rb', categoria: 'OUTROS', valorOrcado: '5' }, true)).toEqual({})
   })
 })
 
@@ -95,7 +95,7 @@ describe('montarPayload', () => {
   })
 
   it('não envia campos travados na edição', () => {
-    const p = montarPayload(FORM_SPECS.rubrica, { projetoId: 'p1', nome: 'R', valorPrevisto: '5' }, true)
+    const p = montarPayload(FORM_SPECS.rubrica, { projetoId: 'p1', nome: 'R', valorOrcado: '5' }, true)
     expect(p).not.toHaveProperty('projetoId')
   })
 

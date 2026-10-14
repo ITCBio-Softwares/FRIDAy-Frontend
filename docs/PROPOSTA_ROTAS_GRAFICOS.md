@@ -262,7 +262,9 @@ O card de "saldo restante" que aparece ao lado do campo Rubrica no formulário d
 (`src/data/saldo.js`, `saldoDaRubrica()`) fazia a mesma conta — `valor_orcado − gasto_anterior − Σ
 deduções ativas` — mas isso **já está resolvido** pelos campos `valor_executado` e `saldo_disponivel` que
 o backend passou a devolver em `GET /rubricas` desde o commit `85e1adf` (`feat(orcamento): padronizar
-valor_orcado, adicionar valor_executado e travas de teto e piso`). Não precisa de rota nova aqui — só
-falta o front trocar o cálculo local por esses campos quando sincronizar a renomeação
-`valor_previsto → valor_orcado` (ainda pendente: o form de rubrica no front envia `valorPrevisto`, nome
-que não existe mais no backend).
+valor_orcado, adicionar valor_executado e travas de teto e piso`). Não precisa de rota nova aqui.
+
+A renomeação `valor_previsto → valor_orcado` já foi sincronizada no front (campo, rótulo, mocks e todo
+lugar que lia esse valor) — o que falta, se quiserem, é trocar o `saldoDaRubrica()` local pelos campos
+`valor_executado`/`saldo_disponivel` que o backend já calcula, e aplicar o mesmo em `api/dashboard.js` e
+`PainelDeRisco.jsx` (ver seções 1 e 2 acima) quando essas rotas existirem.

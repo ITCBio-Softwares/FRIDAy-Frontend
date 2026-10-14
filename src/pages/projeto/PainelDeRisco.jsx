@@ -51,7 +51,7 @@ function infoDoElemento(escopo, escopoId, carater, ctx) {
       titulo: r?.nome ?? 'Rubrica',
       progresso:
         carater === 'FINANCEIRO'
-          ? r?.valorPrevisto ? clamp((executado / Number(r.valorPrevisto)) * 100) : null
+          ? r?.valorOrcado ? clamp((executado / Number(r.valorOrcado)) * 100) : null
           : progressoPorPeriodo(r?.dataInicio, r?.dataConclusao),
     }
   }

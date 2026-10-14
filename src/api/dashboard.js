@@ -33,7 +33,7 @@ function adaptarDashboard(r = {}) {
       categorias: r.deducoesPorMes?.categorias ?? [],
       porProjeto: r.deducoesPorMes?.porProjeto ?? {},
     },
-    // Valor previsto de cada rubrica, por projeto e por natureza da despesa (gráfico de barras empilhadas).
+    // Valor orçado de cada rubrica, por projeto e por natureza da despesa (gráfico de barras empilhadas).
     rubricasPorNatureza: {
       dados: r.rubricasPorNatureza?.dados ?? [],
       naturezas: r.rubricasPorNatureza?.naturezas ?? [],
@@ -128,14 +128,14 @@ async function dashboardLocal(instituicao) {
     ),
   }
 
-  // Valor previsto por projeto e por natureza da despesa, para o gráfico de barras empilhadas.
+  // Valor orçado por projeto e por natureza da despesa, para o gráfico de barras empilhadas.
   const naturezas = [] // ordem de primeira aparição, sem repetir
-  const porProjeto = new Map() // projetoId -> Map(natureza -> soma do valorPrevisto)
+  const porProjeto = new Map() // projetoId -> Map(natureza -> soma do valorOrcado)
   for (const r of rubricasDoRecorte) {
     if (!r.naturezaDespesa) continue
     if (!naturezas.includes(r.naturezaDespesa)) naturezas.push(r.naturezaDespesa)
     const doProjeto = porProjeto.get(r.projetoId) ?? new Map()
-    doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + Number(r.valorPrevisto ?? 0))
+    doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + Number(r.valorOrcado ?? 0))
     porProjeto.set(r.projetoId, doProjeto)
   }
   const rubricasPorNatureza = {
@@ -160,7 +160,7 @@ async function dashboardLocal(instituicao) {
     executado: executadoPorProjeto.get(p.id) ?? 0,
   }))
 
-  // Saldo (previsto − gasto anterior − deduções) de cada rubrica, por projeto e por natureza, agrupado por
+  // Saldo (orçado − gasto anterior − deduções) de cada rubrica, por projeto e por natureza, agrupado por
   // categoria: o toggle do gráfico Saldo Restante por Projeto filtra pra uma categoria e empilha as barras
   // de cada projeto pelas naturezas dela.
   const saldoPorCategoria = {}
@@ -172,7 +172,7 @@ async function dashboardLocal(instituicao) {
     for (const r of rubricasDaCategoria) {
       if (!r.naturezaDespesa) continue
       if (!naturezasDaCategoria.includes(r.naturezaDespesa)) naturezasDaCategoria.push(r.naturezaDespesa)
-      const saldoRubrica = Number(r.valorPrevisto ?? 0) - Number(r.gastoAnterior ?? 0) - (deducaoPorRubrica.get(r.id) ?? 0)
+      const saldoRubrica = Number(r.valorOrcado ?? 0) - Number(r.gastoAnterior ?? 0) - (deducaoPorRubrica.get(r.id) ?? 0)
       const doProjeto = porProjetoCategoria.get(r.projetoId) ?? new Map()
       doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + saldoRubrica)
       porProjetoCategoria.set(r.projetoId, doProjeto)

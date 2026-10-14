@@ -91,12 +91,12 @@ export const notificacoes = [
 ]
 
 export const rubricas = [
-  { id: 'r1', projetoId: 'p1', nome: 'Equipamentos de bancada', categoria: 'MATERIAL_PERMANENTE', naturezaDespesa: 'EQUIPAMENTO', dataInicio: null, dataConclusao: null, valorPrevisto: 400000, gastoAnterior: 0, observacao: null, ativo: true },
-  { id: 'r2', projetoId: 'p1', nome: 'Reagentes', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorPrevisto: 250000, gastoAnterior: 12000, observacao: 'Compras acima de R$ 5.000 exigem aprovação.', ativo: true },
-  { id: 'r3', projetoId: 'p1', nome: 'Análises externas', categoria: 'SERVICO_TERCEIRO', naturezaDespesa: 'ANALISES', dataInicio: null, dataConclusao: null, valorPrevisto: 120000, gastoAnterior: 0, observacao: null, ativo: true },
-  { id: 'r4', projetoId: 'p2', nome: 'Insumos de fermentação', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorPrevisto: 300000, gastoAnterior: 0, observacao: null, ativo: true },
-  { id: 'r5', projetoId: 'p2', nome: 'Diárias e passagens', categoria: 'SERVICO_TERCEIRO', naturezaDespesa: 'DIARIAS', dataInicio: null, dataConclusao: null, valorPrevisto: 60000, gastoAnterior: 0, observacao: null, ativo: true },
-  { id: 'r6', projetoId: 'p3', nome: 'Kits de sequenciamento', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorPrevisto: 280000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r1', projetoId: 'p1', nome: 'Equipamentos de bancada', categoria: 'MATERIAL_PERMANENTE', naturezaDespesa: 'EQUIPAMENTO', dataInicio: null, dataConclusao: null, valorOrcado: 400000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r2', projetoId: 'p1', nome: 'Reagentes', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorOrcado: 250000, gastoAnterior: 12000, observacao: 'Compras acima de R$ 5.000 exigem aprovação.', ativo: true },
+  { id: 'r3', projetoId: 'p1', nome: 'Análises externas', categoria: 'SERVICO_TERCEIRO', naturezaDespesa: 'ANALISES', dataInicio: null, dataConclusao: null, valorOrcado: 120000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r4', projetoId: 'p2', nome: 'Insumos de fermentação', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorOrcado: 300000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r5', projetoId: 'p2', nome: 'Diárias e passagens', categoria: 'SERVICO_TERCEIRO', naturezaDespesa: 'DIARIAS', dataInicio: null, dataConclusao: null, valorOrcado: 60000, gastoAnterior: 0, observacao: null, ativo: true },
+  { id: 'r6', projetoId: 'p3', nome: 'Kits de sequenciamento', categoria: 'MATERIAL_CONSUMO', naturezaDespesa: 'INSUMOS_LABORATORIAIS', dataInicio: null, dataConclusao: null, valorOrcado: 280000, gastoAnterior: 0, observacao: null, ativo: true },
 ]
 
 export const deducoes = [

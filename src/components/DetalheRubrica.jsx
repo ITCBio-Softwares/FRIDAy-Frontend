@@ -53,7 +53,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
             <Item rotulo="Categoria">{rotuloDe(categoriaRubricaOpcoes, r.categoria) || '—'}</Item>
             <Item rotulo="Natureza da despesa">{rotuloDe(naturezaDespesaOpcoes, r.naturezaDespesa) || '—'}</Item>
             <Item rotulo="Vigência">{periodo(r.dataInicio, r.dataConclusao)}</Item>
-            <Item rotulo="Valor previsto">{r.valorPrevisto != null ? formatarMoeda(r.valorPrevisto) : '—'}</Item>
+            <Item rotulo="Valor orçado">{r.valorOrcado != null ? formatarMoeda(r.valorOrcado) : '—'}</Item>
             <Item rotulo="Gasto anterior ao sistema">{r.gastoAnterior != null ? formatarMoeda(r.gastoAnterior) : '—'}</Item>
             <Item rotulo="Criado em">{formatarData(r.criadoEm)}</Item>
             {r.observacao && (

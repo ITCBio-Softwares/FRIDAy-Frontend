@@ -26,7 +26,7 @@ function clarear(hex, fator) {
   return `#${canal(16)}${canal(8)}${canal(0)}`
 }
 
-// Saldo restante (previsto − gasto anterior − deduções) por projeto, uma cor por projeto. O toggle filtra
+// Saldo restante (orçado − gasto anterior − deduções) por projeto, uma cor por projeto. O toggle filtra
 // por categoria da rubrica: nesse caso a barra de cada projeto vira uma pilha com uma fatia por natureza
 // daquela categoria, em tons da cor do projeto (mais clara a cada natureza seguinte).
 export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCategoria, projetos }) {

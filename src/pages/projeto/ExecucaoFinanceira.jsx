@@ -24,10 +24,10 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
     document.getElementById(`rubrica-${rubricaDestaque}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
   }, [rubricaDestaque, rubricasQ.isSuccess])
 
-  // A Alocar = valor orçado no projeto − soma das previsões das rubricas (MODULOS_E_FUNCIONALIDADES.md, módulo 3).
+  // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas (MODULOS_E_FUNCIONALIDADES.md, módulo 3).
   const saldoAAlocar =
     projeto.valorOrcado != null && rubricasQ.isSuccess
-      ? Number(projeto.valorOrcado) - rubricas.reduce((s, r) => s + Number(r.valorPrevisto ?? 0), 0)
+      ? Number(projeto.valorOrcado) - rubricas.reduce((s, r) => s + Number(r.valorOrcado ?? 0), 0)
       : null
   const rubricasFiltradas = rubricas.filter((r) => r.nome.toLowerCase().includes(busca.toLowerCase()))
 
@@ -117,10 +117,10 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 
 function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
   const ui = useUi()
-  // Saldo da rubrica = valor previsto − deduções já lançadas (inativas não contam).
+  // Saldo da rubrica = valor orçado − deduções já lançadas (inativas não contam).
   const saldo =
-    r.valorPrevisto != null
-      ? Number(r.valorPrevisto) - deducoes.filter((d) => d.ativo !== false).reduce((s, d) => s + Number(d.valor ?? 0), 0)
+    r.valorOrcado != null
+      ? Number(r.valorOrcado) - deducoes.filter((d) => d.ativo !== false).reduce((s, d) => s + Number(d.valor ?? 0), 0)
       : null
 
   return (

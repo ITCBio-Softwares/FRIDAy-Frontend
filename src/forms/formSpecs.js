@@ -231,7 +231,7 @@ export const FORM_SPECS = {
       { chave: 'naturezaDespesa', rotulo: 'Natureza da despesa', tipo: 'select', opcoes: naturezaDespesaOpcoes, filtrarPor: 'categoria' },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
-      { chave: 'valorPrevisto', rotulo: 'Valor previsto (R$)', tipo: 'float', obrigatorio: true, min: 0 },
+      { chave: 'valorOrcado', rotulo: 'Valor orçado (R$)', tipo: 'float', obrigatorio: true, min: 0 },
       { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
       { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Rubrica ativa', tipo: 'booleano', padrao: true },
@@ -243,7 +243,7 @@ export const FORM_SPECS = {
     titulo: 'Nova Dedução',
     recurso: 'deducoes',
     lista: '/projetos',
-    ajuda: 'Lançamento financeiro (pagamento) descontado do valor previsto de uma rubrica. Excluir estorna o valor para o saldo da rubrica.',
+    ajuda: 'Lançamento financeiro (pagamento) descontado do valor orçado de uma rubrica. Excluir estorna o valor para o saldo da rubrica.',
     campos: [
       { chave: 'rubricaId', rotulo: 'Rubrica', tipo: 'select', opcoes: 'rubricas', obrigatorio: true, editavelEmEdicao: false, mostrarSaldo: true },
       { chave: 'dataLancamento', rotulo: 'Data do lançamento', tipo: 'data', obrigatorio: true, padrao: hoje },

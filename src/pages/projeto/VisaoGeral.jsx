@@ -100,7 +100,7 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
                     </span>
                   ) : (
                     <span className="ml-auto font-mono text-xs text-[var(--color-muted-3)]">
-                      {r.valorPrevisto != null ? formatarMoeda(r.valorPrevisto) : '—'}
+                      {r.valorOrcado != null ? formatarMoeda(r.valorOrcado) : '—'}
                     </span>
                   )}
                   <span aria-hidden="true" className="text-[var(--color-muted-4)]">›</span>
