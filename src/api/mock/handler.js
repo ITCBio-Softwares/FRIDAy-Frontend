@@ -1,5 +1,6 @@
 import { ApiError } from '../client'
-import * as fx from './fixtures'
+import * as fixturesTeste from './fixtures'
+import * as fixturesDemo from './fixturesDemo'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
 // (src/schemas/*.py): só os campos conhecidos são aceitos (o Pydantic descarta o resto em
@@ -7,6 +8,10 @@ import * as fx from './fixtures'
 // skip/limit, editar é PUT e excluir inativa (ativo=false) projetos, financiadores, rubricas, deduções e
 // produtos (como os services do backend). Duplicados dão 400; travas de exclusão dão 409. Como no backend,
 // ainda NÃO existe /dashboard. O estado vale até recarregar a página.
+// Qual conjunto de dados fictícios usar: o enxuto dos testes (padrão) ou o completo de demonstração
+// (VITE_MOCK_DADOS=demo, ligado em .env.mock por `npm run dev:mock`) — ver src/api/mock/fixturesDemo.js.
+const fx = import.meta.env.VITE_MOCK_DADOS === 'demo' ? fixturesDemo : fixturesTeste
+
 // Latência simulada (ms). Os testes usam VITE_MOCK_LATENCIA_MS=0.
 const LATENCIA_MS = Number(import.meta.env.VITE_MOCK_LATENCIA_MS ?? 300)
 
