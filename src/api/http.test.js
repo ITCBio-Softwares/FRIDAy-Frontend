@@ -243,7 +243,15 @@ describe('serviços', () => {
         { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00', valor_executado: '30.00', categoria: 'SERVICO_TERCEIRO', natureza_despesa: 'DIARIAS' },
       ])
     )
-    rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_id: 'r1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_id: 'r2', valor: '30.00', competencia: '2026-03' }]))
+    // Uma dedução se liga à fatia da rubrica numa etapa financeira (rubrica_etapa_id), não à rubrica direto.
+    rotas.set(
+      'GET /rubricas-etapa',
+      json([
+        { id: 're1', rubrica_id: 'r1', etapa_financeiro_id: 'ef1' },
+        { id: 're2', rubrica_id: 'r2', etapa_financeiro_id: 'ef2' },
+      ])
+    )
+    rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_etapa_id: 're1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_etapa_id: 're2', valor: '30.00', competencia: '2026-03' }]))
 
     const geral = await servicos.dashboard()
     expect(geral).toMatchObject({ totalOrcado: 1500, totalExecutado: 180, saldoGlobal: 1320 })

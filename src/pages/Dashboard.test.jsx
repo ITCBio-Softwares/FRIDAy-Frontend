@@ -22,12 +22,14 @@ describe('Dashboard: abas por instituição executora', () => {
   it('os números da aba são calculados só com os projetos da instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     const valorDe = (rotulo) => screen.getByText(rotulo).previousElementSibling
-    // geral: orçado 2.450.000 - executado 150.500 (gasto anterior 12.000 + deduções 48.500 e 90.000)
-    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/2\.299\.500/))
-    expect(valorDe('Total executado')).toHaveTextContent(/150\.500/)
+    // Inclui os 5 projetos do seed_financeiro_mock (ver src/api/mock/fixtures.js): geral orçado
+    // 6.900.000 - executado 2.160.000; ITCBIO (PROJ-03 + EXEMPLO-3ETAPAS + CARCINI-POLOS +
+    // TESTE-ARREDONDAMENTO) orçado 3.750.000 - executado 1.488.250.
+    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/4\.740\.000/))
+    expect(valorDe('Total executado')).toHaveTextContent(/2\.160\.000/)
     await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
-    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/450\.000/))
-    expect(valorDe('Total executado')).toHaveTextContent(/0,00/)
+    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/2\.261\.750/))
+    expect(valorDe('Total executado')).toHaveTextContent(/1\.488\.250/)
   })
 
   it('Saldo Restante por Projeto mostra o gráfico (um saldo por projeto), não o aviso de vazio', async () => {
@@ -121,21 +123,28 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(within(secao()).getByText('Material de Consumo')).toBeInTheDocument()
   })
 
+  // Com os projetos do seed_financeiro_mock, as 5 naturezas aparecem nas duas instituições (EXEMPLO-3ETAPAS
+  // e SOLAR-EPESA têm as mesmas naturezas que PROJ-01): a filtragem por instituição não isola mais naturezas
+  // exclusivas, então verifica pelos projetos mostrados no filtro (ver rubricasPorNatureza em
+  // src/api/dashboard.js, que só inclui projetos do recorte da instituição atual).
   it('o gráfico de barras empilhadas mostra uma cor por natureza da despesa e filtra por instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     await screen.findByText('Natureza das Rubricas de cada Projeto')
     const secao = () => secaoDoGrafico('Natureza das Rubricas de cada Projeto')
-    // "Todos": PROJ-01 (Equipamento, Insumos Laboratoriais, Análises), PROJ-02 (Insumos, Diárias), PROJ-03 (Insumos)
     for (const rotulo of ['Equipamento', 'Insumos Laboratoriais', 'Análises', 'Diárias']) {
-      expect(within(secao()).getByText(rotulo)).toBeInTheDocument()
+      await waitFor(() => expect(within(secao()).getByText(rotulo)).toBeInTheDocument())
     }
 
-    // ITCBIO só tem o PROJ-03 (rubrica de Insumos Laboratoriais): some Equipamento, Análises e Diárias da legenda
     await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
-    await waitFor(() => expect(within(secao()).queryByText('Equipamento')).not.toBeInTheDocument())
-    expect(within(secao()).queryByText('Análises')).not.toBeInTheDocument()
-    expect(within(secao()).queryByText('Diárias')).not.toBeInTheDocument()
-    expect(within(secao()).getByText('Insumos Laboratoriais')).toBeInTheDocument()
+    await waitFor(() => within(secao()).findByRole('button', { name: 'Filtrar projetos' }))
+    await usuario.click(within(secao()).getByRole('button', { name: 'Filtrar projetos' }))
+    await waitFor(() => expect(within(secao()).getByRole('checkbox', { name: 'PROJ-03' })).toBeInTheDocument())
+    expect(within(secao()).getByRole('checkbox', { name: 'EXEMPLO-3ETAPAS' })).toBeInTheDocument()
+    expect(within(secao()).getByRole('checkbox', { name: 'CARCINI-POLOS' })).toBeInTheDocument()
+    expect(within(secao()).getByRole('checkbox', { name: 'TESTE-ARREDONDAMENTO' })).toBeInTheDocument()
+    expect(within(secao()).queryByRole('checkbox', { name: 'PROJ-01' })).not.toBeInTheDocument()
+    expect(within(secao()).queryByRole('checkbox', { name: 'PROJ-02' })).not.toBeInTheDocument()
+    expect(within(secao()).queryByRole('checkbox', { name: 'SOLAR-EPESA' })).not.toBeInTheDocument()
   })
 
   it('Natureza das Rubricas: o filtro de projetos (pop-up pelo ícone) marca/desmarca e "Marcar todos" volta a mostrar tudo', async () => {
@@ -152,14 +161,17 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(within(secao()).getByRole('checkbox', { name: 'PROJ-03' })).toBeChecked()
     expect(within(secao()).getByRole('button', { name: 'Marcar todos' })).toBeDisabled()
 
-    // Equipamento e Análises só vêm de rubricas do PROJ-01: desmarcá-lo tira as duas da legenda, mas
-    // Insumos Laboratoriais (também do PROJ-02/03) e Diárias (do PROJ-02) continuam.
+    // Equipamento e Análises só vêm de rubricas do PROJ-01, EXEMPLO-3ETAPAS e SOLAR-EPESA (seed_financeiro_mock):
+    // desmarcar os três tira as duas naturezas da legenda, mas Insumos Laboratoriais (também de PROJ-02/03/
+    // CARCINI-POLOS/TESTE-ARREDONDAMENTO) e Diárias (de PROJ-02/CARCINI-POLOS) continuam.
     await usuario.click(within(secao()).getByRole('checkbox', { name: 'PROJ-01' }))
+    await usuario.click(within(secao()).getByRole('checkbox', { name: 'EXEMPLO-3ETAPAS' }))
+    await usuario.click(within(secao()).getByRole('checkbox', { name: 'SOLAR-EPESA' }))
     await waitFor(() => expect(within(secao()).queryByText('Equipamento')).not.toBeInTheDocument())
     expect(within(secao()).queryByText('Análises')).not.toBeInTheDocument()
     expect(within(secao()).getByText('Insumos Laboratoriais')).toBeInTheDocument()
     expect(within(secao()).getByText('Diárias')).toBeInTheDocument()
-    expect(botaoFiltro()).toHaveTextContent('1') // emblema: 1 projeto escondido
+    expect(botaoFiltro()).toHaveTextContent('3') // emblema: 3 projetos escondidos
 
     await usuario.click(within(secao()).getByRole('button', { name: 'Marcar todos' }))
     expect(within(secao()).getByRole('checkbox', { name: 'PROJ-01' })).toBeChecked()

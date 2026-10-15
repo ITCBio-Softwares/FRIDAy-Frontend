@@ -42,7 +42,8 @@ describe('tela de criação', () => {
     expect(nome).toBeInvalid()
     expect(screen.getByText('Campo obrigatório')).toBeInTheDocument()
     expect(nome).toHaveFocus()
-    expect(await servicos.financiadores.listar()).toHaveLength(3)
+    // 5 financiadores no mock agora (3 originais + ITCBio/EPESA do seed_financeiro_mock).
+    expect(await servicos.financiadores.listar()).toHaveLength(5)
   })
 
   it('salva, avisa e volta para a tela de origem', async () => {
@@ -326,7 +327,8 @@ describe('excluir', () => {
 
     // a confirmação some e dá lugar a um alerta com o título e o motivo dado pelo servidor
     const alerta = await screen.findByRole('alertdialog', { name: /Não foi possível excluir financiador/ })
-    expect(alerta).toHaveTextContent(/existem 1 projeto/)
+    // f1 (BNB) agora tem 3 projetos vinculados (p1 + EXEMPLO-3ETAPAS + CARCINI-POLOS do seed_financeiro_mock).
+    expect(alerta).toHaveTextContent(/existem 3 projeto/)
     expect(within(alerta).queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
     expect(localAtual()).toBe('/financiadores/f1/editar')
     expect((await servicos.financiadores.listar()).some((f) => f.id === 'f1')).toBe(true)

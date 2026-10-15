@@ -48,17 +48,22 @@ function adaptarDashboard(r = {}) {
 // financiador, a evolução do executado por competência e o orçado x executado de cada projeto (o backend
 // não guarda orçamento por trimestre, então o gráfico é por projeto).
 async function dashboardLocal(instituicao) {
-  const [todosProjetos, financiadores, rubricas, deducoes] = await Promise.all([
+  const [todosProjetos, financiadores, rubricas, deducoes, rubricasEtapa] = await Promise.all([
     listarTudo('/projetos'),
     listarTudo('/financiadores'),
     listarTudo('/rubricas'),
     listarTudo('/deducoes'),
+    listarTudo('/rubricas-etapa'),
   ])
   const projetos = soAtivos(todosProjetos).filter((p) => !instituicao || p.instituicao === instituicao)
   const idsProjetos = new Set(projetos.map((p) => p.id))
   const rubricasDoRecorte = rubricas.filter((r) => idsProjetos.has(r.projetoId))
   const idsRubricas = new Set(rubricasDoRecorte.map((r) => r.id))
-  const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(d.rubricaId))
+  // Uma dedução se liga à fatia da rubrica numa etapa financeira (rubricaEtapaId), não à rubrica geral
+  // direto — ver docs/PROPOSTA_ROTAS_FINANCEIRO.md. Resolve pra rubrica geral antes de agrupar por mês/categoria.
+  const rubricaIdPorEtapa = new Map(rubricasEtapa.map((re) => [re.id, re.rubricaId]))
+  const rubricaIdDaDeducao = (d) => rubricaIdPorEtapa.get(d.rubricaEtapaId)
+  const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(rubricaIdDaDeducao(d)))
 
   // `gastoAnterior` e `valorExecutado` já vêm calculados pelo backend em cada rubrica (RubricaService): não
   // precisa mais somar as deduções no front pra saber o executado — só as "Deduções ocorridas por mês" (com
@@ -86,7 +91,7 @@ async function dashboardLocal(instituicao) {
     const porMesENatureza = new Map() // competencia -> Map(categoria -> Map(natureza -> soma do valor))
     for (const d of deducoesDoProjeto) {
       const competencia = d.competencia ?? String(d.dataLancamento ?? '').slice(0, 7)
-      const rubrica = rubricaPorId.get(d.rubricaId)
+      const rubrica = rubricaPorId.get(rubricaIdDaDeducao(d))
       const categoria = rubrica?.categoria
       if (!competencia || !categoria) continue
       categoriasComMovimento.add(categoria)
@@ -123,7 +128,7 @@ async function dashboardLocal(instituicao) {
     porProjeto: Object.fromEntries(
       projetos.map((p) => [
         p.id,
-        deducoesPorMesECategoria(deducoesDoRecorte.filter((d) => rubricaPorId.get(d.rubricaId)?.projetoId === p.id)),
+        deducoesPorMesECategoria(deducoesDoRecorte.filter((d) => rubricaPorId.get(rubricaIdDaDeducao(d))?.projetoId === p.id)),
       ]),
     ),
   }

@@ -8,22 +8,24 @@ const rotas = [<Route key="d" path="/deducoes" element={<ConsultaDeducoes />} />
 
 // Fixtures (src/api/mock/fixtures.js): d1 = Reagentes/PROJ-01/BNB, R$ 48.500, 10/06/2025, "NF 1234".
 //                                      d2 = Insumos de fermentação/PROJ-02/FACEPE, R$ 90.000, 15/07/2025, "NF 2210".
+// + 26 deduções do seed_financeiro_mock (ded-001..ded-026, todas de 2026 — depois de d1/d2 na ordenação por
+// data): 28 deduções no total agora. A mais recente é ded-026 (08/10/2026) e a segunda é ded-018 (30/09/2026).
 describe('Consulta de Deduções', () => {
   it('mostra um cartão por dedução, com rubrica, projeto, financiador e NF; ordenado por mais recente', async () => {
     renderizarNaRota(rotas, '/deducoes')
     const cartoes = await screen.findAllByRole('article')
-    expect(cartoes).toHaveLength(2)
-    expect(screen.getByText('2 de 2 deduções')).toBeInTheDocument()
+    expect(cartoes).toHaveLength(28)
+    expect(screen.getByText('28 de 28 deduções')).toBeInTheDocument()
 
-    // mais recente (15/07) primeiro
-    expect(within(cartoes[0]).getByText(/90\.000,00/)).toBeInTheDocument()
-    expect(within(cartoes[0]).getByText(/Insumos de fermentação/)).toBeInTheDocument()
-    expect(within(cartoes[0]).getByText('FACEPE')).toBeInTheDocument()
-    expect(within(cartoes[0]).getByText('NF: NF 2210')).toBeInTheDocument()
+    // mais recente (08/10/2026) primeiro
+    expect(within(cartoes[0]).getByText(/40\.000,00/)).toBeInTheDocument()
+    expect(within(cartoes[0]).getByText(/Insumos Químicos e Testes Rápidos/)).toBeInTheDocument()
+    expect(within(cartoes[0]).getByText('BNB')).toBeInTheDocument()
+    expect(within(cartoes[0]).getByText('NF: NF-1190-AGROQUIM')).toBeInTheDocument()
 
-    expect(within(cartoes[1]).getByText(/48\.500,00/)).toBeInTheDocument()
-    expect(within(cartoes[1]).getByText(/Reagentes/)).toBeInTheDocument()
-    expect(within(cartoes[1]).getByText('BNB')).toBeInTheDocument()
+    expect(within(cartoes[1]).getByText(/18\.750,00/)).toBeInTheDocument()
+    expect(within(cartoes[1]).getByText(/Bolsas de Pesquisadores Especialistas em Smart Grids/)).toBeInTheDocument()
+    expect(within(cartoes[1]).getByText('EPESA')).toBeInTheDocument()
   })
 
   it('a busca encontra pela nota fiscal, pela rubrica ou pela observação', async () => {
@@ -31,7 +33,7 @@ describe('Consulta de Deduções', () => {
     await screen.findAllByRole('article')
     await usuario.type(screen.getByRole('searchbox', { name: 'Buscar dedução' }), 'NF 1234')
     expect(await screen.findAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('1 de 2 deduções')).toBeInTheDocument()
+    expect(screen.getByText('1 de 28 deduções')).toBeInTheDocument()
     expect(localAtual()).toBe('/deducoes?q=NF+1234')
   })
 
@@ -41,7 +43,8 @@ describe('Consulta de Deduções', () => {
 
     await usuario.selectOptions(screen.getByLabelText('Projeto'), 'p1')
     expect(await screen.findAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText(/Reagentes/)).toBeInTheDocument()
+    // "Reagentes" aparece duas vezes no cartão (nome da rubrica e na observação "Reagentes — Fornecedor Alfa Ltda.").
+    expect(screen.getAllByText(/Reagentes/).length).toBeGreaterThan(0)
 
     await usuario.selectOptions(screen.getByLabelText('Projeto'), '')
     await usuario.selectOptions(screen.getByLabelText('Financiador'), 'f2')
@@ -53,21 +56,23 @@ describe('Consulta de Deduções', () => {
     const { usuario } = renderizarNaRota(rotas, '/deducoes')
     await screen.findAllByRole('article')
 
+    // ded-014 (EXEMPLO-3ETAPAS, R$ 12.000) é a única A_PAGAR do seed_financeiro_mock; as outras 27 são PAGO.
     await usuario.selectOptions(screen.getByLabelText('Status'), 'A_PAGAR')
-    expect(await screen.findByText('Nenhuma dedução corresponde ao filtro.')).toBeInTheDocument()
-    expect(screen.queryAllByRole('article')).toHaveLength(0)
+    expect(await screen.findAllByRole('article')).toHaveLength(1)
+    expect(screen.getByText(/12\.000,00/)).toBeInTheDocument()
 
     await usuario.selectOptions(screen.getByLabelText('Status'), 'PAGO')
-    expect(await screen.findAllByRole('article')).toHaveLength(2)
+    expect(await screen.findAllByRole('article')).toHaveLength(27)
   })
 
   it('filtra por faixa de valor e por período', async () => {
     const { usuario } = renderizarNaRota(rotas, '/deducoes')
     await screen.findAllByRole('article')
 
-    await usuario.type(screen.getByLabelText('Valor de (R$)'), '50000')
+    // ded-019 (SOLAR-EPESA, R$ 225.000) é a única dedução acima de 200.000 no conjunto todo.
+    await usuario.type(screen.getByLabelText('Valor de (R$)'), '200000')
     expect(await screen.findAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText(/90\.000,00/)).toBeInTheDocument()
+    expect(screen.getByText(/225\.000,00/)).toBeInTheDocument()
     await usuario.clear(screen.getByLabelText('Valor de (R$)'))
 
     fireEvent.change(screen.getByLabelText('Data até'), { target: { value: '2025-06-30' } })
@@ -78,11 +83,11 @@ describe('Consulta de Deduções', () => {
   it('ordenar por "Mais antigas" inverte a ordem padrão', async () => {
     const { usuario } = renderizarNaRota(rotas, '/deducoes')
     const cartoes1 = await screen.findAllByRole('article')
-    expect(within(cartoes1[0]).getByText(/90\.000,00/)).toBeInTheDocument() // padrão: mais recente primeiro
+    expect(within(cartoes1[0]).getByText(/40\.000,00/)).toBeInTheDocument() // padrão: mais recente primeiro (ded-026)
 
     await usuario.selectOptions(screen.getByLabelText('Ordenar por'), 'data_asc')
     const cartoes2 = await screen.findAllByRole('article')
-    expect(within(cartoes2[0]).getByText(/48\.500,00/)).toBeInTheDocument()
+    expect(within(cartoes2[0]).getByText(/48\.500,00/)).toBeInTheDocument() // mais antiga: d1
   })
 
   it('"Limpar filtros" devolve a lista inteira, mas mantém a ordenação escolhida', async () => {
@@ -93,12 +98,15 @@ describe('Consulta de Deduções', () => {
     expect(await screen.findAllByRole('article')).toHaveLength(1)
 
     await usuario.click(screen.getByRole('button', { name: 'Limpar filtros' }))
-    expect(await screen.findAllByRole('article')).toHaveLength(2)
+    expect(await screen.findAllByRole('article')).toHaveLength(28)
     expect(screen.getByLabelText('Ordenar por')).toHaveValue('valor_asc')
   })
 
   it('"Editar" num cartão leva à edição daquela dedução', async () => {
     const { usuario } = renderizarNaRota(rotas, '/deducoes')
+    await screen.findAllByRole('article')
+    // Filtra por PROJ-02 pra isolar d2 (há outra dedução de R$ 90.000 — ded-015 — entre as 28 agora).
+    await usuario.selectOptions(screen.getByLabelText('Projeto'), 'p2')
     await screen.findAllByRole('article')
     await usuario.click(screen.getByRole('button', { name: /Editar dedução de.*90\.000,00/ }))
     expect(localAtual()).toBe('/deducoes/d2/editar')
