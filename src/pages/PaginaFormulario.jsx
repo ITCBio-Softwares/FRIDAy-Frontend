@@ -13,7 +13,7 @@ import DivisaoPorEtapa from '../components/DivisaoPorEtapa'
 import DialogoConfirmacao from '../components/DialogoConfirmacao'
 import DialogoAviso from '../components/DialogoAviso'
 import { Carregando, ErroCarga } from '../components/Estados'
-import { dividirPorEtapas } from '../data/financeiro'
+import { dividirPorEtapas, montarFatias } from '../data/financeiro'
 
 // Chaves iguais às strings usadas em `opcoes`/`requerListas` de formSpecs.js (não necessariamente as
 // mesmas chaves de query de src/hooks/useDados.js — ex. aqui é `etapasFinanceiro`, lá é `etapas-financeiro`).
@@ -106,67 +106,79 @@ async function sincronizarLimiares(spec, dados, elementoId, listas) {
   if (operacoes.length > 0) await Promise.all(operacoes)
 }
 
-// O campo `etapasFinanceiro` do projeto (ver EtapasFinanceiroProjeto em CampoFormulario.jsx) só serve pra
-// configuração inicial: cria as linhas que o usuário adicionou (já validadas — a soma bate com o valor
-// orçado, ver validarEtapasFinanceiro em formSpecs.js), sem tocar em etapas já existentes (reabrir o
-// formulário de um projeto que já tem etapas não as traz de volta pro campo — editar etapa é feito na aba
-// Orçamento do projeto, não aqui). Sem nenhuma linha preenchida e sem etapa nenhuma ainda pra esse projeto
-// (projeto novo, ou um antigo que nunca ganhou uma), cria a "Etapa Única" automática (100%, vigência do
-// projeto) — mesma regra usada na migração das fixtures existentes (src/api/mock/fixtures.js).
+// O campo `etapasFinanceiro` do projeto (ver EtapasFinanceiroProjeto em CampoFormulario.jsx) lista as etapas
+// financeiras (parcelas do financiador) e é a fonte da verdade ao salvar: etapas pelo mesmo número são
+// atualizadas, as novas são criadas e as que saíram da lista são excluídas (o servidor recusa se já têm
+// deduções). Campo vazio = só a "Etapa Única" automática (100%, vigência do projeto): é criada se o projeto
+// ainda não tem etapa e, se for a única e ainda estiver aberta, acompanha o valor orçado e a vigência do
+// projeto. Devolve `true` quando mexeu nas etapas — aí as rubricas do projeto precisam ser redistribuídas.
 async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
-  if (spec.recurso !== 'projetos' || !projetoId) return
+  if (spec.recurso !== 'projetos' || !projetoId) return false
   const linhas = (dados.etapasFinanceiro ?? []).filter((l) => l.numero || l.dataInicio || l.dataFim || l.valorDistribuido)
-  if (linhas.length > 0) {
-    await Promise.all(
-      linhas.map((l) =>
-        servicos.etapasFinanceiro.criar({
-          projetoId,
-          numero: Number(l.numero),
-          dataInicio: l.dataInicio || null,
-          dataFim: l.dataFim || null,
-          valorDistribuido: Number(l.valorDistribuido),
-          status: 'aberta',
-        })
-      )
-    )
-    return
-  }
   const existentes = await servicos.etapasFinanceiro.porProjeto(projetoId)
-  if (existentes.length > 0) return
-  await servicos.etapasFinanceiro.criar({
-    projetoId,
-    numero: 1,
-    dataInicio: dados.dataInicio || null,
-    dataFim: dados.dataFim || null,
-    valorDistribuido: Number(dados.valorOrcado) || 0,
-    status: 'aberta',
+
+  if (linhas.length === 0) {
+    const unica = { numero: 1, dataInicio: dados.dataInicio || null, dataFim: dados.dataFim || null, valorDistribuido: Number(dados.valorOrcado) || 0 }
+    if (existentes.length === 0) {
+      await servicos.etapasFinanceiro.criar({ projetoId, ...unica, status: 'aberta' })
+      return true
+    }
+    if (existentes.length === 1 && existentes[0].status !== 'encerrada') {
+      await servicos.etapasFinanceiro.atualizar(existentes[0].id, { dataInicio: unica.dataInicio, dataFim: unica.dataFim, valorDistribuido: unica.valorDistribuido })
+      return true
+    }
+    return false
+  }
+
+  const porNumero = new Map(existentes.map((e) => [Number(e.numero), e]))
+  const numeros = new Set(linhas.map((l) => Number(l.numero)))
+  const operacoes = linhas.map((l) => {
+    const corpo = { numero: Number(l.numero), dataInicio: l.dataInicio || null, dataFim: l.dataFim || null, valorDistribuido: Number(l.valorDistribuido) }
+    const atual = porNumero.get(corpo.numero)
+    return atual ? servicos.etapasFinanceiro.atualizar(atual.id, corpo) : servicos.etapasFinanceiro.criar({ projetoId, ...corpo, status: 'aberta' })
+  })
+  for (const e of existentes) if (!numeros.has(Number(e.numero))) operacoes.push(servicos.etapasFinanceiro.remover(e.id))
+  await Promise.all(operacoes)
+  return true
+}
+
+// Aplica a divisão proporcional do valor de UMA rubrica às etapas dadas: atualiza as fatias que existem (menos as
+// marcadas `ajustadoManualmente`, que o recálculo não sobrescreve) e cria as que faltam — a diferença de
+// centavos fica na última etapa (dividirPorEtapas, a mesma conta do preview DivisaoPorEtapa.jsx).
+function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubrica) {
+  const fatias = dividirPorEtapas(valorTotal, etapas)
+  const existentesPorEtapa = new Map(fatiasDaRubrica.map((re) => [re.etapaFinanceiroId, re]))
+  return fatias.map((f) => {
+    const existente = existentesPorEtapa.get(f.etapaFinanceiroId)
+    if (existente) return existente.ajustadoManualmente ? null : servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase })
+    return servicos.rubricasEtapa.criar({ rubricaId, etapaFinanceiroId: f.etapaFinanceiroId, valorBase: f.valorBase, sobraRecebida: 0 })
   })
 }
 
-// Toda rubrica geral precisa de uma RubricaEtapa (fatia) em cada etapa financeira do projeto dela —
-// dividida proporcionalmente (dividirPorEtapas, mesma conta do preview DivisaoPorEtapa.jsx). Roda tanto na
-// criação quanto na edição (valor total pode ter mudado): fatias que já existem são atualizadas por PUT
-// (exceto as marcadas `ajustadoManualmente` — ver "Ajuste manual por etapa" no documento de design), as
-// que faltam são criadas por POST.
+// Toda rubrica geral precisa de uma RubricaEtapa (fatia) em cada etapa financeira do projeto dela. Roda ao
+// salvar a rubrica (criação, ou edição com o valor total alterado).
 async function sincronizarRubricasEtapa(spec, dados, rubricaId) {
   if (spec.recurso !== 'rubricas' || !rubricaId || !dados.projetoId) return
   const [etapasDoProjeto, todasAsFatias] = await Promise.all([
     servicos.etapasFinanceiro.porProjeto(dados.projetoId),
     servicos.rubricasEtapa.listar(),
   ])
-  const fatias = dividirPorEtapas(Number(dados.valorOrcado) || 0, etapasDoProjeto)
-  if (fatias.length === 0) return
-  const existentesPorEtapa = new Map(
-    todasAsFatias.filter((re) => re.rubricaId === rubricaId).map((re) => [re.etapaFinanceiroId, re])
-  )
   await Promise.all(
-    fatias.map((f) => {
-      const existente = existentesPorEtapa.get(f.etapaFinanceiroId)
-      if (existente) {
-        return existente.ajustadoManualmente ? null : servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase })
-      }
-      return servicos.rubricasEtapa.criar({ rubricaId, etapaFinanceiroId: f.etapaFinanceiroId, valorBase: f.valorBase, sobraRecebida: 0 })
-    })
+    operacoesDeDivisao(rubricaId, Number(dados.valorOrcado) || 0, etapasDoProjeto, todasAsFatias.filter((re) => re.rubricaId === rubricaId))
+  )
+}
+
+// Depois de mudar as etapas de um projeto (valores, número, novas ou removidas), TODAS as rubricas dele são
+// redistribuídas pelos novos valores — incluindo o caso da rubrica criada antes das etapas reais (que só tinha a
+// Etapa Única): ela passa a ter uma fatia em cada etapa nova.
+async function redistribuirRubricasDoProjeto(projetoId) {
+  const [etapas, rubricas, todasAsFatias] = await Promise.all([
+    servicos.etapasFinanceiro.porProjeto(projetoId),
+    servicos.projetos.rubricas(projetoId),
+    servicos.rubricasEtapa.listar(),
+  ])
+  await Promise.all(
+    rubricas.flatMap((r) => operacoesDeDivisao(r.id, Number(r.valorOrcado) || 0, etapas, todasAsFatias.filter((re) => re.rubricaId === r.id)))
   )
 }
 
@@ -180,13 +192,16 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const excluir = useExcluirRegistro()
 
   const [dados, setDados] = useState(inicial)
+  // O que conta como "sem alterações": começa igual a `inicial`, mas acompanha preenchimentos automáticos
+  // (conta padrão da rubrica) pra eles não deixarem o formulário "sujo" sem a pessoa ter mexido em nada.
+  const [baseline, setBaseline] = useState(inicial)
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
   const [dialogo, setDialogo] = useState(null) // 'excluir' | 'descartar' | 'salvar' | 'recusada'
   const saindo = useRef(false)
 
   const titulo = emEdicao ? spec.titulo.replace(/^(Novo|Nova) /, 'Editar ') : spec.titulo
-  const sujo = JSON.stringify(dados) !== JSON.stringify(inicial)
+  const sujo = JSON.stringify(dados) !== JSON.stringify(baseline)
   const enviando = salvar.isPending
   const podeExcluir = emEdicao && spec.excluir !== false
 
@@ -221,8 +236,26 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     else ir(location.state?.voltar ?? spec.voltarPara?.(dados, id) ?? spec.lista)
   }
 
+  // Campo com `padraoDoProjeto` (conta da rubrica): vale a conta do projeto escolhido, até a pessoa trocar.
+  const campoPadraoDoProjeto = spec.campos.find((c) => c.padraoDoProjeto)
+  const contaDoProjeto = (projetoId) => (listas.projetos ?? []).find((p) => p.id === projetoId)?.contaId ?? ''
+  if (campoPadraoDoProjeto && !dados[campoPadraoDoProjeto.chave] && contaDoProjeto(dados.projetoId)) {
+    const preenchido = { [campoPadraoDoProjeto.chave]: contaDoProjeto(dados.projetoId) }
+    setDados((d) => ({ ...d, ...preenchido }))
+    setBaseline((b) => ({ ...b, ...preenchido }))
+  }
+
   const alterar = (chave) => (valor) => {
-    setDados((d) => ({ ...d, [chave]: valor }))
+    setDados((d) => {
+      const proximo = { ...d, [chave]: valor }
+      // Trocou o projeto: a conta acompanha o novo projeto, a menos que a pessoa já tenha escolhido outra.
+      if (campoPadraoDoProjeto && chave === 'projetoId') {
+        const contaAnterior = contaDoProjeto(d.projetoId)
+        const seguia = !d[campoPadraoDoProjeto.chave] || d[campoPadraoDoProjeto.chave] === contaAnterior
+        if (seguia) proximo[campoPadraoDoProjeto.chave] = contaDoProjeto(valor)
+      }
+      return proximo
+    })
     setErros((e) => (e[chave] ? { ...e, [chave]: undefined } : e))
   }
 
@@ -247,6 +280,9 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     setDialogo('salvar')
   }
 
+  // Avisos (não bloqueiam) mostrados na confirmação de salvar: ex.: dedução que deixa a rubrica no negativo.
+  const avisoDoSalvar = dialogo === 'salvar' ? spec.avisoAoSalvar?.({ dados, inicial, emEdicao, listas }) : null
+
   const confirmarSalvar = () => {
     salvar.mutate(
       { recurso: spec.recurso, id, dados: montarPayload(spec, dados, emEdicao, listas) },
@@ -255,11 +291,10 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
           setDialogo(null)
           const elementoId = emEdicao ? id : resposta?.id
           try {
-            await Promise.all([
-              sincronizarLimiares(spec, dados, elementoId, listas),
-              sincronizarEtapasFinanceiro(spec, dados, elementoId),
-              sincronizarRubricasEtapa(spec, dados, elementoId),
-            ])
+            await sincronizarLimiares(spec, dados, elementoId, listas)
+            // Etapas primeiro, depois as fatias das rubricas (que dependem das etapas já salvas).
+            if (await sincronizarEtapasFinanceiro(spec, dados, elementoId)) await redistribuirRubricasDoProjeto(elementoId)
+            await sincronizarRubricasEtapa(spec, dados, elementoId)
             ui.showToast(`${nomeDoRegistro(spec)} — registro ${emEdicao ? 'atualizado' : 'salvo'}`)
           } catch (erro) {
             // O registro principal já salvou; só um efeito colateral (limiar, etapa financeira ou fatia
@@ -338,11 +373,11 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
               )
               // `mostrarSaldo`: o saldo restante da rubrica escolhida aparece ao lado do select (dedução).
               if (campo.mostrarSaldo) {
-                const rubrica = (listas.rubricas ?? []).find((r) => r.id === dados[campo.chave])
+                const fatia = (listas.fatias ?? []).find((f) => f.id === dados[campo.chave])
                 return (
                   <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start">
                     <div className="min-w-0 flex-1">{controle}</div>
-                    <SaldoDaRubrica rubrica={rubrica} />
+                    <SaldoDaRubrica fatia={fatia} />
                   </div>
                 )
               }
@@ -420,7 +455,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
       {dialogo === 'salvar' && (
         <DialogoConfirmacao
           titulo={`Salvar ${nomeDoRegistro(spec).toLowerCase()}?`}
-          mensagem={emEdicao ? 'As alterações serão gravadas no sistema.' : 'O registro será criado no sistema.'}
+          mensagem={[emEdicao ? 'As alterações serão gravadas no sistema.' : 'O registro será criado no sistema.', avisoDoSalvar].filter(Boolean).join(' ')}
           rotuloConfirmar="Salvar"
           rotuloCancelar="Continuar editando"
           ocupado={enviando}
@@ -470,6 +505,10 @@ export default function PaginaFormulario({ formKey }) {
     queries: nomesListas.map((nome) => ({ queryKey: [nome], queryFn: LISTAS[nome] })),
   })
   const listas = Object.fromEntries(nomesListas.map((nome, i) => [nome, consultas[i].data]))
+  // Lista derivada das três acima (uma opção por rubrica-etapa), só quando as três já carregaram.
+  if (spec.campos.some((c) => c.opcoes === 'fatias') && listas.rubricas && listas.etapasFinanceiro && listas.rubricasEtapa) {
+    listas.fatias = montarFatias(listas)
+  }
   const falhaAoCarregar = consultas.some((c) => c.isError)
 
   // Limiares já existentes do elemento sendo editado (escopo/escopoId correspondentes), pra "Limiares de

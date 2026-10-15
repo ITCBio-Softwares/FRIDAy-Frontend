@@ -1,11 +1,9 @@
 import { formatarMoeda } from '../data/dados'
-import { saldoDaRubrica } from '../data/saldo'
 
-// Saldo restante da rubrica escolhida, ao lado do select de rubrica no formulário de dedução; sem rubrica
-// escolhida, mostra "—". A conta está em `saldoDaRubrica` (data/saldo.js) — usa o `valorExecutado` que já
-// vem calculado pelo backend na própria rubrica, sem precisar buscar as deduções à parte.
-export default function SaldoDaRubrica({ rubrica }) {
-  const saldo = saldoDaRubrica(rubrica)
+// Saldo restante da fatia (rubrica na etapa) escolhida, ao lado do select do formulário de dedução; sem fatia
+// escolhida, mostra "—". O saldo vem de `montarFatias` (data/financeiro.js): orçado da etapa − deduzido.
+export default function SaldoDaRubrica({ fatia }) {
+  const saldo = fatia?.saldo ?? null
 
   return (
     <div className="shrink-0 sm:w-56">

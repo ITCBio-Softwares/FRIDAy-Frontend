@@ -21,7 +21,7 @@ describe('validarFormulario', () => {
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'www.x.com' }, false).site).toMatch(/http/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'https://x.com' }, false)).toEqual({})
     const itens = [{ tipo: 'produto', descricao: 'Item', valor: '10' }]
-    const base = { rubricaId: 'r1', dataLancamento: '2026-01-01', itens, situacaoFinanceira: 'PAGO' }
+    const base = { rubricaEtapaId: 're-r1', dataLancamento: '2026-01-01', itens, situacaoFinanceira: 'PAGO' }
     expect(validarFormulario(FORM_SPECS.deducao, { ...base, competencia: '2026-13' }, false).competencia).toMatch(/AAAA-MM/)
     expect(validarFormulario(FORM_SPECS.deducao, { ...base, competencia: '2026-09' }, false)).toEqual({})
   })
@@ -29,7 +29,7 @@ describe('validarFormulario', () => {
   it('valida números: negativo, inteiro, positivo, mínimo e máximo', () => {
     const projeto = { nome: 'Abc', valorOrcado: '-5' }
     expect(validarFormulario(FORM_SPECS.projeto, projeto, false).valorOrcado).toMatch(/negativo/)
-    const base = { rubricaId: 'r1', dataLancamento: '2026-01-01', situacaoFinanceira: 'PAGO' }
+    const base = { rubricaEtapaId: 're-r1', dataLancamento: '2026-01-01', situacaoFinanceira: 'PAGO' }
     const itensZero = [{ tipo: 'produto', descricao: 'Item', valor: '0' }]
     expect(validarFormulario(FORM_SPECS.deducao, { ...base, itens: itensZero }, false).itens).toMatch(/maior que zero/)
     expect(validarFormulario(FORM_SPECS.meta, { projetoId: 'p1', titulo: 'Meta', numero: '1.5' }, false).numero).toMatch(/inteiro/)
@@ -76,7 +76,7 @@ describe('validarFormulario', () => {
   })
 
   it('ignora campos travados na edição', () => {
-    expect(validarFormulario(FORM_SPECS.rubrica, { nome: 'Rb', categoria: 'OUTROS', valorOrcado: '5' }, true)).toEqual({})
+    expect(validarFormulario(FORM_SPECS.rubrica, { nome: 'Rb', categoria: 'OUTROS', contaId: 'cta-bnb', valorOrcado: '5' }, true)).toEqual({})
   })
 })
 

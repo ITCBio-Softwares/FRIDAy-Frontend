@@ -334,7 +334,7 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
       <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">{campo.rotulo}</legend>
       {linhas.length === 0 && (
         <p className="text-sm text-[var(--color-muted-4)]">
-          Nenhuma etapa adicionada: o projeto nasce com uma única "Etapa Única" (100% do orçado).
+          Nenhuma etapa adicionada: o projeto tem uma única "Etapa Única" (100% do orçado). Adicione etapas para dividir o valor em parcelas; as rubricas serão redistribuídas.
         </p>
       )}
       <div className="flex flex-col gap-2">
@@ -342,6 +342,9 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
           const percentual = valorOrcado > 0 ? ((Number(linha.valorDistribuido) || 0) / valorOrcado) * 100 : 0
           return (
             <div key={i} className="rounded-md border border-[var(--color-border)] p-3">
+              {linha.status === 'encerrada' && (
+                <p className="mb-1.5 text-xs text-[var(--color-muted-3)]">Etapa encerrada (o saldo dela já foi registrado): mudar os valores pede confirmação.</p>
+              )}
               <div className="mb-2 flex items-start gap-2">
                 <input
                   type="number"

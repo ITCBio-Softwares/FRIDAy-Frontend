@@ -13,15 +13,39 @@ const destinos = [
   <Route key="dash" path="/dashboard" element={<div>Tela do dashboard</div>} />,
 ]
 
-describe('formulário de dedução: saldo da rubrica', () => {
-  it('mostra, ao lado da rubrica escolhida, o saldo restante dela (orçado − gasto anterior − deduções)', async () => {
-    const { usuario } = renderizarNaRota(destinos, '/deducoes/novo')
-    const saldo = await screen.findByRole('status', { name: 'Saldo restante da rubrica' })
-    expect(saldo).toHaveTextContent('—') // nenhuma rubrica escolhida
+describe('formulário de dedução: rubrica, etapa e saldo', () => {
+  const escolher = async (usuario, nome) =>
+    usuario.selectOptions(screen.getByRole('combobox', { name: /Rubrica e etapa/ }), await screen.findByRole('option', { name: nome }))
 
-    await usuario.selectOptions(screen.getByRole('combobox', { name: /Rubrica/ }), await screen.findByRole('option', { name: /Reagentes/ }))
-    // Reagentes: orçado 250.000 − gasto anterior 12.000 − dedução de 48.500
-    await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/189\.500,00/))
+  it('a pessoa escolhe a rubrica e a etapa; ao lado aparece o saldo dessa fatia', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/deducoes/novo')
+    expect((await screen.findByRole('status', { name: 'Saldo restante da rubrica' })).textContent).toBe('—') // nada escolhido
+
+    await escolher(usuario, /^Reagentes \(PROJ-01\)$/) // projeto com uma etapa só: sem "Etapa N" no nome
+    // Reagentes: orçado 250.000 − dedução de 48.500
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/201\.500,00/))
+  })
+
+  it('projeto com várias etapas lista uma opção por etapa, cada uma com o próprio saldo', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/deducoes/novo')
+    await escolher(usuario, /^Equipamentos — Etapa 2 \(/)
+    // Equipamentos na etapa 2: 40.625 + 10.000 recebidos − 20.000 deduzidos
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/30\.625,00/))
+    await escolher(usuario, /^Equipamentos — Etapa 1 \(/)
+    await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).not.toHaveTextContent(/30\.625,00/))
+  })
+
+  it('dedução que deixa a rubrica no negativo avisa na confirmação, mas deixa salvar', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/deducoes/novo')
+    await escolher(usuario, /^Reagentes \(PROJ-01\)$/)
+    await usuario.click(screen.getByRole('button', { name: /Adicionar item/ }))
+    await usuario.selectOptions(screen.getByRole('combobox', { name: /Tipo do item 1/ }), 'produto')
+    await usuario.type(screen.getByRole('textbox', { name: /Descrição do item 1/ }), 'Compra grande')
+    await usuario.type(screen.getByRole('spinbutton', { name: /Valor do item 1/ }), '300000')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    const dialogo = await screen.findByRole('alertdialog')
+    expect(dialogo).toHaveTextContent(/Isso deixará a rubrica .* em .*98\.500,00/)
+    expect(within(dialogo).getByRole('button', { name: 'Salvar' })).toBeEnabled()
   })
 })
 
@@ -90,6 +114,29 @@ describe('tela de criação', () => {
     const projeto = screen.getByRole('combobox', { name: /Projeto/ })
     await waitFor(() => expect(projeto).toHaveValue('p1'))
     expect(screen.getByRole('checkbox', { name: 'Rubrica ativa' })).toBeChecked()
+  })
+
+  it('rubrica: a conta é obrigatória e vem com a conta do projeto, mas pode ser trocada', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/rubricas/novo?projetoId=p1')
+    const conta = screen.getByRole('combobox', { name: /^Conta/ })
+    expect(conta).toBeRequired()
+    await waitFor(() => expect(conta).toHaveValue('cta-bnb')) // conta do PROJ-01
+
+    // trocar de projeto leva a conta junto (a pessoa ainda não escolheu outra)
+    await usuario.selectOptions(screen.getByRole('combobox', { name: /Projeto/ }), 'p2')
+    await waitFor(() => expect(conta).toHaveValue('cta-facepe'))
+
+    // depois de escolher outra conta à mão, trocar o projeto não a sobrescreve
+    await usuario.selectOptions(conta, 'cta-itcbio')
+    await usuario.selectOptions(screen.getByRole('combobox', { name: /Projeto/ }), 'p3')
+    expect(conta).toHaveValue('cta-itcbio')
+  })
+
+  it('rubrica: o preenchimento automático da conta não conta como alteração (cancelar sai direto)', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/rubricas/novo?projetoId=p1')
+    await waitFor(() => expect(screen.getByRole('combobox', { name: /^Conta/ })).toHaveValue('cta-bnb'))
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('rubrica: a natureza da despesa é filtrada pela categoria escolhida', async () => {

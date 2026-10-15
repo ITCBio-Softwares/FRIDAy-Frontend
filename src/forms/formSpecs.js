@@ -12,6 +12,7 @@ import {
   corLimiarOpcoes,
 } from '../data/dados'
 import { RECURSOS } from '../config/recursos'
+import { dividirPorEtapas } from '../data/financeiro'
 
 // Descrição declarativa de cada formulário. Fonte: docs/diagrams/schema.dbml do backend (notas
 // "[FRONT - FORMULÁRIO]") e os schemas Pydantic de src/schemas. Propriedades de um campo:
@@ -95,6 +96,7 @@ export const FORM_SPECS = {
         tipo: 'etapasFinanceiroProjeto',
         virtual: true,
         pendenteBackend: true,
+        requerListas: ['etapasFinanceiro'],
       },
       { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
@@ -102,6 +104,20 @@ export const FORM_SPECS = {
       ...ordemDeDatas(d, 'dataInicio', 'dataFim', 'O término não pode ser antes do início'),
       ...validarEtapasFinanceiro(d),
     }),
+    // Ao editar, as etapas financeiras que o projeto já tem voltam para o campo (uma só "Etapa Única" automática,
+    // que acompanha o valor orçado do projeto, fica de fora: o campo vazio significa "só a Etapa Única").
+    paraFormulario: (registro, listas) => ({ ...registro, etapasFinanceiro: linhasDasEtapas(registro, listas.etapasFinanceiro) }),
+    // Mexer nos valores das etapas redistribui as rubricas de todo o projeto; com etapa já encerrada (saldo
+    // repassado), isso pede confirmação explícita — o aviso entra no diálogo de salvar.
+    avisoAoSalvar: ({ dados, inicial, emEdicao, listas }) => {
+      if (!emEdicao) return null
+      const resumo = (linhas) => JSON.stringify((linhas ?? []).filter((l) => l.numero || l.valorDistribuido).map((l) => [Number(l.numero), Number(l.valorDistribuido) || 0]))
+      if (resumo(dados.etapasFinanceiro) === resumo(inicial.etapasFinanceiro)) return null
+      const encerradas = (listas.etapasFinanceiro ?? []).filter((e) => e.projetoId === inicial.id && e.status === 'encerrada')
+      return encerradas.length > 0
+        ? `Atenção: ${encerradas.map((e) => `Etapa ${e.numero}`).join(', ')} já ${encerradas.length > 1 ? 'foram encerradas' : 'foi encerrada'}. Alterar as etapas redistribui as rubricas de todo o projeto, inclusive nas etapas encerradas. Confirme só se tiver certeza.`
+        : 'Alterar as etapas redistribui as rubricas de todo o projeto (fatias ajustadas manualmente não mudam).'
+    },
   },
   limiar: {
     titulo: 'Novo Limiar de Alerta',
@@ -253,18 +269,35 @@ export const FORM_SPECS = {
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
       { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: categoriaRubricaOpcoes, obrigatorio: true },
       { chave: 'naturezaDespesa', rotulo: 'Natureza da despesa', tipo: 'select', opcoes: naturezaDespesaOpcoes, filtrarPor: 'categoria' },
-      // Conta efetiva = a da rubrica, ou a do projeto se vazia (ver DivisaoPorEtapa.jsx e docs/PROPOSTA_ROTAS_FINANCEIRO.md).
-      { chave: 'contaId', rotulo: 'Conta (opcional; vazio usa a conta do projeto)', tipo: 'select', opcoes: 'contas', pendenteBackend: true },
+      // Obrigatória no formulário; vem preenchida com a conta do projeto (`padraoDoProjeto`), mas dá pra trocar por
+      // outra conta existente. No backend a conta da rubrica pode ser nula (= herda a do projeto).
+      { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true, padraoDoProjeto: true, pendenteBackend: true },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
       // `mostrarDivisaoEtapas`: PaginaFormulario.jsx desenha o preview de DivisaoPorEtapa.jsx ao lado deste campo.
-      { chave: 'valorOrcado', rotulo: 'Valor total da rubrica (R$)', tipo: 'float', obrigatorio: true, min: 0, mostrarDivisaoEtapas: true },
+      { chave: 'valorOrcado', rotulo: 'Valor total da rubrica (R$)', tipo: 'float', obrigatorio: true, min: 0, mostrarDivisaoEtapas: true, requerListas: ['etapasFinanceiro', 'rubricasEtapa'] },
       { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
       { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Rubrica ativa', tipo: 'booleano', padrao: true },
       { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
     validar: (d) => ordemDeDatas(d, 'dataInicio', 'dataConclusao', 'A conclusão não pode ser antes do início'),
+    // Mudar o valor total recalcula a divisão por etapa: se alguma etapa ficar abaixo do que já foi gasto nela, o
+    // saldo vira negativo — avisa antes de gravar, sem bloquear (as fatias ajustadas manualmente não mudam).
+    avisoAoSalvar: ({ dados, inicial, emEdicao, listas }) => {
+      if (!emEdicao || (Number(dados.valorOrcado) || 0) === (Number(inicial.valorOrcado) || 0)) return null
+      const etapas = (listas.etapasFinanceiro ?? []).filter((e) => e.projetoId === dados.projetoId)
+      const novoBase = new Map(dividirPorEtapas(Number(dados.valorOrcado) || 0, etapas).map((f) => [f.etapaFinanceiroId, f.valorBase]))
+      const dinheiro = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+      const negativas = (listas.rubricasEtapa ?? [])
+        .filter((re) => re.rubricaId === inicial.id && !re.ajustadoManualmente && novoBase.has(re.etapaFinanceiroId))
+        .map((re) => ({ re, saldo: novoBase.get(re.etapaFinanceiroId) + Number(re.sobraRecebida ?? 0) - Number(re.deduzido ?? 0) }))
+        .filter(({ re, saldo }) => saldo < 0 && saldo < Number(re.saldo ?? 0))
+        .map(({ re, saldo }) => `${etapas.length > 1 ? `Etapa ${etapas.find((e) => e.id === re.etapaFinanceiroId)?.numero}` : 'a rubrica'} (${dinheiro(saldo)})`)
+      return negativas.length > 0
+        ? `Com o novo valor total, ficam com saldo negativo: ${negativas.join(', ')}. Você pode salvar mesmo assim.`
+        : null
+    },
   },
   deducao: {
     titulo: 'Nova Dedução',
@@ -272,19 +305,17 @@ export const FORM_SPECS = {
     lista: '/projetos',
     ajuda: 'Lançamento financeiro (pagamento) descontado do valor orçado de uma rubrica. Excluir estorna o valor para o saldo da rubrica.',
     campos: [
-      // `rubricaId` é só pra escolher no formulário: o campo de verdade da dedução é `rubricaEtapaId` (a
-      // fatia), resolvido em paraPayload pela data do lançamento dentro da vigência da etapa certa — ver
-      // docs/PROPOSTA_ROTAS_FINANCEIRO.md. `requerListas` traz o que paraPayload/paraFormulario precisam.
+      // A dedução se aplica a uma FATIA da rubrica (rubrica-etapa): a pessoa escolhe a rubrica e a etapa numa
+      // lista só ("Equipamentos — Etapa 2"). O saldo mostrado ao lado é o dessa fatia. `fatias` é uma lista
+      // derivada (data/financeiro.js, montarFatias), montada em PaginaFormulario a partir das três listas abaixo.
       {
-        chave: 'rubricaId',
-        rotulo: 'Rubrica',
+        chave: 'rubricaEtapaId',
+        rotulo: 'Rubrica e etapa',
         tipo: 'select',
-        opcoes: 'rubricas',
+        opcoes: 'fatias',
         obrigatorio: true,
         editavelEmEdicao: false,
         mostrarSaldo: true,
-        virtual: true,
-        requerListas: ['rubricas', 'etapasFinanceiro', 'rubricasEtapa'],
       },
       { chave: 'dataLancamento', rotulo: 'Data do lançamento', tipo: 'data', obrigatorio: true, padrao: hoje },
       { chave: 'itens', rotulo: 'Itens (produtos ou beneficiários)', tipo: 'itensDeducao', obrigatorio: true },
@@ -297,19 +328,22 @@ export const FORM_SPECS = {
       { chave: 'observacao', rotulo: 'Favorecido e descrição', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Lançamento ativo', tipo: 'booleano', padrao: true },
     ],
-    // `rubricaEtapaId` e `valor` não são preenchidos pelo usuário: paraPayload os sintetiza a partir de
-    // `rubricaId` + `itens` — avisa o validar-backend que isso é intencional, não campo esquecido.
-    produzCampos: ['rubricaEtapaId', 'valor'],
-    paraPayload: (payload, _emEdicao, listas) => {
-      const { rubricaId, itens, ...resto } = payload
-      const valor = (itens ?? []).reduce((s, i) => s + Number(i.valor ?? 0), 0)
-      return { ...resto, itens, valor, rubricaEtapaId: resolverRubricaEtapaId(rubricaId, payload.dataLancamento, payload.competencia, listas) }
+    // `valor` não é preenchido pelo usuário: paraPayload o calcula como a soma dos itens — avisa o
+    // validar-backend que isso é intencional, não campo esquecido.
+    produzCampos: ['valor'],
+    paraPayload: (payload) => {
+      const valor = (payload.itens ?? []).reduce((s, i) => s + Number(i.valor ?? 0), 0)
+      return { ...payload, valor }
     },
-    // Caminho inverso, pra editar uma dedução existente: o registro só traz `rubricaEtapaId` — reconstrói
-    // `rubricaId` (a rubrica geral dona dessa fatia) pra pré-selecionar o campo certo no formulário.
-    paraFormulario: (registro, listas) => {
-      const rubricaEtapa = (listas.rubricasEtapa ?? []).find((re) => re.id === registro.rubricaEtapaId)
-      return { ...registro, rubricaId: rubricaEtapa?.rubricaId }
+    // Dedução que deixa a fatia no negativo é permitida: só avisa antes de gravar (sem bloquear).
+    avisoAoSalvar: ({ dados, inicial, emEdicao, listas }) => {
+      const fatia = (listas.fatias ?? []).find((f) => f.id === dados.rubricaEtapaId)
+      if (!fatia) return null
+      const soma = (itens) => (itens ?? []).reduce((s, i) => s + (Number(i.valor) || 0), 0)
+      const anterior = emEdicao && inicial?.rubricaEtapaId === dados.rubricaEtapaId && inicial?.ativo !== false ? Number(inicial.valor) || 0 : 0
+      const novoSaldo = fatia.saldo + anterior - (dados.ativo === false ? 0 : soma(dados.itens))
+      if (novoSaldo >= 0 || novoSaldo >= fatia.saldo) return null
+      return `Isso deixará a rubrica "${fatia.rotulo}" em ${novoSaldo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}. Você pode salvar mesmo assim.`
     },
   },
   meta: {
@@ -408,28 +442,32 @@ function ordemDeDatas(d, inicio, fim, mensagem) {
 function validarEtapasFinanceiro(d) {
   const linhas = (d.etapasFinanceiro ?? []).filter((l) => l.numero || l.dataInicio || l.dataFim || l.valorDistribuido)
   if (linhas.length === 0) return {}
+  const numeros = linhas.map((l) => Number(l.numero))
+  if (numeros.some((n) => !Number.isInteger(n) || n < 1) || new Set(numeros).size !== numeros.length) {
+    return { etapasFinanceiro: 'Cada etapa precisa de um número (ordem) inteiro e diferente das outras.' }
+  }
+  if (linhas.some((l) => l.dataInicio && l.dataFim && l.dataFim < l.dataInicio)) {
+    return { etapasFinanceiro: 'O término de uma etapa não pode ser antes do início.' }
+  }
   const soma = linhas.reduce((s, l) => s + (Number(l.valorDistribuido) || 0), 0)
   const diferenca = Math.round(((Number(d.valorOrcado) || 0) - soma) * 100) / 100
   return diferenca !== 0 ? { etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor orçado do projeto.` } : {}
 }
 
-// Acha a rubrica-etapa (fatia) certa pra uma dedução: a etapa financeira do projeto da rubrica escolhida
-// cuja vigência contém a data (competência, se preenchida, senão a data do lançamento) — Adaptação do
-// Financeiro.md, "Etapa da dedução: inferida pela data_competencia dentro da vigência da etapa". Sem
-// nenhuma vigência batendo (datas vazias, ou fora de todas as etapas), cai na etapa aberta mais recente;
-// sem nenhuma aberta, na última por número — sempre devolve alguma fatia quando a rubrica tem pelo menos uma.
-function resolverRubricaEtapaId(rubricaId, dataLancamento, competencia, listas) {
-  if (!rubricaId) return null
-  const rubrica = (listas.rubricas ?? []).find((r) => r.id === rubricaId)
-  if (!rubrica) return null
-  const dataResolucao = competencia ? `${competencia}-01` : dataLancamento
-  const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === rubrica.projetoId)
-  const etapa =
-    etapasDoProjeto.find((ef) => (!ef.dataInicio || dataResolucao >= ef.dataInicio) && (!ef.dataFim || dataResolucao <= ef.dataFim)) ??
-    etapasDoProjeto.find((ef) => ef.status === 'aberta') ??
-    [...etapasDoProjeto].sort((a, b) => b.numero - a.numero)[0]
-  if (!etapa) return null
-  return (listas.rubricasEtapa ?? []).find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === etapa.id)?.id ?? null
+// Linhas do campo de etapas ao editar um projeto: as etapas que ele já tem. Uma única etapa que ainda acompanha o
+// valor orçado (a "Etapa Única" automática, não encerrada) não vira linha — o campo vazio já a representa.
+export function linhasDasEtapas(projeto, etapasFinanceiro) {
+  const doProjeto = (etapasFinanceiro ?? []).filter((e) => e.projetoId === projeto.id).sort((a, b) => a.numero - b.numero)
+  if (doProjeto.length === 0) return []
+  if (doProjeto.length === 1 && doProjeto[0].status !== 'encerrada' && Number(doProjeto[0].valorDistribuido) === Number(projeto.valorOrcado)) return []
+  return doProjeto.map((e) => ({
+    id: e.id,
+    numero: e.numero,
+    dataInicio: e.dataInicio ?? '',
+    dataFim: e.dataFim ?? '',
+    valorDistribuido: String(e.valorDistribuido ?? ''),
+    status: e.status,
+  }))
 }
 
 // Marca um valor de select em cascata com o tipo de elemento que ele representa (ex.: "META:abc123"),
@@ -448,6 +486,7 @@ const MAPEADORES = {
   contas: (c) => ({ valor: c.id, rotulo: c.financiador ? `${c.nome} (${c.financiador})` : c.nome }),
   projetos: (p) => ({ valor: p.id, rotulo: p.apelido || p.nome || p.id }),
   rubricas: (r) => ({ valor: r.id, rotulo: r.projeto ? `${r.nome} (${r.projeto})` : r.nome }),
+  fatias: (f) => ({ valor: f.id, rotulo: f.rotulo }),
   metas: (m) => ({ valor: m.id, rotulo: m.projeto ? `${m.rotulo ?? m.titulo} (${m.projeto})` : m.rotulo ?? m.titulo }),
   etapas: (e) => ({ valor: e.id, rotulo: e.meta ? `${e.rotulo ?? e.titulo} — ${e.meta}` : e.rotulo ?? e.titulo }),
 }
@@ -507,7 +546,9 @@ export function montarOpcoesDoCampo(campo, dados, listas) {
 export function listasNecessarias(spec) {
   const deOpcoes = spec.campos.map((c) => c.opcoes).filter((o) => typeof o === 'string')
   const deRequerListas = spec.campos.flatMap((c) => c.requerListas ?? [])
-  return [...new Set([...deOpcoes, ...deRequerListas])]
+  // `fatias` não vem da API: é derivada (montarFatias) a partir destas três listas.
+  const concretas = [...deOpcoes, ...deRequerListas].flatMap((nome) => (nome === 'fatias' ? ['rubricas', 'etapasFinanceiro', 'rubricasEtapa'] : [nome]))
+  return [...new Set(concretas)]
 }
 
 // Valor inicial de um campo ao criar (`padrao` pode ser função, como a data de hoje).
