@@ -7,7 +7,13 @@ import { servicos } from '../api/servicos'
 const useLista = (chave, fn, opcoes) => useQuery({ queryKey: [chave], queryFn: fn, ...opcoes })
 
 export const useFinanciadores = (opcoes) => useLista('financiadores', servicos.financiadores.listar, opcoes)
+export const useContas = (opcoes) => useLista('contas', servicos.contas.listar, opcoes)
 export const useProjetos = (opcoes) => useLista('projetos', servicos.projetos.listar, opcoes)
+// Etapas FINANCEIRAS (parcelas do financiador) e as fatias de rubrica em cada uma — entidades novas e
+// diferentes de `useEtapas` (cronograma, abaixo). Sem filtro por projeto na API: quem usa filtra no
+// cliente (mesmo padrão de `useLimiares`/`useLimiaresDoProjeto`).
+export const useEtapasFinanceiro = (opcoes) => useLista('etapas-financeiro', servicos.etapasFinanceiro.listar, opcoes)
+export const useRubricasEtapa = (opcoes) => useLista('rubricas-etapa', servicos.rubricasEtapa.listar, opcoes)
 export const useRubricas = (opcoes) => useLista('rubricas', servicos.rubricas.listar, opcoes)
 export const useMetas = (opcoes) => useLista('metas', servicos.metas.listar, opcoes)
 export const useEtapas = (opcoes) => useLista('etapas', servicos.etapas.listar, opcoes)

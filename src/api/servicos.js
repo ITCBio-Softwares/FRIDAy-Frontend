@@ -2,6 +2,7 @@ import { api } from './client'
 import { crud, listarTudo } from './colecoes'
 import {
   listarComProjeto,
+  listarContas,
   listarDeducoes,
   listarEtapas,
   listarFinanciadores,
@@ -42,6 +43,9 @@ export const servicos = {
   saude: () => api.get('/health'),
 
   financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
+  // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
+  // contas próprias). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md — rota ainda não existe no backend real.
+  contas: { ...crud('/contas'), listar: listarContas },
   projetos: {
     ...crud('/projetos'),
     listar: listarProjetos,
@@ -52,6 +56,19 @@ export const servicos = {
     cronograma: cronogramaDoProjeto,
   },
   rubricas: { ...crud('/rubricas'), listar: () => listarComProjeto('/rubricas') },
+  // Etapa FINANCEIRA (parcela liberada pelo financiador) — entidade nova e diferente de `etapas`
+  // (cronograma, mais abaixo). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md.
+  etapasFinanceiro: {
+    ...crud('/etapas-financeiro'),
+    porProjeto: (projetoId) => listarTudo(`/etapas-financeiro?projeto_id=${projetoId}`),
+    encerrar: (id) => api.post(`/etapas-financeiro/${id}/encerrar`),
+    reabrir: (id) => api.post(`/etapas-financeiro/${id}/reabrir`),
+  },
+  // Fatia de uma rubrica geral numa etapa financeira — auto-gerada na maior parte do tempo (ver
+  // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por
+  // projeto na API (a fatia só tem rubricaId/etapaFinanceiroId): quem usa filtra no cliente pelas rubricas
+  // do projeto já carregadas.
+  rubricasEtapa: crud('/rubricas-etapa'),
   deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },
   metas: {
     ...crud('/metas'),
