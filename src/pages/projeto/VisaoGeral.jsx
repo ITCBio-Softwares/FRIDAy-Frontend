@@ -6,14 +6,72 @@ import {
   formatarMoeda,
   instituicaoOpcoes,
   rotuloDe,
+  rotuloEtapaFinanceiro,
   rotuloProjeto,
   statusProjetoOpcoes,
 } from '../../data/dados'
-import { useRubricasDoProjeto } from '../../hooks/useDados'
+import { useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
+import { situacaoDaEtapa } from '../../data/financeiro'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
 import PainelDeRisco from './PainelDeRisco'
+
+const hoje = () => new Date().toISOString().slice(0, 10)
+const estiloSituacao = {
+  atual: { rotulo: 'Atual', cor: 'var(--color-ok)' },
+  aberta: { rotulo: 'Aberta', cor: 'var(--color-accent)' },
+  encerrada: { rotulo: 'Encerrada', cor: 'var(--color-muted-3)' },
+}
+
+// Resumo das etapas financeiras do projeto: situação, vigência e preview do saldo (orçado − deduzido).
+function ResumoDasEtapas({ projetoId, rubricas }) {
+  const etapasQ = useEtapasFinanceiro()
+  const fatiasQ = useRubricasEtapa()
+  if (etapasQ.isPending || fatiasQ.isPending) return null
+  const etapas = (etapasQ.data ?? []).filter((e) => e.projetoId === projetoId).sort((a, b) => a.numero - b.numero)
+  if (etapas.length === 0) return null
+  const ids = new Set(rubricas.map((r) => r.id))
+  const fatias = (fatiasQ.data ?? []).filter((f) => ids.has(f.rubricaId))
+  return (
+    <div className="mt-5">
+      <div className="mb-3 text-lg font-semibold">Etapas</div>
+      <ul className="flex flex-col gap-2">
+        {etapas.map((e) => {
+          const doEtapa = fatias.filter((f) => f.etapaFinanceiroId === e.id)
+          const orcado = doEtapa.reduce((s, f) => s + Number(f.orcado ?? 0), 0)
+          const deduzido = doEtapa.reduce((s, f) => s + Number(f.deduzido ?? 0), 0)
+          const saldo = orcado - deduzido
+          const pct = orcado > 0 ? Math.min(100, Math.max(0, (deduzido / orcado) * 100)) : 0
+          const est = estiloSituacao[situacaoDaEtapa(e, hoje())]
+          return (
+            <li key={e.id} aria-label={`${rotuloEtapaFinanceiro(e)}: ${est.rotulo}`} className="rounded-[9px] border border-[var(--color-border)] p-3">
+              <div className="flex items-center gap-2">
+                <span className="font-medium">{rotuloEtapaFinanceiro(e)}</span>
+                <span className="flex items-center gap-1 text-xs font-semibold" style={{ color: est.cor }}>
+                  <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: est.cor }} />
+                  {est.rotulo}
+                </span>
+                <span className="ml-auto font-mono text-xs text-[var(--color-muted-4)]">
+                  {formatarData(e.dataInicio)} a {formatarData(e.dataFim)}
+                </span>
+              </div>
+              <div className="my-2 h-1.5 overflow-hidden rounded-full bg-[var(--color-app-bg)]">
+                <div className="h-full rounded-full" style={{ width: `${pct}%`, background: saldo < 0 ? 'var(--color-critical)' : est.cor }} />
+              </div>
+              <div className="flex justify-between text-xs text-[var(--color-muted-2)]">
+                <span>Orçado {formatarMoeda(orcado)}</span>
+                <span className="font-mono font-semibold" style={{ color: saldo < 0 ? 'var(--color-critical)' : 'var(--color-ink)' }}>
+                  Saldo {formatarMoeda(saldo)}
+                </span>
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
 
 // Aba "Visão Geral": dados do projeto, rubricas (clicáveis: abrem a aba Orçamento) e Painel de Risco.
 export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
@@ -108,6 +166,7 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
               ))}
             </div>
           )}
+          <ResumoDasEtapas projetoId={projeto.id} rubricas={rubricas} />
         </div>
 
         <PainelDeRisco projeto={projeto} rubricas={rubricas} />
