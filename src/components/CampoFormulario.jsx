@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { caracterLimiarOpcoes, corLimiarOpcoes } from '../data/dados'
+import { caracterLimiarOpcoes, corLimiarOpcoes, formatarMoeda, tipoItemDeducaoOpcoes } from '../data/dados'
 
 // Exportada pra quem monta um campo avulso fora do fluxo normal do formulário usar a mesma aparência
 // (ex. o modal de limiares do Painel de Risco, ver GerenciarLimiaresModal.jsx).
@@ -236,6 +236,187 @@ function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
   )
 }
 
+// Itens de uma dedução (produto comprado ou beneficiário pago): cada linha soma no valor total, calculado
+// aqui mesmo e mostrado ao vivo — o campo `valor` da dedução nem aparece no formulário, é sintetizado em
+// paraPayload (ver FORM_SPECS.deducao).
+function ItensDeducao({ campo, valor, desabilitado, aoMudar }) {
+  const linhas = valor ?? []
+  const atualizarLinha = (i, patch) => aoMudar(linhas.map((l, idx) => (idx === i ? { ...l, ...patch } : l)))
+  const remover = (i) => aoMudar(linhas.filter((_, idx) => idx !== i))
+  const total = linhas.reduce((s, l) => s + (Number(l.valor) || 0), 0)
+
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">
+        {campo.rotulo}
+        <span aria-hidden="true" className="text-[var(--color-critical)]"> *</span>
+      </legend>
+      {linhas.length === 0 && <p className="text-sm text-[var(--color-muted-4)]">Nenhum item adicionado.</p>}
+      <div className="flex flex-col gap-2">
+        {linhas.map((linha, i) => (
+          <div key={i} className="flex items-start gap-2">
+            <select
+              value={linha.tipo ?? ''}
+              onChange={(e) => atualizarLinha(i, { tipo: e.target.value })}
+              disabled={desabilitado}
+              aria-label={`Tipo do item ${i + 1}`}
+              className={`${CLASSE_INPUT} !w-auto min-w-0 bg-white`}
+            >
+              <option value="">Tipo…</option>
+              {tipoItemDeducaoOpcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.rotulo}
+                </option>
+              ))}
+            </select>
+            <input
+              type="text"
+              placeholder="Descrição (produto ou beneficiário)"
+              value={linha.descricao ?? ''}
+              onChange={(e) => atualizarLinha(i, { descricao: e.target.value })}
+              disabled={desabilitado}
+              aria-label={`Descrição do item ${i + 1}`}
+              className={`${CLASSE_INPUT} min-w-0 flex-1`}
+            />
+            <input
+              type="number"
+              placeholder="Valor"
+              min={0}
+              step="0.01"
+              value={linha.valor ?? ''}
+              onChange={(e) => atualizarLinha(i, { valor: e.target.value })}
+              disabled={desabilitado}
+              aria-label={`Valor do item ${i + 1}`}
+              className={`${CLASSE_INPUT} !w-28 shrink-0`}
+            />
+            <button
+              type="button"
+              onClick={() => remover(i)}
+              disabled={desabilitado}
+              aria-label={`Remover item ${i + 1}`}
+              className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+      <button
+        type="button"
+        onClick={() => aoMudar([...linhas, { tipo: '', descricao: '', valor: '' }])}
+        disabled={desabilitado}
+        className="mt-2 text-sm font-medium text-[var(--color-accent)] hover:underline disabled:opacity-50"
+      >
+        + Adicionar item
+      </button>
+      <p className="mt-2 text-sm text-[var(--color-muted-1)]">
+        Total: <strong className="font-mono">{formatarMoeda(total)}</strong>
+      </p>
+    </fieldset>
+  )
+}
+
+// Etapas financeiras do projeto (parcelas do financiador): cada linha vira uma EtapaFinanceiro, uma vez que
+// o projeto for salvo (mesmo mecanismo pós-save de `novosLimiares`/`criarLimiaresNovos`, ver
+// PaginaFormulario.jsx). `opcoes.valorOrcado` (resolvido em montarOpcoesDoCampo, formSpecs.js) é o valor
+// orçado que o projeto tem preenchido agora, usado só pra mostrar o percentual e a soma restante ao vivo —
+// sem nenhuma etapa preenchida, o projeto nasce com uma "Etapa Única" (100%) automática.
+function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }) {
+  const linhas = valor ?? []
+  const valorOrcado = Number(opcoes.valorOrcado) || 0
+  const atualizarLinha = (i, patch) => aoMudar(linhas.map((l, idx) => (idx === i ? { ...l, ...patch } : l)))
+  const remover = (i) => aoMudar(linhas.filter((_, idx) => idx !== i))
+  const somaDistribuida = linhas.reduce((s, l) => s + (Number(l.valorDistribuido) || 0), 0)
+  const restante = valorOrcado - somaDistribuida
+
+  return (
+    <fieldset>
+      <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">{campo.rotulo}</legend>
+      {linhas.length === 0 && (
+        <p className="text-sm text-[var(--color-muted-4)]">
+          Nenhuma etapa adicionada: o projeto nasce com uma única "Etapa Única" (100% do orçado).
+        </p>
+      )}
+      <div className="flex flex-col gap-2">
+        {linhas.map((linha, i) => {
+          const percentual = valorOrcado > 0 ? ((Number(linha.valorDistribuido) || 0) / valorOrcado) * 100 : 0
+          return (
+            <div key={i} className="rounded-md border border-[var(--color-border)] p-3">
+              <div className="mb-2 flex items-start gap-2">
+                <input
+                  type="number"
+                  min={1}
+                  step={1}
+                  placeholder="Nº"
+                  value={linha.numero ?? ''}
+                  onChange={(e) => atualizarLinha(i, { numero: e.target.value })}
+                  disabled={desabilitado}
+                  aria-label={`Número da etapa ${i + 1}`}
+                  className={`${CLASSE_INPUT} !w-16 shrink-0`}
+                />
+                <input
+                  type="date"
+                  value={linha.dataInicio ?? ''}
+                  onChange={(e) => atualizarLinha(i, { dataInicio: e.target.value })}
+                  disabled={desabilitado}
+                  aria-label={`Início da etapa ${i + 1}`}
+                  className={`${CLASSE_INPUT} min-w-0 flex-1`}
+                />
+                <input
+                  type="date"
+                  value={linha.dataFim ?? ''}
+                  onChange={(e) => atualizarLinha(i, { dataFim: e.target.value })}
+                  disabled={desabilitado}
+                  aria-label={`Término da etapa ${i + 1}`}
+                  className={`${CLASSE_INPUT} min-w-0 flex-1`}
+                />
+                <button
+                  type="button"
+                  onClick={() => remover(i)}
+                  disabled={desabilitado}
+                  aria-label={`Remover etapa ${i + 1}`}
+                  className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+                >
+                  ✕
+                </button>
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  placeholder="Valor distribuído (R$)"
+                  value={linha.valorDistribuido ?? ''}
+                  onChange={(e) => atualizarLinha(i, { valorDistribuido: e.target.value })}
+                  disabled={desabilitado}
+                  aria-label={`Valor distribuído na etapa ${i + 1}`}
+                  className={`${CLASSE_INPUT} min-w-0 flex-1`}
+                />
+                <span className="w-16 shrink-0 text-right font-mono text-sm text-[var(--color-muted-2)]">{percentual.toFixed(1)}%</span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+      <button
+        type="button"
+        onClick={() => aoMudar([...linhas, { numero: linhas.length + 1, dataInicio: '', dataFim: '', valorDistribuido: '' }])}
+        disabled={desabilitado}
+        className="mt-2 text-sm font-medium text-[var(--color-accent)] hover:underline disabled:opacity-50"
+      >
+        + Adicionar etapa
+      </button>
+      {linhas.length > 0 && (
+        <p className="mt-2 text-sm" style={{ color: restante === 0 ? 'var(--color-ok)' : 'var(--color-critical)' }}>
+          {restante === 0
+            ? 'A soma das etapas bate com o valor orçado.'
+            : `Falta distribuir ${formatarMoeda(restante)} (soma das etapas tem que fechar com o valor orçado).`}
+        </p>
+      )}
+    </fieldset>
+  )
+}
+
 // Um campo de formulário dirigido por uma entrada de FORM_SPECS (src/forms/formSpecs.js).
 // `opcoes` = { lista: [{ valor, rotulo }], mensagemVazia } para selects.
 export default function CampoFormulario({ campo, valor, erro, desabilitado, opcoes, aoMudar }) {
@@ -303,6 +484,10 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
     controle = <ListaResponsaveis campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
   } else if (campo.tipo === 'limiares') {
     controle = <ListaLimiares campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
+  } else if (campo.tipo === 'itensDeducao') {
+    controle = <ItensDeducao campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
+  } else if (campo.tipo === 'etapasFinanceiroProjeto') {
+    controle = <EtapasFinanceiroProjeto campo={campo} valor={valor} desabilitado={desabilitado} opcoes={opcoes} aoMudar={aoMudar} />
   } else if (campo.tipo === 'booleano') {
     controle = (
       <label className="flex items-center gap-2 text-sm text-[var(--color-muted-1)]">
@@ -335,12 +520,16 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
 
   return (
     <div>
-      {campo.tipo !== 'booleano' && campo.tipo !== 'listaResponsaveis' && campo.tipo !== 'limiares' && (
-        <label htmlFor={id} className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
-          {campo.rotulo}
-          {campo.obrigatorio && <span aria-hidden="true" className="text-[var(--color-critical)]"> *</span>}
-        </label>
-      )}
+      {campo.tipo !== 'booleano' &&
+        campo.tipo !== 'listaResponsaveis' &&
+        campo.tipo !== 'limiares' &&
+        campo.tipo !== 'itensDeducao' &&
+        campo.tipo !== 'etapasFinanceiroProjeto' && (
+          <label htmlFor={id} className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
+            {campo.rotulo}
+            {campo.obrigatorio && <span aria-hidden="true" className="text-[var(--color-critical)]"> *</span>}
+          </label>
+        )}
       {controle}
       {erro && (
         <p id={`${id}-erro`} className="mt-1 text-xs text-[var(--color-critical)]">
