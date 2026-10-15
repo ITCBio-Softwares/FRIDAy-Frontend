@@ -39,6 +39,13 @@ export function statusDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10
   return { valor: venceu ? 'encerrada' : 'aberta', manual: false, pendenteRepasse: venceu }
 }
 
+// Situação para exibição: `encerrada` (encerrada manualmente ou com a vigência vencida), `atual` (hoje está dentro da
+// vigência) ou `aberta` (ainda não começou). Sem datas, a etapa não encerrada conta como `atual`.
+export function situacaoDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10)) {
+  if (statusDaEtapa(etapa, hoje).valor === 'encerrada') return 'encerrada'
+  return etapa.dataInicio && etapa.dataInicio > hoje ? 'aberta' : 'atual'
+}
+
 // Divide `total` em `n` partes iguais, em centavos; a diferença de arredondamento cai na última parte para a
 // soma fechar exata (mesma convenção de dividirPorEtapas). Aceita total negativo.
 export function distribuirIgualmente(total, n) {

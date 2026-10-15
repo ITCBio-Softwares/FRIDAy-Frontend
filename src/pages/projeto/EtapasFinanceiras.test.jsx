@@ -16,10 +16,10 @@ const etapaDe = async (id) => {
 }
 
 describe('Aba Orçamento: etapas financeiras', () => {
-  it('cada etapa mostra o status pela data: encerrada depois do fim da vigência, aberta antes', async () => {
+  it('cada etapa mostra o status pela data: encerrada depois do fim da vigência, atual dentro dela, aberta antes', async () => {
     abrirOrcamento()
     expect(await abaEtapa(1)).toHaveTextContent('encerrada')
-    expect(await abaEtapa(2)).toHaveTextContent('aberta')
+    expect(await abaEtapa(2)).toHaveTextContent(/atual|aberta/)
     expect(await abaEtapa(3)).toHaveTextContent('aberta')
   })
 

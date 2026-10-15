@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distribuirIgualmente, dividirPorEtapas, saldoDaRubricaEtapa, statusDaEtapa } from './financeiro'
+import { distribuirIgualmente, dividirPorEtapas, saldoDaRubricaEtapa, situacaoDaEtapa, statusDaEtapa } from './financeiro'
 
 describe('dividirPorEtapas', () => {
   it('divide proporcionalmente pela distribuição de cada etapa (EXEMPLO-3ETAPAS do seed)', () => {
@@ -82,5 +82,16 @@ describe('distribuirIgualmente', () => {
   })
   it('sem rubricas, não há o que dividir', () => {
     expect(distribuirIgualmente(50, 0)).toEqual([])
+  })
+})
+
+describe('situacaoDaEtapa', () => {
+  const etapa = { dataInicio: '2026-01-01', dataFim: '2026-06-30', status: 'aberta' }
+  it('classifica em encerrada, atual e aberta', () => {
+    expect(situacaoDaEtapa(etapa, '2025-12-31')).toBe('aberta')
+    expect(situacaoDaEtapa(etapa, '2026-03-01')).toBe('atual')
+    expect(situacaoDaEtapa(etapa, '2026-07-01')).toBe('encerrada')
+    expect(situacaoDaEtapa({ ...etapa, status: 'encerrada' }, '2026-03-01')).toBe('encerrada')
+    expect(situacaoDaEtapa({ status: 'aberta' }, '2099-01-01')).toBe('atual')
   })
 })

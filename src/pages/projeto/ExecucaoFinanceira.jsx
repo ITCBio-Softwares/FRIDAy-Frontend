@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { corSemaforo, formatarData, formatarMoeda, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
-import { etapaAtual, statusDaEtapa } from '../../data/financeiro'
+import { etapaAtual, situacaoDaEtapa, statusDaEtapa } from '../../data/financeiro'
 import { useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { servicos } from '../../api/servicos'
@@ -115,7 +115,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
               }`}
             >
               {rotuloEtapaFinanceiro(e)}
-              <span className="ml-1.5 text-xs font-normal text-[var(--color-muted-3)]">{statusDaEtapa(e, hoje()).valor === 'aberta' ? 'aberta' : 'encerrada'}</span>
+              <span className="ml-1.5 text-xs font-normal text-[var(--color-muted-3)]">{situacaoDaEtapa(e, hoje())}</span>
             </button>
           ))}
         </div>
@@ -309,6 +309,7 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
   const podeEncerrar = etapa.status === 'aberta' && etapa.numero === menorNumeroAberto
   const podeReabrir = etapa.status === 'encerrada'
   const status = statusDaEtapa(etapa, hoje())
+  const situacao = situacaoDaEtapa(etapa, hoje())
 
   return (
     <>
@@ -317,9 +318,9 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
         <CartaoKpi rotulo="Deduzido" valor={deduzidoEtapa} />
         <CartaoKpi rotulo="Saldo da etapa" valor={saldoEtapa} negativoEmCritico />
         <div className="flex flex-col items-center justify-center gap-1 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center">
-          <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: status.valor === 'aberta' ? 'var(--color-ok)' : 'var(--color-muted-2)' }}>
-            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: status.valor === 'aberta' ? 'var(--color-ok)' : 'var(--color-muted-3)' }} />
-            {status.valor === 'aberta' ? 'Aberta' : 'Encerrada'}
+          <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-2)' }}>
+            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-3)' }} />
+            {situacao === 'atual' ? 'Atual' : situacao === 'aberta' ? 'Aberta' : 'Encerrada'}
           </span>
           <span className="font-mono text-xs text-[var(--color-muted-4)]">
             {formatarData(etapa.dataInicio)} a {formatarData(etapa.dataFim)}
