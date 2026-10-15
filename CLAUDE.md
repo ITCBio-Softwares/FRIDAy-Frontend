@@ -10,7 +10,7 @@ Repositório irmão (**somente leitura, nunca alterar**): `C:\Users\Gabriela\Doc
 ## Comandos
 ```
 npm run dev              # http://localhost:3000 (host 127.0.0.1, porta fixa: falha se estiver ocupada)
-npm run dev:mock         # igual ao dev, mas com dados fictícios (src/api/mock), sem backend: usa .env.mock
+npm run dev:mock         # igual ao dev, mas com a base de demonstração (src/api/mock/fixturesDemo.js, VITE_MOCK_DADOS=demo), sem backend: usa .env.mock
 npm test                 # 181 testes, ~9 s
 npm run lint             # oxlint (0 avisos hoje)
 npm run build            # falha com VITE_USE_MOCKS=true (salvo VITE_PERMITIR_MOCKS_EM_PRODUCAO=true)
