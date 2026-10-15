@@ -13,14 +13,20 @@ const LATENCIA_MS = Number(import.meta.env.VITE_MOCK_LATENCIA_MS ?? 300)
 // Campos aceitos em POST/PUT de cada recurso (Create/Update do backend).
 const CAMPOS = {
   financiadores: ['nome', 'sigla', 'descricao', 'site', 'logoUrl', 'ativo'],
-  projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'instituicao', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
+  contas: ['financiadorId', 'nome', 'identificador', 'ativo'],
+  projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'contaId', 'instituicao', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
   limiares: ['projetoId', 'nome', 'valor', 'carater', 'escopo', 'escopoId', 'cor', 'ativo'],
-  rubricas: ['projetoId', 'nome', 'categoria', 'naturezaDespesa', 'dataInicio', 'dataConclusao', 'valorOrcado', 'gastoAnterior', 'observacao', 'ativo'],
+  // Entidade nova "Etapa Financeiro" (parcela do financiador) — diferente de `etapas` (cronograma), mais abaixo.
+  etapasFinanceiro: ['projetoId', 'numero', 'dataInicio', 'dataFim', 'valorDistribuido', 'sobraRepassada', 'status', 'encerradaEm', 'encerradaPor'],
+  // Fatia de uma rubrica geral numa etapa financeira — auto-gerada na maior parte do tempo (ver criarRubricasEtapa).
+  rubricasEtapa: ['rubricaId', 'etapaFinanceiroId', 'valorBase', 'sobraRecebida', 'ajustadoManualmente'],
+  rubricas: ['projetoId', 'contaId', 'nome', 'categoria', 'naturezaDespesa', 'dataInicio', 'dataConclusao', 'valorOrcado', 'gastoAnterior', 'observacao', 'ativo'],
   deducoes: [
-    'rubricaId',
+    'rubricaEtapaId',
     'dataLancamento',
     'competencia',
     'valor',
+    'itens',
     'situacaoFinanceira',
     'situacaoEnvio',
     'situacaoNotaFiscal',
@@ -39,10 +45,13 @@ const CAMPOS = {
 // Obrigatórios ao criar e tamanho mínimo do texto.
 const OBRIGATORIOS = {
   financiadores: { nome: 2 },
+  contas: { financiadorId: 0, nome: 2 },
   projetos: { nome: 3 },
   limiares: { projetoId: 0, nome: 2, valor: 0, carater: 0 },
+  etapasFinanceiro: { projetoId: 0, numero: 0, valorDistribuido: 0 },
+  rubricasEtapa: { rubricaId: 0, etapaFinanceiroId: 0 },
   rubricas: { projetoId: 0, nome: 2 },
-  deducoes: { rubricaId: 0, valor: 0 },
+  deducoes: { rubricaEtapaId: 0 },
   metas: { projetoId: 0, numero: 0, titulo: 3 },
   etapas: { metaId: 0, numero: 0, titulo: 3 },
   produtos: { projetoId: 0, titulo: 3 },
@@ -54,10 +63,13 @@ const UNICOS = { financiadores: ['nome'], projetos: ['nome', 'apelido'], usuario
 
 const PADROES = {
   financiadores: { ativo: true },
+  contas: { ativo: true },
   projetos: { ativo: true, instituicao: 'ITCBIO', status: ['EM_PROCESSO'], valorOrcado: 0 },
   limiares: { escopo: 'PROJETO', ativo: true },
+  etapasFinanceiro: { sobraRepassada: 0, status: 'aberta', encerradaEm: null, encerradaPor: null },
+  rubricasEtapa: { sobraRecebida: 0, ajustadoManualmente: false },
   rubricas: { ativo: true, gastoAnterior: 0 },
-  deducoes: { ativo: true, situacaoFinanceira: 'A_PAGAR' },
+  deducoes: { ativo: true, situacaoFinanceira: 'A_PAGAR', itens: [] },
   metas: { status: 'A_INICIAR' },
   etapas: { status: 'A_INICIAR' },
   produtos: { metaId: null, etapaId: null, status: 'PLANEJADO', ativo: true },
@@ -82,7 +94,22 @@ const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
 const agora = () => new Date().toISOString().slice(0, 19)
 
 // --- Formato de saída do backend --------------------------------------------------------------
-const CHAVES_DECIMAL = new Set(['valorOrcado', 'gastoAnterior', 'valor', 'valorExecutado', 'saldoDisponivel'])
+const CHAVES_DECIMAL = new Set([
+  'valorOrcado',
+  'gastoAnterior',
+  'valor',
+  'valorExecutado',
+  'saldoDisponivel',
+  'valorDistribuido',
+  'sobraRepassada',
+  'sobraRecebida',
+  'valorBase',
+  'gastoTodasEtapas',
+  'saldoGeral',
+  'orcado',
+  'deduzido',
+  'saldo',
+])
 const BR = (iso) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')
 
 function comoBackend(valor, chave = '') {
@@ -144,11 +171,13 @@ function validar(tabela, dados, { criando, idAtual }) {
 
 // Registros-pai que têm de existir (404 com a mensagem dos services do backend).
 const PAIS = {
-  projetos: { financiadorId: ['financiadores', 'Órgão financiador'] },
+  contas: { financiadorId: ['financiadores', 'Financiador'] },
+  projetos: { financiadorId: ['financiadores', 'Órgão financiador'], contaId: ['contas', 'Conta'] },
   limiares: { projetoId: ['projetos', 'Projeto'] },
-  notificacoes: { limiarId: ['limiares', 'Limiar'] },
-  rubricas: { projetoId: ['projetos', 'Projeto'] },
-  deducoes: { rubricaId: ['rubricas', 'Rubrica'] },
+  etapasFinanceiro: { projetoId: ['projetos', 'Projeto'] },
+  rubricasEtapa: { rubricaId: ['rubricas', 'Rubrica'], etapaFinanceiroId: ['etapasFinanceiro', 'Etapa financeira'] },
+  rubricas: { projetoId: ['projetos', 'Projeto'], contaId: ['contas', 'Conta'] },
+  deducoes: { rubricaEtapaId: ['rubricasEtapa', 'Rubrica (fatia da etapa)'] },
   metas: { projetoId: ['projetos', 'Projeto'] },
   etapas: { metaId: ['metas', 'Meta'] },
   produtos: { projetoId: ['projetos', 'Projeto'], metaId: ['metas', 'Meta'], etapaId: ['etapas', 'Etapa'] },
@@ -164,7 +193,17 @@ function checarPais(tabela, dados) {
 
 // Filtros de consulta que os routers aceitam e o que as listas escondem por padrão: rubricas e deduções
 // só trazem as ativas (apenas_ativas=true é o padrão); as demais trazem tudo (o front esconde as inativas).
-const FILTROS = { projeto_id: 'projetoId', meta_id: 'metaId', etapa_id: 'etapaId', rubrica_id: 'rubricaId', financiador_id: 'financiadorId', instituicao: 'instituicao' }
+const FILTROS = {
+  projeto_id: 'projetoId',
+  meta_id: 'metaId',
+  etapa_id: 'etapaId',
+  rubrica_id: 'rubricaId',
+  financiador_id: 'financiadorId',
+  instituicao: 'instituicao',
+  conta_id: 'contaId',
+  etapa_financeiro_id: 'etapaFinanceiroId',
+  rubrica_etapa_id: 'rubricaEtapaId',
+}
 
 function listaVisivel(tabela, itens, params) {
   let lista = itens
@@ -180,23 +219,51 @@ function listaVisivel(tabela, itens, params) {
   return lista
 }
 
-// Soma das deduções ativas e PAGAS de uma rubrica — mesma regra do DeducaoService real
-// (_debitar_execucao/_estornar_execucao só mexem em valorExecutado quando ativo=true e PAGO).
-function executadoDaRubrica(rubricaId) {
+// Soma das deduções de uma rubrica-etapa (fatia). As deduções hoje são ligadas à FATIA (`rubricaEtapaId`),
+// não mais direto à rubrica geral — ver Adaptação do Financeiro.md. Conta TODAS as deduções, pagas ou "a
+// pagar" (é o que os cartões da aba Orçamento mostram como "Deduzido" — diferente da regra de
+// `valorExecutado`, abaixo, que é só o que já foi efetivamente pago).
+function deduzidoDaRubricaEtapa(rubricaEtapaId) {
   return tabelas.deducoes
-    .filter((d) => d.rubricaId === rubricaId && d.ativo !== false && d.situacaoFinanceira === 'PAGO')
+    .filter((d) => d.rubricaEtapaId === rubricaEtapaId && d.ativo !== false)
+    .reduce((s, d) => s + Number(d.valor ?? 0), 0)
+}
+
+const rubricasEtapaDaRubrica = (rubricaId) => tabelas.rubricasEtapa.filter((re) => re.rubricaId === rubricaId)
+
+// Soma das deduções ativas e PAGAS de uma rubrica, entre todas as suas fatias (rubricasEtapa) — mesma regra
+// do DeducaoService real (_debitar_execucao/_estornar_execucao só mexem em valorExecutado quando
+// ativo=true e PAGO). É o que Dashboard, Painel de Risco e o saldo do formulário de dedução usam.
+function executadoDaRubrica(rubricaId) {
+  const idsEtapa = new Set(rubricasEtapaDaRubrica(rubricaId).map((re) => re.id))
+  return tabelas.deducoes
+    .filter((d) => idsEtapa.has(d.rubricaEtapaId) && d.ativo !== false && d.situacaoFinanceira === 'PAGO')
     .reduce((s, d) => s + Number(d.valor ?? 0), 0)
 }
 
 // Devolve o registro como o backend: sem senha, com carimbos de data. Rubrica e projeto ganham
-// `valorExecutado`/`saldoDisponivel` computados na hora (campos novos do backend real, RubricaService —
-// ProjetoResponse só tem o id do financiador; ProjetoDetalhadoResponse (GET /projetos/{id}) acrescenta o objeto.
+// `valorExecutado`/`saldoDisponivel` computados na hora (campos do backend real, RubricaService —
+// ProjetoResponse só tem o id do financiador; ProjetoDetalhadoResponse (GET /projetos/{id}) acrescenta o
+// objeto. `rubricasEtapa`, e a rubrica geral com `gastoTodasEtapas`/`saldoGeral`, são específicos da aba
+// Orçamento nova (contam toda dedução lançada, não só paga — ver deduzidoDaRubricaEtapa acima).
 function ler(tabela, item) {
   const { senha: _senha, ...resto } = item
   const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
+  if (tabela === 'rubricasEtapa') {
+    const deduzido = deduzidoDaRubricaEtapa(item.id)
+    const orcado = Number(item.valorBase ?? 0) + Number(item.sobraRecebida ?? 0)
+    return { ...base, orcado, deduzido, saldo: orcado - deduzido }
+  }
   if (tabela === 'rubricas') {
     const valorExecutado = executadoDaRubrica(item.id)
-    return { ...base, valorExecutado, saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado }
+    const gastoTodasEtapas = rubricasEtapaDaRubrica(item.id).reduce((s, re) => s + deduzidoDaRubricaEtapa(re.id), 0)
+    return {
+      ...base,
+      valorExecutado,
+      saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado,
+      gastoTodasEtapas,
+      saldoGeral: Number(item.valorOrcado ?? 0) - gastoTodasEtapas,
+    }
   }
   if (tabela === 'projetos') {
     const valorExecutado = tabelas.rubricas
@@ -211,6 +278,7 @@ function detalharProjeto(projeto) {
   return {
     ...ler('projetos', projeto),
     financiador: projeto.financiadorId ? ler('financiadores', achar('financiadores', projeto.financiadorId)) : null,
+    conta: projeto.contaId ? ler('contas', achar('contas', projeto.contaId)) : null,
     limiares: tabelas.limiares.filter((l) => l.projetoId === projeto.id).map((l) => ler('limiares', l)),
   }
 }
@@ -267,12 +335,16 @@ function excluir(tabela, item) {
   }
   if (tabela === 'projetos') {
     const rubricasDoProjeto = tabelas.rubricas.filter((r) => r.projetoId === item.id).map((r) => r.id)
-    if (tabelas.deducoes.some((d) => d.ativo !== false && rubricasDoProjeto.includes(d.rubricaId))) {
+    const idsEtapaDoProjeto = new Set(tabelas.rubricasEtapa.filter((re) => rubricasDoProjeto.includes(re.rubricaId)).map((re) => re.id))
+    if (tabelas.deducoes.some((d) => d.ativo !== false && idsEtapaDoProjeto.has(d.rubricaEtapaId))) {
       throw new ApiError(409, 'Não é permitido excluir um projeto com histórico de execução financeira. Altere o status para CANCELADO.')
     }
   }
-  if (tabela === 'rubricas' && tabelas.deducoes.some((d) => d.ativo !== false && d.rubricaId === item.id)) {
-    throw new ApiError(409, 'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.')
+  if (tabela === 'rubricas') {
+    const idsEtapaDaRubrica = new Set(rubricasEtapaDaRubrica(item.id).map((re) => re.id))
+    if (tabelas.deducoes.some((d) => d.ativo !== false && idsEtapaDaRubrica.has(d.rubricaEtapaId))) {
+      throw new ApiError(409, 'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.')
+    }
   }
   if (tabela === 'metas') {
     const entregues = tabelas.produtos.filter((p) => p.metaId === item.id && ['ENTREGUE', 'CONCLUIDO'].includes(p.status)).length
@@ -289,20 +361,80 @@ function excluir(tabela, item) {
   if (tabela === 'etapas') {
     for (const p of tabelas.produtos) if (p.etapaId === item.id) p.etapaId = null
   }
-  if (['projetos', 'financiadores', 'rubricas', 'deducoes', 'produtos'].includes(tabela)) {
+  if (['projetos', 'financiadores', 'contas', 'rubricas', 'deducoes', 'produtos'].includes(tabela)) {
     item.ativo = false // soft delete
     return
   }
   remover(tabela, (i) => i.id === item.id)
 }
+
+// Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico (ver proposta em
+// docs/PROPOSTA_ROTAS_FINANCEIRO.md). Repassa o saldo ATUAL de cada rubrica (orçado da etapa − deduzido,
+// pode ser negativo — reduz a etapa seguinte, mesma convenção do documento) pra `sobraRecebida` da fatia
+// correspondente na próxima etapa (mesma rubrica), pulando as marcadas `ajustadoManualmente`.
+function proximaEtapa(etapaFinanceiroId) {
+  const atual = achar('etapasFinanceiro', etapaFinanceiroId)
+  const doProjeto = tabelas.etapasFinanceiro.filter((ef) => ef.projetoId === atual.projetoId).sort((a, b) => a.numero - b.numero)
+  return doProjeto.find((ef) => ef.numero === atual.numero + 1) ?? null
+}
+
+function encerrarEtapaFinanceiro(id) {
+  const etapa = achar('etapasFinanceiro', id)
+  if (!etapa) throw naoEncontrado()
+  if (etapa.status === 'encerrada') throw new ApiError(400, 'Esta etapa já está encerrada.')
+  const seguinte = proximaEtapa(id)
+
+  let totalRepassado = 0
+  for (const re of tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === id)) {
+    const saldoAtual = Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - deduzidoDaRubricaEtapa(re.id)
+    totalRepassado += saldoAtual
+    if (!seguinte) continue
+    const reSeguinte = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === re.rubricaId)
+    if (reSeguinte && !reSeguinte.ajustadoManualmente) {
+      reSeguinte.sobraRecebida = Number(reSeguinte.sobraRecebida ?? 0) + saldoAtual
+    }
+  }
+
+  Object.assign(etapa, { status: 'encerrada', sobraRepassada: totalRepassado, encerradaEm: agora(), encerradaPor: 'Usuário Financeiro (mock)' })
+  return ler('etapasFinanceiro', etapa)
+}
+
+function reabrirEtapaFinanceiro(id) {
+  const etapa = achar('etapasFinanceiro', id)
+  if (!etapa) throw naoEncontrado()
+  if (etapa.status !== 'encerrada') throw new ApiError(400, 'Esta etapa não está encerrada.')
+  const seguinte = proximaEtapa(id)
+  if (seguinte && seguinte.status === 'encerrada') {
+    throw new ApiError(400, 'Reabra primeiro a etapa seguinte, que já foi encerrada em cima do repasse desta.')
+  }
+  // Desfaz o repasse: subtrai de volta o que tinha sido somado na etapa seguinte (só o que ESTA etapa deu).
+  for (const re of tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === id)) {
+    const saldoNaEpoca = Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - deduzidoDaRubricaEtapa(re.id)
+    if (!seguinte) continue
+    const reSeguinte = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === re.rubricaId)
+    if (reSeguinte && !reSeguinte.ajustadoManualmente) {
+      reSeguinte.sobraRecebida = Number(reSeguinte.sobraRecebida ?? 0) - saldoNaEpoca
+    }
+  }
+  Object.assign(etapa, { status: 'aberta', sobraRepassada: 0, encerradaEm: null, encerradaPor: null })
+  return ler('etapasFinanceiro', etapa)
+}
+
+// Rotas com mais de uma palavra usam kebab-case na URL (como o resto da API), mas a tabela interna é
+// camelCase (como todo o resto do código). Só precisa listar as que divergem.
+const TABELA_DA_ROTA = { 'etapas-financeiro': 'etapasFinanceiro', 'rubricas-etapa': 'rubricasEtapa' }
+
 export async function tratar(metodo, caminho, corpo) {
   await espera()
   const [rota, consulta = ''] = caminho.split('?')
   const params = new URLSearchParams(consulta)
-  const [recurso, id] = rota.split('/').filter(Boolean)
+  const [recursoNaUrl, id, acao] = rota.split('/').filter(Boolean)
+  const recurso = TABELA_DA_ROTA[recursoNaUrl] ?? recursoNaUrl
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
+  if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST') return comoBackend(encerrarEtapaFinanceiro(id))
+  if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id))
 
   if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))
 

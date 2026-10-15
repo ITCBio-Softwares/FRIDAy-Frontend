@@ -60,6 +60,15 @@ export const situacaoNotaFiscalOpcoes = [
   op('CARTA_CORRECAO_OK', 'Carta de Correção OK'),
 ]
 
+// Tipo de cada item de uma dedução (produto comprado ou pessoa beneficiada por uma bolsa/pagamento):
+// o valor da dedução é sempre a soma dos itens — ver o campo `itensDeducao` em CampoFormulario.jsx.
+export const tipoItemDeducaoOpcoes = [op('produto', 'Produto'), op('beneficiario', 'Beneficiário')]
+
+// Status da etapa financeira (não é um enum do backend ainda — proposta em docs/PROPOSTA_ROTAS_FINANCEIRO.md):
+// só muda pelas ações Encerrar/Reabrir, nunca é deduzido só pela data (a vigência vencida apenas destaca
+// visualmente que a etapa está pronta pra encerrar, sem forçar).
+export const statusEtapaFinanceiroOpcoes = [op('aberta', 'Aberta'), op('encerrada', 'Encerrada')]
+
 export const categoriaRubricaOpcoes = [
   op('MATERIAL_PERMANENTE', 'Material Permanente'),
   op('MATERIAL_CONSUMO', 'Material de Consumo'),
@@ -188,3 +197,6 @@ export const rotuloProjeto = (p) => p?.apelido || p?.nome || p?.id
 // Meta e etapa são numeradas dentro do pai ("Meta 1 — Título").
 export const rotuloMeta = (m) => (m?.numero != null ? `Meta ${m.numero} — ${m.titulo}` : m?.titulo)
 export const rotuloEtapa = (e) => (e?.numero != null ? `Etapa ${e.numero} — ${e.titulo}` : e?.titulo)
+
+// "Etapa 2" (etapa financeira — ver docs/PROPOSTA_ROTAS_FINANCEIRO.md), diferente da etapa de cronograma acima.
+export const rotuloEtapaFinanceiro = (ef) => (ef?.numero != null ? `Etapa ${ef.numero}` : '—')
