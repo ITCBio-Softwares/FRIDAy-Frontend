@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { dividirPorEtapas, saldoDaRubricaEtapa } from './financeiro'
+import { distribuirIgualmente, dividirPorEtapas, saldoDaRubricaEtapa, statusDaEtapa } from './financeiro'
 
 describe('dividirPorEtapas', () => {
   it('divide proporcionalmente pela distribuição de cada etapa (EXEMPLO-3ETAPAS do seed)', () => {
@@ -53,5 +53,34 @@ describe('saldoDaRubricaEtapa', () => {
   })
   it('pode ficar negativo (sobra recebida negativa, "a pagar" de outra etapa)', () => {
     expect(saldoDaRubricaEtapa({ valorBase: 73125, sobraRecebida: 13750, deduzido: 90000 })).toBe(-3125)
+  })
+})
+
+describe('statusDaEtapa', () => {
+  const etapa = { dataInicio: '2026-01-01', dataFim: '2026-06-30', status: 'aberta' }
+
+  it('é aberta até a data de fim e encerrada depois dela', () => {
+    expect(statusDaEtapa(etapa, '2026-06-30')).toEqual({ valor: 'aberta', manual: false, pendenteRepasse: false })
+    expect(statusDaEtapa(etapa, '2026-07-01')).toEqual({ valor: 'encerrada', manual: false, pendenteRepasse: true })
+  })
+  it('encerrar manualmente vale antes do fim e não fica pendente de repasse', () => {
+    expect(statusDaEtapa({ ...etapa, status: 'encerrada' }, '2026-03-01')).toEqual({ valor: 'encerrada', manual: true, pendenteRepasse: false })
+  })
+  it('sem data de fim só encerra manualmente', () => {
+    expect(statusDaEtapa({ status: 'aberta' }, '2099-01-01').valor).toBe('aberta')
+  })
+})
+
+describe('distribuirIgualmente', () => {
+  it('divide em centavos e joga a diferença na última parte', () => {
+    expect(distribuirIgualmente(100, 3)).toEqual([33.33, 33.33, 33.34])
+    expect(distribuirIgualmente(90, 3)).toEqual([30, 30, 30])
+  })
+  it('aceita total negativo e a soma fecha exata', () => {
+    const partes = distribuirIgualmente(-100, 3)
+    expect(partes.reduce((s, v) => s + v, 0)).toBeCloseTo(-100, 2)
+  })
+  it('sem rubricas, não há o que dividir', () => {
+    expect(distribuirIgualmente(50, 0)).toEqual([])
   })
 })

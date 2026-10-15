@@ -40,17 +40,32 @@ export function filtrarContas(contas, busca = '') {
   })
 }
 
-// Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Deduções: projeto, financiador, situação
-// financeira, período de lançamento (dataDe/dataAte, AAAA-MM-DD) e faixa de valor (valorMin/valorMax).
+// Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Deduções: projeto, financiador, conta, etapa
+// (número da etapa financeira), rubrica, situação financeira, período de lançamento (dataDe/dataAte, AAAA-MM-DD) e faixa de valor (valorMin/valorMax).
 export function filtrarDeducoes(
   deducoes,
-  { busca = '', projetoId = '', financiadorId = '', status = '', dataDe = '', dataAte = '', valorMin = '', valorMax = '' } = {},
+  {
+    busca = '',
+    projetoId = '',
+    financiadorId = '',
+    contaId = '',
+    etapa = '',
+    rubricaId = '',
+    status = '',
+    dataDe = '',
+    dataAte = '',
+    valorMin = '',
+    valorMax = '',
+  } = {},
 ) {
   const termo = normalizar(busca.trim())
   return deducoes.filter((d) => {
     if (termo && !normalizar(`${d.rubrica ?? ''} ${d.notaFiscal ?? ''} ${d.observacao ?? ''}`).includes(termo)) return false
     if (projetoId && d.projetoId !== projetoId) return false
     if (financiadorId && d.financiadorId !== financiadorId) return false
+    if (contaId && d.contaId !== contaId) return false
+    if (etapa && String(d.etapaFinanceiroNumero ?? '') !== String(etapa)) return false
+    if (rubricaId && d.rubricaId !== rubricaId) return false
     if (status && d.situacaoFinanceira !== status) return false
     if (dataDe && (!d.dataLancamento || d.dataLancamento < dataDe)) return false
     if (dataAte && (!d.dataLancamento || d.dataLancamento > dataAte)) return false

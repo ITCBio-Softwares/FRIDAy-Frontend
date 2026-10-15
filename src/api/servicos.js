@@ -55,14 +55,15 @@ export const servicos = {
     rubricas: async (projetoId) => (await listarComProjeto('/rubricas')).filter((r) => r.projetoId === projetoId),
     cronograma: cronogramaDoProjeto,
   },
-  rubricas: { ...crud('/rubricas'), listar: () => listarComProjeto('/rubricas') },
+  rubricas: { ...crud('/rubricas'), listar: () => listarComProjeto('/rubricas'), exportar: exportador('/rubricas', 'rubricas.xlsx') },
   // Etapa FINANCEIRA (parcela liberada pelo financiador) — entidade nova e diferente de `etapas`
   // (cronograma, mais abaixo). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md.
   etapasFinanceiro: {
     ...crud('/etapas-financeiro'),
     porProjeto: (projetoId) => listarTudo(`/etapas-financeiro?projeto_id=${projetoId}`),
-    encerrar: (id) => api.post(`/etapas-financeiro/${id}/encerrar`),
-    reabrir: (id) => api.post(`/etapas-financeiro/${id}/reabrir`),
+    // `corpo` de encerrar: { repassar, distribuicao: [{ rubricaId, valor }] }; de reabrir: { cascata }.
+    encerrar: (id, corpo) => api.post(`/etapas-financeiro/${id}/encerrar`, corpo),
+    reabrir: (id, corpo) => api.post(`/etapas-financeiro/${id}/reabrir`, corpo),
   },
   // Fatia de uma rubrica geral numa etapa financeira — auto-gerada na maior parte do tempo (ver
   // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por

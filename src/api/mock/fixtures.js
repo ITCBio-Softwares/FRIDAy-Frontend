@@ -200,7 +200,7 @@ export const etapasFinanceiro = [
   { id: 'efu-p3', projetoId: 'p3', numero: 1, dataInicio: '2025-01-15', dataFim: '2026-12-15', valorDistribuido: 450000, sobraRepassada: 0, status: 'aberta', encerradaEm: null, encerradaPor: null },
   { id: 'efu-novo', projetoId: 'prj-novo', numero: 1, dataInicio: null, dataFim: null, valorDistribuido: 300000, sobraRepassada: 0, status: 'aberta', encerradaEm: null, encerradaPor: null },
 
-  { id: 'prj-exemplo-e1', projetoId: 'prj-exemplo', numero: 1, dataInicio: '2026-01-01', dataFim: '2026-06-30', valorDistribuido: 950000, sobraRepassada: 18750, status: 'encerrada', encerradaEm: '2026-07-05T09:00:00', encerradaPor: 'Usuário Financeiro (mock)' },
+  { id: 'prj-exemplo-e1', projetoId: 'prj-exemplo', numero: 1, dataInicio: '2026-01-01', dataFim: '2026-06-30', valorDistribuido: 950000, sobraRepassada: 18750, saldoFinal: 18750, repasse: [{ rubricaId: 'rub-equip', valor: 10000 }, { rubricaId: 'rub-bolsas', valor: -5000 }, { rubricaId: 'rub-mat', valor: 13750 }], status: 'encerrada', encerradaEm: '2026-07-05T09:00:00', encerradaPor: 'Usuário Financeiro (mock)' },
   { id: 'prj-exemplo-e2', projetoId: 'prj-exemplo', numero: 2, dataInicio: '2026-07-01', dataFim: '2026-12-31', valorDistribuido: 325000, sobraRepassada: 0, status: 'aberta', encerradaEm: null, encerradaPor: null },
   { id: 'prj-exemplo-e3', projetoId: 'prj-exemplo', numero: 3, dataInicio: '2027-01-01', dataFim: '2027-06-30', valorDistribuido: 725000, sobraRepassada: 0, status: 'aberta', encerradaEm: null, encerradaPor: null },
 

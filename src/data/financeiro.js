@@ -28,3 +28,66 @@ export function saldoDaRubricaEtapa(rubricaEtapa) {
   const deduzido = Number(rubricaEtapa.deduzido ?? 0)
   return orcado - deduzido
 }
+
+// Status de uma etapa financeira como a pessoa lê: "aberta" até a data de fim da vigência, "encerrada" depois
+// dela — ou antes, se alguém a encerrou manualmente (botão "Encerrar etapa"). `pendenteRepasse` marca a etapa
+// que já passou da data mas ainda não foi formalmente encerrada (é o encerramento que repassa o saldo).
+// `hoje` em AAAA-MM-DD. Etapa sem data de fim só encerra manualmente.
+export function statusDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10)) {
+  if (etapa.status === 'encerrada') return { valor: 'encerrada', manual: true, pendenteRepasse: false }
+  const venceu = Boolean(etapa.dataFim) && etapa.dataFim < hoje
+  return { valor: venceu ? 'encerrada' : 'aberta', manual: false, pendenteRepasse: venceu }
+}
+
+// Divide `total` em `n` partes iguais, em centavos; a diferença de arredondamento cai na última parte para a
+// soma fechar exata (mesma convenção de dividirPorEtapas). Aceita total negativo.
+export function distribuirIgualmente(total, n) {
+  if (!(n > 0)) return []
+  const centavos = Math.round(total * 100)
+  const base = Math.trunc(centavos / n)
+  const partes = Array(n).fill(base)
+  partes[n - 1] += centavos - base * n
+  return partes.map((c) => c / 100)
+}
+
+// A etapa em que "estamos": a que contém a data de hoje na vigência; senão a primeira ainda aberta (por número);
+// senão a última. `null` sem etapas. É a sugestão ao lançar uma dedução a partir de uma rubrica geral.
+export function etapaAtual(etapas, hoje = new Date().toISOString().slice(0, 10)) {
+  const ordenadas = [...(etapas ?? [])].sort((a, b) => a.numero - b.numero)
+  return (
+    ordenadas.find((e) => e.status !== 'encerrada' && (!e.dataInicio || hoje >= e.dataInicio) && (!e.dataFim || hoje <= e.dataFim)) ??
+    ordenadas.find((e) => e.status !== 'encerrada') ??
+    ordenadas.at(-1) ??
+    null
+  )
+}
+
+// As "fatias" que o formulário de dedução oferece: uma opção por rubrica-etapa, "Equipamentos — Etapa 2 (PROJ-01)".
+// Projeto com uma etapa só (a Etapa Única) mostra só a rubrica, sem o nome da etapa. Cada fatia traz o `saldo`.
+export function montarFatias({ rubricas = [], etapasFinanceiro = [], rubricasEtapa = [] }) {
+  const rubricaPorId = new Map(rubricas.map((r) => [r.id, r]))
+  const etapaPorId = new Map(etapasFinanceiro.map((e) => [e.id, e]))
+  const etapasPorProjeto = new Map()
+  for (const e of etapasFinanceiro) etapasPorProjeto.set(e.projetoId, (etapasPorProjeto.get(e.projetoId) ?? 0) + 1)
+
+  return rubricasEtapa
+    .map((re) => {
+      const rubrica = rubricaPorId.get(re.rubricaId)
+      const etapa = etapaPorId.get(re.etapaFinanceiroId)
+      if (!rubrica || !etapa) return null
+      const comEtapa = (etapasPorProjeto.get(etapa.projetoId) ?? 0) > 1
+      const nome = `${rubrica.nome}${comEtapa ? ` — Etapa ${etapa.numero}` : ''}`
+      return {
+        id: re.id,
+        rubricaId: rubrica.id,
+        projetoId: etapa.projetoId,
+        etapaFinanceiroId: etapa.id,
+        numeroEtapa: etapa.numero,
+        rotulo: rubrica.projeto ? `${nome} (${rubrica.projeto})` : nome,
+        saldo: saldoDaRubricaEtapa(re),
+        nomeRubrica: rubrica.nome,
+      }
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.nomeRubrica.localeCompare(b.nomeRubrica, 'pt-BR') || a.numeroEtapa - b.numeroEtapa)
+}

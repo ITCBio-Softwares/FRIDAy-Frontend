@@ -102,6 +102,7 @@ const CHAVES_DECIMAL = new Set([
   'saldoDisponivel',
   'valorDistribuido',
   'sobraRepassada',
+  'saldoFinal',
   'sobraRecebida',
   'valorBase',
   'gastoTodasEtapas',
@@ -346,6 +347,10 @@ function excluir(tabela, item) {
       throw new ApiError(409, 'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.')
     }
   }
+  if (tabela === 'etapasFinanceiro') {
+    if (temDeducoes(item.id)) throw new ApiError(409, 'Não é possível excluir uma etapa que já tem deduções lançadas.')
+    remover('rubricasEtapa', (re) => re.etapaFinanceiroId === item.id) // as fatias das rubricas nessa etapa vão junto
+  }
   if (tabela === 'metas') {
     const entregues = tabelas.produtos.filter((p) => p.metaId === item.id && ['ENTREGUE', 'CONCLUIDO'].includes(p.status)).length
     if (entregues > 0) {
@@ -378,45 +383,79 @@ function proximaEtapa(etapaFinanceiroId) {
   return doProjeto.find((ef) => ef.numero === atual.numero + 1) ?? null
 }
 
-function encerrarEtapaFinanceiro(id) {
+const arredondar = (v) => Math.round(v * 100) / 100
+const saldoAtualDaFatia = (re) => Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - deduzidoDaRubricaEtapa(re.id)
+const fatiasDaEtapa = (etapaId) => tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === etapaId)
+const temDeducoes = (etapaId) => {
+  const ids = new Set(fatiasDaEtapa(etapaId).map((re) => re.id))
+  return tabelas.deducoes.some((d) => d.ativo !== false && ids.has(d.rubricaEtapaId))
+}
+
+// Encerra a etapa: registra o saldo final (soma do saldo de cada rubrica nela) e, se houver próxima etapa e a
+// pessoa pediu (`repassar`), soma `distribuicao` ([{ rubricaId, valor }]) às fatias da próxima — a soma dos
+// valores tem que fechar com o saldo (pode ser igual entre as rubricas ou editada à mão, decisão da tela).
+// Sem corpo, repassa o saldo de cada rubrica para a mesma rubrica na etapa seguinte. Última etapa: nada a
+// repassar; o saldo fica registrado como saldo final do projeto (`saldoFinal`).
+function encerrarEtapaFinanceiro(id, corpo = {}) {
   const etapa = achar('etapasFinanceiro', id)
   if (!etapa) throw naoEncontrado()
   if (etapa.status === 'encerrada') throw new ApiError(400, 'Esta etapa já está encerrada.')
   const seguinte = proximaEtapa(id)
+  const fatias = fatiasDaEtapa(id)
+  const saldoTotal = arredondar(fatias.reduce((s, re) => s + saldoAtualDaFatia(re), 0))
 
-  let totalRepassado = 0
-  for (const re of tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === id)) {
-    const saldoAtual = Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - deduzidoDaRubricaEtapa(re.id)
-    totalRepassado += saldoAtual
-    if (!seguinte) continue
-    const reSeguinte = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === re.rubricaId)
-    if (reSeguinte && !reSeguinte.ajustadoManualmente) {
-      reSeguinte.sobraRecebida = Number(reSeguinte.sobraRecebida ?? 0) + saldoAtual
+  const repassar = seguinte ? corpo.repassar !== false : false
+  let repasse = []
+  if (repassar) {
+    repasse = corpo.distribuicao ?? fatias.map((re) => ({ rubricaId: re.rubricaId, valor: arredondar(saldoAtualDaFatia(re)) }))
+    const soma = arredondar(repasse.reduce((s, r) => s + Number(r.valor ?? 0), 0))
+    if (Math.abs(soma - saldoTotal) > 0.01) {
+      throw new ApiError(400, `A distribuição do saldo precisa somar ${saldoTotal.toFixed(2)} (soma recebida: ${soma.toFixed(2)}).`)
+    }
+    for (const r of repasse) {
+      const alvo = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === r.rubricaId)
+      if (!alvo) throw new ApiError(400, 'Uma das rubricas não tem fatia na etapa seguinte.')
+      alvo.sobraRecebida = arredondar(Number(alvo.sobraRecebida ?? 0) + Number(r.valor ?? 0))
     }
   }
 
-  Object.assign(etapa, { status: 'encerrada', sobraRepassada: totalRepassado, encerradaEm: agora(), encerradaPor: 'Usuário Financeiro (mock)' })
+  Object.assign(etapa, {
+    status: 'encerrada',
+    sobraRepassada: repassar ? saldoTotal : 0,
+    saldoFinal: saldoTotal,
+    repasse,
+    encerradaEm: agora(),
+    encerradaPor: 'Usuário Financeiro (mock)',
+  })
   return ler('etapasFinanceiro', etapa)
 }
 
-function reabrirEtapaFinanceiro(id) {
+// Reabre a etapa e desfaz o repasse que ela fez. Regra: só se a etapa seguinte ainda não tiver deduções, ou se
+// ela também for reaberta (`cascata: true` reabre as seguintes que estão encerradas, da última para a primeira).
+function reabrirEtapaFinanceiro(id, corpo = {}) {
   const etapa = achar('etapasFinanceiro', id)
   if (!etapa) throw naoEncontrado()
   if (etapa.status !== 'encerrada') throw new ApiError(400, 'Esta etapa não está encerrada.')
   const seguinte = proximaEtapa(id)
-  if (seguinte && seguinte.status === 'encerrada') {
-    throw new ApiError(400, 'Reabra primeiro a etapa seguinte, que já foi encerrada em cima do repasse desta.')
-  }
-  // Desfaz o repasse: subtrai de volta o que tinha sido somado na etapa seguinte (só o que ESTA etapa deu).
-  for (const re of tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === id)) {
-    const saldoNaEpoca = Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - deduzidoDaRubricaEtapa(re.id)
-    if (!seguinte) continue
-    const reSeguinte = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === re.rubricaId)
-    if (reSeguinte && !reSeguinte.ajustadoManualmente) {
-      reSeguinte.sobraRecebida = Number(reSeguinte.sobraRecebida ?? 0) - saldoNaEpoca
+  if (seguinte) {
+    if (seguinte.status === 'encerrada') {
+      if (!corpo.cascata) {
+        throw new ApiError(400, 'A etapa seguinte já foi encerrada em cima do repasse desta: reabra as etapas seguintes junto (ou primeiro).')
+      }
+      reabrirEtapaFinanceiro(seguinte.id, corpo)
+    } else if (temDeducoes(seguinte.id)) {
+      throw new ApiError(400, 'A etapa seguinte já tem deduções lançadas, então esta etapa não pode ser reaberta.')
     }
   }
-  Object.assign(etapa, { status: 'aberta', sobraRepassada: 0, encerradaEm: null, encerradaPor: null })
+  // Desfaz o repasse: tira de volta, das fatias da etapa seguinte, o que ESTA etapa tinha somado.
+  const repasse = etapa.repasse ?? fatiasDaEtapa(id).map((re) => ({ rubricaId: re.rubricaId, valor: Number(etapa.sobraRepassada) ? saldoAtualDaFatia(re) : 0 }))
+  if (seguinte) {
+    for (const r of repasse) {
+      const alvo = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === r.rubricaId)
+      if (alvo) alvo.sobraRecebida = arredondar(Number(alvo.sobraRecebida ?? 0) - Number(r.valor ?? 0))
+    }
+  }
+  Object.assign(etapa, { status: 'aberta', sobraRepassada: 0, saldoFinal: null, repasse: [], encerradaEm: null, encerradaPor: null })
   return ler('etapasFinanceiro', etapa)
 }
 
@@ -433,8 +472,8 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
-  if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST') return comoBackend(encerrarEtapaFinanceiro(id))
-  if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id))
+  if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST') return comoBackend(encerrarEtapaFinanceiro(id, corpo))
+  if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id, corpo))
 
   if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))
 
