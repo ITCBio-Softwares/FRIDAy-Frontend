@@ -8,42 +8,44 @@ const rotas = [<Route key="p" path="/projetos" element={<Projetos />} />]
 const titulos = () => screen.queryAllByRole('button', { name: /^Ver detalhes do projeto/ }).map((b) => b.getAttribute('aria-label').replace('Ver detalhes do projeto ', ''))
 
 describe('Projetos: filtro por financiador', () => {
+  // 8 projetos agora (3 originais + 5 do seed_financeiro_mock, ver src/api/mock/fixtures.js): BNB (f1)
+  // ganha EXEMPLO-3ETAPAS e CARCINI-POLOS, FACEPE (f2) ganha NOVO-SEM-ETAPAS, e ITCBio/EPESA entram.
   it('o filtro é visível e mostra a contagem por financiador', async () => {
     renderizarNaRota(rotas, '/projetos')
-    expect(await screen.findByText('3 de 3 projetos')).toBeInTheDocument()
+    expect(await screen.findByText('8 de 8 projetos')).toBeInTheDocument()
     const seletor = screen.getByRole('combobox', { name: 'Financiador' })
     const opcoes = [...seletor.options].map((o) => o.textContent.replace(/\s+/g, ' '))
-    expect(opcoes).toEqual(['Todos (3)', 'BNB (1)', 'FACEPE (1)', 'FINEP (1)'])
+    expect(opcoes).toEqual(['Todos (8)', 'BNB (3)', 'FACEPE (2)', 'FINEP (1)', 'ITCBio (1)', 'EPESA (1)'])
   })
 
   it('escolher um financiador filtra a lista e grava na URL', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos')
-    await screen.findByText('3 de 3 projetos')
+    await screen.findByText('8 de 8 projetos')
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Financiador' }), 'f1')
-    expect(await screen.findByText('1 de 3 projetos')).toBeInTheDocument()
-    expect(titulos()).toEqual(['PROJ-01'])
+    expect(await screen.findByText('3 de 8 projetos')).toBeInTheDocument()
+    expect(titulos()).toEqual(['PROJ-01', 'EXEMPLO-3ETAPAS', 'CARCINI-POLOS'])
     expect(localAtual()).toBe('/projetos?financiador=f1')
     expect(screen.getByRole('button', { name: 'Limpar filtros' })).toBeInTheDocument()
   })
 
   it('o filtro vem da URL (link de "Ver projetos") e "Limpar filtros" o remove', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos?financiador=f2')
-    expect(await screen.findByText('1 de 3 projetos')).toBeInTheDocument()
-    expect(titulos()).toEqual(['PROJ-02'])
+    expect(await screen.findByText('2 de 8 projetos')).toBeInTheDocument()
+    expect(titulos()).toEqual(['PROJ-02', 'NOVO-SEM-ETAPAS'])
     await usuario.click(screen.getByRole('button', { name: 'Limpar filtros' }))
-    expect(await screen.findByText('3 de 3 projetos')).toBeInTheDocument()
+    expect(await screen.findByText('8 de 8 projetos')).toBeInTheDocument()
     expect(localAtual()).toBe('/projetos')
   })
 
   it('busca e financiador funcionam juntos', async () => {
     renderizarNaRota(rotas, '/projetos?financiador=f1&q=enzimas')
-    expect(await screen.findByText('0 de 3 projetos')).toBeInTheDocument()
+    expect(await screen.findByText('0 de 8 projetos')).toBeInTheDocument()
     expect(screen.getByText('Nenhum projeto corresponde ao filtro.')).toBeInTheDocument()
   })
 
   it('os controles de busca formam um formulário de busca (role search)', async () => {
     renderizarNaRota(rotas, '/projetos')
-    await screen.findByText('3 de 3 projetos')
+    await screen.findByText('8 de 8 projetos')
     const busca = screen.getByRole('search', { name: 'Filtrar projetos' })
     expect(busca).toContainElement(screen.getByRole('searchbox', { name: /Buscar projeto/ }))
     expect(busca).toContainElement(screen.getByRole('combobox', { name: 'Financiador' }))
@@ -51,20 +53,20 @@ describe('Projetos: filtro por financiador', () => {
 
   it('o botão + abre a tela de novo projeto e ✎ a de edição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos')
-    await screen.findByText('3 de 3 projetos')
+    await screen.findByText('8 de 8 projetos')
     await usuario.click(screen.getByRole('button', { name: 'Novo projeto' }))
     expect(localAtual()).toBe('/projetos/novo')
   })
 
   it('com poucos projetos (menos de 50), a paginação não aparece', async () => {
     renderizarNaRota(rotas, '/projetos')
-    await screen.findByText('3 de 3 projetos')
+    await screen.findByText('8 de 8 projetos')
     expect(screen.queryByRole('navigation', { name: 'Paginação' })).not.toBeInTheDocument()
   })
 
   it('exportar gera uma planilha só com os projetos filtrados', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos?financiador=f1')
-    await screen.findByText('1 de 3 projetos')
+    await screen.findByText('3 de 8 projetos')
     const blobs = []
     const original = URL.createObjectURL
     URL.createObjectURL = (b) => {

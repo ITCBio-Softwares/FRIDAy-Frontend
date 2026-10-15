@@ -10,7 +10,8 @@ const SENHA = 'SenhaForte1'
 describe('leitura e adaptadores', () => {
   it('projetos: junta o financiador; traz a instituição; datas em ISO e Decimal em texto', async () => {
     const projetos = await servicos.projetos.listar()
-    expect(projetos).toHaveLength(3)
+    // 3 originais + 5 do seed_financeiro_mock (conta/etapas financeiras/rubrica-etapa).
+    expect(projetos).toHaveLength(8)
     expect(projetos[0]).toMatchObject({
       financiador: 'Banco do Nordeste do Brasil',
       instituicao: 'UFPE',
@@ -60,14 +61,16 @@ describe('leitura e adaptadores', () => {
   })
 
   it('dashboard (calculado no front, o backend não tem a rota): geral e por instituição', async () => {
-    expect((await servicos.dashboard()).totalOrcado).toBe(2450000)
-    expect((await servicos.dashboard('UFPE')).totalOrcado).toBe(2000000)
-    expect((await servicos.dashboard('ITCBIO')).totalOrcado).toBe(450000)
+    // Inclui os 5 projetos do seed_financeiro_mock (ver src/api/mock/fixtures.js): UFPE ganha
+    // prj-solar (850.000) e prj-novo (300.000); ITCBIO ganha prj-exemplo (2.000.000), prj-polos
+    // (1.200.000) e prj-arred (100.000).
+    expect((await servicos.dashboard()).totalOrcado).toBe(6900000)
+    expect((await servicos.dashboard('UFPE')).totalOrcado).toBe(3150000)
+    expect((await servicos.dashboard('ITCBIO')).totalOrcado).toBe(3750000)
     const geral = await servicos.dashboard()
-    // executado = gasto anterior (12.000) + deduções (48.500 + 90.000)
-    expect(geral.totalExecutado).toBe(150500)
-    expect(geral.saldoGlobal).toBe(2450000 - 150500)
-    expect(geral.distribuicaoFinanciadores.map((f) => f.nome)).toEqual(['BNB', 'FACEPE', 'FINEP'])
+    expect(geral.totalExecutado).toBe(2160000)
+    expect(geral.saldoGlobal).toBe(6900000 - 2160000)
+    expect(geral.distribuicaoFinanciadores.map((f) => f.nome)).toEqual(['BNB', 'FACEPE', 'FINEP', 'EPESA', 'ITCBio'])
   })
 
   it('exportação de usuários: sem rota no mock, 404 (a tela gera a planilha local)', async () => {
@@ -212,7 +215,7 @@ describe('exclusão: travas e inativação', () => {
     await servicos.produtos.remover(produto.id)
     expect((await servicos.produtos.listar()).some((p) => p.id === produto.id)).toBe(false)
 
-    const d = await servicos.deducoes.criar({ rubricaId: 'r1', valor: 5, situacaoFinanceira: 'PAGO' })
+    const d = await servicos.deducoes.criar({ rubricaEtapaId: 're-r1', valor: 5, situacaoFinanceira: 'PAGO' })
     await servicos.deducoes.remover(d.id)
     expect((await servicos.deducoes.listar()).some((x) => x.id === d.id)).toBe(false)
   })

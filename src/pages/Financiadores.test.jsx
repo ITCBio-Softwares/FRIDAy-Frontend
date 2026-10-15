@@ -11,14 +11,16 @@ const rotas = [
 ]
 
 describe('Financiadores', () => {
+  // 5 financiadores agora (3 originais + ITCBio/EPESA do seed_financeiro_mock, ver
+  // src/api/mock/fixtures.js); BNB ganha mais 2 projetos (EXEMPLO-3ETAPAS, CARCINI-POLOS).
   it('mostra um cartão por financiador, com contagem de projetos e total orçado', async () => {
     renderizarNaRota(rotas, '/financiadores')
     const cartoes = await screen.findAllByRole('article')
-    expect(cartoes).toHaveLength(3)
-    expect(screen.getByText('3 de 3 financiadores')).toBeInTheDocument()
+    expect(cartoes).toHaveLength(5)
+    expect(screen.getByText('5 de 5 financiadores')).toBeInTheDocument()
     const bnb = cartoes.find((c) => within(c).queryByText('Banco do Nordeste do Brasil'))
-    expect(within(bnb).getByText('1 projeto')).toBeInTheDocument()
-    expect(within(bnb).getByText(/1\.200\.000,00 orçados/)).toBeInTheDocument()
+    expect(within(bnb).getByText('3 projetos')).toBeInTheDocument()
+    expect(within(bnb).getByText(/4\.400\.000,00 orçados/)).toBeInTheDocument()
   })
 
   it('a busca filtra por várias palavras, por sigla, e vai para a URL', async () => {
@@ -28,12 +30,12 @@ describe('Financiadores', () => {
 
     await usuario.type(busca, 'banco nordeste')
     expect(await screen.findAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText('1 de 3 financiadores')).toBeInTheDocument()
+    expect(screen.getByText('1 de 5 financiadores')).toBeInTheDocument()
     expect(localAtual()).toBe('/financiadores?q=banco+nordeste')
 
     await usuario.clear(busca)
     await usuario.type(busca, 'facepe')
-    expect(await screen.findByText('1 de 3 financiadores')).toBeInTheDocument()
+    expect(await screen.findByText('1 de 5 financiadores')).toBeInTheDocument()
     expect(screen.getAllByRole('article')).toHaveLength(1)
   })
 
@@ -41,7 +43,7 @@ describe('Financiadores', () => {
     const { usuario } = renderizarNaRota(rotas, '/financiadores?q=xyz-inexistente')
     expect(await screen.findByText(/Nenhum financiador corresponde/)).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Limpar busca' }))
-    expect(await screen.findAllByRole('article')).toHaveLength(3)
+    expect(await screen.findAllByRole('article')).toHaveLength(5)
     expect(localAtual()).toBe('/financiadores')
   })
 
@@ -56,7 +58,7 @@ describe('Financiadores', () => {
     await screen.findAllByRole('article')
     await usuario.click(screen.getByRole('link', { name: 'Ver projetos' }))
     expect(localAtual()).toMatch(/^\/projetos\?financiador=/)
-    expect(await screen.findByText('1 de 3 projetos')).toBeInTheDocument()
+    expect(await screen.findByText('2 de 8 projetos')).toBeInTheDocument()
   })
 
   it('o botão de editar leva à tela de edição do financiador', async () => {
