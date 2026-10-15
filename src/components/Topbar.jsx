@@ -9,6 +9,7 @@ const titulos = {
   '/dashboard': 'Dashboard Executivo',
   '/usuarios': 'Usuários e Auditoria',
   '/financiadores': 'Financiadores',
+  '/contas': 'Contas',
   '/projetos': 'Listagem de Projetos',
   '/deducoes': 'Consulta de Deduções',
   '/cronograma': 'Cronograma',

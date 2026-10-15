@@ -14,6 +14,7 @@ const Dashboard = lazy(() => import('./pages/Dashboard'))
 const Projetos = lazy(() => import('./pages/Projetos'))
 const ProjetoDetalhe = lazy(() => import('./pages/ProjetoDetalhe'))
 const Financiadores = lazy(() => import('./pages/Financiadores'))
+const Contas = lazy(() => import('./pages/Contas'))
 const ConsultaDeducoes = lazy(() => import('./pages/ConsultaDeducoes'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
@@ -51,6 +52,7 @@ const router = createBrowserRouter(
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
         <Route path="/financiadores" element={<Financiadores />} />
+        <Route path="/contas" element={<Contas />} />
         <Route path="/projetos" element={<Projetos />} />
         <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
         <Route path="/deducoes" element={<ConsultaDeducoes />} />

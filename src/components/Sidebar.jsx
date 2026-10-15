@@ -10,12 +10,25 @@ const links = [
   { to: '/dashboard', label: 'Dashboard Executivo', icon: 'dashboard' },
   { to: '/usuarios', label: 'Usuários e Auditoria', icon: 'usuarios' },
   { to: '/financiadores', label: 'Financiadores', icon: 'financiadores' },
+  // Reaproveita o ícone de Financiadores (não existe PNG próprio pra conta ainda); a cor vem de outra
+  // chave (`corKey`) pra não ficar igual à de Financiadores. `novo: true` mostra o selo "NOVO" ao lado.
+  { to: '/contas', label: 'Contas', icon: 'financiadores', corKey: 'contas', novo: true },
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
-  { to: '/deducoes', label: 'Consulta de Deduções', icon: 'filtro' },
+  { to: '/deducoes', label: 'Consulta Financeira', icon: 'filtro' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
 ]
   .filter((link) => !link.recurso || RECURSOS[link.recurso])
-  .map((link) => ({ ...link, ...coresModulo[link.icon] }))
+  .map((link) => ({ ...link, ...coresModulo[link.corKey ?? link.icon] }))
+
+// Selo "NOVO" ao lado de um link recém-adicionado (hoje só Contas) — some sozinho quando alguém
+// remover `novo: true` do link, não precisa de outra limpeza.
+function SeloNovo() {
+  return (
+    <span className="rounded-full bg-[var(--color-accent)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+      Novo
+    </span>
+  )
+}
 
 // 'cronograma' é SVG solto em public/, sem máscara PNG: não dá pra colorir com IconeColorido.
 function IconeDoLink({ link, size }) {
@@ -71,7 +84,12 @@ export default function Sidebar() {
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px]" style={{ backgroundColor: link.fundo }}>
                   <IconeDoLink link={link} size={22} />
                 </span>
-                {aberto && <span className="whitespace-nowrap font-medium">{link.label}</span>}
+                {aberto && (
+                  <span className="flex items-center gap-1.5 whitespace-nowrap font-medium">
+                    {link.label}
+                    {link.novo && <SeloNovo />}
+                  </span>
+                )}
               </div>
             )
           }
@@ -90,7 +108,12 @@ export default function Sidebar() {
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px]" style={{ backgroundColor: link.fundo }}>
                 <IconeDoLink link={link} size={22} />
               </span>
-              {aberto && <span className="whitespace-nowrap font-medium">{link.label}</span>}
+              {aberto && (
+                <span className="flex items-center gap-1.5 whitespace-nowrap font-medium">
+                  {link.label}
+                  {link.novo && <SeloNovo />}
+                </span>
+              )}
             </NavLink>
           )
         })}

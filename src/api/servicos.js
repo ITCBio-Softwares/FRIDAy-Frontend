@@ -45,7 +45,7 @@ export const servicos = {
   financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
   // contas próprias). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md — rota ainda não existe no backend real.
-  contas: { ...crud('/contas'), listar: listarContas },
+  contas: { ...crud('/contas'), listar: listarContas, exportar: exportador('/contas', 'contas.xlsx') },
   projetos: {
     ...crud('/projetos'),
     listar: listarProjetos,

@@ -131,6 +131,7 @@ export const coresModulo = {
   dashboard: { cor: 'var(--color-accent)', fundo: 'var(--color-accent-soft)' },
   usuarios: { cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
   financiadores: { cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
+  contas: { cor: 'var(--color-ok)', fundo: 'var(--color-ok-soft)' },
   projetos: { cor: 'var(--color-accent-blue)', fundo: 'var(--color-accent-blue-soft)' },
   produtos: { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
   filtro: { cor: 'var(--color-accent-rose)', fundo: 'var(--color-accent-rose-soft)' },

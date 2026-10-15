@@ -30,6 +30,16 @@ export function filtrarFinanciadores(financiadores, busca = '') {
   })
 }
 
+// Busca de contas por nome, identificador ou nome/sigla do financiador dela.
+export function filtrarContas(contas, busca = '') {
+  const palavras = normalizar(busca.trim()).split(/\s+/).filter(Boolean)
+  if (palavras.length === 0) return contas
+  return contas.filter((c) => {
+    const texto = normalizar(`${c.nome ?? ''} ${c.identificador ?? ''} ${c.financiador ?? ''}`)
+    return palavras.every((p) => texto.includes(p))
+  })
+}
+
 // Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Deduções: projeto, financiador, situação
 // financeira, período de lançamento (dataDe/dataAte, AAAA-MM-DD) e faixa de valor (valorMin/valorMax).
 export function filtrarDeducoes(
