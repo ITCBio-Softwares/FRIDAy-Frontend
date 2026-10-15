@@ -49,6 +49,25 @@ function validarCampo(campo, valor, emEdicao) {
     if (foraDoIntervalo) return foraDoIntervalo.carater === 'FINANCEIRO' ? 'O valor deve estar entre 0 e 100' : 'O valor mínimo é 1'
     return null
   }
+  if (campo.tipo === 'itensDeducao') {
+    const linhas = (valor ?? []).filter((l) => l.tipo || l.descricao?.trim() || l.valor !== '')
+    if (linhas.length === 0) return exigido ? 'Adicione pelo menos um item' : null
+    if (linhas.some((l) => !l.tipo)) return 'Escolha o tipo de todos os itens adicionados'
+    if (linhas.some((l) => !l.descricao?.trim())) return 'Informe a descrição de todos os itens adicionados'
+    if (linhas.some((l) => l.valor === '' || l.valor == null || Number(l.valor) <= 0)) return 'Informe um valor maior que zero em todos os itens'
+    return null
+  }
+  if (campo.tipo === 'etapasFinanceiroProjeto') {
+    // Sem nenhuma linha preenchida, tudo bem: o projeto nasce com a Etapa Única automática. Linha
+    // "começada" (algum campo preenchido) exige os 4 — mesma regra de "rascunho descartado" de `limiares`.
+    const linhas = (valor ?? []).filter((l) => l.numero || l.dataInicio || l.dataFim || l.valorDistribuido)
+    if (linhas.some((l) => !l.numero)) return 'Informe o número de todas as etapas adicionadas'
+    if (linhas.some((l) => !l.dataInicio || !l.dataFim)) return 'Informe o início e o término de todas as etapas adicionadas'
+    if (linhas.some((l) => l.dataFim < l.dataInicio)) return 'O término de uma etapa não pode ser antes do início dela'
+    if (linhas.some((l) => l.valorDistribuido === '' || l.valorDistribuido == null || Number(l.valorDistribuido) <= 0))
+      return 'Informe um valor distribuído maior que zero em todas as etapas'
+    return null
+  }
   if (vazio(typeof valor === 'string' ? valor.trim() : valor)) return exigido ? 'Campo obrigatório' : null
 
   if (typeof valor === 'string') {
@@ -102,9 +121,10 @@ export function montarPayload(spec, dados, emEdicao, listas = {}) {
   const payload = {}
   for (const campo of spec.campos) {
     if (!campoVisivel(campo, dados, emEdicao, listas) || !campoEditavel(campo, emEdicao)) continue
-    // Nunca é um campo de verdade do recurso: vira POST /limiares à parte, depois que o recurso salvar
-    // (ver criarLimiaresNovos em PaginaFormulario.jsx).
-    if (campo.tipo === 'limiares') continue
+    // Nunca são campos de verdade do recurso: `limiares` vira POST /limiares à parte, depois que o recurso
+    // salvar (ver criarLimiaresNovos em PaginaFormulario.jsx); `etapasFinanceiroProjeto` vira POST
+    // /etapas-financeiro à parte do mesmo jeito (ver criarEtapasFinanceiro).
+    if (campo.tipo === 'limiares' || campo.tipo === 'etapasFinanceiroProjeto') continue
     const bruto = dados[campo.chave]
     let valor
 
@@ -117,6 +137,11 @@ export function montarPayload(spec, dados, emEdicao, listas = {}) {
         .filter((l) => l.nome?.trim() || l.email?.trim())
         .map((l) => ({ nome: l.nome.trim(), email: l.email?.trim() || null }))
       valor = emEdicao || linhas.length > 0 ? linhas : undefined
+    } else if (campo.tipo === 'itensDeducao') {
+      // Só tipo/descrição/valor vão pro backend; linhas em branco (ninguém preencheu nada) são descartadas.
+      valor = (bruto ?? [])
+        .filter((l) => l.tipo || l.descricao?.trim() || l.valor !== '')
+        .map((l) => ({ tipo: l.tipo, descricao: l.descricao?.trim() ?? '', valor: Number(l.valor) || 0 }))
     } else if (vazio(typeof bruto === 'string' ? bruto.trim() : bruto)) {
       valor = emEdicao ? null : undefined
     } else if (campo.tipo === 'float' || campo.tipo === 'inteiro') {
@@ -128,5 +153,5 @@ export function montarPayload(spec, dados, emEdicao, listas = {}) {
     }
     if (valor !== undefined) payload[campo.chave] = valor
   }
-  return spec.paraPayload ? spec.paraPayload(payload, emEdicao) : payload
+  return spec.paraPayload ? spec.paraPayload(payload, emEdicao, listas) : payload
 }

@@ -54,6 +54,19 @@ export const FORM_SPECS = {
       { chave: 'ativo', rotulo: 'Financiador ativo', tipo: 'booleano', padrao: true },
     ],
   },
+  conta: {
+    titulo: 'Nova Conta',
+    recurso: 'contas',
+    lista: '/contas',
+    ajuda: 'Conta bancária de quem o dinheiro é — de um financiador, ou da própria ITCBio quando ela executa diretamente. O projeto tem uma conta padrão; a rubrica pode usar outra.',
+    pendenteBackend: true,
+    campos: [
+      { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores', obrigatorio: true },
+      { chave: 'nome', rotulo: 'Nome da conta', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 150 },
+      { chave: 'identificador', rotulo: 'Identificador (banco, agência, número, característica...)', tipo: 'texto', maxLen: 200 },
+      { chave: 'ativo', rotulo: 'Conta ativa', tipo: 'booleano', padrao: true },
+    ],
+  },
   projeto: {
     titulo: 'Novo Projeto',
     recurso: 'projetos',
@@ -66,6 +79,7 @@ export const FORM_SPECS = {
       { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
       { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'texto', maxLen: 150 },
       { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
+      { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true, pendenteBackend: true },
       // Instituição executora (ITCBIO ou UFPE): também são as abas do Dashboard.
       { chave: 'instituicao', rotulo: 'Instituição', tipo: 'select', opcoes: instituicaoOpcoes, obrigatorio: true, padrao: 'ITCBIO' },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
@@ -75,9 +89,19 @@ export const FORM_SPECS = {
       { chave: 'linkPasta', rotulo: 'Link da pasta compartilhada', tipo: 'url' },
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Projeto ativo', tipo: 'booleano', padrao: true },
+      {
+        chave: 'etapasFinanceiro',
+        rotulo: 'Etapas financeiras (parcelas do financiador)',
+        tipo: 'etapasFinanceiroProjeto',
+        virtual: true,
+        pendenteBackend: true,
+      },
       { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],
-    validar: (d) => ordemDeDatas(d, 'dataInicio', 'dataFim', 'O término não pode ser antes do início'),
+    validar: (d) => ({
+      ...ordemDeDatas(d, 'dataInicio', 'dataFim', 'O término não pode ser antes do início'),
+      ...validarEtapasFinanceiro(d),
+    }),
   },
   limiar: {
     titulo: 'Novo Limiar de Alerta',
@@ -229,9 +253,12 @@ export const FORM_SPECS = {
       { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
       { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: categoriaRubricaOpcoes, obrigatorio: true },
       { chave: 'naturezaDespesa', rotulo: 'Natureza da despesa', tipo: 'select', opcoes: naturezaDespesaOpcoes, filtrarPor: 'categoria' },
+      // Conta efetiva = a da rubrica, ou a do projeto se vazia (ver DivisaoPorEtapa.jsx e docs/PROPOSTA_ROTAS_FINANCEIRO.md).
+      { chave: 'contaId', rotulo: 'Conta (opcional; vazio usa a conta do projeto)', tipo: 'select', opcoes: 'contas', pendenteBackend: true },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
-      { chave: 'valorOrcado', rotulo: 'Valor orçado (R$)', tipo: 'float', obrigatorio: true, min: 0 },
+      // `mostrarDivisaoEtapas`: PaginaFormulario.jsx desenha o preview de DivisaoPorEtapa.jsx ao lado deste campo.
+      { chave: 'valorOrcado', rotulo: 'Valor total da rubrica (R$)', tipo: 'float', obrigatorio: true, min: 0, mostrarDivisaoEtapas: true },
       { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
       { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Rubrica ativa', tipo: 'booleano', padrao: true },
@@ -245,9 +272,22 @@ export const FORM_SPECS = {
     lista: '/projetos',
     ajuda: 'Lançamento financeiro (pagamento) descontado do valor orçado de uma rubrica. Excluir estorna o valor para o saldo da rubrica.',
     campos: [
-      { chave: 'rubricaId', rotulo: 'Rubrica', tipo: 'select', opcoes: 'rubricas', obrigatorio: true, editavelEmEdicao: false, mostrarSaldo: true },
+      // `rubricaId` é só pra escolher no formulário: o campo de verdade da dedução é `rubricaEtapaId` (a
+      // fatia), resolvido em paraPayload pela data do lançamento dentro da vigência da etapa certa — ver
+      // docs/PROPOSTA_ROTAS_FINANCEIRO.md. `requerListas` traz o que paraPayload/paraFormulario precisam.
+      {
+        chave: 'rubricaId',
+        rotulo: 'Rubrica',
+        tipo: 'select',
+        opcoes: 'rubricas',
+        obrigatorio: true,
+        editavelEmEdicao: false,
+        mostrarSaldo: true,
+        virtual: true,
+        requerListas: ['rubricas', 'etapasFinanceiro', 'rubricasEtapa'],
+      },
       { chave: 'dataLancamento', rotulo: 'Data do lançamento', tipo: 'data', obrigatorio: true, padrao: hoje },
-      { chave: 'valor', rotulo: 'Valor (R$)', tipo: 'float', obrigatorio: true, positivo: true },
+      { chave: 'itens', rotulo: 'Itens (produtos ou beneficiários)', tipo: 'itensDeducao', obrigatorio: true },
       { chave: 'situacaoFinanceira', rotulo: 'Situação financeira', tipo: 'select', opcoes: situacaoFinanceiraOpcoes, obrigatorio: true, padrao: 'A_PAGAR' },
       { chave: 'situacaoEnvio', rotulo: 'Situação de envio (opcional)', tipo: 'select', opcoes: situacaoEnvioOpcoes },
       { chave: 'situacaoNotaFiscal', rotulo: 'Situação da nota fiscal (opcional)', tipo: 'select', opcoes: situacaoNotaFiscalOpcoes },
@@ -257,6 +297,20 @@ export const FORM_SPECS = {
       { chave: 'observacao', rotulo: 'Favorecido e descrição', tipo: 'area' },
       { chave: 'ativo', rotulo: 'Lançamento ativo', tipo: 'booleano', padrao: true },
     ],
+    // `rubricaEtapaId` e `valor` não são preenchidos pelo usuário: paraPayload os sintetiza a partir de
+    // `rubricaId` + `itens` — avisa o validar-backend que isso é intencional, não campo esquecido.
+    produzCampos: ['rubricaEtapaId', 'valor'],
+    paraPayload: (payload, _emEdicao, listas) => {
+      const { rubricaId, itens, ...resto } = payload
+      const valor = (itens ?? []).reduce((s, i) => s + Number(i.valor ?? 0), 0)
+      return { ...resto, itens, valor, rubricaEtapaId: resolverRubricaEtapaId(rubricaId, payload.dataLancamento, payload.competencia, listas) }
+    },
+    // Caminho inverso, pra editar uma dedução existente: o registro só traz `rubricaEtapaId` — reconstrói
+    // `rubricaId` (a rubrica geral dona dessa fatia) pra pré-selecionar o campo certo no formulário.
+    paraFormulario: (registro, listas) => {
+      const rubricaEtapa = (listas.rubricasEtapa ?? []).find((re) => re.id === registro.rubricaEtapaId)
+      return { ...registro, rubricaId: rubricaEtapa?.rubricaId }
+    },
   },
   meta: {
     titulo: 'Nova Meta',
@@ -347,6 +401,37 @@ function ordemDeDatas(d, inicio, fim, mensagem) {
   return d[inicio] && d[fim] && d[fim] < d[inicio] ? { [fim]: mensagem } : {}
 }
 
+// Restrição de integridade do modelo de etapas financeiras: a soma do que cada etapa recebe do financiador
+// tem que fechar com o valor orçado do projeto (Adaptação do Financeiro.md, "Restrições de integridade") —
+// diferente do "Saldo a alocar" das rubricas, que é só um aviso, não bloqueia. Sem nenhuma etapa
+// preenchida, não valida nada aqui: o projeto nasce com a Etapa Única automática.
+function validarEtapasFinanceiro(d) {
+  const linhas = (d.etapasFinanceiro ?? []).filter((l) => l.numero || l.dataInicio || l.dataFim || l.valorDistribuido)
+  if (linhas.length === 0) return {}
+  const soma = linhas.reduce((s, l) => s + (Number(l.valorDistribuido) || 0), 0)
+  const diferenca = Math.round(((Number(d.valorOrcado) || 0) - soma) * 100) / 100
+  return diferenca !== 0 ? { etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor orçado do projeto.` } : {}
+}
+
+// Acha a rubrica-etapa (fatia) certa pra uma dedução: a etapa financeira do projeto da rubrica escolhida
+// cuja vigência contém a data (competência, se preenchida, senão a data do lançamento) — Adaptação do
+// Financeiro.md, "Etapa da dedução: inferida pela data_competencia dentro da vigência da etapa". Sem
+// nenhuma vigência batendo (datas vazias, ou fora de todas as etapas), cai na etapa aberta mais recente;
+// sem nenhuma aberta, na última por número — sempre devolve alguma fatia quando a rubrica tem pelo menos uma.
+function resolverRubricaEtapaId(rubricaId, dataLancamento, competencia, listas) {
+  if (!rubricaId) return null
+  const rubrica = (listas.rubricas ?? []).find((r) => r.id === rubricaId)
+  if (!rubrica) return null
+  const dataResolucao = competencia ? `${competencia}-01` : dataLancamento
+  const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === rubrica.projetoId)
+  const etapa =
+    etapasDoProjeto.find((ef) => (!ef.dataInicio || dataResolucao >= ef.dataInicio) && (!ef.dataFim || dataResolucao <= ef.dataFim)) ??
+    etapasDoProjeto.find((ef) => ef.status === 'aberta') ??
+    [...etapasDoProjeto].sort((a, b) => b.numero - a.numero)[0]
+  if (!etapa) return null
+  return (listas.rubricasEtapa ?? []).find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === etapa.id)?.id ?? null
+}
+
 // Marca um valor de select em cascata com o tipo de elemento que ele representa (ex.: "META:abc123"),
 // usado pelos campos `elementoRelacionado` do limiar — meta, etapa e produto são UUIDs no mesmo formato,
 // então o valor sozinho não diz de qual tabela veio. Ver FORM_SPECS.limiar.
@@ -360,6 +445,7 @@ function desmarcarElemento(v) {
 // Transforma a lista da API em [{ valor, rotulo }] para um campo relacional.
 const MAPEADORES = {
   financiadores: (f) => ({ valor: f.id, rotulo: f.sigla ? `${f.sigla} — ${f.nome}` : f.nome }),
+  contas: (c) => ({ valor: c.id, rotulo: c.financiador ? `${c.nome} (${c.financiador})` : c.nome }),
   projetos: (p) => ({ valor: p.id, rotulo: p.apelido || p.nome || p.id }),
   rubricas: (r) => ({ valor: r.id, rotulo: r.projeto ? `${r.nome} (${r.projeto})` : r.nome }),
   metas: (m) => ({ valor: m.id, rotulo: m.projeto ? `${m.rotulo ?? m.titulo} (${m.projeto})` : m.rotulo ?? m.titulo }),
@@ -406,6 +492,12 @@ export function montarOpcoesDoCampo(campo, dados, listas) {
       .filter((g) => g.opcoes.length > 0)
     const semOpcoes = grupos.length === 0
     return { opcoes: { grupos, mensagemVazia: semOpcoes ? 'Nenhuma opção disponível' : undefined }, semOpcoes }
+  }
+  if (campo.tipo === 'etapasFinanceiroProjeto') {
+    // Não é um select: `opcoes.valorOrcado` é só o que o campo precisa do resto do formulário, pra
+    // calcular o percentual de cada etapa e quanto falta distribuir (ver EtapasFinanceiroProjeto em
+    // CampoFormulario.jsx).
+    return { opcoes: { valorOrcado: dados.valorOrcado }, semOpcoes: false }
   }
   return { opcoes: { lista: [] }, semOpcoes: false }
 }
