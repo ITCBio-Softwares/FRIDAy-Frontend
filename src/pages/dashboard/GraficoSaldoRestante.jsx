@@ -47,6 +47,7 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
     ? (porCategoria?.dados ?? [])
     : execucaoPorProjeto.map((t) => ({ projetoId: t.projetoId, projeto: t.projeto, saldo: Number(t.orcado ?? 0) - Number(t.executado ?? 0) }))
   const naturezas = categoria ? (porCategoria?.naturezas ?? null) : null
+  const muitosProjetos = dados.length > 5
 
   return (
     <section className="min-w-0 rounded-xl border border-[var(--color-border)] bg-white p-5">
@@ -75,12 +76,21 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
         // embaixo do gráfico). Margem direita igual à largura do eixo Y (72px, zerando a esquerda) centraliza
         // as barras de verdade — sem isso, o eixo Y empurra a área do gráfico pra direita dentro da caixa.
         <div className="w-full">
-          <ResponsiveContainer width="100%" height={240}>
+          <ResponsiveContainer width="100%" height={muitosProjetos ? 282 : 240}>
             <BarChart data={dados} maxBarSize={MAX_LARGURA_BARRA} margin={{ top: 5, right: 72, bottom: 5, left: 0 }}>
               <CartesianGrid stroke="#ececec" vertical={false} />
               {/* interval={0}: nenhum projeto fica sem o próprio nome embaixo da barra, mesmo com muitos
                   projetos. */}
-              <XAxis dataKey="projeto" tick={{ fontSize: 14 }} interval={0} tickMargin={10} height={36} />
+              {/* Com muitos projetos os nomes não cabem na horizontal: inclinam e o eixo ganha altura. */}
+              <XAxis
+                dataKey="projeto"
+                tick={{ fontSize: muitosProjetos ? 12 : 14 }}
+                interval={0}
+                tickMargin={10}
+                angle={muitosProjetos ? -35 : 0}
+                textAnchor={muitosProjetos ? 'end' : 'middle'}
+                height={muitosProjetos ? 78 : 36}
+              />
               <YAxis tick={{ fontSize: 9.5 }} width={72} tickFormatter={formatarMoedaCompacta} />
               <Tooltip
                 {...propsTooltip}
