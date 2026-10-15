@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import {
   formatarData,
   formatarMoeda,
@@ -10,7 +10,7 @@ import {
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
-import { useDeducoes, useFinanciadores, useProjetos } from '../hooks/useDados'
+import { useContas, useDeducoes, useFinanciadores, useProjetos, useRubricas } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
@@ -25,6 +25,8 @@ function linhasExportacao(deducoes) {
       'Rubrica',
       'Projeto',
       'Financiador',
+      'Conta',
+      'Etapa',
       'Valor',
       'Situação financeira',
       'Situação de envio',
@@ -38,6 +40,8 @@ function linhasExportacao(deducoes) {
       d.rubrica ?? '',
       d.projeto ?? '',
       d.financiador ?? '',
+      d.conta ?? '',
+      d.etapaFinanceiroNumero != null ? `Etapa ${d.etapaFinanceiroNumero}` : '',
       formatarMoeda(d.valor),
       rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira),
       d.situacaoEnvio ? rotuloDe(situacaoEnvioOpcoes, d.situacaoEnvio) : '',
@@ -57,14 +61,23 @@ export default function ConsultaDeducoes() {
   const deducoesQ = useDeducoes()
   const projetosQ = useProjetos()
   const financiadoresQ = useFinanciadores()
+  const contasQ = useContas()
+  const rubricasQ = useRubricas()
   const deducoes = deducoesQ.data ?? []
   const projetos = projetosQ.data ?? []
   const financiadores = financiadoresQ.data ?? []
+  const contas = contasQ.data ?? []
+  const rubricas = rubricasQ.data ?? []
+  // Etapas que aparecem nas deduções (por número: "Etapa 1", "Etapa 2"...), para o filtro de etapa.
+  const numerosDeEtapa = [...new Set(deducoes.map((d) => d.etapaFinanceiroNumero).filter((n) => n != null))].sort((a, b) => a - b)
 
   const filtro = {
     busca: params.get('q') ?? '',
     projetoId: params.get('projeto') ?? '',
     financiadorId: params.get('financiador') ?? '',
+    contaId: params.get('conta') ?? '',
+    etapa: params.get('etapa') ?? '',
+    rubricaId: params.get('rubrica') ?? '',
     status: params.get('status') ?? '',
     dataDe: params.get('de') ?? '',
     dataAte: params.get('ate') ?? '',
@@ -96,7 +109,16 @@ export default function ConsultaDeducoes() {
   return (
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <h2 className="mr-auto font-serif text-[26px] font-semibold">Consulta de Deduções</h2>
+        <div className="mr-auto">
+          <nav aria-label="Você está em" className="text-sm text-[var(--color-muted-3)]">
+            <Link to="/consulta-financeira" className="text-[var(--color-accent)] hover:underline">
+              Consulta Financeira
+            </Link>
+            <span aria-hidden="true"> › </span>
+            <span>Deduções</span>
+          </nav>
+          <h2 className="font-serif text-[26px] font-semibold">Consulta de Deduções</h2>
+        </div>
         <button
           onClick={() => ui.openForm('deducao')}
           title="Nova dedução"
@@ -159,6 +181,51 @@ export default function ConsultaDeducoes() {
             {financiadores.map((f) => (
               <option key={f.id} value={f.id}>
                 {f.sigla || f.nome}
+              </option>
+            ))}
+          </select>
+        </Campo>
+
+        <Campo rotulo="Conta">
+          <select
+            value={filtro.contaId}
+            onChange={(e) => definir('conta', e.target.value)}
+            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+          >
+            <option value="">Todas</option>
+            {contas.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.nome}
+              </option>
+            ))}
+          </select>
+        </Campo>
+
+        <Campo rotulo="Etapa">
+          <select
+            value={filtro.etapa}
+            onChange={(e) => definir('etapa', e.target.value)}
+            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+          >
+            <option value="">Todas</option>
+            {numerosDeEtapa.map((n) => (
+              <option key={n} value={n}>
+                Etapa {n}
+              </option>
+            ))}
+          </select>
+        </Campo>
+
+        <Campo rotulo="Rubrica">
+          <select
+            value={filtro.rubricaId}
+            onChange={(e) => definir('rubrica', e.target.value)}
+            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+          >
+            <option value="">Todas</option>
+            {rubricas.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.projeto ? `${r.nome} (${r.projeto})` : r.nome}
               </option>
             ))}
           </select>
@@ -302,7 +369,11 @@ function CartaoDeducao({ d, aoEditar }) {
         {d.rubrica ?? '—'}
         {d.projeto && <span className="text-[var(--color-muted-3)]"> — {d.projeto}</span>}
       </div>
-      <div className="mb-2 text-sm text-[var(--color-muted-3)]">{d.financiador ?? 'Sem financiador'}</div>
+      <div className="mb-2 text-sm text-[var(--color-muted-3)]">
+        {d.financiador ?? 'Sem financiador'}
+        {d.conta && <span> · {d.conta}</span>}
+        {d.etapaFinanceiroNumero != null && <span> · Etapa {d.etapaFinanceiroNumero}</span>}
+      </div>
       <div className="mb-2 font-mono text-xs text-[var(--color-muted-4)]">
         {d.competencia ?? '—'} · lançada em {formatarData(d.dataLancamento)}
       </div>

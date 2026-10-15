@@ -82,7 +82,7 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
     const competencia = estado?.activeLabel
     if (!competencia) return
     const { de, ate } = periodoDoMes(competencia)
-    navigate(`/deducoes?de=${de}&ate=${ate}`)
+    navigate(`/consulta-financeira/deducoes?de=${de}&ate=${ate}`)
   }
 
   return (

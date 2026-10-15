@@ -37,7 +37,8 @@ describe('rotas do app', () => {
     const opcoes = screen.getAllByRole('button').filter((b) => /^(Novo|Nova) /.test(b.textContent))
     // sem "Novo limiar de alerta": escondido por RECURSOS.limiares (ainda dá pra criar um limiar pelo
     // "+" do Painel de Risco do projeto, que não depende dessa chave)
-    expect(opcoes).toHaveLength(8)
+    expect(opcoes).toHaveLength(9)
+    expect(screen.getByRole('button', { name: 'Nova conta' })).toBeInTheDocument()
     expect(screen.queryByText('Novo limiar de alerta')).not.toBeInTheDocument()
     for (const o of opcoes) expect(o.querySelector('img')).not.toBeNull()
   })

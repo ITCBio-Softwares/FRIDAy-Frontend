@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from './context/UiContext'
 import AppLayout from './layouts/AppLayout'
@@ -15,11 +15,19 @@ const Projetos = lazy(() => import('./pages/Projetos'))
 const ProjetoDetalhe = lazy(() => import('./pages/ProjetoDetalhe'))
 const Financiadores = lazy(() => import('./pages/Financiadores'))
 const Contas = lazy(() => import('./pages/Contas'))
+const ConsultaFinanceira = lazy(() => import('./pages/ConsultaFinanceira'))
 const ConsultaDeducoes = lazy(() => import('./pages/ConsultaDeducoes'))
+const ConsultaRubricas = lazy(() => import('./pages/ConsultaRubricas'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
+
+// A URL antiga da consulta de deduções (/deducoes?...) leva à nova, mantendo os filtros da URL.
+function RedirecionaDeducoes() {
+  const { search } = useLocation()
+  return <Navigate to={`/consulta-financeira/deducoes${search}`} replace />
+}
 
 // Erros 4xx não melhoram tentando de novo; falhas de rede/5xx ganham uma segunda chance.
 const queryClient = new QueryClient({
@@ -55,7 +63,11 @@ const router = createBrowserRouter(
         <Route path="/contas" element={<Contas />} />
         <Route path="/projetos" element={<Projetos />} />
         <Route path="/projetos/:id" element={<ProjetoDetalhe />} />
-        <Route path="/deducoes" element={<ConsultaDeducoes />} />
+        {/* Consulta Financeira: primeiro se escolhe entre deduções e rubricas. /deducoes (URL antiga) redireciona. */}
+        <Route path="/consulta-financeira" element={<ConsultaFinanceira />} />
+        <Route path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />
+        <Route path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />
+        <Route path="/deducoes" element={<RedirecionaDeducoes />} />
         {/* Gantt escondido por enquanto (src/config/recursos.js): a URL redireciona para o Dashboard */}
         <Route path="/cronograma" element={RECURSOS.gantt ? <Cronograma /> : <Navigate to="/dashboard" replace />} />
         <Route path="/novo" element={<NovoElemento />} />

@@ -8,6 +8,7 @@ import { RECURSOS } from '../config/recursos'
 // gráfico (orçamento) e a seta de saída (valor deduzido).
 const opcoes = [
   ['financiador', 'Novo financiador', { icone: 'financiadores' }],
+  ['conta', 'Nova conta', { icone: 'financiadores' }],
   ['projeto', 'Novo projeto', { icone: 'projetos' }],
   ['rubrica', 'Nova rubrica', { icone: 'dashboard' }],
   ['deducao', 'Nova dedução', { icone: 'exportar' }],

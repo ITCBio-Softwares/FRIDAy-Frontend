@@ -49,7 +49,32 @@ describe('Consulta de Deduções', () => {
     await usuario.selectOptions(screen.getByLabelText('Projeto'), '')
     await usuario.selectOptions(screen.getByLabelText('Financiador'), 'f2')
     expect(await screen.findAllByRole('article')).toHaveLength(1)
-    expect(screen.getByText(/Insumos de fermentação/)).toBeInTheDocument()
+    expect(within(screen.getByRole('article')).getByText(/Insumos de fermentação/)).toBeInTheDocument()
+  })
+
+  it('filtra por conta, etapa e rubrica', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/deducoes')
+    const total = (await screen.findAllByRole('article')).length
+
+    // Conta: só as deduções de rubricas cuja conta (a da rubrica ou a do projeto) é a escolhida
+    await usuario.selectOptions(screen.getByLabelText('Conta'), 'cta-epesa')
+    const daConta = await screen.findAllByRole('article')
+    expect(daConta.length).toBeGreaterThan(0)
+    expect(daConta.length).toBeLessThan(total)
+    daConta.forEach((c) => expect(c).toHaveTextContent('Conta SOLAR-EPESA'))
+    await usuario.selectOptions(screen.getByLabelText('Conta'), '')
+
+    // Etapa: pelo número da etapa financeira
+    await usuario.selectOptions(screen.getByLabelText('Etapa'), '2')
+    const daEtapa = await screen.findAllByRole('article')
+    daEtapa.forEach((c) => expect(c).toHaveTextContent('Etapa 2'))
+    await usuario.selectOptions(screen.getByLabelText('Etapa'), '')
+
+    // Rubrica: uma rubrica específica
+    await usuario.selectOptions(screen.getByLabelText('Rubrica'), 'rub-bolsas')
+    const daRubrica = await screen.findAllByRole('article')
+    expect(daRubrica.length).toBeGreaterThan(0)
+    daRubrica.forEach((c) => expect(c).toHaveTextContent('Bolsas de Pesquisa'))
   })
 
   it('filtra por status financeiro', async () => {

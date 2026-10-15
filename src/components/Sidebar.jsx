@@ -14,7 +14,7 @@ const links = [
   // chave (`corKey`) pra não ficar igual à de Financiadores. `novo: true` mostra o selo "NOVO" ao lado.
   { to: '/contas', label: 'Contas', icon: 'financiadores', corKey: 'contas', novo: true },
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
-  { to: '/deducoes', label: 'Consulta Financeira', icon: 'filtro' },
+  { to: '/consulta-financeira', label: 'Consulta Financeira', icon: 'filtro' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
 ]
   .filter((link) => !link.recurso || RECURSOS[link.recurso])

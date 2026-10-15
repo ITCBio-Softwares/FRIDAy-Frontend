@@ -11,7 +11,9 @@ const titulos = {
   '/financiadores': 'Financiadores',
   '/contas': 'Contas',
   '/projetos': 'Listagem de Projetos',
-  '/deducoes': 'Consulta de Deduções',
+  '/consulta-financeira': 'Consulta Financeira',
+  '/consulta-financeira/deducoes': 'Consulta de Deduções',
+  '/consulta-financeira/rubricas': 'Consulta de Rubricas',
   '/cronograma': 'Cronograma',
   '/novo': 'Novo elemento',
 }
