@@ -239,8 +239,8 @@ describe('serviços', () => {
     rotas.set(
       'GET /rubricas',
       json([
-        { id: 'r1', projeto_id: 'a', gasto_anterior: '100.00', categoria: 'MATERIAL_PERMANENTE', natureza_despesa: 'EQUIPAMENTO' },
-        { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00', categoria: 'SERVICO_TERCEIRO', natureza_despesa: 'DIARIAS' },
+        { id: 'r1', projeto_id: 'a', gasto_anterior: '100.00', valor_executado: '50.00', categoria: 'MATERIAL_PERMANENTE', natureza_despesa: 'EQUIPAMENTO' },
+        { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00', valor_executado: '30.00', categoria: 'SERVICO_TERCEIRO', natureza_despesa: 'DIARIAS' },
       ])
     )
     rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_id: 'r1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_id: 'r2', valor: '30.00', competencia: '2026-03' }]))

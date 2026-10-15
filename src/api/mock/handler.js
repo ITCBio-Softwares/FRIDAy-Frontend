@@ -82,7 +82,7 @@ const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
 const agora = () => new Date().toISOString().slice(0, 19)
 
 // --- Formato de saída do backend --------------------------------------------------------------
-const CHAVES_DECIMAL = new Set(['valorOrcado', 'gastoAnterior', 'valor'])
+const CHAVES_DECIMAL = new Set(['valorOrcado', 'gastoAnterior', 'valor', 'valorExecutado', 'saldoDisponivel'])
 const BR = (iso) => iso.replace(/^(\d{4})-(\d{2})-(\d{2})/, '$3/$2/$1')
 
 function comoBackend(valor, chave = '') {
@@ -180,11 +180,31 @@ function listaVisivel(tabela, itens, params) {
   return lista
 }
 
-// Devolve o registro como o backend: sem senha, com carimbos de data.
+// Soma das deduções ativas e PAGAS de uma rubrica — mesma regra do DeducaoService real
+// (_debitar_execucao/_estornar_execucao só mexem em valorExecutado quando ativo=true e PAGO).
+function executadoDaRubrica(rubricaId) {
+  return tabelas.deducoes
+    .filter((d) => d.rubricaId === rubricaId && d.ativo !== false && d.situacaoFinanceira === 'PAGO')
+    .reduce((s, d) => s + Number(d.valor ?? 0), 0)
+}
+
+// Devolve o registro como o backend: sem senha, com carimbos de data. Rubrica e projeto ganham
+// `valorExecutado`/`saldoDisponivel` computados na hora (campos novos do backend real, RubricaService —
 // ProjetoResponse só tem o id do financiador; ProjetoDetalhadoResponse (GET /projetos/{id}) acrescenta o objeto.
-function ler(_tabela, item) {
+function ler(tabela, item) {
   const { senha: _senha, ...resto } = item
-  return { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
+  const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
+  if (tabela === 'rubricas') {
+    const valorExecutado = executadoDaRubrica(item.id)
+    return { ...base, valorExecutado, saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado }
+  }
+  if (tabela === 'projetos') {
+    const valorExecutado = tabelas.rubricas
+      .filter((r) => r.projetoId === item.id)
+      .reduce((s, r) => s + executadoDaRubrica(r.id), 0)
+    return { ...base, valorExecutado, saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado }
+  }
+  return base
 }
 
 function detalharProjeto(projeto) {

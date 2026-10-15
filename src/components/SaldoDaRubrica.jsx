@@ -1,12 +1,11 @@
 import { formatarMoeda } from '../data/dados'
 import { saldoDaRubrica } from '../data/saldo'
-import { useDeducoes } from '../hooks/useDados'
 
 // Saldo restante da rubrica escolhida, ao lado do select de rubrica no formulário de dedução; sem rubrica
-// escolhida (ou sem os dados carregados), mostra "—". A conta está em `saldoDaRubrica` (data/saldo.js).
+// escolhida, mostra "—". A conta está em `saldoDaRubrica` (data/saldo.js) — usa o `valorExecutado` que já
+// vem calculado pelo backend na própria rubrica, sem precisar buscar as deduções à parte.
 export default function SaldoDaRubrica({ rubrica }) {
-  const deducoesQ = useDeducoes({ enabled: Boolean(rubrica) })
-  const saldo = deducoesQ.isSuccess ? saldoDaRubrica(rubrica, deducoesQ.data) : null
+  const saldo = saldoDaRubrica(rubrica)
 
   return (
     <div className="shrink-0 sm:w-56">

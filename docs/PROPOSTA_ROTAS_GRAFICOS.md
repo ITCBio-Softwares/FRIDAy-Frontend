@@ -89,19 +89,21 @@ fora de `kpis`), mas o formato acima (aninhado) é o preferido.
 
 - **`totalOrcado`** = soma de `projeto.valor_orcado` de todos os projetos do recorte.
 - **`totalExecutado`** = soma, por rubrica do recorte, de `rubrica.gasto_anterior + rubrica.valor_executado`.
-  > ⚠️ **Atenção 1**: o campo novo `Projeto.valor_executado` (commit `85e1adf`) **não inclui** `gasto_anterior`
+  > ⚠️ **Atenção**: o campo novo `Projeto.valor_executado` (commit `85e1adf`) **não inclui** `gasto_anterior`
   > — ele só acumula o valor das deduções pagas, sincronizado pelo `DeducaoService`. Pra bater com o que o
   > front mostra hoje, é preciso somar `gasto_anterior` de cada rubrica por fora (equivalente a
   > `Σ projeto.valor_executado + Σ rubrica.gasto_anterior` de todas as rubricas do recorte).
   >
-  > ⚠️ **Atenção 2**: este cálculo do front **soma todas as deduções do recorte**, sem filtrar por `ativo`
-  > nem por `situacao_financeira` — é a mesma convenção do resto do app pra dedução (CLAUDE.md:
-  > "`ativo=false` só muda a opacidade", diferente de projeto/rubrica/produto, que escondem inativos). Já o
-  > `Rubrica.valor_executado`/`Projeto.valor_executado` novos (commit `85e1adf`,
-  > `DeducaoService._debitar_execucao`) só incrementam quando a dedução é criada/atualizada com
-  > `ativo = true` **e** `situacao_financeira = PAGO` — ou seja, uma dedução "A_PAGAR" ainda não entra
-  > nesses campos. São duas definições de "executado" diferentes (tudo lançado × só o que foi pago) — vale
-  > alinhar com o time qual delas deve valer no Dashboard antes de implementar.
+  > **Decisão já tomada no front** (13/10/2026): existiam duas definições possíveis de "executado" — soma de
+  > **todas** as deduções do recorte (o que `dashboardLocal` fazia antes, sem filtrar `ativo`/
+  > `situacao_financeira`) ou só as **pagas e ativas** (o que `rubrica.valor_executado`/
+  > `projeto.valor_executado` contam, via `DeducaoService._debitar_execucao`). O front já trocou pra usar
+  > os campos do backend — `totalExecutado`, `execucaoPorProjeto` e `saldoPorCategoria` (seções 1.3 e 1.1)
+  > leem `rubrica.valorExecutado` em vez de somar a lista de deduções. Uma dedução "A_PAGAR" não entra mais
+  > no executado. Só `deducoesPorMes` (seção 1.4) continua somando a lista crua, porque precisa da quebra
+  > por mês/natureza que os campos agregados não têm — se o backend implementar `GET /dashboard`, o ideal é
+  > seguir a mesma convenção (só PAGO) em todos os blocos, pra não voltar a ter duas definições diferentes
+  > dentro da mesma tela.
 - **`saldoGlobal`** = `totalOrcado - totalExecutado`.
 
 ### 1.2 Orçamento por financiador (rosca)
@@ -150,8 +152,9 @@ mouse). Quebra temporal por **competência** (mês, formato `AAAA-MM`).
   - `competencia`: `"AAAA-MM"` (da dedução, ou `data_lancamento` cortada em `AAAA-MM` se a dedução não
     tiver `competencia` preenchida).
   - uma chave por categoria em `categorias`, com a soma de `deducao.valor` daquele mês/categoria — **soma
-    todas as deduções do recorte, de qualquer `situacao_financeira` e `ativo`** (mesma convenção da seção
-    1.1; ver a nota sobre as duas definições de "executado" lá).
+    todas as deduções do recorte, de qualquer `situacao_financeira` e `ativo`** (diferente do resto do
+    Dashboard, que já foi trocado pra só contar PAGO; ver a nota na seção 1.1 — este bloco continua
+    precisando da lista crua, então ainda não foi alinhado).
   - `porNatureza`: mesma quebra, mas por natureza em vez de categoria — só usada pro tooltip ao passar o
     mouse num ponto da linha. Uma chave por categoria (mesmas de `categorias`), cada uma com uma lista
     `[{ natureza, valor }]` das naturezas que tiveram movimento naquele mês/categoria.
@@ -177,9 +180,11 @@ se planejou gastar em cada natureza", não "quanto já foi gasto".
 ## 2. Painel de Risco (aba Visão Geral do projeto)
 
 Hoje não existe rota nenhuma pra isso: o front busca `GET /limiares?projeto_id=`, `/rubricas`, `/metas`,
-`/etapas`, `/produtos` e `/deducoes` por fora e cruza tudo na mão (`infoDoElemento` em
-`PainelDeRisco.jsx`). Cada **limiar** ativo vira uma barra de progresso; vários limiares do mesmo
-elemento+caráter (ex.: "Atenção" e "Crítico" do mesmo orçamento) viram linhas na mesma barra.
+`/etapas` e `/produtos` por fora e cruza tudo na mão (`infoDoElemento` em `PainelDeRisco.jsx`). Cada
+**limiar** ativo vira uma barra de progresso; vários limiares do mesmo elemento+caráter (ex.: "Atenção" e
+"Crítico" do mesmo orçamento) viram linhas na mesma barra. O progresso FINANCEIRO (projeto e rubrica) já
+usa `valor_executado` (campo do backend, não mais `/deducoes` somado no front — ver seção 1.1); só o
+CRONOGRAMA (datas) e o título de cada barra continuam montados inteiramente no front.
 
 ### Opção recomendada: dois campos novos em `LimiarProjetoResponse`
 

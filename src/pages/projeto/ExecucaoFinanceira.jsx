@@ -117,11 +117,9 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 
 function CartaoRubrica({ rubrica: r, deducoes, destacada, aoAbrir }) {
   const ui = useUi()
-  // Saldo da rubrica = valor orçado − deduções já lançadas (inativas não contam).
-  const saldo =
-    r.valorOrcado != null
-      ? Number(r.valorOrcado) - deducoes.filter((d) => d.ativo !== false).reduce((s, d) => s + Number(d.valor ?? 0), 0)
-      : null
+  // Saldo da rubrica = valor orçado − executado (já calculado pelo backend, GET /rubricas — mesma conta de
+  // GET /rubricas/{id}/saldo: só conta deduções pagas e ativas, não as "a pagar" ainda em aberto).
+  const saldo = r.valorOrcado != null ? Number(r.valorOrcado) - Number(r.valorExecutado ?? 0) : null
 
   return (
     <div

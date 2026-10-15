@@ -1,7 +1,8 @@
-// Saldo restante de uma rubrica: valor orçado − gasto anterior ao sistema − deduções ativas já lançadas
-// (mesma conta do saldo por categoria do Dashboard, em api/dashboard.js). `null` sem rubrica ou sem valor orçado.
-export function saldoDaRubrica(rubrica, deducoes) {
+// Saldo restante de uma rubrica: valor orçado − gasto anterior ao sistema − executado. `valorExecutado` já
+// vem calculado pelo backend em toda rubrica (GET /rubricas, GET /rubricas/{id}/saldo — RubricaService): só
+// conta deduções pagas e ativas, então não precisamos mais buscar e somar as deduções no front.
+// `null` sem rubrica ou sem valor orçado.
+export function saldoDaRubrica(rubrica) {
   if (!rubrica || rubrica.valorOrcado == null) return null
-  const lancado = deducoes.filter((d) => d.rubricaId === rubrica.id && d.ativo !== false).reduce((s, d) => s + Number(d.valor ?? 0), 0)
-  return Number(rubrica.valorOrcado) - Number(rubrica.gastoAnterior ?? 0) - lancado
+  return Number(rubrica.valorOrcado) - Number(rubrica.gastoAnterior ?? 0) - Number(rubrica.valorExecutado ?? 0)
 }

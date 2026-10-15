@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useDeducoes, useEtapas, useLimiaresDoProjeto, useMetas, useProdutos } from '../../hooks/useDados'
+import { useEtapas, useLimiaresDoProjeto, useMetas, useProdutos } from '../../hooks/useDados'
 import Icon from '../../components/Icon'
 import GerenciarLimiaresModal from './GerenciarLimiaresModal'
 
@@ -33,7 +33,7 @@ function normalizarLimiar(l) {
 // já passou. Sem dado suficiente (ex.: Meta, que não tem prazo próprio no backend), a barra fica sem
 // preenchimento — mais honesto que inventar um número.
 function infoDoElemento(escopo, escopoId, carater, ctx) {
-  const { projeto, rubricasPorId, metasPorId, etapasPorId, produtosPorId, deducoesPorRubrica, totalExecutadoProjeto } = ctx
+  const { projeto, rubricasPorId, metasPorId, etapasPorId, produtosPorId, totalExecutadoProjeto } = ctx
 
   if (escopo === 'PROJETO' || !escopoId) {
     return {
@@ -46,12 +46,11 @@ function infoDoElemento(escopo, escopoId, carater, ctx) {
   }
   if (escopo === 'RUBRICA') {
     const r = rubricasPorId.get(escopoId)
-    const executado = (deducoesPorRubrica.get(escopoId) ?? []).filter((d) => d.ativo !== false).reduce((s, d) => s + Number(d.valor ?? 0), 0)
     return {
       titulo: r?.nome ?? 'Rubrica',
       progresso:
         carater === 'FINANCEIRO'
-          ? r?.valorOrcado ? clamp((executado / Number(r.valorOrcado)) * 100) : null
+          ? r?.valorOrcado ? clamp((Number(r.valorExecutado ?? 0) / Number(r.valorOrcado)) * 100) : null
           : progressoPorPeriodo(r?.dataInicio, r?.dataConclusao),
     }
   }
@@ -86,26 +85,16 @@ export default function PainelDeRisco({ projeto, rubricas }) {
   const metasQ = useMetas()
   const etapasQ = useEtapas()
   const produtosQ = useProdutos()
-  const deducoesQ = useDeducoes()
 
   const rubricasPorId = new Map(rubricas.map((r) => [r.id, r]))
   const metasPorId = new Map((metasQ.data ?? []).map((m) => [m.id, m]))
   const etapasPorId = new Map((etapasQ.data ?? []).map((e) => [e.id, e]))
   const produtosPorId = new Map((produtosQ.data ?? []).map((p) => [p.id, p]))
-  const deducoesPorRubrica = new Map()
-  for (const d of deducoesQ.data ?? []) {
-    if (!deducoesPorRubrica.has(d.rubricaId)) deducoesPorRubrica.set(d.rubricaId, [])
-    deducoesPorRubrica.get(d.rubricaId).push(d)
-  }
-  const idsRubricasDoProjeto = new Set(rubricas.map((r) => r.id))
-  const totalExecutadoProjeto = rubricas.reduce((s, r) => s + Number(r.gastoAnterior ?? 0), 0) +
-    [...deducoesPorRubrica.entries()]
-      .filter(([rubricaId]) => idsRubricasDoProjeto.has(rubricaId))
-      .flatMap(([, ds]) => ds)
-      .filter((d) => d.ativo !== false)
-      .reduce((s, d) => s + Number(d.valor ?? 0), 0)
+  // `gastoAnterior` e `valorExecutado` já vêm calculados pelo backend em cada rubrica (RubricaService): não
+  // precisa mais buscar as deduções à parte só pra somar.
+  const totalExecutadoProjeto = rubricas.reduce((s, r) => s + Number(r.gastoAnterior ?? 0) + Number(r.valorExecutado ?? 0), 0)
 
-  const ctx = { projeto, rubricasPorId, metasPorId, etapasPorId, produtosPorId, deducoesPorRubrica, totalExecutadoProjeto }
+  const ctx = { projeto, rubricasPorId, metasPorId, etapasPorId, produtosPorId, totalExecutadoProjeto }
 
   // Agrupa os limiares ativos por elemento + caráter: cada combinação vira uma barra, e os limiares dela
   // (podem ser vários, ex. "atenção" e "crítico" do mesmo orçamento) viram as linhas pontilhadas dela.

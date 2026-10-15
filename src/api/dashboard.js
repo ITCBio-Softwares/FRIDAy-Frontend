@@ -60,8 +60,10 @@ async function dashboardLocal(instituicao) {
   const idsRubricas = new Set(rubricasDoRecorte.map((r) => r.id))
   const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(d.rubricaId))
 
-  const gastoAnterior = rubricasDoRecorte.reduce((s, r) => s + Number(r.gastoAnterior ?? 0), 0)
-  const totalExecutado = gastoAnterior + deducoesDoRecorte.reduce((s, d) => s + Number(d.valor ?? 0), 0)
+  // `gastoAnterior` e `valorExecutado` já vêm calculados pelo backend em cada rubrica (RubricaService): não
+  // precisa mais somar as deduções no front pra saber o executado — só as "Deduções ocorridas por mês" (com
+  // quebra por mês e natureza) ainda precisam da lista crua.
+  const totalExecutado = rubricasDoRecorte.reduce((s, r) => s + Number(r.gastoAnterior ?? 0) + Number(r.valorExecutado ?? 0), 0)
   const totalOrcado = projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
 
   const porFinanciador = new Map()
@@ -77,8 +79,6 @@ async function dashboardLocal(instituicao) {
   // clicar num ponto, abre a Consulta de Deduções filtrada no mês). Uma visão geral do recorte e uma por
   // projeto (toggle da tela), com a mesma função.
   const rubricaPorId = porId(rubricasDoRecorte)
-  const deducaoPorRubrica = new Map()
-  for (const d of deducoesDoRecorte) deducaoPorRubrica.set(d.rubricaId, (deducaoPorRubrica.get(d.rubricaId) ?? 0) + Number(d.valor ?? 0))
   const ORDEM_CATEGORIAS = categoriaRubricaOpcoes.map((c) => c.valor)
   function deducoesPorMesECategoria(deducoesDoProjeto) {
     const categoriasComMovimento = new Set()
@@ -150,7 +150,7 @@ async function dashboardLocal(instituicao) {
 
   const executadoPorProjeto = new Map()
   for (const r of rubricasDoRecorte) {
-    const gasto = Number(r.gastoAnterior ?? 0) + (deducaoPorRubrica.get(r.id) ?? 0)
+    const gasto = Number(r.gastoAnterior ?? 0) + Number(r.valorExecutado ?? 0)
     executadoPorProjeto.set(r.projetoId, (executadoPorProjeto.get(r.projetoId) ?? 0) + gasto)
   }
   const execucaoPorProjeto = projetos.map((p) => ({
@@ -172,7 +172,7 @@ async function dashboardLocal(instituicao) {
     for (const r of rubricasDaCategoria) {
       if (!r.naturezaDespesa) continue
       if (!naturezasDaCategoria.includes(r.naturezaDespesa)) naturezasDaCategoria.push(r.naturezaDespesa)
-      const saldoRubrica = Number(r.valorOrcado ?? 0) - Number(r.gastoAnterior ?? 0) - (deducaoPorRubrica.get(r.id) ?? 0)
+      const saldoRubrica = Number(r.valorOrcado ?? 0) - Number(r.gastoAnterior ?? 0) - Number(r.valorExecutado ?? 0)
       const doProjeto = porProjetoCategoria.get(r.projetoId) ?? new Map()
       doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + saldoRubrica)
       porProjetoCategoria.set(r.projetoId, doProjeto)
