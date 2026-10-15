@@ -254,8 +254,9 @@ describe('Detalhe do projeto', () => {
 
   it('visão geral: resume as etapas financeiras com situação e saldo', async () => {
     renderizarNaRota(rotas, '/projetos/prj-exemplo')
-    expect(await screen.findByText('Etapas')).toBeInTheDocument()
+    expect(await screen.findByText('Etapas Financeiras')).toBeInTheDocument()
     expect(await screen.findByLabelText('Etapa 1: Encerrada')).toHaveTextContent(/Saldo/)
     expect(screen.getByLabelText(/^Etapa 3: /)).toHaveTextContent(/Orçado/)
+    expect(screen.getByText(/^Conta:/)).toHaveTextContent(/Conta .+/)
   })
 })

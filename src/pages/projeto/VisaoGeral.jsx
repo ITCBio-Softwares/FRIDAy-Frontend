@@ -10,7 +10,7 @@ import {
   rotuloProjeto,
   statusProjetoOpcoes,
 } from '../../data/dados'
-import { useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
+import { useContas, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { situacaoDaEtapa } from '../../data/financeiro'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
@@ -35,7 +35,7 @@ function ResumoDasEtapas({ projetoId, rubricas }) {
   const fatias = (fatiasQ.data ?? []).filter((f) => ids.has(f.rubricaId))
   return (
     <div className="mt-5">
-      <div className="mb-3 text-lg font-semibold">Etapas</div>
+      <div className="mb-3 text-lg font-semibold">Etapas Financeiras</div>
       <ul className="flex flex-col gap-2">
         {etapas.map((e) => {
           const doEtapa = fatias.filter((f) => f.etapaFinanceiroId === e.id)
@@ -78,6 +78,8 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
   const ui = useUi()
   const rubricasQ = useRubricasDoProjeto(projeto.id)
   const rubricas = rubricasQ.data ?? []
+  const contasQ = useContas()
+  const conta = (contasQ.data ?? []).find((c) => c.id === projeto.contaId)
 
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-white p-6">
@@ -125,11 +127,19 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
               {projeto.valorOrcado != null ? formatarMoeda(projeto.valorOrcado) : '—'}
             </span>
           </div>
+          <div className="mb-1.5 text-[var(--color-muted-2)]">
+            Conta:{' '}
+            <span className="text-[var(--color-ink)]">
+              {conta ? conta.nome : '—'}
+              {conta?.identificador && <span className="ml-1.5 font-mono text-xs text-[var(--color-muted-4)]">{conta.identificador}</span>}
+            </span>
+          </div>
           <div className="mb-4 text-[var(--color-muted-2)]">
             Coordenador: <span className="text-[var(--color-ink)]">{projeto.coordenador ?? '—'}</span>
           </div>
           <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
           <p className="text-sm text-[var(--color-muted-3)]">{projeto.descricao || 'Sem descrição.'}</p>
+          <ResumoDasEtapas projetoId={projeto.id} rubricas={rubricas} />
         </div>
 
         <div>
@@ -166,7 +176,6 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
               ))}
             </div>
           )}
-          <ResumoDasEtapas projetoId={projeto.id} rubricas={rubricas} />
         </div>
 
         <PainelDeRisco projeto={projeto} rubricas={rubricas} />
