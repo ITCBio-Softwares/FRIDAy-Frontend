@@ -142,15 +142,15 @@ async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
   return true
 }
 
-// Aplica a divisão proporcional do valor de UMA rubrica às etapas dadas: atualiza as fatias que existem (menos as
-// marcadas `ajustadoManualmente`, que o recálculo não sobrescreve) e cria as que faltam — a diferença de
+// Aplica a divisão proporcional do valor de UMA rubrica às etapas dadas: atualiza as fatias que existem e cria as que
+// faltam (a fatia nunca é editada à mão: o sistema sempre a recalcula) — a diferença de
 // centavos fica na última etapa (dividirPorEtapas, a mesma conta do preview DivisaoPorEtapa.jsx).
 function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubrica) {
   const fatias = dividirPorEtapas(valorTotal, etapas)
   const existentesPorEtapa = new Map(fatiasDaRubrica.map((re) => [re.etapaFinanceiroId, re]))
   return fatias.map((f) => {
     const existente = existentesPorEtapa.get(f.etapaFinanceiroId)
-    if (existente) return existente.ajustadoManualmente ? null : servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase })
+    if (existente) return servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase })
     return servicos.rubricasEtapa.criar({ rubricaId, etapaFinanceiroId: f.etapaFinanceiroId, valorBase: f.valorBase, sobraRecebida: 0 })
   })
 }
@@ -382,12 +382,12 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
                 )
               }
               // `mostrarDivisaoEtapas`: preview de como o valor total da rubrica se divide pelas etapas
-              // financeiras do projeto escolhido (DivisaoPorEtapa.jsx) — ao lado do campo de valor.
+              // financeiras do projeto escolhido (DivisaoPorEtapa.jsx) — logo abaixo do campo de valor.
               if (campo.mostrarDivisaoEtapas) {
                 const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === dados.projetoId)
                 return (
-                  <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                    <div className="min-w-0 flex-1">{controle}</div>
+                  <div key={campo.chave} className="min-w-0">
+                    {controle}
                     <DivisaoPorEtapa valorOrcado={Number(dados[campo.chave]) || 0} etapasFinanceiro={etapasDoProjeto} />
                   </div>
                 )

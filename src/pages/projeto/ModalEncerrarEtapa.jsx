@@ -9,7 +9,7 @@ const CLASSE_INPUT = 'w-32 rounded-md border border-[var(--color-border)] px-2 p
 // — e como: igualmente entre as rubricas ou editando o valor de cada uma à mão (a soma tem que fechar com o
 // saldo). Na última etapa não há para onde repassar: o saldo fica como saldo final do projeto e encerrar só
 // marca a etapa como concluída. `aoConfirmar({ repassar, distribuicao })` recebe o que o backend espera.
-// `linhas`: [{ rubricaId, nome, saldo, ajustadoManualmente? }], uma por rubrica da etapa.
+// `linhas`: [{ rubricaId, nome, saldo }], uma por rubrica da etapa.
 export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupado, erro, aoConfirmar, aoCancelar }) {
   const ref = useModalAcessivel(true)
   const [repassar, setRepassar] = useState(true)

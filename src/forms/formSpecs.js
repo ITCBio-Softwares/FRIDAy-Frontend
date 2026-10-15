@@ -116,7 +116,7 @@ export const FORM_SPECS = {
       const encerradas = (listas.etapasFinanceiro ?? []).filter((e) => e.projetoId === inicial.id && e.status === 'encerrada')
       return encerradas.length > 0
         ? `Atenção: ${encerradas.map((e) => `Etapa ${e.numero}`).join(', ')} já ${encerradas.length > 1 ? 'foram encerradas' : 'foi encerrada'}. Alterar as etapas redistribui as rubricas de todo o projeto, inclusive nas etapas encerradas. Confirme só se tiver certeza.`
-        : 'Alterar as etapas redistribui as rubricas de todo o projeto (fatias ajustadas manualmente não mudam).'
+        : 'Alterar as etapas redistribui as rubricas de todo o projeto: as fatias por etapa são sempre calculadas pelo sistema.'
     },
   },
   limiar: {
@@ -283,14 +283,14 @@ export const FORM_SPECS = {
     ],
     validar: (d) => ordemDeDatas(d, 'dataInicio', 'dataConclusao', 'A conclusão não pode ser antes do início'),
     // Mudar o valor total recalcula a divisão por etapa: se alguma etapa ficar abaixo do que já foi gasto nela, o
-    // saldo vira negativo — avisa antes de gravar, sem bloquear (as fatias ajustadas manualmente não mudam).
+    // saldo vira negativo — avisa antes de gravar, sem bloquear.
     avisoAoSalvar: ({ dados, inicial, emEdicao, listas }) => {
       if (!emEdicao || (Number(dados.valorOrcado) || 0) === (Number(inicial.valorOrcado) || 0)) return null
       const etapas = (listas.etapasFinanceiro ?? []).filter((e) => e.projetoId === dados.projetoId)
       const novoBase = new Map(dividirPorEtapas(Number(dados.valorOrcado) || 0, etapas).map((f) => [f.etapaFinanceiroId, f.valorBase]))
       const dinheiro = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
       const negativas = (listas.rubricasEtapa ?? [])
-        .filter((re) => re.rubricaId === inicial.id && !re.ajustadoManualmente && novoBase.has(re.etapaFinanceiroId))
+        .filter((re) => re.rubricaId === inicial.id && novoBase.has(re.etapaFinanceiroId))
         .map((re) => ({ re, saldo: novoBase.get(re.etapaFinanceiroId) + Number(re.sobraRecebida ?? 0) - Number(re.deduzido ?? 0) }))
         .filter(({ re, saldo }) => saldo < 0 && saldo < Number(re.saldo ?? 0))
         .map(({ re, saldo }) => `${etapas.length > 1 ? `Etapa ${etapas.find((e) => e.id === re.etapaFinanceiroId)?.numero}` : 'a rubrica'} (${dinheiro(saldo)})`)
