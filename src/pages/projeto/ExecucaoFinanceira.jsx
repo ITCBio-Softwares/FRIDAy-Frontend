@@ -1,16 +1,27 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { corSemaforo, formatarData, formatarMoeda, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
+import { etapaAtual, statusDaEtapa } from '../../data/financeiro'
 import { useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { servicos } from '../../api/servicos'
-import { useModalAcessivel } from '../../hooks/useModalAcessivel'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon, { IconeColorido } from '../../components/Icon'
 import DetalheRubrica from '../../components/DetalheRubrica'
 import DialogoConfirmacao from '../../components/DialogoConfirmacao'
+import ModalEncerrarEtapa from './ModalEncerrarEtapa'
 
 const hoje = () => new Date().toISOString().slice(0, 10)
+
+// Etapas logo após `etapa` que já estão encerradas (reabrir `etapa` exige reabri-las junto).
+function etapasSeguintesEncerradas(etapas, etapa) {
+  const seguintes = []
+  for (let n = etapa.numero + 1; ; n++) {
+    const e = etapas.find((x) => x.numero === n)
+    if (!e || e.status !== 'encerrada') return seguintes
+    seguintes.push(e)
+  }
+}
 
 // Aba "Orçamento": com uma única etapa financeira (a "Etapa Única" automática — todo projeto tem pelo
 // menos uma), a tela é exatamente a de sempre (saldo a alocar, busca, cartões de rubrica). Só quando o
@@ -39,6 +50,12 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const deducoesDaRubricaDetalhada = deducoes.filter((d) => d.rubricaId === detalheId)
   const rubricaDetalhada = rubricas.find((r) => r.id === detalheId)
 
+  // Ao lançar uma dedução a partir de uma rubrica geral, sugere a fatia da etapa em que estamos hoje.
+  const fatiaSugerida = (rubricaId) => {
+    const alvo = etapaAtual(etapas, hoje())
+    return rubricasEtapaDoProjeto.find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === alvo?.id)?.id
+  }
+
   const mostrarAbas = etapas.length > 1
   const abaAtual = mostrarAbas && aba !== 'total' ? etapas.find((e) => e.id === aba) : null
 
@@ -48,7 +65,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   }, [rubricaDestaque, rubricasQ.isSuccess])
 
   const encerrar = useMutation({
-    mutationFn: (id) => servicos.etapasFinanceiro.encerrar(id),
+    mutationFn: ({ id, corpo }) => servicos.etapasFinanceiro.encerrar(id, corpo),
     onSuccess: () => {
       queryClient.invalidateQueries()
       setDialogoEtapa(null)
@@ -56,7 +73,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
     },
   })
   const reabrir = useMutation({
-    mutationFn: (id) => servicos.etapasFinanceiro.reabrir(id),
+    mutationFn: ({ id, corpo }) => servicos.etapasFinanceiro.reabrir(id, corpo),
     onSuccess: () => {
       queryClient.invalidateQueries()
       setDialogoEtapa(null)
@@ -98,9 +115,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
               }`}
             >
               {rotuloEtapaFinanceiro(e)}
-              {e.status === 'aberta' && e.dataFim && e.dataFim < hoje() && (
-                <span className="ml-1.5 text-[var(--color-warn)]" title="A vigência já terminou, mas a etapa ainda está aberta">●</span>
-              )}
+              <span className="ml-1.5 text-xs font-normal text-[var(--color-muted-3)]">{statusDaEtapa(e, hoje()).valor === 'aberta' ? 'aberta' : 'encerrada'}</span>
             </button>
           ))}
         </div>
@@ -204,7 +219,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           }}
           aoNovaDeducao={() => {
             setDetalheId(null)
-            ui.openForm('deducao', { rubricaId: rubricaDetalhada.id })
+            ui.openForm('deducao', { rubricaEtapaId: fatiaSugerida(rubricaDetalhada.id) })
           }}
         />
       )}
@@ -213,11 +228,12 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
         <ModalEncerrarEtapa
           etapa={abaAtual}
           proximaEtapa={etapas.find((e) => e.numero === abaAtual.numero + 1)}
-          rubricas={rubricas}
-          rubricasEtapa={rubricasEtapaDoProjeto.filter((re) => re.etapaFinanceiroId === abaAtual.id)}
+          linhas={rubricasEtapaDoProjeto
+            .filter((re) => re.etapaFinanceiroId === abaAtual.id)
+            .map((re) => ({ rubricaId: re.rubricaId, nome: rubricas.find((r) => r.id === re.rubricaId)?.nome ?? '—', saldo: Number(re.saldo ?? 0) }))}
           ocupado={encerrar.isPending}
           erro={encerrar.error?.message}
-          aoConfirmar={() => encerrar.mutate(abaAtual.id)}
+          aoConfirmar={(corpo) => encerrar.mutate({ id: abaAtual.id, corpo })}
           aoCancelar={() => {
             encerrar.reset()
             setDialogoEtapa(null)
@@ -227,11 +243,17 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
       {dialogoEtapa === 'reabrir' && abaAtual && (
         <DialogoConfirmacao
           titulo={`Reabrir ${rotuloEtapaFinanceiro(abaAtual)}?`}
-          mensagem="O repasse de saldo feito para a etapa seguinte, ao encerrar esta etapa, será desfeito."
+          mensagem={
+            etapasSeguintesEncerradas(etapas, abaAtual).length > 0
+              ? `O repasse de saldo desta etapa será desfeito. As etapas seguintes já encerradas (${etapasSeguintesEncerradas(etapas, abaAtual)
+                  .map((e) => rotuloEtapaFinanceiro(e))
+                  .join(', ')}) também serão reabertas, e os repasses delas desfeitos.`
+              : 'O repasse de saldo feito para a etapa seguinte, ao encerrar esta etapa, será desfeito.'
+          }
           rotuloConfirmar="Reabrir etapa"
           ocupado={reabrir.isPending}
           erro={reabrir.error?.message}
-          aoConfirmar={() => reabrir.mutate(abaAtual.id)}
+          aoConfirmar={() => reabrir.mutate({ id: abaAtual.id, corpo: { cascata: etapasSeguintesEncerradas(etapas, abaAtual).length > 0 } })}
           aoCancelar={() => {
             reabrir.reset()
             setDialogoEtapa(null)
@@ -282,9 +304,11 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
   const saldoEtapa = orcadoEtapa - deduzidoEtapa
 
   const proxima = etapas.find((e) => e.numero === etapa.numero + 1)
-  const maiorNumeroAberto = Math.max(0, ...etapas.filter((e) => e.status === 'aberta').map((e) => e.numero))
-  const podeEncerrar = etapa.status === 'aberta' && etapa.numero === maiorNumeroAberto
-  const podeReabrir = etapa.status === 'encerrada' && (!proxima || proxima.status !== 'encerrada')
+  // Encerramento em ordem: a etapa N só encerra se a N−1 já estiver encerrada, ou seja, só a primeira ainda aberta.
+  const menorNumeroAberto = Math.min(Infinity, ...etapas.filter((e) => e.status === 'aberta').map((e) => e.numero))
+  const podeEncerrar = etapa.status === 'aberta' && etapa.numero === menorNumeroAberto
+  const podeReabrir = etapa.status === 'encerrada'
+  const status = statusDaEtapa(etapa, hoje())
 
   return (
     <>
@@ -293,15 +317,21 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
         <CartaoKpi rotulo="Deduzido" valor={deduzidoEtapa} />
         <CartaoKpi rotulo="Saldo da etapa" valor={saldoEtapa} negativoEmCritico />
         <div className="flex flex-col items-center justify-center gap-1 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center">
-          <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: etapa.status === 'aberta' ? 'var(--color-ok)' : 'var(--color-muted-2)' }}>
-            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: etapa.status === 'aberta' ? 'var(--color-ok)' : 'var(--color-muted-3)' }} />
-            {etapa.status === 'aberta' ? 'Aberta' : 'Encerrada'}
+          <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: status.valor === 'aberta' ? 'var(--color-ok)' : 'var(--color-muted-2)' }}>
+            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: status.valor === 'aberta' ? 'var(--color-ok)' : 'var(--color-muted-3)' }} />
+            {status.valor === 'aberta' ? 'Aberta' : 'Encerrada'}
           </span>
           <span className="font-mono text-xs text-[var(--color-muted-4)]">
             {formatarData(etapa.dataInicio)} a {formatarData(etapa.dataFim)}
           </span>
         </div>
       </div>
+
+      {status.pendenteRepasse && (
+        <div role="note" className="mb-4 rounded-[9px] border border-[var(--color-warn)] bg-[var(--color-accent-amber-soft)] p-3 text-center text-sm">
+          A vigência desta etapa terminou em {formatarData(etapa.dataFim)}. Encerre a etapa para registrar o saldo final e, se quiser, repassá-lo à próxima.
+        </div>
+      )}
 
       {etapa.status === 'aberta' && proxima && (
         <div className="mb-4 rounded-[9px] border border-[var(--color-border-soft)] bg-[var(--color-app-bg)] p-3 text-center text-sm">
@@ -362,6 +392,7 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
 }
 
 function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, aoEditarRubrica }) {
+  const ui = useUi()
   const saldo = Number(re.saldo ?? 0)
   const sobra = Number(re.sobraRecebida ?? 0)
   return (
@@ -426,93 +457,24 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
           </div>
         ))}
       </div>
-    </div>
-  )
-}
-
-// Modal de confirmação pra encerrar uma etapa: mostra o saldo atual de cada rubrica dela (o que será
-// somado à fatia correspondente na próxima etapa, pulando as marcadas como ajustadas manualmente — ver
-// encerrarEtapaFinanceiro em src/api/mock/handler.js) antes de confirmar a ação.
-function ModalEncerrarEtapa({ etapa, proximaEtapa, rubricas, rubricasEtapa, ocupado, erro, aoConfirmar, aoCancelar }) {
-  const ref = useModalAcessivel(true)
-  const rubricaPorId = new Map(rubricas.map((r) => [r.id, r]))
-  const linhas = rubricasEtapa.map((re) => ({
-    id: re.id,
-    nome: rubricaPorId.get(re.rubricaId)?.nome ?? '—',
-    saldo: Number(re.saldo ?? 0),
-    ajustadoManualmente: !!re.ajustadoManualmente,
-  }))
-  const totalRepassado = linhas.reduce((s, l) => s + l.saldo, 0)
-
-  return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && !ocupado && aoCancelar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && !ocupado) {
+      <button
+        onClick={(e) => {
           e.stopPropagation()
-          aoCancelar()
-        }
-      }}
-    >
-      <div ref={ref} role="alertdialog" aria-modal="true" aria-labelledby="titulo-encerrar-etapa" className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-        <h2 id="titulo-encerrar-etapa" className="mb-2 text-lg font-semibold">
-          Encerrar {rotuloEtapaFinanceiro(etapa).toLowerCase()}?
-        </h2>
-        <p className="mb-3 text-sm text-[var(--color-muted-2)]">
-          {proximaEtapa
-            ? `O saldo atual de cada rubrica (positivo ou negativo) será somado à fatia dela na ${rotuloEtapaFinanceiro(proximaEtapa).toLowerCase()}.`
-            : 'Esta é a última etapa: o saldo final fica registrado como o saldo do projeto. Encerrar só marca a etapa como concluída.'}
-        </p>
-        <ul className="mb-3 flex flex-col gap-1 rounded-md border border-[var(--color-border-faint)] p-2 text-sm">
-          {linhas.map((l) => (
-            <li key={l.id} className="flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate">
-                {l.nome}
-                {l.ajustadoManualmente && <span className="ml-1 text-xs text-[var(--color-muted-4)]">(ajuste manual)</span>}
-              </span>
-              <span className="font-mono" style={{ color: l.saldo < 0 ? 'var(--color-critical)' : undefined }}>
-                {formatarMoeda(l.saldo)}
-              </span>
-            </li>
-          ))}
-        </ul>
-        <div className="mb-1 flex items-center justify-between text-sm font-semibold">
-          <span>Total repassado</span>
-          <span className="font-mono" style={{ color: totalRepassado < 0 ? 'var(--color-critical)' : undefined }}>
-            {formatarMoeda(totalRepassado)}
-          </span>
-        </div>
-        {erro && (
-          <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
-            {erro}
-          </p>
-        )}
-        <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={aoCancelar}
-            disabled={ocupado}
-            className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-app-bg)] disabled:opacity-50"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={aoConfirmar}
-            disabled={ocupado}
-            className="rounded-md bg-[var(--color-accent)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
-          >
-            {ocupado ? 'Aguarde…' : 'Encerrar etapa'}
-          </button>
-        </div>
-      </div>
+          ui.openForm('deducao', { rubricaEtapaId: re.id })
+        }}
+        title="Nova dedução nesta etapa"
+        aria-label={`Nova dedução em ${r.nome}, nesta etapa`}
+        className="mt-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-ok-soft)]"
+      >
+        <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />
+      </button>
     </div>
   )
 }
 
 function CartaoRubrica({ rubrica: r, deducoes, etapas, rubricasEtapa, destacada, aoAbrir }) {
   const ui = useUi()
+  const fatiaSugerida = (rubricaId) => rubricasEtapa.find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === etapaAtual(etapas, hoje())?.id)?.id
   const mostrarDivisao = etapas.length > 1
   // Com uma etapa só, o saldo de sempre (valor orçado − executado pago, GET /rubricas/{id}/saldo); com
   // mais de uma, o cartão do Total mostra o gasto/saldo somando TODAS as etapas (campos agregados do mock).
@@ -609,7 +571,7 @@ function CartaoRubrica({ rubrica: r, deducoes, etapas, rubricasEtapa, destacada,
       <button
         onClick={(e) => {
           e.stopPropagation()
-          ui.openForm('deducao', { rubricaId: r.id })
+          ui.openForm('deducao', { rubricaEtapaId: fatiaSugerida(r.id) })
         }}
         title="Nova dedução"
         aria-label={`Nova dedução em ${r.nome}`}
