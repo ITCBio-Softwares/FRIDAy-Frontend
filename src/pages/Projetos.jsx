@@ -9,7 +9,7 @@ import {
   rotuloProjeto,
   statusProjetoOpcoes,
 } from '../data/dados'
-import { useFinanciadores, useProjetos } from '../hooks/useDados'
+import { useDadosFinanceirosProjeto, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
@@ -33,6 +33,35 @@ function linhasExportacao(projetos) {
       (p.status ?? []).map((s) => rotuloDe(statusProjetoOpcoes, s)).join(', '),
     ]),
   ]
+}
+
+// Consumo do projeto (executado ÷ orçado), de GET /projetos/{id}/dados-financeiros. Enquanto carrega, ou se a
+// rota falhar, mostra só o valor orçado.
+function ConsumoDoProjeto({ projeto: p }) {
+  const dadosQ = useDadosFinanceirosProjeto(p.id)
+  const consumo = dadosQ.data && Number(dadosQ.data.valorOrcado) > 0 ? Math.round(Number(dadosQ.data.porcentagemExecutada)) : null
+  if (consumo == null) {
+    return (
+      <div className="mb-3 text-xs text-[var(--color-muted-4)]">
+        {p.valorOrcado != null ? `Orçado: ${formatarMoeda(p.valorOrcado)}` : 'Consumo ainda não calculado'}
+      </div>
+    )
+  }
+  return (
+    <>
+      <div className="mb-1 flex items-center gap-2">
+        <div className="h-2 flex-1 rounded bg-[var(--color-border-faint)]">
+          <div className="h-2 rounded" style={{ width: `${Math.min(100, consumo)}%`, background: corPorcentagem(consumo) }} />
+        </div>
+        <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(consumo) }}>
+          {consumo}%
+        </span>
+      </div>
+      <div className="mb-3 text-xs text-[var(--color-muted-4)]">
+        do orçado executado · Orçado: {formatarMoeda(p.valorOrcado)}
+      </div>
+    </>
+  )
 }
 
 export default function Projetos() {
@@ -196,23 +225,7 @@ export default function Projetos() {
             <div className="mb-2.5 font-mono text-xs text-[var(--color-muted-4)]">
               {formatarData(p.dataInicio)} - {formatarData(p.dataFim)}
             </div>
-            {p.consumo != null ? (
-              <>
-                <div className="mb-1 flex items-center gap-2">
-                  <div className="h-2 flex-1 rounded bg-[var(--color-border-faint)]">
-                    <div className="h-2 rounded" style={{ width: `${p.consumo}%`, background: corPorcentagem(p.consumo) }} />
-                  </div>
-                  <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(p.consumo) }}>
-                    {p.consumo}%
-                  </span>
-                </div>
-                <div className="mb-3 text-xs text-[var(--color-muted-4)]">do saldo consumido</div>
-              </>
-            ) : (
-              <div className="mb-3 text-xs text-[var(--color-muted-4)]">
-                {p.valorOrcado != null ? `Orçado: ${formatarMoeda(p.valorOrcado)}` : 'Consumo ainda não calculado'}
-              </div>
-            )}
+            <ConsumoDoProjeto projeto={p} />
             <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
             <p className="text-sm text-[var(--color-muted-3)]">{p.descricao || 'Sem descrição.'}</p>
           </div>

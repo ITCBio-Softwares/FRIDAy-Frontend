@@ -10,7 +10,7 @@ import {
   rotuloProjeto,
   statusProjetoOpcoes,
 } from '../../data/dados'
-import { useContas, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
+import { useContas, useDadosFinanceirosProjeto, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { situacaoDaEtapa } from '../../data/financeiro'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
@@ -79,6 +79,8 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
   const rubricasQ = useRubricasDoProjeto(projeto.id)
   const rubricas = rubricasQ.data ?? []
   const contasQ = useContas()
+  const dadosQ = useDadosFinanceirosProjeto(projeto.id)
+  const dados = dadosQ.data
   const conta = (contasQ.data ?? []).find((c) => c.id === projeto.contaId)
 
   return (
@@ -124,14 +126,31 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
           <div className="mb-1.5 text-[var(--color-muted-2)]">
             Valor orçado:{' '}
             <span className="font-mono font-semibold text-[var(--color-ink)]">
-              {projeto.valorOrcado != null ? formatarMoeda(projeto.valorOrcado) : '—'}
+              {dados ? formatarMoeda(dados.valorOrcado) : projeto.valorOrcado != null ? formatarMoeda(projeto.valorOrcado) : '—'}
             </span>
           </div>
+          {/* executado, saldo e % vêm de GET /projetos/{id}/dados-financeiros (só deduções pagas e ativas) */}
+          {dados && (
+            <>
+              <div className="mb-1.5 text-[var(--color-muted-2)]">
+                Executado:{' '}
+                <span className="font-mono text-[var(--color-ink)]">
+                  {formatarMoeda(dados.totalExecutado)} ({Number(dados.porcentagemExecutada).toLocaleString('pt-BR')}%)
+                </span>
+              </div>
+              <div className="mb-1.5 text-[var(--color-muted-2)]">
+                Saldo:{' '}
+                <span className="font-mono font-semibold" style={{ color: Number(dados.saldo) < 0 ? 'var(--color-critical)' : 'var(--color-ink)' }}>
+                  {formatarMoeda(dados.saldo)}
+                </span>
+              </div>
+            </>
+          )}
           <div className="mb-1.5 text-[var(--color-muted-2)]">
             Conta:{' '}
             <span className="text-[var(--color-ink)]">
               {conta ? conta.nome : '—'}
-              {conta?.identificador && <span className="ml-1.5 font-mono text-xs text-[var(--color-muted-4)]">{conta.identificador}</span>}
+              {conta?.identificador && <span className="mt-0.5 block font-mono text-xs text-[var(--color-muted-4)]">{conta.identificador}</span>}
             </span>
           </div>
           <div className="mb-4 text-[var(--color-muted-2)]">

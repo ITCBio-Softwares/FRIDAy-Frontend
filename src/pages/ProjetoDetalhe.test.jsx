@@ -259,4 +259,12 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByLabelText(/^Etapa 3: /)).toHaveTextContent(/Orçado/)
     expect(screen.getByText(/^Conta:/)).toHaveTextContent(/Conta .+/)
   })
+
+  it('visão geral: executado, saldo e porcentagem vêm da rota de dados financeiros do projeto', async () => {
+    renderizarNaRota(rotas, '/projetos/p1')
+    // só a dedução paga de Reagentes (48.500) conta como executado; orçado 1.200.000
+    expect(await screen.findByText('Executado:')).toBeInTheDocument()
+    expect(screen.getByText('Executado:').parentElement).toHaveTextContent(/48\.500,00 \(4,04%\)/)
+    expect(screen.getByText('Saldo:').parentElement).toHaveTextContent(/1\.151\.500,00/)
+  })
 })

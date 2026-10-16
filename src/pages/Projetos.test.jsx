@@ -84,4 +84,12 @@ describe('Projetos: filtro por financiador', () => {
       URL.createObjectURL = original
     }
   })
+
+  it('cada cartão mostra o consumo vindo da rota de dados financeiros do projeto', async () => {
+    renderizarNaRota(rotas, '/projetos')
+    const cartao = (await screen.findByRole('button', { name: /Ver detalhes do projeto PROJ-01/ }))
+    // executado 48.500 de 1.200.000 (4,04%), arredondado no cartão
+    await waitFor(() => expect(cartao).toHaveTextContent('4%'))
+    expect(cartao).toHaveTextContent(/do orçado executado/)
+  })
 })
