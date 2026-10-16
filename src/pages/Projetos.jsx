@@ -35,30 +35,33 @@ function linhasExportacao(projetos) {
   ]
 }
 
-// Consumo do projeto (executado ÷ orçado), de GET /projetos/{id}/dados-financeiros. Enquanto carrega, ou se a
-// rota falhar, mostra só o valor orçado.
+// Consumo e saldo do projeto, de GET /projetos/{id}/dados-financeiros. Enquanto carrega, ou se a rota falhar,
+// o saldo sai da mesma conta com os campos do próprio projeto (orçado − executado) e a barra não aparece.
 function ConsumoDoProjeto({ projeto: p }) {
   const dadosQ = useDadosFinanceirosProjeto(p.id)
-  const consumo = dadosQ.data && Number(dadosQ.data.valorOrcado) > 0 ? Math.round(Number(dadosQ.data.porcentagemExecutada)) : null
-  if (consumo == null) {
-    return (
-      <div className="mb-3 text-xs text-[var(--color-muted-4)]">
-        {p.valorOrcado != null ? `Orçado: ${formatarMoeda(p.valorOrcado)}` : 'Consumo ainda não calculado'}
-      </div>
-    )
-  }
+  const dados = dadosQ.data
+  const consumo = dados && Number(dados.valorOrcado) > 0 ? Math.round(Number(dados.porcentagemExecutada)) : null
+  const saldo = dados ? Number(dados.saldo) : p.valorOrcado != null ? Number(p.valorOrcado) - Number(p.valorExecutado ?? 0) : null
   return (
     <>
-      <div className="mb-1 flex items-center gap-2">
-        <div className="h-2 flex-1 rounded bg-[var(--color-border-faint)]">
-          <div className="h-2 rounded" style={{ width: `${Math.min(100, consumo)}%`, background: corPorcentagem(consumo) }} />
+      {consumo != null && (
+        <div className="mb-1 flex items-center gap-2">
+          <div className="h-2 flex-1 rounded bg-[var(--color-border-faint)]">
+            <div className="h-2 rounded" style={{ width: `${Math.min(100, consumo)}%`, background: corPorcentagem(consumo) }} />
+          </div>
+          <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(consumo) }}>
+            {consumo}%
+          </span>
         </div>
-        <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(consumo) }}>
-          {consumo}%
-        </span>
-      </div>
+      )}
       <div className="mb-3 text-xs text-[var(--color-muted-4)]">
-        do orçado executado · Orçado: {formatarMoeda(p.valorOrcado)}
+        {saldo != null ? (
+          <>
+            Saldo: <span style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }}>{formatarMoeda(saldo)}</span>
+          </>
+        ) : (
+          'Saldo ainda não calculado'
+        )}
       </div>
     </>
   )

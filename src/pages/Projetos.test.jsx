@@ -90,6 +90,8 @@ describe('Projetos: filtro por financiador', () => {
     const cartao = (await screen.findByRole('button', { name: /Ver detalhes do projeto PROJ-01/ }))
     // executado 48.500 de 1.200.000 (4,04%), arredondado no cartão
     await waitFor(() => expect(cartao).toHaveTextContent('4%'))
-    expect(cartao).toHaveTextContent(/do orçado executado/)
+    // o saldo (1.200.000 − 48.500) aparece no lugar do valor orçado
+    expect(cartao).toHaveTextContent(/Saldo:\s*R\$\s*1\.151\.500,00/)
+    expect(cartao).not.toHaveTextContent(/Orçado:/)
   })
 })
