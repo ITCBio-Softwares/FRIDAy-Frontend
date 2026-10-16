@@ -548,6 +548,14 @@ Rotas de **encerrar** e **reabrir** (contrato completo em `PROPOSTA_ROTAS_FINANC
    dedução → fatia → rubrica → projeto.
 6. **Logs/auditoria**: registrar criação/edição/exclusão de conta, etapa e fatia, e `encerrar`/`reabrir`.
 
+> **Atualização (Backend `e6e7eab`).** O backend passou a expor `valor_orcado`/`valor_executado` na rubrica e no
+> projeto (com `saldo_disponivel` calculado = orçado − executado; o `gasto_anterior` deixou de entrar na conta) e
+> trocou `GET /rubricas/{id}/saldo` por `GET /rubricas/{id}/dados-financeiros` (e criou o equivalente em
+> `/projetos/{id}`), com `{ valor_orcado, total_executado, saldo, porcentagem_executada }`. O front já segue essa
+> conta (`src/data/saldo.js`, `api/dashboard.js`). Continua valendo a diferença desta seção: o `DeducaoService`
+> atual **bloqueia** (400) a dedução que passa de `orçado − executado` da rubrica inteira, e o modelo por etapa
+> precisa que ela só **avise**, com o saldo calculado pela fatia.
+
 ### 3.5 Erros e códigos (padrão da API)
 `422` validação por campo · `400` duplicado ou regra de negócio (soma da distribuição, etapa já encerrada,
 reabrir sem cascata) · `409` trava (etapa/rubrica/conta em uso) · `404` inexistente.

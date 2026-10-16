@@ -27,7 +27,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - `src/pages/` (telas; `projeto/` e `dashboard/` guardam os componentes de cada aba/bloco), `src/components/`, `src/context/` (`UiContext.jsx` = provedor; `useUi.js` = hook), `src/data/dados.js` (enums como `{valor, rotulo}`, formatadores), `src/config/recursos.js` (flags de telas escondidas).
 - `src/api/mock/`: backend falso que imita os routers/services lidos do backend (PUT, `skip`/`limit`, inativação, travas 409, duplicado 400). Estado volta ao das fixtures em cada teste.
 
-## Contrato com o backend (commit lido: `504a906`)
+## Contrato com o backend (commit lido: `e6e7eab`)
 - Edição é **`PUT`** (corpo parcial). Listas são **arrays** com `?skip=&limit=` (máx. 500). Erros: `422` por campo, `400` duplicado, `409` trava, `404`.
 - Excluir **inativa** (`ativo=false`) projeto, financiador, rubrica, dedução e produto (o front esconde inativos); meta e etapa são apagadas; usuário vira `INATIVO`. Financiador só sai se nenhum projeto (nem inativo) o referenciar: o front mostra a recusa num alerta (`DialogoAviso`).
 - Projeto tem `instituicao` (`ITCBIO` ou `UFPE`): **são as abas do Dashboard** (não existem mais "escopos"). Produto exige `projeto_id`; meta/etapa são opcionais. Senha de usuário: 8+, maiúscula, minúscula, número. Financiador tem `logo_url`.
