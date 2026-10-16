@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { saldoDaRubrica } from './saldo'
 
 describe('saldoDaRubrica', () => {
-  it('orçado − gasto anterior − executado (já calculado pelo backend)', () => {
+  it('orçado − executado, como o backend (o gasto anterior não entra na conta)', () => {
     const rubrica = { id: 'r2', valorOrcado: 250000, gastoAnterior: 12000, valorExecutado: 48500 }
-    expect(saldoDaRubrica(rubrica)).toBe(250000 - 12000 - 48500)
+    expect(saldoDaRubrica(rubrica)).toBe(250000 - 48500)
   })
   it('sem rubrica ou sem valor orçado não há saldo', () => {
     expect(saldoDaRubrica(undefined)).toBeNull()

@@ -65,10 +65,10 @@ async function dashboardLocal(instituicao) {
   const rubricaIdDaDeducao = (d) => rubricaIdPorEtapa.get(d.rubricaEtapaId)
   const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(rubricaIdDaDeducao(d)))
 
-  // `gastoAnterior` e `valorExecutado` já vêm calculados pelo backend em cada rubrica (RubricaService): não
+  // `valorExecutado` já vem calculado pelo backend em cada rubrica (RubricaService; o `gastoAnterior` não entra): não
   // precisa mais somar as deduções no front pra saber o executado — só as "Deduções ocorridas por mês" (com
   // quebra por mês e natureza) ainda precisam da lista crua.
-  const totalExecutado = rubricasDoRecorte.reduce((s, r) => s + Number(r.gastoAnterior ?? 0) + Number(r.valorExecutado ?? 0), 0)
+  const totalExecutado = rubricasDoRecorte.reduce((s, r) => s + Number(r.valorExecutado ?? 0), 0)
   const totalOrcado = projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
 
   const porFinanciador = new Map()
@@ -155,7 +155,7 @@ async function dashboardLocal(instituicao) {
 
   const executadoPorProjeto = new Map()
   for (const r of rubricasDoRecorte) {
-    const gasto = Number(r.gastoAnterior ?? 0) + Number(r.valorExecutado ?? 0)
+    const gasto = Number(r.valorExecutado ?? 0)
     executadoPorProjeto.set(r.projetoId, (executadoPorProjeto.get(r.projetoId) ?? 0) + gasto)
   }
   const execucaoPorProjeto = projetos.map((p) => ({
@@ -177,7 +177,7 @@ async function dashboardLocal(instituicao) {
     for (const r of rubricasDaCategoria) {
       if (!r.naturezaDespesa) continue
       if (!naturezasDaCategoria.includes(r.naturezaDespesa)) naturezasDaCategoria.push(r.naturezaDespesa)
-      const saldoRubrica = Number(r.valorOrcado ?? 0) - Number(r.gastoAnterior ?? 0) - Number(r.valorExecutado ?? 0)
+      const saldoRubrica = Number(r.valorOrcado ?? 0) - Number(r.valorExecutado ?? 0)
       const doProjeto = porProjetoCategoria.get(r.projetoId) ?? new Map()
       doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + saldoRubrica)
       porProjetoCategoria.set(r.projetoId, doProjeto)

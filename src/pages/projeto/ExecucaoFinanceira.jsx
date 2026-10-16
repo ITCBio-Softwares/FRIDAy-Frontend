@@ -477,7 +477,7 @@ function CartaoRubrica({ rubrica: r, deducoes, etapas, rubricasEtapa, destacada,
   const ui = useUi()
   const fatiaSugerida = (rubricaId) => rubricasEtapa.find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === etapaAtual(etapas, hoje())?.id)?.id
   const mostrarDivisao = etapas.length > 1
-  // Com uma etapa só, o saldo de sempre (valor orçado − executado pago, GET /rubricas/{id}/saldo); com
+  // Com uma etapa só, o saldo de sempre (valor orçado − executado pago, GET /rubricas/{id}/dados-financeiros); com
   // mais de uma, o cartão do Total mostra o gasto/saldo somando TODAS as etapas (campos agregados do mock).
   const saldo = mostrarDivisao
     ? Number(r.saldoGeral ?? 0)

@@ -254,11 +254,11 @@ describe('serviços', () => {
     rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_etapa_id: 're1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_etapa_id: 're2', valor: '30.00', competencia: '2026-03' }]))
 
     const geral = await servicos.dashboard()
-    expect(geral).toMatchObject({ totalOrcado: 1500, totalExecutado: 180, saldoGlobal: 1320 })
+    expect(geral).toMatchObject({ totalOrcado: 1500, totalExecutado: 80, saldoGlobal: 1420 })
     expect(geral.distribuicaoFinanciadores).toEqual([{ nome: 'BNB', valor: 1000 }, { nome: 'Sem financiador', valor: 500 }])
 
     const ufrpe = await servicos.dashboard('UFPE')
-    expect(ufrpe).toMatchObject({ totalOrcado: 1000, totalExecutado: 150, saldoGlobal: 850 })
+    expect(ufrpe).toMatchObject({ totalOrcado: 1000, totalExecutado: 50, saldoGlobal: 950 })
     // só a rubrica do projeto 'a' (UFPE) entra: r2 é do projeto 'b' (ITCBIO)
     expect(ufrpe.deducoesPorMes).toEqual({
       categorias: ['MATERIAL_PERMANENTE'],

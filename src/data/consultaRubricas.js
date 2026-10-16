@@ -20,7 +20,7 @@ export function enriquecerRubricas(rubricas, projetos = [], contas = [], financi
       contaId: conta?.id ?? null,
       conta: conta?.nome ?? null,
       contaHerdada: !r.contaId && Boolean(conta),
-      gasto: Number(r.gastoAnterior ?? 0) + Number(r.valorExecutado ?? 0),
+      gasto: Number(r.valorExecutado ?? 0),
       saldo: saldoDaRubrica(r),
     }
   })

@@ -21,7 +21,7 @@ describe('enriquecerRubricas', () => {
     expect(lista.find((r) => r.id === 'r2')).toMatchObject({ contaId: 'c3', conta: 'Conta ITCBio', contaHerdada: false })
   })
   it('traz projeto, financiador, gasto e saldo', () => {
-    expect(lista.find((r) => r.id === 'r2')).toMatchObject({ projeto: 'PROJ-01', financiador: 'BNB', gasto: 60500, saldo: 250000 - 12000 - 48500 })
+    expect(lista.find((r) => r.id === 'r2')).toMatchObject({ projeto: 'PROJ-01', financiador: 'BNB', gasto: 48500, saldo: 250000 - 48500 })
     expect(lista.find((r) => r.id === 'r3').financiador).toBe('FINEP')
   })
 })

@@ -90,9 +90,9 @@ export default function PainelDeRisco({ projeto, rubricas }) {
   const metasPorId = new Map((metasQ.data ?? []).map((m) => [m.id, m]))
   const etapasPorId = new Map((etapasQ.data ?? []).map((e) => [e.id, e]))
   const produtosPorId = new Map((produtosQ.data ?? []).map((p) => [p.id, p]))
-  // `gastoAnterior` e `valorExecutado` já vêm calculados pelo backend em cada rubrica (RubricaService): não
+  // `valorExecutado` já vem calculado pelo backend em cada rubrica (RubricaService; o `gastoAnterior` não entra): não
   // precisa mais buscar as deduções à parte só pra somar.
-  const totalExecutadoProjeto = rubricas.reduce((s, r) => s + Number(r.gastoAnterior ?? 0) + Number(r.valorExecutado ?? 0), 0)
+  const totalExecutadoProjeto = rubricas.reduce((s, r) => s + Number(r.valorExecutado ?? 0), 0)
 
   const ctx = { projeto, rubricasPorId, metasPorId, etapasPorId, produtosPorId, totalExecutadoProjeto }
 

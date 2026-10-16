@@ -23,13 +23,13 @@ describe('Dashboard: abas por instituição executora', () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     const valorDe = (rotulo) => screen.getByText(rotulo).previousElementSibling
     // Inclui os 5 projetos do seed_financeiro_mock (ver src/api/mock/fixtures.js): geral orçado
-    // 6.900.000 - executado 2.160.000; ITCBIO (PROJ-03 + EXEMPLO-3ETAPAS + CARCINI-POLOS +
-    // TESTE-ARREDONDAMENTO) orçado 3.750.000 - executado 1.488.250.
-    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/4\.740\.000/))
-    expect(valorDe('Total executado')).toHaveTextContent(/2\.160\.000/)
+    // 6.900.000 - executado 2.133.000; ITCBIO (PROJ-03 + EXEMPLO-3ETAPAS + CARCINI-POLOS +
+    // TESTE-ARREDONDAMENTO) orçado 3.750.000 - executado 1.473.250.
+    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/4\.767\.000/))
+    expect(valorDe('Total executado')).toHaveTextContent(/2\.133\.000/)
     await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
-    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/2\.261\.750/))
-    expect(valorDe('Total executado')).toHaveTextContent(/1\.488\.250/)
+    await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/2\.276\.750/))
+    expect(valorDe('Total executado')).toHaveTextContent(/1\.473\.250/)
   })
 
   it('Saldo Restante por Projeto mostra o gráfico (um saldo por projeto), não o aviso de vazio', async () => {

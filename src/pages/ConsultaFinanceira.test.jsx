@@ -48,8 +48,8 @@ describe('Consulta de Rubricas', () => {
     expect(reagentes).toHaveTextContent('PROJ-01')
     expect(reagentes).toHaveTextContent('Conta CARCINI-BNB (herdada do projeto)')
     expect(reagentes).toHaveTextContent(/250\.000,00/) // orçado
-    expect(reagentes).toHaveTextContent(/60\.500,00/) // gasto: anterior 12.000 + executado 48.500
-    expect(reagentes).toHaveTextContent(/189\.500,00/) // saldo
+    expect(reagentes).toHaveTextContent(/48\.500,00/) // gasto: só o executado (o gasto anterior não entra)
+    expect(reagentes).toHaveTextContent(/201\.500,00/) // saldo
   })
 
   it('filtra por conta, projeto e busca', async () => {
