@@ -413,8 +413,12 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
       }}
       className="flex max-w-[420px] cursor-pointer flex-col rounded-xl border border-[var(--color-border)] bg-white p-4 hover:border-[var(--color-accent)]"
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[22px] font-semibold">{r.nome}</span>
+      <div className="mb-2 flex items-start justify-between gap-2">
+        {/* nome sempre em 2 linhas e cada bloco abaixo com altura fixa: o saldo negativo ou a sobra recebida não
+            empurram nada, e os cartões da mesma linha ficam alinhados entre si */}
+        <h3 className="line-clamp-2 min-h-[2lh] text-lg font-semibold leading-snug" title={r.nome}>
+          {r.nome}
+        </h3>
         <button
           onClick={aoEditarRubrica}
           title="Editar rubrica geral"
@@ -424,28 +428,28 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
           <Icon name="editar" size={16} />
         </button>
       </div>
-      <div className="mb-1 flex items-center gap-2">
-        <span className="text-[13px] text-[var(--color-muted-2)]">Orçado nesta etapa:</span>
-        <span className="font-mono text-sm">{formatarMoeda(re.orcado)}</span>
-      </div>
-      {sobra !== 0 && (
-        <div className="mb-1 text-xs" style={{ color: sobra < 0 ? 'var(--color-critical)' : 'var(--color-muted-3)' }}>
-          {sobra < 0 ? '− negativo recebido da etapa anterior: ' : '+ recebido da etapa anterior: '}
-          {formatarMoeda(Math.abs(sobra))}
-        </div>
-      )}
-      <div className="mb-1.5 flex items-center gap-2">
-        <span className="text-[13px] text-[var(--color-muted-2)]">Deduzido:</span>
-        <span className="font-mono text-sm">{formatarMoeda(re.deduzido)}</span>
-      </div>
-      <div className="mb-2 flex items-center gap-2">
-        <span className="text-[13px] text-[var(--color-muted-2)]">Saldo:</span>
-        <span className="font-mono text-sm font-semibold" style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }}>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
+        <dt className="text-[var(--color-muted-3)]">Orçado nesta etapa</dt>
+        <dd className="text-right font-mono">{formatarMoeda(re.orcado)}</dd>
+        <dt className="text-[var(--color-muted-3)]">Deduzido</dt>
+        <dd className="text-right font-mono">{formatarMoeda(re.deduzido)}</dd>
+        <dt className="text-[var(--color-muted-3)]">Saldo</dt>
+        <dd className="text-right font-mono font-semibold" style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }} title={saldo < 0 ? 'Acima do orçado' : undefined}>
+          {saldo < 0 && <span aria-hidden="true">⚠ </span>}
+          {saldo < 0 && <span className="sr-only">Acima do orçado: </span>}
           {formatarMoeda(saldo)}
-        </span>
-        {saldo < 0 && <span className="text-xs font-medium text-[var(--color-critical)]">Acima do orçado</span>}
+        </dd>
+      </dl>
+      {/* a linha da sobra recebida sempre existe (vazia quando não há), pra não mudar a altura do cartão */}
+      <div className="mb-2 mt-1 min-h-4 text-xs" style={{ color: sobra < 0 ? 'var(--color-critical)' : 'var(--color-muted-3)' }}>
+        {sobra !== 0 && (
+          <>
+            {sobra < 0 ? '− negativo recebido da etapa anterior: ' : '+ recebido da etapa anterior: '}
+            {formatarMoeda(Math.abs(sobra))}
+          </>
+        )}
       </div>
-      <div className="max-h-[115px] overflow-y-auto pr-0.5 [scrollbar-width:thin]">
+      <div className="h-[115px] overflow-y-auto pr-0.5 [scrollbar-width:thin]">
         {deducoes.map((d) => (
           <div
             key={d.id}
