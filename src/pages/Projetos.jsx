@@ -1,6 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  corPorcentagem,
   formatarData,
   formatarMoeda,
   instituicaoOpcoes,
@@ -35,35 +34,26 @@ function linhasExportacao(projetos) {
   ]
 }
 
-// Consumo e saldo do projeto, de GET /projetos/{id}/dados-financeiros. Enquanto carrega, ou se a rota falhar,
-// o saldo sai da mesma conta com os campos do próprio projeto (orçado − executado) e a barra não aparece.
-function ConsumoDoProjeto({ projeto: p }) {
+// Orçado, gasto e saldo do projeto, no mesmo formato do cartão de rubrica da Consulta Financeira. Vêm de
+// GET /projetos/{id}/dados-financeiros; enquanto carrega, ou se a rota falhar, saem da mesma conta com os
+// campos do próprio projeto (gasto = só o executado pago e ativo, saldo = orçado − gasto).
+function DadosFinanceirosDoProjeto({ projeto: p }) {
   const dadosQ = useDadosFinanceirosProjeto(p.id)
   const dados = dadosQ.data
-  const consumo = dados && Number(dados.valorOrcado) > 0 ? Math.round(Number(dados.porcentagemExecutada)) : null
-  const saldo = dados ? Number(dados.saldo) : p.valorOrcado != null ? Number(p.valorOrcado) - Number(p.valorExecutado ?? 0) : null
+  const orcado = dados ? Number(dados.valorOrcado) : p.valorOrcado != null ? Number(p.valorOrcado) : null
+  const gasto = dados ? Number(dados.totalExecutado) : Number(p.valorExecutado ?? 0)
+  const saldo = dados ? Number(dados.saldo) : orcado != null ? orcado - gasto : null
   return (
-    <>
-      {consumo != null && (
-        <div className="mb-1 flex items-center gap-2">
-          <div className="h-2 flex-1 rounded bg-[var(--color-border-faint)]">
-            <div className="h-2 rounded" style={{ width: `${Math.min(100, consumo)}%`, background: corPorcentagem(consumo) }} />
-          </div>
-          <span className="font-mono text-xs font-semibold" style={{ color: corPorcentagem(consumo) }}>
-            {consumo}%
-          </span>
-        </div>
-      )}
-      <div className="mb-3 text-xs text-[var(--color-muted-4)]">
-        {saldo != null ? (
-          <>
-            Saldo: <span style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }}>{formatarMoeda(saldo)}</span>
-          </>
-        ) : (
-          'Saldo ainda não calculado'
-        )}
-      </div>
-    </>
+    <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
+      <dt className="text-[var(--color-muted-3)]">Orçado</dt>
+      <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
+      <dt className="text-[var(--color-muted-3)]">Gasto</dt>
+      <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
+      <dt className="text-[var(--color-muted-3)]">Saldo</dt>
+      <dd className="text-right font-mono font-semibold" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
+        {saldo != null ? formatarMoeda(saldo) : '—'}
+      </dd>
+    </dl>
   )
 }
 
@@ -228,7 +218,7 @@ export default function Projetos() {
             <div className="mb-2.5 font-mono text-xs text-[var(--color-muted-4)]">
               {formatarData(p.dataInicio)} - {formatarData(p.dataFim)}
             </div>
-            <ConsumoDoProjeto projeto={p} />
+            <DadosFinanceirosDoProjeto projeto={p} />
             <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
             <p className="text-sm text-[var(--color-muted-3)]">{p.descricao || 'Sem descrição.'}</p>
           </div>
