@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { corSemaforo, formatarData, formatarMoeda, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
+import { categoriaRubricaOpcoes, formatarData, formatarMoeda, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
 import { etapaAtual, situacaoDaEtapa, statusDaEtapa } from '../../data/financeiro'
-import { useDadosFinanceirosRubrica, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
+import { useContas, useDadosFinanceirosRubrica, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { servicos } from '../../api/servicos'
 import { Carregando, ErroCarga } from '../../components/Estados'
@@ -38,6 +38,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const [dialogoEtapa, setDialogoEtapa] = useState(null) // 'encerrar' | 'reabrir' | null
 
   const rubricasQ = useRubricasDoProjeto(projeto.id)
+  const contasQ = useContas()
   const deducoesQ = useDeducoes()
   const etapasFinanceiroQ = useEtapasFinanceiro()
   const rubricasEtapaQ = useRubricasEtapa()
@@ -55,6 +56,9 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
     const alvo = etapaAtual(etapas, hoje())
     return rubricasEtapaDoProjeto.find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === alvo?.id)?.id
   }
+
+  // Conta efetiva da rubrica: a dela, ou a do projeto quando ela não tem uma própria.
+  const contaDaRubrica = (r) => (contasQ.data ?? []).find((c) => c.id === (r.contaId ?? projeto.contaId))?.nome ?? null
 
   const mostrarAbas = etapas.length > 1
   const abaAtual = mostrarAbas && aba !== 'total' ? etapas.find((e) => e.id === aba) : null
@@ -181,9 +185,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
                 <CartaoRubrica
                   key={r.id}
                   rubrica={r}
-                  deducoes={deducoes.filter((d) => d.rubricaId === r.id)}
-                  etapas={etapas}
-                  rubricasEtapa={rubricasEtapaDoProjeto.filter((re) => re.rubricaId === r.id)}
+                  conta={contaDaRubrica(r)}
                   destacada={r.id === rubricaDestaque}
                   aoAbrir={() => setDetalheId(r.id)}
                 />
@@ -473,21 +475,17 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
   )
 }
 
-function CartaoRubrica({ rubrica: r, deducoes, etapas, rubricasEtapa, destacada, aoAbrir }) {
+// Cartão da rubrica geral (aba Total): só o nome, a categoria, a conta e os dados financeiros, no mesmo formato
+// do cartão da Consulta de Rubricas. As deduções e o "Nova dedução" ficam no center peek (DetalheRubrica), que
+// abre ao clicar no cartão. Orçado, gasto e saldo vêm de GET /rubricas/{id}/dados-financeiros (gasto = só o
+// executado pago e ativo); enquanto carrega, ou se falhar, saem da mesma conta com os campos da rubrica.
+function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
   const ui = useUi()
-  const fatiaSugerida = (rubricaId) => rubricasEtapa.find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === etapaAtual(etapas, hoje())?.id)?.id
-  const mostrarDivisao = etapas.length > 1
   const dadosQ = useDadosFinanceirosRubrica(r.id)
-  // Com uma etapa só, o saldo vem de GET /rubricas/{id}/dados-financeiros (valor orçado − executado pago;
-  // enquanto carrega ou se falhar, a mesma conta com os campos da própria rubrica). Com mais de uma, o cartão do
-  // Total mostra o gasto/saldo somando TODAS as etapas (campos agregados do mock).
-  const saldo = mostrarDivisao
-    ? Number(r.saldoGeral ?? 0)
-    : dadosQ.data
-      ? Number(dadosQ.data.saldo)
-      : r.valorOrcado != null
-        ? Number(r.valorOrcado) - Number(r.valorExecutado ?? 0)
-        : null
+  const dados = dadosQ.data
+  const orcado = dados ? Number(dados.valorOrcado) : r.valorOrcado != null ? Number(r.valorOrcado) : null
+  const gasto = dados ? Number(dados.totalExecutado) : Number(r.valorExecutado ?? 0)
+  const saldo = dados ? Number(dados.saldo) : orcado != null ? orcado - gasto : null
 
   return (
     <div
@@ -503,12 +501,15 @@ function CartaoRubrica({ rubrica: r, deducoes, etapas, rubricasEtapa, destacada,
           aoAbrir()
         }
       }}
-      className={`flex max-w-[420px] cursor-pointer flex-col rounded-xl border bg-white p-4 hover:border-[var(--color-accent)] ${
+      className={`flex cursor-pointer flex-col rounded-xl border bg-white p-4 hover:border-[var(--color-accent)] ${
         destacada ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]' : 'border-[var(--color-border)]'
       }`}
     >
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="text-[22px] font-semibold">{r.nome}</span>
+      <div className="mb-1 flex items-start justify-between gap-2">
+        {/* o nome ocupa sempre 2 linhas, pra os cartões da mesma linha terem a mesma estrutura */}
+        <h3 className="line-clamp-2 min-h-[2lh] text-lg font-semibold leading-snug" title={r.nome}>
+          {r.nome}
+        </h3>
         <button
           onClick={(e) => {
             e.stopPropagation()
@@ -521,69 +522,18 @@ function CartaoRubrica({ rubrica: r, deducoes, etapas, rubricasEtapa, destacada,
           <Icon name="editar" size={16} />
         </button>
       </div>
-      <div className="mb-1.5 flex items-center gap-2">
-        <span className="text-[13px] text-[var(--color-muted-2)]">{mostrarDivisao ? 'Saldo geral:' : 'Saldo:'}</span>
-        <span className="font-mono text-sm" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
+      <div className="mb-2 text-xs font-semibold text-[var(--color-accent)]">{rotuloDe(categoriaRubricaOpcoes, r.categoria)}</div>
+      <div className="mb-2 text-sm text-[var(--color-muted-3)]">{conta ?? 'Sem conta'}</div>
+      <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
+        <dt className="text-[var(--color-muted-3)]">Orçado</dt>
+        <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
+        <dt className="text-[var(--color-muted-3)]">Gasto</dt>
+        <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
+        <dt className="text-[var(--color-muted-3)]">Saldo</dt>
+        <dd className="text-right font-mono font-semibold" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
           {saldo != null ? formatarMoeda(saldo) : '—'}
-        </span>
-      </div>
-      {mostrarDivisao && rubricasEtapa.length > 0 && (
-        <div className="mb-1.5 text-xs text-[var(--color-muted-3)]">
-          {rubricasEtapa
-            .slice()
-            .sort((a, b) => (etapas.find((e) => e.id === a.etapaFinanceiroId)?.numero ?? 0) - (etapas.find((e) => e.id === b.etapaFinanceiroId)?.numero ?? 0))
-            .map((re, i) => {
-              const numero = etapas.find((e) => e.id === re.etapaFinanceiroId)?.numero
-              return (
-                <span key={re.id} className="font-mono">
-                  {i > 0 && ' · '}
-                  E{numero} {formatarMoeda(re.orcado)}
-                </span>
-              )
-            })}
-        </div>
-      )}
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-xs text-[var(--color-muted-4)]">Criado em: {formatarData(r.criadoEm)}</span>
-        {r.status && <span className="h-2 w-2 rounded-full" style={{ background: corSemaforo[r.status] }} />}
-      </div>
-      {/* Prévia: só as 3 primeiras cabem sem rolar; as demais ficam num scroll (o peek mostra a lista inteira). */}
-      <div className="max-h-[115px] overflow-y-auto pr-0.5 [scrollbar-width:thin]">
-        {deducoes.map((d) => (
-          <div
-            key={d.id}
-            className="mt-2 flex items-center gap-2 border-t border-[var(--color-border-faint)] pt-2 text-sm"
-            style={{ opacity: d.ativo === false ? 0.5 : 1 }}
-          >
-            <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
-            <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
-              {d.notaFiscal || rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
-            </span>
-            <span className="font-mono">{formatarMoeda(d.valor)}</span>
-            <button
-              onClick={(e) => {
-                e.stopPropagation()
-                ui.openForm('deducao', d)
-              }}
-              aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
-              className="text-[var(--color-accent)]"
-            >
-              <Icon name="editar" size={16} />
-            </button>
-          </div>
-        ))}
-      </div>
-      <button
-        onClick={(e) => {
-          e.stopPropagation()
-          ui.openForm('deducao', { rubricaEtapaId: fatiaSugerida(r.id) })
-        }}
-        title="Nova dedução"
-        aria-label={`Nova dedução em ${r.nome}`}
-        className="mt-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-ok-soft)]"
-      >
-        <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />
-      </button>
+        </dd>
+      </dl>
     </div>
   )
 }

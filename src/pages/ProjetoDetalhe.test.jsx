@@ -78,15 +78,20 @@ describe('Detalhe do projeto', () => {
     expect(await screen.findByText('Painel de Risco')).toBeInTheDocument()
   })
 
-  it('execução financeira: saldo a alocar, busca de rubricas e deduções dentro da rubrica', async () => {
+  it('execução financeira: saldo a alocar e busca de rubricas; o cartão traz só nome, categoria, conta e dados financeiros', async () => {
     renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
     const busca = await screen.findByRole('search', { name: 'Buscar rubricas' })
     expect(within(busca).getByRole('searchbox', { name: 'Buscar rubrica' })).toBeInTheDocument()
     // orçado 1.200.000 − (400.000 + 250.000 + 120.000) = 430.000 (as rubricas chegam depois da aba abrir)
     expect(await screen.findByText(/430\.000,00/)).toBeInTheDocument()
-    expect(await screen.findByText('NF 1234')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Editar dedução de/ })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Nova dedução em Reagentes' })).toBeInTheDocument()
+    const cartao = await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' })
+    expect(within(cartao).getByText('Material de Consumo')).toBeInTheDocument()
+    await waitFor(() => expect(cartao).toHaveTextContent(/Orçado\s*R\$\s*250\.000,00/))
+    expect(cartao).toHaveTextContent(/Gasto\s*R\$\s*48\.500,00/)
+    expect(cartao).toHaveTextContent(/Saldo\s*R\$\s*201\.500,00/)
+    // as deduções e o "Nova dedução" ficam dentro da rubrica (peek), não no cartão
+    expect(within(cartao).queryByText('NF 1234')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Nova dedução em Reagentes' })).not.toBeInTheDocument()
   })
 
   it('clicar no cartão (fora dos botões) abre o detalhe da rubrica em center peek', async () => {
