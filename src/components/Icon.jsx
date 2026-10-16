@@ -1,4 +1,5 @@
 import adicionar from '../assets/icons/adicionar.png'
+import contas from '../assets/icons/contas.png'
 import dashboard from '../assets/icons/dashboard.png'
 import editar from '../assets/icons/editar.png'
 import etapa from '../assets/icons/etapa.png'
@@ -18,6 +19,7 @@ import usuarios from '../assets/icons/usuarios.png'
 // `public/<nome>.svg`.
 const PNG = {
   adicionar,
+  contas,
   dashboard,
   download: exportar, // o botão de exportar usuários usa o nome "download"
   editar,

@@ -10,9 +10,9 @@ const links = [
   { to: '/dashboard', label: 'Dashboard Executivo', icon: 'dashboard' },
   { to: '/usuarios', label: 'Usuários e Auditoria', icon: 'usuarios' },
   { to: '/financiadores', label: 'Financiadores', icon: 'financiadores' },
-  // Reaproveita o ícone de Financiadores (não existe PNG próprio pra conta ainda); a cor vem de outra
-  // chave (`corKey`) pra não ficar igual à de Financiadores. `novo: true` mostra o selo "NOVO" ao lado.
-  { to: '/contas', label: 'Contas', icon: 'financiadores', corKey: 'contas', novo: true },
+  // A cor vem da chave `contas` (`corKey`), pra não ficar igual à de Financiadores. `novo: true` mostra o selo
+  // "NOVO" ao lado de um link recém-adicionado.
+  { to: '/contas', label: 'Contas', icon: 'contas', corKey: 'contas' },
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/consulta-financeira', label: 'Consulta Financeira', icon: 'filtro' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
@@ -20,8 +20,8 @@ const links = [
   .filter((link) => !link.recurso || RECURSOS[link.recurso])
   .map((link) => ({ ...link, ...coresModulo[link.corKey ?? link.icon] }))
 
-// Selo "NOVO" ao lado de um link recém-adicionado (hoje só Contas) — some sozinho quando alguém
-// remover `novo: true` do link, não precisa de outra limpeza.
+// Selo "NOVO" ao lado de um link recém-adicionado — some sozinho quando alguém remover
+// `novo: true` do link, não precisa de outra limpeza.
 function SeloNovo() {
   return (
     <span className="rounded-full bg-[var(--color-accent)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
