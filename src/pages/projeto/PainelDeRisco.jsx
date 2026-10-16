@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useEtapas, useLimiaresDoProjeto, useMetas, useProdutos } from '../../hooks/useDados'
+import { useDadosFinanceirosProjeto, useEtapas, useLimiaresDoProjeto, useMetas, useProdutos } from '../../hooks/useDados'
 import Icon from '../../components/Icon'
 import GerenciarLimiaresModal from './GerenciarLimiaresModal'
 
@@ -85,14 +85,17 @@ export default function PainelDeRisco({ projeto, rubricas }) {
   const metasQ = useMetas()
   const etapasQ = useEtapas()
   const produtosQ = useProdutos()
+  const dadosFinanceirosQ = useDadosFinanceirosProjeto(projeto.id)
 
   const rubricasPorId = new Map(rubricas.map((r) => [r.id, r]))
   const metasPorId = new Map((metasQ.data ?? []).map((m) => [m.id, m]))
   const etapasPorId = new Map((etapasQ.data ?? []).map((e) => [e.id, e]))
   const produtosPorId = new Map((produtosQ.data ?? []).map((p) => [p.id, p]))
-  // `valorExecutado` já vem calculado pelo backend em cada rubrica (RubricaService; o `gastoAnterior` não entra): não
-  // precisa mais buscar as deduções à parte só pra somar.
-  const totalExecutadoProjeto = rubricas.reduce((s, r) => s + Number(r.valorExecutado ?? 0), 0)
+  // O total executado do projeto vem de GET /projetos/{id}/dados-financeiros; enquanto carrega (ou se falhar),
+  // soma o `valorExecutado` que já vem em cada rubrica (mesma regra, o `gastoAnterior` não entra).
+  const totalExecutadoProjeto = dadosFinanceirosQ.data
+    ? Number(dadosFinanceirosQ.data.totalExecutado)
+    : rubricas.reduce((s, r) => s + Number(r.valorExecutado ?? 0), 0)
 
   const ctx = { projeto, rubricasPorId, metasPorId, etapasPorId, produtosPorId, totalExecutadoProjeto }
 

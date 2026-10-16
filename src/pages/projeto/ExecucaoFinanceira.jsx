@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { corSemaforo, formatarData, formatarMoeda, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
 import { etapaAtual, situacaoDaEtapa, statusDaEtapa } from '../../data/financeiro'
-import { useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
+import { useDadosFinanceirosRubrica, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { servicos } from '../../api/servicos'
 import { Carregando, ErroCarga } from '../../components/Estados'
@@ -477,13 +477,17 @@ function CartaoRubrica({ rubrica: r, deducoes, etapas, rubricasEtapa, destacada,
   const ui = useUi()
   const fatiaSugerida = (rubricaId) => rubricasEtapa.find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === etapaAtual(etapas, hoje())?.id)?.id
   const mostrarDivisao = etapas.length > 1
-  // Com uma etapa só, o saldo de sempre (valor orçado − executado pago, GET /rubricas/{id}/dados-financeiros); com
-  // mais de uma, o cartão do Total mostra o gasto/saldo somando TODAS as etapas (campos agregados do mock).
+  const dadosQ = useDadosFinanceirosRubrica(r.id)
+  // Com uma etapa só, o saldo vem de GET /rubricas/{id}/dados-financeiros (valor orçado − executado pago;
+  // enquanto carrega ou se falhar, a mesma conta com os campos da própria rubrica). Com mais de uma, o cartão do
+  // Total mostra o gasto/saldo somando TODAS as etapas (campos agregados do mock).
   const saldo = mostrarDivisao
     ? Number(r.saldoGeral ?? 0)
-    : r.valorOrcado != null
-      ? Number(r.valorOrcado) - Number(r.valorExecutado ?? 0)
-      : null
+    : dadosQ.data
+      ? Number(dadosQ.data.saldo)
+      : r.valorOrcado != null
+        ? Number(r.valorOrcado) - Number(r.valorExecutado ?? 0)
+        : null
 
   return (
     <div

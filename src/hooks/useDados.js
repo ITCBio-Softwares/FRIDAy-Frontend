@@ -42,6 +42,13 @@ export const useProjeto = (id) =>
   useQuery({ queryKey: ['projetos', id], queryFn: () => servicos.projetos.obter(id), enabled: !!id })
 export const useRubricasDoProjeto = (id) =>
   useQuery({ queryKey: ['projetos', id, 'rubricas'], queryFn: () => servicos.projetos.rubricas(id) })
+// Conciliação financeira calculada pelo backend: { valorOrcado, totalExecutado, saldo, porcentagemExecutada }
+// (GET /projetos/{id}/dados-financeiros e GET /rubricas/{id}/dados-financeiros). Só conta o executado
+// pago e ativo, a mesma regra de `valorExecutado`.
+export const useDadosFinanceirosProjeto = (id) =>
+  useQuery({ queryKey: ['projetos', id, 'dados-financeiros'], queryFn: () => servicos.projetos.dadosFinanceiros(id), enabled: !!id })
+export const useDadosFinanceirosRubrica = (id) =>
+  useQuery({ queryKey: ['rubricas', id, 'dados-financeiros'], queryFn: () => servicos.rubricas.dadosFinanceiros(id), enabled: !!id })
 export const useCronogramaDoProjeto = (id) =>
   useQuery({ queryKey: ['projetos', id, 'cronograma'], queryFn: () => servicos.projetos.cronograma(id) })
 
