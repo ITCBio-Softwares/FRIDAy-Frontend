@@ -1,6 +1,5 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
-  corInstituicao,
   corPorcentagem,
   formatarData,
   formatarMoeda,
@@ -175,8 +174,7 @@ export default function Projetos() {
                 <div className="min-w-0 truncate text-2xl font-semibold">{rotuloProjeto(p)}</div>
                 {p.instituicao && (
                   <span
-                    className="shrink-0 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold"
-                    style={{ color: corInstituicao[p.instituicao] }}
+                    className="shrink-0 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-muted-3)]"
                   >
                     {p.instituicao}
                   </span>
