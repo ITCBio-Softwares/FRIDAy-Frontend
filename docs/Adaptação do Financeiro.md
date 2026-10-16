@@ -553,8 +553,8 @@ Rotas de **encerrar** e **reabrir** (contrato completo em `PROPOSTA_ROTAS_FINANC
 > trocou `GET /rubricas/{id}/saldo` por `GET /rubricas/{id}/dados-financeiros` (e criou o equivalente em
 > `/projetos/{id}`), com `{ valor_orcado, total_executado, saldo, porcentagem_executada }`. O front já segue essa
 > conta (`src/data/saldo.js`, `api/dashboard.js`). Continua valendo a diferença desta seção: o `DeducaoService`
-> atual **bloqueia** (400) a dedução que passa de `orçado − executado` da rubrica inteira, e o modelo por etapa
-> precisa que ela só **avise**, com o saldo calculado pela fatia.
+> atual **bloqueia** (400) a dedução que passa de `orçado − executado` da rubrica inteira; ficou **decidido** que a
+> fatia pode ficar negativa, então essa trava sai (ver o to-do na seção 3.9).
 
 ### 3.5 Erros e códigos (padrão da API)
 `422` validação por campo · `400` duplicado ou regra de negócio (soma da distribuição, etapa já encerrada,
@@ -581,6 +581,39 @@ reabrir sem cascata) · `409` trava (etapa/rubrica/conta em uso) · `404` inexis
 Rodar `npm run validar-backend` (compara formulários com os schemas do backend) e `npm run contrato` (regenera
 `docs/CONTRATO_API.md`) depois de cada etapa. Divergências esperadas hoje: campos novos (`conta_id`,
 `rubrica_etapa_id`, `itens`) ainda ausentes nos schemas do backend.
+
+### 3.9 To-do do Backend (comparado ao Backend `e6e7eab`)
+
+**Decisão tomada:** a fatia (`rubricas_etapa`) **pode ficar negativa**. Lançar uma dedução que passa do saldo da
+fatia não é mais recusado pelo backend; o front apenas avisa antes de gravar.
+
+Já feito no Backend:
+- [x] `valor_orcado` e `valor_executado` na rubrica e no projeto, com `saldo_disponivel` calculado (orçado − executado).
+- [x] Débito/estorno do executado ao lançar, editar ou excluir deduções PAGO e ativas.
+- [x] `GET /rubricas/{id}/dados-financeiros` e `GET /projetos/{id}/dados-financeiros` (`FinanceiroService`).
+
+A fazer:
+- [ ] **Permitir saldo negativo (decidido):** remover o 400 "excede o saldo disponível" do `DeducaoService`
+      (`criar` e `atualizar`); o saldo passa a ser calculado pela **fatia** e pode ser negativo. Ajustar os testes
+      que esperam esse 400 (`tests/test_financeiro.py`, `tests/test_validacoes_rotas.py`).
+- [ ] Tabela `contas` + `conta_id` em `projetos` (padrão) e em `rubricas` (opcional).
+- [ ] Tabela `etapas_financeiro` (número, vigência, `valor_distribuido`, status, `sobra_repassada`, `saldo_final`,
+      `encerrada_em/por`).
+- [ ] Tabela `rubricas_etapa` (a fatia: `valor_base`, `sobra_recebida`) e `etapa_financeiro_repasses`.
+- [ ] Tabela `deducao_itens` e `rubrica_etapa_id` em `deducoes_mensais` (soma dos itens = valor, 422).
+- [ ] Migração de dados antigos: conta padrão por financiador, Etapa Única por projeto, uma fatia por rubrica,
+      deduções ligadas às fatias.
+- [ ] CRUD de `/contas` (inativar, exportar, 409 se em uso), `/etapas-financeiro` (409 ao excluir com deduções) e
+      `/rubricas-etapa` (derivados `orcado`, `deduzido`, `saldo`).
+- [ ] `POST /etapas-financeiro/{id}/encerrar` (repasse igual ou manual, ordem das etapas, soma = saldo senão 400,
+      última etapa sem repasse) e `/reabrir` (cascata).
+- [ ] `POST /projetos/{id}/redistribuir-rubricas` (atômico) e redistribuição automática ao salvar rubrica/etapas.
+- [ ] Funções com `Decimal`: `dividir_por_etapas` (resto na última), `garantir_etapa_unica`, `sincronizar_etapas`,
+      `validar_itens`.
+- [ ] `DeducaoService` na fatia, com itens; filtros `conta_id`, `etapa_financeiro_id`, `rubrica_etapa_id` em `GET /deducoes`.
+- [ ] Monitoramento/limiares somando o consumo pelas fatias; inativar rubrica inativa as fatias (409 com deduções).
+- [ ] Manter os dois totais: `valor_executado` (só PAGO) e `deduzido` da fatia (toda dedução ativa).
+- [ ] Logs de auditoria (conta, etapa, fatia, encerrar, reabrir), seed (referência: `fixturesDemo.js`) e testes pytest.
 
 ---
 
