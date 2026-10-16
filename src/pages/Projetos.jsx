@@ -1,7 +1,6 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
   corInstituicao,
-  corInstituicaoSoft,
   corPorcentagem,
   formatarData,
   formatarMoeda,
@@ -167,16 +166,17 @@ export default function Projetos() {
             role="button"
             tabIndex={0}
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
-            className="cursor-pointer rounded-xl border border-[var(--color-border)] bg-white p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
-            style={{ borderTop: `3px solid ${rotacaoCores[i % rotacaoCores.length].cor}` }}
+            className="cursor-pointer rounded-xl border border-[var(--color-border)] p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
+            // O card todo ganha a cor do projeto (a da rotação), bem diluída em branco.
+            style={{ background: `color-mix(in srgb, ${rotacaoCores[i % rotacaoCores.length].cor} 14%, white)` }}
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2">
                 <div className="min-w-0 truncate text-2xl font-semibold">{rotuloProjeto(p)}</div>
                 {p.instituicao && (
                   <span
-                    className="shrink-0 rounded-full px-2 py-0.5 font-mono text-[11px] font-semibold"
-                    style={{ color: corInstituicao[p.instituicao], background: corInstituicaoSoft[p.instituicao] }}
+                    className="shrink-0 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold"
+                    style={{ color: corInstituicao[p.instituicao] }}
                   >
                     {p.instituicao}
                   </span>
