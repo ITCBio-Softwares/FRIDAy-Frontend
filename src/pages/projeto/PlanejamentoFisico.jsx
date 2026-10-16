@@ -123,7 +123,7 @@ export default function PlanejamentoFisico({ projeto }) {
           <Icon name="download" size={16} />
         </button>
       </div>
-      <div className="flex max-w-[980px] flex-col gap-0.5">
+      <div className="flex flex-col gap-0.5">
         {cronogramaQ.isPending && <Carregando />}
         {cronogramaQ.isError && <ErroCarga erro={cronogramaQ.error} aoTentarNovamente={cronogramaQ.refetch} />}
         {cronogramaQ.isSuccess && cronograma.length === 0 && (
