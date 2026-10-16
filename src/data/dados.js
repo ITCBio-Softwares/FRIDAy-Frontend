@@ -149,6 +149,13 @@ export const rotacaoCores = [
   { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
 ]
 
+// Cor de um financiador: a da rotação pela posição dele na lista completa (sem busca nem página), pra ser a
+// mesma na tela de Financiadores e nos cartões de Contas. `null` sem financiador.
+export function corDoFinanciador(financiadores, financiadorId) {
+  const posicao = (financiadores ?? []).findIndex((f) => f.id === financiadorId)
+  return posicao < 0 ? null : rotacaoCores[posicao % rotacaoCores.length]
+}
+
 export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo')]
 
 // Caráter do limiar (CaracterLimiar do backend): qual métrica ele monitora.

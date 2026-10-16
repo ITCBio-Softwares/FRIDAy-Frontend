@@ -1,8 +1,9 @@
 import { useSearchParams } from 'react-router-dom'
+import { corDoFinanciador } from '../data/dados'
 import { filtrarContas } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
-import { useContas } from '../hooks/useDados'
+import { useContas, useFinanciadores } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
@@ -18,13 +19,14 @@ function linhasExportacao(contas) {
 
 // Cartão retangular e compacto, sem ícone nem imagem: financiador no alto, o nome e os dados da conta (o
 // identificador separado por " · ") logo abaixo, sem espaços vazios entre eles.
-function CartaoConta({ conta: c, aoEditar }) {
+function CartaoConta({ conta: c, aoEditar, cor }) {
   const dados = (c.identificador ?? '').split('·').map((d) => d.trim()).filter(Boolean)
 
   return (
     <article
-      className="relative flex flex-col gap-2 rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm"
-      style={{ opacity: c.ativo === false ? 0.7 : 1 }}
+      className="relative flex flex-col gap-2 rounded-xl border border-[var(--color-border)] p-4 shadow-sm"
+      // O card todo ganha a cor do financiador da conta (a mesma do cartão dele), bem diluída em branco.
+      style={{ opacity: c.ativo === false ? 0.7 : 1, background: cor ? `color-mix(in srgb, ${cor.cor} 14%, white)` : 'white' }}
     >
       <button
         type="button"
@@ -61,6 +63,7 @@ export default function Contas() {
   const busca = params.get('q') ?? ''
   const ui = useUi()
   const consulta = useContas()
+  const financiadores = useFinanciadores().data ?? []
   const contas = consulta.data ?? []
   const filtradas = filtrarContas(contas, busca)
   const { exportar, exportando } = useExportarPlanilha({
@@ -159,7 +162,7 @@ export default function Contas() {
             <>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
                 {visiveis.map((c) => (
-                  <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} />
+                  <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} cor={corDoFinanciador(financiadores, c.financiadorId)} />
                 ))}
               </div>
               <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />

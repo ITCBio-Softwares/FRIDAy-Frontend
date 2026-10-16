@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { formatarMoeda, rotacaoCores } from '../data/dados'
+import { corDoFinanciador, formatarMoeda } from '../data/dados'
 import { filtrarFinanciadores } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -45,7 +45,7 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug" title={f.nome}>
+          <h3 className="line-clamp-2 min-h-[2lh] text-[17px] font-semibold leading-snug" title={f.nome}>
             {f.nome}
           </h3>
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-3)]">
@@ -66,38 +66,42 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
         </button>
       </div>
 
-      <p className="mt-2.5 line-clamp-3 text-sm text-[var(--color-muted-3)]">{f.descricao || 'Sem descrição.'}</p>
+      <p className="mt-2.5 line-clamp-3 min-h-[3lh] text-sm text-[var(--color-muted-3)]">{f.descricao || 'Sem descrição.'}</p>
 
-      {f.site && (
-        <a
-          href={f.site}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-1.5 block min-w-0 truncate text-sm leading-5 text-[var(--color-accent)] hover:underline"
-        >
-          {f.site.replace(/^https?:\/\//, '')}
-        </a>
-      )}
+      {/* a linha do site sempre ocupa o mesmo espaço, com ou sem site, pra os cartões ficarem iguais */}
+      <div className="mb-3 mt-1.5 h-5 min-w-0">
+        {f.site && (
+          <a
+            href={f.site}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="block min-w-0 truncate text-sm leading-5 text-[var(--color-accent)] hover:underline"
+          >
+            {f.site.replace(/^https?:\/\//, '')}
+          </a>
+        )}
+      </div>
 
       {/* empurra o rodapé pro final do cartão, não importa o tamanho da descrição acima (cartões esticam
           até a altura do maior da linha, na grade) */}
-      <div className="mt-auto flex items-end justify-between gap-3 border-t border-[var(--color-border-faint)] pt-3">
-        <div>
+      {/* rodapé de altura fixa: contagem + botão na primeira linha e o valor orçado, sem quebrar, na segunda */}
+      <div className="mt-auto border-t border-[var(--color-border-faint)] pt-3">
+        <div className="flex h-9 items-center justify-between gap-3">
           <div className="text-sm font-semibold">
             {projetos.length} {projetos.length === 1 ? 'projeto' : 'projetos'}
           </div>
-          <div className="font-mono text-xs text-[var(--color-muted-4)]">
-            {projetos.length > 0 ? `${formatarMoeda(orcado)} orçados` : 'Nenhum projeto vinculado'}
-          </div>
+          {projetos.length > 0 && (
+            <Link
+              to={`/projetos?financiador=${f.id}`}
+              className="shrink-0 rounded-lg border border-[var(--color-border-soft)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-app-bg)]"
+            >
+              Ver projetos
+            </Link>
+          )}
         </div>
-        {projetos.length > 0 && (
-          <Link
-            to={`/projetos?financiador=${f.id}`}
-            className="shrink-0 rounded-lg border border-[var(--color-border-soft)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-app-bg)]"
-          >
-            Ver projetos
-          </Link>
-        )}
+        <div className="mt-1 truncate font-mono text-xs text-[var(--color-muted-4)]">
+          {projetos.length > 0 ? `${formatarMoeda(orcado)} orçados` : 'Nenhum projeto vinculado'}
+        </div>
       </div>
     </article>
   )
@@ -208,13 +212,13 @@ export default function Financiadores() {
           ) : (
             <>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-                {visiveis.map((f, i) => (
+                {visiveis.map((f) => (
                   <CartaoFinanciador
                     key={f.id}
                     financiador={f}
                     projetos={projetos.filter((p) => p.financiadorId === f.id)}
                     aoEditar={() => ui.openForm('financiador', f)}
-                    cor={rotacaoCores[i % rotacaoCores.length]}
+                    cor={corDoFinanciador(financiadores, f.id)}
                   />
                 ))}
               </div>
