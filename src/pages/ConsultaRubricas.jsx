@@ -181,9 +181,13 @@ function Seletor({ rotulo, valor, aoMudar, opcoes, todas }) {
 
 function CartaoRubrica({ r, aoEditar }) {
   return (
-    <article className="rounded-xl border border-[var(--color-border)] bg-white p-4" style={{ opacity: r.ativo === false ? 0.6 : 1 }}>
+    <article className="flex flex-col rounded-xl border border-[var(--color-border)] bg-white p-4" style={{ opacity: r.ativo === false ? 0.6 : 1 }}>
       <div className="mb-1 flex items-start justify-between gap-2">
-        <h3 className="text-lg font-semibold leading-snug">{r.nome}</h3>
+        {/* o nome ocupa sempre 2 linhas (corta com reticências e mostra inteiro no title), e os valores ficam
+            sempre no fim do cartão: os cartões da mesma linha ficam com a mesma estrutura, sem vazios */}
+        <h3 className="line-clamp-2 min-h-[2lh] text-lg font-semibold leading-snug" title={r.nome}>
+          {r.nome}
+        </h3>
         <button
           onClick={aoEditar}
           title="Editar"
@@ -201,7 +205,7 @@ function CartaoRubrica({ r, aoEditar }) {
       <div className="mb-2 text-sm text-[var(--color-muted-3)]">
         {r.conta ?? 'Sem conta'}
       </div>
-      <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
+      <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
         <dt className="text-[var(--color-muted-3)]">Orçado</dt>
         <dd className="text-right font-mono">{formatarMoeda(r.valorOrcado)}</dd>
         <dt className="text-[var(--color-muted-3)]">Gasto</dt>
