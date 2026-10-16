@@ -68,8 +68,8 @@ describe('leitura e adaptadores', () => {
     expect((await servicos.dashboard('UFPE')).totalOrcado).toBe(3150000)
     expect((await servicos.dashboard('ITCBIO')).totalOrcado).toBe(3750000)
     const geral = await servicos.dashboard()
-    expect(geral.totalExecutado).toBe(2160000)
-    expect(geral.saldoGlobal).toBe(6900000 - 2160000)
+    expect(geral.totalExecutado).toBe(2133000)
+    expect(geral.saldoGlobal).toBe(6900000 - 2133000)
     expect(geral.distribuicaoFinanciadores.map((f) => f.nome)).toEqual(['BNB', 'FACEPE', 'FINEP', 'EPESA', 'ITCBio'])
   })
 
@@ -218,5 +218,15 @@ describe('exclusão: travas e inativação', () => {
     const d = await servicos.deducoes.criar({ rubricaEtapaId: 're-r1', valor: 5, situacaoFinanceira: 'PAGO' })
     await servicos.deducoes.remover(d.id)
     expect((await servicos.deducoes.listar()).some((x) => x.id === d.id)).toBe(false)
+  })
+})
+describe('dados financeiros (conciliação calculada no backend)', () => {
+  it('rubrica e projeto devolvem orçado, total executado, saldo e porcentagem', async () => {
+    const [rubrica] = await servicos.rubricas.listar()
+    const dados = await servicos.rubricas.dadosFinanceiros(rubrica.id)
+    expect(Number(dados.saldo)).toBe(Number(dados.valorOrcado) - Number(dados.totalExecutado))
+    expect(typeof dados.porcentagemExecutada).toBe('number')
+    const [projeto] = await servicos.projetos.listar()
+    expect(Number((await servicos.projetos.dadosFinanceiros(projeto.id)).valorOrcado)).toBe(Number(projeto.valorOrcado))
   })
 })

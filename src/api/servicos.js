@@ -51,11 +51,19 @@ export const servicos = {
     listar: listarProjetos,
     exportar: exportador('/projetos', 'projetos.xlsx'),
     obter: obterProjeto,
+    // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
+    dadosFinanceiros: (id) => api.get(`/projetos/${id}/dados-financeiros`),
     // Não há rota aninhada no backend (ainda): filtra as coleções no cliente.
     rubricas: async (projetoId) => (await listarComProjeto('/rubricas')).filter((r) => r.projetoId === projetoId),
     cronograma: cronogramaDoProjeto,
   },
-  rubricas: { ...crud('/rubricas'), listar: () => listarComProjeto('/rubricas'), exportar: exportador('/rubricas', 'rubricas.xlsx') },
+  rubricas: {
+    ...crud('/rubricas'),
+    listar: () => listarComProjeto('/rubricas'),
+    exportar: exportador('/rubricas', 'rubricas.xlsx'),
+    // Conciliação da rubrica: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
+    dadosFinanceiros: (id) => api.get(`/rubricas/${id}/dados-financeiros`),
+  },
   // Etapa FINANCEIRA (parcela liberada pelo financiador) — entidade nova e diferente de `etapas`
   // (cronograma, mais abaixo). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md.
   etapasFinanceiro: {

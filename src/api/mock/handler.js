@@ -104,6 +104,7 @@ const CHAVES_DECIMAL = new Set([
   'gastoAnterior',
   'valor',
   'valorExecutado',
+  'totalExecutado',
   'saldoDisponivel',
   'valorDistribuido',
   'sobraRepassada',
@@ -479,6 +480,22 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST') return comoBackend(encerrarEtapaFinanceiro(id, corpo))
   if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id, corpo))
+
+  // GET /rubricas/{id}/dados-financeiros e /projetos/{id}/dados-financeiros (FinanceiroService do backend):
+  // orçado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).
+  if ((recurso === 'rubricas' || recurso === 'projetos') && id && acao === 'dados-financeiros' && metodo === 'GET') {
+    const item = tabelas[recurso].find((x) => x.id === id && x.ativo !== false)
+    if (!item) throw naoEncontrado()
+    const lido = ler(recurso, item)
+    const orcado = Number(item.valorOrcado ?? 0)
+    const executado = Number(lido.valorExecutado)
+    return comoBackend({
+      valorOrcado: orcado,
+      totalExecutado: executado,
+      saldo: orcado - executado,
+      porcentagemExecutada: orcado > 0 ? Math.round((executado / orcado) * 10000) / 100 : 0,
+    })
+  }
 
   if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))
 
