@@ -16,8 +16,11 @@ function linhasExportacao(contas) {
   ]
 }
 
-// Cartão quadrado e simples: financiador, nome e identificador, sem ícone nem imagem.
+// Cartão quadrado e simples, sem ícone nem imagem: financiador no alto, nome no meio e os dados da conta
+// (o identificador separado por " · ") embaixo, espalhados para ocupar o quadrado por igual.
 function CartaoConta({ conta: c, aoEditar }) {
+  const dados = (c.identificador ?? '').split('·').map((d) => d.trim()).filter(Boolean)
+
   return (
     <article
       className="relative flex aspect-square flex-col justify-between rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm"
@@ -33,17 +36,18 @@ function CartaoConta({ conta: c, aoEditar }) {
         <Icon name="editar" size={16} />
       </button>
 
-      <div className="min-w-0 pr-9 text-xs text-[var(--color-muted-3)]">
-        {c.financiador && <span>{c.financiador}</span>}
-        {c.ativo === false && <span className="ml-2 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-semibold">Inativa</span>}
+      <div className="min-w-0 pr-9 text-xs font-medium uppercase tracking-wide text-[var(--color-muted-3)]">
+        {c.financiador}
+        {c.ativo === false && <span className="ml-2 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-semibold normal-case">Inativa</span>}
       </div>
 
-      <div className="min-w-0">
-        <h3 className="line-clamp-3 text-[17px] font-semibold leading-snug" title={c.nome}>
-          {c.nome}
-        </h3>
-        <p className="mt-1.5 line-clamp-3 text-sm text-[var(--color-muted-3)]">{c.identificador || 'Sem identificador cadastrado.'}</p>
-      </div>
+      <h3 className="line-clamp-3 min-w-0 text-[19px] font-semibold leading-snug" title={c.nome}>
+        {c.nome}
+      </h3>
+
+      <ul className="min-w-0 space-y-0.5 text-sm text-[var(--color-muted-3)]">
+        {dados.length > 0 ? dados.map((d) => <li key={d} className="truncate" title={d}>{d}</li>) : <li>Sem identificador cadastrado.</li>}
+      </ul>
     </article>
   )
 }
