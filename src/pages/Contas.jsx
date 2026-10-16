@@ -1,5 +1,4 @@
 import { useSearchParams } from 'react-router-dom'
-import { rotacaoCores } from '../data/dados'
 import { filtrarContas } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -17,43 +16,34 @@ function linhasExportacao(contas) {
   ]
 }
 
-function CartaoConta({ conta: c, aoEditar, cor }) {
-  const iniciais = c.nome.slice(0, 3).toUpperCase()
-
+// Cartão quadrado e simples: financiador, nome e identificador, sem ícone nem imagem.
+function CartaoConta({ conta: c, aoEditar }) {
   return (
     <article
-      className="flex min-h-[160px] max-w-[480px] flex-col rounded-xl border border-[var(--color-border)] bg-white p-4 pt-[18px] shadow-sm"
-      style={{ opacity: c.ativo === false ? 0.7 : 1, borderTop: `3px solid ${cor.cor}` }}
+      className="relative flex aspect-square flex-col justify-between rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm"
+      style={{ opacity: c.ativo === false ? 0.7 : 1 }}
     >
-      <div className="flex items-start gap-3">
-        <div
-          aria-hidden="true"
-          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-semibold"
-          style={{ background: cor.fundo, color: cor.cor }}
-        >
-          {iniciais}
-        </div>
-        <div className="min-w-0 flex-1">
-          <h3 className="line-clamp-2 text-[17px] font-semibold leading-snug" title={c.nome}>
-            {c.nome}
-          </h3>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-muted-3)]">
-            {c.financiador && <span>{c.financiador}</span>}
-            {c.ativo === false && <span className="rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-semibold">Inativa</span>}
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={aoEditar}
-          title="Editar"
-          aria-label={`Editar ${c.nome}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
-        >
-          <Icon name="editar" size={16} />
-        </button>
+      <button
+        type="button"
+        onClick={aoEditar}
+        title="Editar"
+        aria-label={`Editar ${c.nome}`}
+        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+      >
+        <Icon name="editar" size={16} />
+      </button>
+
+      <div className="min-w-0 pr-9 text-xs text-[var(--color-muted-3)]">
+        {c.financiador && <span>{c.financiador}</span>}
+        {c.ativo === false && <span className="ml-2 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-semibold">Inativa</span>}
       </div>
 
-      <p className="mt-2.5 text-sm text-[var(--color-muted-3)]">{c.identificador || 'Sem identificador cadastrado.'}</p>
+      <div className="min-w-0">
+        <h3 className="line-clamp-3 text-[17px] font-semibold leading-snug" title={c.nome}>
+          {c.nome}
+        </h3>
+        <p className="mt-1.5 line-clamp-3 text-sm text-[var(--color-muted-3)]">{c.identificador || 'Sem identificador cadastrado.'}</p>
+      </div>
     </article>
   )
 }
@@ -163,9 +153,9 @@ export default function Contas() {
             <p className="text-[var(--color-muted-3)]">Nenhuma conta corresponde à busca.</p>
           ) : (
             <>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-                {visiveis.map((c, i) => (
-                  <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} cor={rotacaoCores[i % rotacaoCores.length]} />
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+                {visiveis.map((c) => (
+                  <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} />
                 ))}
               </div>
               <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
