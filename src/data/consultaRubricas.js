@@ -19,7 +19,6 @@ export function enriquecerRubricas(rubricas, projetos = [], contas = [], financi
       financiador: financiador ? financiador.sigla || financiador.nome : null,
       contaId: conta?.id ?? null,
       conta: conta?.nome ?? null,
-      contaHerdada: !r.contaId && Boolean(conta),
       gasto: Number(r.valorExecutado ?? 0),
       saldo: saldoDaRubrica(r),
     }

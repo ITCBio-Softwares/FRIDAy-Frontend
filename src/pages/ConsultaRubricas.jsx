@@ -200,7 +200,6 @@ function CartaoRubrica({ r, aoEditar }) {
       </div>
       <div className="mb-2 text-sm text-[var(--color-muted-3)]">
         {r.conta ?? 'Sem conta'}
-        {r.contaHerdada && <span> (herdada do projeto)</span>}
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
         <dt className="text-[var(--color-muted-3)]">Orçado</dt>

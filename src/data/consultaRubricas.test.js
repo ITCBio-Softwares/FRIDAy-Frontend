@@ -17,8 +17,8 @@ const lista = enriquecerRubricas(rubricas, projetos, contas, financiadores)
 
 describe('enriquecerRubricas', () => {
   it('a conta efetiva é a da rubrica ou, sem ela, a do projeto', () => {
-    expect(lista.find((r) => r.id === 'r1')).toMatchObject({ contaId: 'c1', conta: 'Conta BNB', contaHerdada: true })
-    expect(lista.find((r) => r.id === 'r2')).toMatchObject({ contaId: 'c3', conta: 'Conta ITCBio', contaHerdada: false })
+    expect(lista.find((r) => r.id === 'r1')).toMatchObject({ contaId: 'c1', conta: 'Conta BNB' })
+    expect(lista.find((r) => r.id === 'r2')).toMatchObject({ contaId: 'c3', conta: 'Conta ITCBio' })
   })
   it('traz projeto, financiador, gasto e saldo', () => {
     expect(lista.find((r) => r.id === 'r2')).toMatchObject({ projeto: 'PROJ-01', financiador: 'BNB', gasto: 48500, saldo: 250000 - 48500 })
