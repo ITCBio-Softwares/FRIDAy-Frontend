@@ -16,14 +16,14 @@ function linhasExportacao(contas) {
   ]
 }
 
-// Cartão quadrado e simples, sem ícone nem imagem: financiador no alto, nome no meio e os dados da conta
-// (o identificador separado por " · ") embaixo, espalhados para ocupar o quadrado por igual.
+// Cartão retangular e compacto, sem ícone nem imagem: financiador no alto, o nome e os dados da conta (o
+// identificador separado por " · ") logo abaixo, sem espaços vazios entre eles.
 function CartaoConta({ conta: c, aoEditar }) {
   const dados = (c.identificador ?? '').split('·').map((d) => d.trim()).filter(Boolean)
 
   return (
     <article
-      className="relative flex aspect-square flex-col justify-between rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm"
+      className="relative flex flex-col gap-2 rounded-xl border border-[var(--color-border)] bg-white p-4 shadow-sm"
       style={{ opacity: c.ativo === false ? 0.7 : 1 }}
     >
       <button
@@ -41,11 +41,11 @@ function CartaoConta({ conta: c, aoEditar }) {
         {c.ativo === false && <span className="ml-2 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-semibold normal-case">Inativa</span>}
       </div>
 
-      <h3 className="line-clamp-3 min-w-0 text-[19px] font-semibold leading-snug" title={c.nome}>
+      <h3 className="line-clamp-2 min-w-0 text-[19px] font-semibold leading-snug" title={c.nome}>
         {c.nome}
       </h3>
 
-      <ul className="min-w-0 space-y-0.5 text-sm text-[var(--color-muted-3)]">
+      <ul className="min-w-0 space-y-0.5 border-t border-[var(--color-border-soft)] pt-2 text-sm text-[var(--color-muted-3)]">
         {dados.length > 0 ? dados.map((d) => <li key={d} className="truncate" title={d}>{d}</li>) : <li>Sem identificador cadastrado.</li>}
       </ul>
     </article>
@@ -157,7 +157,7 @@ export default function Contas() {
             <p className="text-[var(--color-muted-3)]">Nenhuma conta corresponde à busca.</p>
           ) : (
             <>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
                 {visiveis.map((c) => (
                   <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} />
                 ))}
