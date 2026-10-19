@@ -10,7 +10,7 @@ import {
   rotuloProjeto,
   statusProjetoOpcoes,
 } from '../../data/dados'
-import { useContas, useDadosFinanceirosProjeto, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
+import { useDadosFinanceirosProjeto, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { situacaoDaEtapa } from '../../data/financeiro'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
@@ -78,10 +78,8 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
   const ui = useUi()
   const rubricasQ = useRubricasDoProjeto(projeto.id)
   const rubricas = rubricasQ.data ?? []
-  const contasQ = useContas()
   const dadosQ = useDadosFinanceirosProjeto(projeto.id)
   const dados = dadosQ.data
-  const conta = (contasQ.data ?? []).find((c) => c.id === projeto.contaId)
 
   return (
     <section className="rounded-xl border border-[var(--color-border)] bg-white p-6">
@@ -146,13 +144,6 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
               </div>
             </>
           )}
-          <div className="mb-1.5 text-[var(--color-muted-2)]">
-            Conta:{' '}
-            <span className="text-[var(--color-ink)]">
-              {conta ? conta.nome : '—'}
-              {conta?.identificador && <span className="mt-0.5 block font-mono text-xs text-[var(--color-muted-4)]">{conta.identificador}</span>}
-            </span>
-          </div>
           <div className="mb-4 text-[var(--color-muted-2)]">
             Coordenador: <span className="text-[var(--color-ink)]">{projeto.coordenador ?? '—'}</span>
           </div>

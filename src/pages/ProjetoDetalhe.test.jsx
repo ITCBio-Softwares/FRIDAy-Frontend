@@ -262,7 +262,6 @@ describe('Detalhe do projeto', () => {
     expect(await screen.findByText('Etapas Financeiras')).toBeInTheDocument()
     expect(await screen.findByLabelText('Etapa 1: Encerrada')).toHaveTextContent(/Saldo/)
     expect(screen.getByLabelText(/^Etapa 3: /)).toHaveTextContent(/Orçado/)
-    expect(screen.getByText(/^Conta:/)).toHaveTextContent(/Conta .+/)
   })
 
   it('visão geral: executado, saldo e porcentagem vêm da rota de dados financeiros do projeto', async () => {
