@@ -5,6 +5,7 @@ import { UiProvider } from './context/UiContext'
 import { AuthProvider } from './context/AuthContext'
 import AppLayout from './layouts/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
+import ExigeLogin from './components/ExigeLogin'
 import { Carregando } from './components/Estados'
 import NaoEncontrado from './pages/NaoEncontrado'
 import { FORM_SPECS } from './forms/formSpecs'
@@ -86,13 +87,14 @@ const router = createBrowserRouter(
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<NaoEncontrado />} />
+      {/* URL desconhecida: sem login, vai para /login como as demais; com login, mostra o 404 */}
+      <Route path="*" element={<ExigeLogin><NaoEncontrado /></ExigeLogin>} />
     </Route>
   )
 )
 
-// Login existe (/login, AuthContext) mas ainda não trava nada: todas as rotas continuam abertas direto
-// pela URL, por decisão já tomada (autenticação de verdade fica para depois do MVP).
+// A primeira tela é o login: qualquer rota, inclusive `/` e as desconhecidas, exige sessão (ExigeLogin) e sem ela
+// leva a /login. O Backend ainda não valida token, então isto só controla o que o front mostra.
 export default function App() {
   return (
     <ErrorBoundary>

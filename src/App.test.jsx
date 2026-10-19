@@ -13,7 +13,11 @@ vi.mock('frappe-gantt', () => ({
 
 const ir = (caminho) => window.history.pushState({}, '', caminho)
 
-async function abrirApp(caminho) {
+// Por padrão abre o app já com sessão (as rotas do sistema exigem login); `{ logado: false }` abre sem ela.
+const SESSAO = { token: 'mock-token-u1', usuario: { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' } }
+
+async function abrirApp(caminho, { logado = true } = {}) {
+  if (logado) localStorage.setItem('sigpro_sessao', JSON.stringify(SESSAO))
   ir(caminho)
   const { default: App } = await import('./App')
   return render(<App />)
@@ -153,5 +157,90 @@ describe('Gantt escondido (src/config/recursos.js)', () => {
   it('a chave vem desligada por padrão', async () => {
     const { RECURSOS } = await import('./config/recursos')
     expect(RECURSOS.gantt).toBe(false)
+  })
+})
+
+describe('login obrigatório (ExigeLogin)', () => {
+  const telaDeLogin = () => screen.findByRole('form', { name: 'Entrar' }, { timeout: 5000 })
+
+  it('a primeira tela é o login: a raiz, sem sessão, leva a /login', async () => {
+    await abrirApp('/', { logado: false })
+    await telaDeLogin()
+    expect(window.location.pathname).toBe('/login')
+  })
+
+  // Um teste por rota: o roteador do app é criado uma vez por carga do módulo, e cada teste recarrega o módulo.
+  it.each(['/dashboard', '/projetos', '/projetos/p1', '/financiadores', '/contas', '/usuarios', '/consulta-financeira', '/novo', '/projetos/novo', '/cronograma'])(
+    'sem sessão, %s leva ao login e não mostra o menu do sistema',
+    async (caminho) => {
+      await abrirApp(caminho, { logado: false })
+      await telaDeLogin()
+      expect(window.location.pathname).toBe('/login')
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+    }
+  )
+
+  it('uma URL que não existe também leva ao login, em vez de mostrar o 404', async () => {
+    await abrirApp('/pagina-que-nao-existe', { logado: false })
+    await telaDeLogin()
+    expect(window.location.pathname).toBe('/login')
+    expect(screen.queryByText(/não encontrad/i)).not.toBeInTheDocument()
+  })
+
+  it('depois de entrar, vai para a tela que a pessoa tinha pedido', async () => {
+    const usuario = userEvent.setup()
+    await abrirApp('/projetos', { logado: false })
+    await usuario.type(await screen.findByLabelText('E-mail', {}, { timeout: 5000 }), 'gabriela@exemplo.org')
+    await usuario.type(screen.getByLabelText('Senha'), 'SenhaForte1')
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/projetos'), { timeout: 5000 })
+    expect(await screen.findByRole('search', { name: 'Filtrar projetos' }, { timeout: 5000 })).toBeInTheDocument()
+  })
+
+  it('o login sem destino pedido vai para o Dashboard', async () => {
+    const usuario = userEvent.setup()
+    await abrirApp('/', { logado: false })
+    await usuario.type(await screen.findByLabelText('E-mail', {}, { timeout: 5000 }), 'gabriela@exemplo.org')
+    await usuario.type(screen.getByLabelText('Senha'), 'SenhaForte1')
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+    await waitFor(() => expect(window.location.pathname).toBe('/dashboard'), { timeout: 5000 })
+  })
+
+  it('senha errada não abre nada: continua no login', async () => {
+    const usuario = userEvent.setup()
+    await abrirApp('/dashboard', { logado: false })
+    await usuario.type(await screen.findByLabelText('E-mail', {}, { timeout: 5000 }), 'gabriela@exemplo.org')
+    await usuario.type(screen.getByLabelText('Senha'), 'SenhaErrada9')
+    await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos.')
+    expect(window.location.pathname).toBe('/login')
+  })
+
+  it('quem já tem sessão não vê o login: /login leva ao Dashboard', async () => {
+    await abrirApp('/login')
+    await screen.findByRole('button', { name: 'Todos' }, { timeout: 5000 })
+    expect(window.location.pathname).toBe('/dashboard')
+  })
+
+  it('"Sair" apaga a sessão e leva ao login; voltar ao sistema exige entrar de novo', async () => {
+    const usuario = userEvent.setup()
+    await abrirApp('/dashboard')
+    await screen.findByRole('button', { name: 'Todos' }, { timeout: 5000 })
+    await usuario.click(screen.getByRole('button', { name: 'Menu do usuário' }))
+    await usuario.click(screen.getByRole('button', { name: 'Sair' }))
+    await telaDeLogin()
+    expect(window.location.pathname).toBe('/login')
+    expect(localStorage.getItem('sigpro_sessao')).toBeNull()
+    // pelo botão "voltar" do navegador ou digitando a URL, o sistema continua fechado
+    window.history.pushState({}, '', '/projetos')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    await waitFor(() => expect(window.location.pathname).toBe('/login'), { timeout: 5000 })
+  })
+
+  it('uma sessão guardada com formato inválido não vale como login', async () => {
+    localStorage.setItem('sigpro_sessao', JSON.stringify({ token: '', usuario: {} }))
+    await abrirApp('/dashboard', { logado: false })
+    await telaDeLogin()
+    expect(window.location.pathname).toBe('/login')
   })
 })

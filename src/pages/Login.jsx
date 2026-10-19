@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { CLASSE_INPUT } from '../components/CampoFormulario'
 import { DialogoAviso } from '../components/Dialogos'
@@ -9,7 +9,7 @@ import logoCompleto from '../assets/logo/friday-logo.png'
 // docs/PROPOSTA_ROTAS_AUTH.md); funciona contra o mock (VITE_USE_MOCKS=true), com as senhas de
 // docs/SENHAS_MOCK.md. "Esqueci a senha" não tem regra de negócio definida ainda: só avisa isso.
 export default function Login() {
-  const { login } = useAuth()
+  const { autenticado, login } = useAuth()
   const navigate = useNavigate()
   const location = useLocation()
   const [email, setEmail] = useState('')
@@ -18,6 +18,8 @@ export default function Login() {
   const [enviando, setEnviando] = useState(false)
   const [avisoEsqueciSenha, setAvisoEsqueciSenha] = useState(false)
 
+  const destino = location.state?.de ?? '/dashboard'
+
   const entrar = async (e) => {
     e.preventDefault()
     if (enviando) return
@@ -25,7 +27,6 @@ export default function Login() {
     setEnviando(true)
     try {
       await login(email.trim(), senha)
-      const destino = location.state?.de ?? '/dashboard'
       navigate(destino, { replace: true })
     } catch (erro) {
       setErro(erro.message)
@@ -33,6 +34,9 @@ export default function Login() {
       setEnviando(false)
     }
   }
+
+  // Quem já tem sessão não vê o login: vai direto para onde ia (ou para o dashboard).
+  if (autenticado) return <Navigate to={destino} replace />
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[var(--color-app-bg)] p-6">

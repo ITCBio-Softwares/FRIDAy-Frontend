@@ -4,20 +4,24 @@ import Sidebar from '../components/Sidebar'
 import Topbar from '../components/Topbar'
 import { Carregando } from '../components/Estados'
 import NotificacoesAoEntrar from '../components/NotificacoesAoEntrar'
+import ExigeLogin from '../components/ExigeLogin'
 
+// Moldura de todas as telas do sistema (menu, barra superior, alertas). Exige sessão: sem login, vai para /login.
 export default function AppLayout() {
   return (
-    <div className="flex h-screen bg-[var(--color-app-bg)]">
-      <Sidebar />
-      <div className="flex flex-1 flex-col overflow-hidden">
-        <Topbar />
-        <main className="flex-1 overflow-y-auto p-6 [scrollbar-gutter:stable]">
-          <Suspense fallback={<Carregando />}>
-            <Outlet />
-          </Suspense>
-        </main>
+    <ExigeLogin>
+      <div className="flex h-screen bg-[var(--color-app-bg)]">
+        <Sidebar />
+        <div className="flex flex-1 flex-col overflow-hidden">
+          <Topbar />
+          <main className="flex-1 overflow-y-auto p-6 [scrollbar-gutter:stable]">
+            <Suspense fallback={<Carregando />}>
+              <Outlet />
+            </Suspense>
+          </main>
+        </div>
+        <NotificacoesAoEntrar />
       </div>
-      <NotificacoesAoEntrar />
-    </div>
+    </ExigeLogin>
   )
 }
