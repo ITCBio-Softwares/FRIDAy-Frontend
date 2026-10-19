@@ -98,6 +98,16 @@ const espera = () => new Promise((r) => setTimeout(r, LATENCIA_MS))
 const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
 const agora = () => new Date().toISOString().slice(0, 19)
 
+// Hash de senha do mock: SHA-256 (Web Crypto, já disponível no browser e no jsdom dos testes) com uma
+// "pimenta" fixa — NÃO é segurança de verdade (o backend real usa bcrypt com salt por usuário, ver
+// src/core/security.py no repositório irmão), só evita guardar a senha em texto puro na memória do mock.
+const PIMENTA_MOCK = 'sigpro-mock-pimenta-v1'
+async function hashSenha(senha) {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${senha}:${PIMENTA_MOCK}`))
+  return Array.from(new Uint8Array(bytes)).map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+const verificarSenha = async (senha, hash) => hash != null && (await hashSenha(senha)) === hash
+
 // --- Formato de saída do backend --------------------------------------------------------------
 const CHAVES_DECIMAL = new Set([
   'valorOrcado',
@@ -254,7 +264,8 @@ function executadoDaRubrica(rubricaId) {
 // objeto. `rubricasEtapa`, e a rubrica geral com `gastoTodasEtapas`/`saldoGeral`, são específicos da aba
 // Orçamento nova (contam toda dedução lançada, não só paga — ver deduzidoDaRubricaEtapa acima).
 function ler(tabela, item) {
-  const { senha: _senha, ...resto } = item
+  // A senha (e o hash dela) nunca voltam na resposta — UsuarioResponse do backend garante o mesmo.
+  const { senha: _senha, senhaHash: _senhaHash, ...resto } = item
   const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
   if (tabela === 'rubricasEtapa') {
     const deduzido = deduzidoDaRubricaEtapa(item.id)
@@ -290,7 +301,16 @@ function detalharProjeto(projeto) {
   }
 }
 
-function crud(metodo, tabela, id, corpo, params) {
+// `senha` nunca é guardada: vira `senhaHash` (ver hashSenha acima) antes de entrar na tabela, tanto ao
+// criar quanto ao editar — mesma regra do UsuarioService real ("gera um novo hash Bcrypt" na atualização).
+async function trocarSenhaPorHash(dados) {
+  if (dados.senha) {
+    dados.senhaHash = await hashSenha(dados.senha)
+    delete dados.senha
+  }
+}
+
+async function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
   if (!id) {
@@ -299,6 +319,7 @@ function crud(metodo, tabela, id, corpo, params) {
       const dados = { ...PADROES[tabela], ...filtrarCampos(tabela, corpo) }
       validar(tabela, dados, { criando: true })
       checarPais(tabela, dados)
+      if (tabela === 'usuarios') await trocarSenhaPorHash(dados)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
       return ler(tabela, novo)
@@ -312,7 +333,7 @@ function crud(metodo, tabela, id, corpo, params) {
     const dados = filtrarCampos(tabela, corpo)
     validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
     checarPais(tabela, dados)
-    if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
+    if (tabela === 'usuarios') await trocarSenhaPorHash(dados)
     Object.assign(item, dados, { atualizadoEm: agora() })
     return ler(tabela, item)
   }
@@ -478,6 +499,18 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
+  // POST /login (proposto — ver docs/PROPOSTA_ROTAS_AUTH.md; o backend real tem os schemas UsuarioLogin/
+  // TokenResponse e as primitivas de hash/JWT em src/core/security.py, mas nenhum router os usa ainda).
+  if (recurso === 'login' && metodo === 'POST') {
+    const email = String(corpo?.email ?? '').trim().toLowerCase()
+    const senha = String(corpo?.senha ?? '')
+    const usuario = tabelas.usuarios.find((u) => u.email.toLowerCase() === email)
+    const senhaOk = await verificarSenha(senha, usuario?.senhaHash)
+    if (!usuario || !senhaOk) throw new ApiError(401, 'E-mail ou senha incorretos.')
+    if (usuario.status !== 'ATIVO') throw new ApiError(403, 'Este usuário está inativo. Fale com um administrador.')
+    return comoBackend({ token: `mock-token-${usuario.id}`, usuario: ler('usuarios', usuario) })
+  }
+
   if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST') return comoBackend(encerrarEtapaFinanceiro(id, corpo))
   if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id, corpo))
 
@@ -497,7 +530,7 @@ export async function tratar(metodo, caminho, corpo) {
     })
   }
 
-  if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))
+  if (tabelas[recurso]) return comoBackend(await crud(metodo, recurso, id, corpo, params))
 
   throw new ApiError(404, `Rota inexistente no mock: ${metodo} ${caminho}`)
 }

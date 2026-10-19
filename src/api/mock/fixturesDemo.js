@@ -24,17 +24,19 @@ const arred = (v) => Math.round(v * 100) / 100
 // ---------------------------------------------------------------------------------------------------------
 // Usuários (os do seed do backend, sem senha)
 // ---------------------------------------------------------------------------------------------------------
+// `senhaHash` = sha256(senha + ':' + pimenta) — ver hashSenha em src/api/mock/handler.js. As senhas em
+// texto claro (pra login manual nesta base de demonstração) estão em docs/SENHAS_MOCK.md.
 export const usuarios = [
-  { id: 'u-admin', nome: 'Administrador Geral', email: 'admin@sigpro.org', status: 'ATIVO' },
-  { id: 'u-gestora', nome: 'Coordenadora de Projetos', email: 'gestora@sigpro.org', status: 'ATIVO' },
-  { id: 'u-auditor', nome: 'Auditor Financeiro', email: 'auditor@sigpro.org', status: 'ATIVO' },
-  { id: 'u-roberto', nome: 'Dr. Roberto Cavalcanti', email: 'roberto.cavalcanti@itcbio.org', status: 'ATIVO' },
-  { id: 'u-juliana', nome: 'Dra. Juliana Vasconcelos', email: 'juliana.vasconcelos@itcbio.org', status: 'ATIVO' },
-  { id: 'u-marcos', nome: 'Prof. Marcos Antônio Ferreira', email: 'marcos.ferreira@ufpe.br', status: 'ATIVO' },
-  { id: 'u-camila', nome: 'Dra. Camila Torres', email: 'camila.torres@ufpe.br', status: 'ATIVO' },
-  { id: 'u-marcelo', nome: 'Eng. Marcelo Cavalcanti', email: 'marcelo.cavalcanti@itcbio.org', status: 'ATIVO' },
-  { id: 'u-mariana', nome: 'Mariana Prado', email: 'mariana.prado@bnb.gov.br', status: 'ATIVO' },
-  { id: 'u-lucas', nome: 'Lucas Albuquerque', email: 'lucas.albuquerque@sigpro.org', status: 'INATIVO' },
+  { id: 'u-admin', nome: 'Administrador Geral', email: 'admin@sigpro.org', status: 'ATIVO', senhaHash: '2be1e25470f23a16a915962949117c5f53065757180f54346f43b88255ccce45' },
+  { id: 'u-gestora', nome: 'Coordenadora de Projetos', email: 'gestora@sigpro.org', status: 'ATIVO', senhaHash: '6c70706839075a856e815ca870004ad84607cd1178af57fa911f488dce926500' },
+  { id: 'u-auditor', nome: 'Auditor Financeiro', email: 'auditor@sigpro.org', status: 'ATIVO', senhaHash: 'f74298f22209261a6dc4f3349953155d4540e367b8377d1afa92be1d553b884a' },
+  { id: 'u-roberto', nome: 'Dr. Roberto Cavalcanti', email: 'roberto.cavalcanti@itcbio.org', status: 'ATIVO', senhaHash: '89bde25e67f39e6800e771f640ba8670116df16cbacc0f83d8f3d6fed99c14aa' },
+  { id: 'u-juliana', nome: 'Dra. Juliana Vasconcelos', email: 'juliana.vasconcelos@itcbio.org', status: 'ATIVO', senhaHash: '0008567d451768c9134a11358da2a129078768929dbf2f53553a416775dd28cb' },
+  { id: 'u-marcos', nome: 'Prof. Marcos Antônio Ferreira', email: 'marcos.ferreira@ufpe.br', status: 'ATIVO', senhaHash: 'af919b0f6d739b4890279653da853ed84fcc6d2250c2ec465e9acf9d54820285' },
+  { id: 'u-camila', nome: 'Dra. Camila Torres', email: 'camila.torres@ufpe.br', status: 'ATIVO', senhaHash: '110fde20a1987906395cdc6f854a99c66b48376f3fc4d5e51237d017259e297f' },
+  { id: 'u-marcelo', nome: 'Eng. Marcelo Cavalcanti', email: 'marcelo.cavalcanti@itcbio.org', status: 'ATIVO', senhaHash: '6675f486fca40f3e59c772c64278e5455d5efb0831dd450ed85845b59e1ad1c7' },
+  { id: 'u-mariana', nome: 'Mariana Prado', email: 'mariana.prado@bnb.gov.br', status: 'ATIVO', senhaHash: 'af900ae09c00f14a0e00b8a7d0b42248389d62e716374198a9ae0e6d69fea557' },
+  { id: 'u-lucas', nome: 'Lucas Albuquerque', email: 'lucas.albuquerque@sigpro.org', status: 'INATIVO', senhaHash: 'd85f665015059ec0ed9b8ff04f2b844183001b18ee3fa396ae14945ba66a49c2' },
 ]
 
 // ---------------------------------------------------------------------------------------------------------
