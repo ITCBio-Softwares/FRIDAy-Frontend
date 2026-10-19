@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import ConsultaDeducoes from './ConsultaDeducoes'
-import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/utilitarios'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte-testes/utilitarios'
 
 const rotas = [<Route key="d" path="/deducoes" element={<ConsultaDeducoes />} />]
 

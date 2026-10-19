@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Usuarios from './Usuarios'
 import { servicos } from '../api/servicos'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../suporte-testes/utilitarios'
 
 const rotas = [<Route key="u" path="/usuarios" element={<Usuarios />} />]
 
