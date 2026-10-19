@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { CLASSE_INPUT } from '../components/CampoFormulario'
-import DialogoAviso from '../components/DialogoAviso'
+import { DialogoAviso } from '../components/Dialogos'
 import logoCompleto from '../assets/logo/friday-logo.png'
 
 // Login: só e-mail e senha. Ainda não existe de verdade no backend (POST /login é proposto — ver

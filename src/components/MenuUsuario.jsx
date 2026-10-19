@@ -24,6 +24,11 @@ export default function MenuUsuario() {
     }
   }, [aberto])
 
+  const irParaLogin = () => {
+    setAberto(false)
+    navigate('/login')
+  }
+
   const sair = () => {
     setAberto(false)
     logout()
@@ -60,23 +65,32 @@ export default function MenuUsuario() {
               {usuario.email}
             </div>
           )}
-          <button
-            type="button"
-            onClick={() => {
-              setAberto(false)
-              setPerfilAberto(true)
-            }}
-            className="block w-full px-3 py-2 text-left text-sm hover:bg-[var(--color-app-bg)]"
-          >
-            Editar informações
-          </button>
-          <button type="button" onClick={sair} className="block w-full px-3 py-2 text-left text-sm text-[var(--color-critical)] hover:bg-[var(--color-app-bg)]">
-            Sair
-          </button>
+          {usuario ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setAberto(false)
+                  setPerfilAberto(true)
+                }}
+                className="block w-full px-3 py-2 text-left text-sm hover:bg-[var(--color-app-bg)]"
+              >
+                Editar informações
+              </button>
+              <button type="button" onClick={sair} className="block w-full px-3 py-2 text-left text-sm text-[var(--color-critical)] hover:bg-[var(--color-app-bg)]">
+                Sair
+              </button>
+            </>
+          ) : (
+            // Sem sessão (abriu o sistema direto pela URL): não há quem editar nem sair; só dá para entrar.
+            <button type="button" onClick={irParaLogin} className="block w-full px-3 py-2 text-left text-sm hover:bg-[var(--color-app-bg)]">
+              Entrar
+            </button>
+          )}
         </div>
       )}
 
-      {perfilAberto && <PerfilModal aoFechar={() => setPerfilAberto(false)} />}
+      {perfilAberto && usuario && <PerfilModal aoFechar={() => setPerfilAberto(false)} />}
     </div>
   )
 }

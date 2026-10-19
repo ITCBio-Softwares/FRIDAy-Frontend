@@ -3,19 +3,15 @@ import { useAuth } from '../context/useAuth'
 import { useUi } from '../context/useUi'
 import { useModalAcessivel } from '../hooks/useModalAcessivel'
 import { servicos } from '../api/servicos'
+import { FORM_SPECS } from '../forms/formSpecs'
+import { validarFormulario } from '../forms/validacao'
 import { CLASSE_INPUT } from './CampoFormulario'
 
-const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-
-// Mesma regra de senha do backend (validar_formato_senha em usuario_schema.py): 8+ caracteres, 1
-// maiúscula, 1 minúscula, 1 número — igual ao que validacao.js já aplica no campo tipo "senha".
-function erroDeSenha(senha) {
-  const faltas = []
-  if (senha.length < 8) faltas.push('8+ caracteres')
-  if (!/[A-Z]/.test(senha)) faltas.push('1 letra maiúscula')
-  if (!/[a-z]/.test(senha)) faltas.push('1 letra minúscula')
-  if (!/\d/.test(senha)) faltas.push('1 número')
-  return faltas.length > 0 ? `A senha precisa ter ${faltas.join(', ')}` : null
+// Regras de validação reaproveitadas do formulário de usuário (src/forms/formSpecs.js + validacao.js): nome com
+// 2+ caracteres, e-mail válido e a regra de senha do backend (validar_formato_senha: 8+ caracteres, 1 maiúscula,
+// 1 minúscula, 1 número). Aqui a senha é opcional (deixar em branco mantém a atual) e sempre aparece.
+const SPEC_PERFIL = {
+  campos: FORM_SPECS.usuario.campos.map((c) => (c.chave === 'senha' ? { ...c, obrigatorio: false, mostrarSe: undefined } : c)),
 }
 
 // "Editar informações" do menu do usuário: nome, e-mail e (opcional) nova senha, num formulário pequeno
@@ -35,13 +31,7 @@ export default function PerfilModal({ aoFechar }) {
     e.preventDefault()
     if (enviando) return
 
-    const proximosErros = {}
-    if (nome.trim().length < 2) proximosErros.nome = 'Use pelo menos 2 caracteres'
-    if (!REGEX_EMAIL.test(email.trim())) proximosErros.email = 'Informe um e-mail válido'
-    if (novaSenha) {
-      const msg = erroDeSenha(novaSenha)
-      if (msg) proximosErros.senha = msg
-    }
+    const proximosErros = validarFormulario(SPEC_PERFIL, { nome, email, senha: novaSenha }, true)
     if (Object.keys(proximosErros).length > 0) {
       setErros(proximosErros)
       return
@@ -81,7 +71,7 @@ export default function PerfilModal({ aoFechar }) {
           Editar informações
         </h2>
 
-        <form onSubmit={salvar} className="flex flex-col gap-4">
+        <form onSubmit={salvar} noValidate className="flex flex-col gap-4">
           {erroGeral && (
             <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
               {erroGeral}

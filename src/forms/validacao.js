@@ -72,13 +72,15 @@ function validarCampo(campo, valor, emEdicao) {
 
   if (typeof valor === 'string') {
     const texto = valor.trim()
-    if (campo.minLen && texto.length < campo.minLen) return `Use pelo menos ${campo.minLen} caracteres`
+    // O tamanho mínimo da senha entra na mensagem única da regra do backend, mais abaixo (diz tudo o que falta de uma vez).
+    if (campo.minLen && campo.tipo !== 'senha' && texto.length < campo.minLen) return `Use pelo menos ${campo.minLen} caracteres`
     if (campo.maxLen && texto.length > campo.maxLen) return `Use no máximo ${campo.maxLen} caracteres`
   }
 
   if (campo.tipo === 'senha') {
     // Regra do backend (validar_formato_senha): 8+ caracteres, 1 maiúscula, 1 minúscula e 1 número.
     const faltas = []
+    if (valor.length < (campo.minLen ?? 8)) faltas.push(`${campo.minLen ?? 8}+ caracteres`)
     if (!/[A-Z]/.test(valor)) faltas.push('1 letra maiúscula')
     if (!/[a-z]/.test(valor)) faltas.push('1 letra minúscula')
     if (!/\d/.test(valor)) faltas.push('1 número')

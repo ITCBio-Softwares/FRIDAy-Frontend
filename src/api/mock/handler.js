@@ -1,3 +1,4 @@
+import { hashSenha, verificarSenha } from './senhas'
 import { ApiError } from '../client'
 import * as fixturesTeste from './fixtures'
 import * as fixturesDemo from './fixturesDemo'
@@ -99,16 +100,6 @@ export function reiniciarMock() {
 const espera = () => new Promise((r) => setTimeout(r, LATENCIA_MS))
 const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
 const agora = () => new Date().toISOString().slice(0, 19)
-
-// Hash de senha do mock: SHA-256 (Web Crypto, já disponível no browser e no jsdom dos testes) com uma
-// "pimenta" fixa — NÃO é segurança de verdade (o backend real usa bcrypt com salt por usuário, ver
-// src/core/security.py no repositório irmão), só evita guardar a senha em texto puro na memória do mock.
-const PIMENTA_MOCK = 'sigpro-mock-pimenta-v1'
-async function hashSenha(senha) {
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${senha}:${PIMENTA_MOCK}`))
-  return Array.from(new Uint8Array(bytes)).map((b) => b.toString(16).padStart(2, '0')).join('')
-}
-const verificarSenha = async (senha, hash) => hash != null && (await hashSenha(senha)) === hash
 
 // --- Formato de saída do backend --------------------------------------------------------------
 const CHAVES_DECIMAL = new Set([

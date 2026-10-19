@@ -12,7 +12,7 @@ describe('validarFormulario', () => {
 
   it('valida tamanho mínimo e máximo do texto', () => {
     expect(validarFormulario(FORM_SPECS.usuario, { nome: 'A', email: 'a@b.co', senha: 'Senha1234' }, false).nome).toMatch(/pelo menos 2/)
-    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'a@b.co', senha: 'Ab1' }, false).senha).toMatch(/pelo menos 8/)
+    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'a@b.co', senha: 'Ab1' }, false).senha).toMatch(/8\+ caracteres/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'x'.repeat(151) }, false).nome).toMatch(/no máximo 150/)
   })
 
@@ -55,6 +55,9 @@ describe('validarFormulario', () => {
     expect(erro('SemNumeroAqui')).toMatch(/1 número/)
     expect(erro('semtudoaqui')).toMatch(/maiúscula, 1 número/)
     expect(erro('Senha1234')).toBeUndefined()
+    // senha curta: diz tudo o que falta de uma vez, inclusive o tamanho
+    expect(erro('abc')).toBe('A senha precisa ter 8+ caracteres, 1 letra maiúscula, 1 número')
+    expect(erro('Ab1')).toBe('A senha precisa ter 8+ caracteres')
   })
 
   it('o projeto exige a instituição; o financiador valida a URL da logo', () => {
