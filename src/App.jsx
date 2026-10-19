@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from './context/UiContext'
+import { AuthProvider } from './context/AuthContext'
 import AppLayout from './layouts/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
 import { Carregando } from './components/Estados'
@@ -22,6 +23,7 @@ const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
+const Login = lazy(() => import('./pages/Login'))
 
 // A URL antiga da consulta de deduções (/deducoes?...) leva à nova, mantendo os filtros da URL.
 function RedirecionaDeducoes() {
@@ -45,17 +47,20 @@ const queryClient = new QueryClient({
 // de um formulário sujo também pela barra lateral ou pelo botão voltar (não só pelo Cancelar/fechar aba).
 function Raiz() {
   return (
-    <UiProvider>
-      <Suspense fallback={<Carregando />}>
-        <Outlet />
-      </Suspense>
-    </UiProvider>
+    <AuthProvider>
+      <UiProvider>
+        <Suspense fallback={<Carregando />}>
+          <Outlet />
+        </Suspense>
+      </UiProvider>
+    </AuthProvider>
   )
 }
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Raiz />}>
+      <Route path="/login" element={<Login />} />
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
@@ -86,8 +91,8 @@ const router = createBrowserRouter(
   )
 )
 
-// Autenticação (login/token) foi retirada por enquanto e será implementada depois (ver docs/TODO.md):
-// hoje todas as rotas são abertas.
+// Login existe (/login, AuthContext) mas ainda não trava nada: todas as rotas continuam abertas direto
+// pela URL, por decisão já tomada (autenticação de verdade fica para depois do MVP).
 export default function App() {
   return (
     <ErrorBoundary>

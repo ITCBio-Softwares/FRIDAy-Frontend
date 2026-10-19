@@ -5,6 +5,7 @@ import readXlsxFile from 'read-excel-file/node'
 import LocalAtual from './LocalAtual'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from '../context/UiContext'
+import { AuthProvider } from '../context/AuthContext'
 import { FORM_SPECS } from '../forms/formSpecs'
 import PaginaFormulario from '../pages/PaginaFormulario'
 
@@ -17,10 +18,12 @@ export const rotasDeFormularios = Object.entries(FORM_SPECS).flatMap(([chave, sp
 // UiProvider usa useNavigate/useLocation: precisa estar dentro do roteador, não em volta dele.
 function Raiz() {
   return (
-    <UiProvider>
-      <LocalAtual />
-      <Outlet />
-    </UiProvider>
+    <AuthProvider>
+      <UiProvider>
+        <LocalAtual />
+        <Outlet />
+      </UiProvider>
+    </AuthProvider>
   )
 }
 
