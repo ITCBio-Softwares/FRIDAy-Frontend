@@ -1,5 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import {
+  corDoProjeto,
   formatarData,
   formatarMoeda,
   rotuloDe,
@@ -321,7 +322,7 @@ export default function ConsultaDeducoes() {
       {deducoesQ.isSuccess && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {visiveis.map((d) => (
-            <CartaoDeducao key={d.id} d={d} aoEditar={() => ui.openForm('deducao', d)} />
+            <CartaoDeducao key={d.id} d={d} cor={corDoProjeto(projetos, d.projetoId)} aoEditar={() => ui.openForm('deducao', d)} />
           ))}
         </div>
       )}
@@ -344,11 +345,13 @@ function Campo({ rotulo, children }) {
   )
 }
 
-function CartaoDeducao({ d, aoEditar }) {
+// `cor`: a mesma cor do projeto dela (corDoProjeto), pra ficar fácil ver de relance quais lançamentos são
+// do mesmo projeto numa lista com vários — mesma convenção visual de Contas.jsx/Financiadores.jsx.
+function CartaoDeducao({ d, cor, aoEditar }) {
   return (
     <article
       className="rounded-xl border border-[var(--color-border)] bg-white p-4"
-      style={{ opacity: d.ativo === false ? 0.6 : 1 }}
+      style={{ opacity: d.ativo === false ? 0.6 : 1, borderTop: cor ? `3px solid ${cor.cor}` : undefined }}
     >
       <div className="mb-1 flex items-start justify-between gap-2">
         <span className="font-mono text-2xl font-semibold">{formatarMoeda(d.valor)}</span>

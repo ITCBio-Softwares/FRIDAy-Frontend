@@ -1,9 +1,9 @@
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import {
+  corDoProjeto,
   formatarData,
   formatarMoeda,
   instituicaoOpcoes,
-  rotacaoCores,
   rotuloDe,
   rotuloProjeto,
   statusProjetoOpcoes,
@@ -173,7 +173,7 @@ export default function Projetos() {
       {projetosQ.isError && <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />}
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-        {visiveis.map((p, i) => (
+        {visiveis.map((p) => (
           <div
             key={p.id}
             onClick={() => navigate(`/projetos/${p.id}`)}
@@ -188,8 +188,8 @@ export default function Projetos() {
             tabIndex={0}
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
             className="cursor-pointer rounded-xl border border-[var(--color-border)] p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
-            // O card todo ganha a cor do projeto (a da rotação), bem diluída em branco.
-            style={{ background: `color-mix(in srgb, ${rotacaoCores[i % rotacaoCores.length].cor} 14%, white)` }}
+            // O card todo ganha a cor do projeto (a mesma usada na Consulta Financeira, por corDoProjeto), bem diluída em branco.
+            style={{ background: `color-mix(in srgb, ${corDoProjeto(projetos, p.id).cor} 14%, white)` }}
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2">

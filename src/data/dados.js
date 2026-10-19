@@ -156,6 +156,14 @@ export function corDoFinanciador(financiadores, financiadorId) {
   return posicao < 0 ? null : rotacaoCores[posicao % rotacaoCores.length]
 }
 
+// Cor de um projeto: mesma ideia de corDoFinanciador — a posição dele na lista completa (sem busca nem
+// página), pra a cor ser sempre a mesma em Projetos e em qualquer outro lugar que mostre algo ligado a um
+// projeto (Consulta Financeira). `null` sem projeto.
+export function corDoProjeto(projetos, projetoId) {
+  const posicao = (projetos ?? []).findIndex((p) => p.id === projetoId)
+  return posicao < 0 ? null : rotacaoCores[posicao % rotacaoCores.length]
+}
+
 export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo')]
 
 // Caráter do limiar (CaracterLimiar do backend): qual métrica ele monitora.

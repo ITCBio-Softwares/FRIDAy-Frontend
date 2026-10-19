@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { categoriaRubricaOpcoes, formatarMoeda, rotuloDe } from '../data/dados'
+import { categoriaRubricaOpcoes, corDoProjeto, formatarMoeda, rotuloDe } from '../data/dados'
 import { enriquecerRubricas, filtrarRubricas, ordenacaoRubricasOpcoes, ordenarRubricas } from '../data/consultaRubricas'
 import { paginar } from '../data/paginacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
@@ -151,7 +151,7 @@ export default function ConsultaRubricas() {
       {rubricasQ.isSuccess && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {visiveis.map((r) => (
-            <CartaoRubrica key={r.id} r={r} aoEditar={() => ui.openForm('rubrica', r)} />
+            <CartaoRubrica key={r.id} r={r} cor={corDoProjeto(projetos, r.projetoId)} aoEditar={() => ui.openForm('rubrica', r)} />
           ))}
         </div>
       )}
@@ -179,9 +179,14 @@ function Seletor({ rotulo, valor, aoMudar, opcoes, todas }) {
   )
 }
 
-function CartaoRubrica({ r, aoEditar }) {
+// `cor`: a mesma cor do projeto dela (corDoProjeto), pra ficar fácil ver de relance quais rubricas são do
+// mesmo projeto numa lista com vários — mesma convenção visual de Contas.jsx/Financiadores.jsx.
+function CartaoRubrica({ r, cor, aoEditar }) {
   return (
-    <article className="flex flex-col rounded-xl border border-[var(--color-border)] bg-white p-4" style={{ opacity: r.ativo === false ? 0.6 : 1 }}>
+    <article
+      className="flex flex-col rounded-xl border border-[var(--color-border)] bg-white p-4"
+      style={{ opacity: r.ativo === false ? 0.6 : 1, borderTop: cor ? `3px solid ${cor.cor}` : undefined }}
+    >
       <div className="mb-1 flex items-start justify-between gap-2">
         {/* o nome ocupa sempre 2 linhas (corta com reticências e mostra inteiro no title), e os valores ficam
             sempre no fim do cartão: os cartões da mesma linha ficam com a mesma estrutura, sem vazios */}
