@@ -264,12 +264,12 @@ Se preferirem não misturar isso no schema de `LimiarProjeto`, um
 ## 3. O que já NÃO precisa de rota nova
 
 O card de "saldo restante" que aparece ao lado do campo Rubrica no formulário de Nova Dedução
-(`src/data/saldo.js`, `saldoDaRubrica()`) fazia a mesma conta — `valor_orcado − gasto_anterior − Σ
+(o antigo `src/data/saldo.js`, `saldoDaRubrica()`, já removido) fazia a mesma conta — `valor_orcado − gasto_anterior − Σ
 deduções ativas` — mas isso **já está resolvido** pelos campos `valor_executado` e `saldo_disponivel` que
 o backend passou a devolver em `GET /rubricas` desde o commit `85e1adf` (`feat(orcamento): padronizar
 valor_orcado, adicionar valor_executado e travas de teto e piso`). Não precisa de rota nova aqui.
 
 A renomeação `valor_previsto → valor_orcado` já foi sincronizada no front (campo, rótulo, mocks e todo
-lugar que lia esse valor) — o que falta, se quiserem, é trocar o `saldoDaRubrica()` local pelos campos
-`valor_executado`/`saldo_disponivel` que o backend já calcula, e aplicar o mesmo em `api/dashboard.js` e
-`PainelDeRisco.jsx` (ver seções 1 e 2 acima) quando essas rotas existirem.
+lugar que lia esse valor). O `saldoDaRubrica()` local foi removido: a Consulta de Rubricas, o Dashboard e os
+cartões usam o `saldo_disponivel` que o backend já calcula. O `PainelDeRisco.jsx` e o restante de
+`api/dashboard.js` (ver seções 1 e 2 acima) continuam calculando no front até essas rotas existirem.
