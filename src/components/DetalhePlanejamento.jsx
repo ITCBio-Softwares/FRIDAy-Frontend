@@ -1,6 +1,5 @@
 import { corStatusProduto, formatarData, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../data/dados'
 import Icon from './Icon'
-import IconeElemento from './IconeElemento'
 
 function Item({ rotulo, children }) {
   return (
@@ -23,7 +22,7 @@ function ListaDeProdutos({ produtos, titulo, aoEditar }) {
         <ul className="flex flex-col gap-1.5">
           {produtos.map((p) => (
             <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-[var(--color-border-soft)] bg-white px-2.5 py-1.5 text-sm">
-              <IconeElemento tipo="produto" size={16} />
+              <Icon name="produto" size={16} className="shrink-0" />
               <span className="min-w-0 flex-1 font-medium">{p.titulo}</span>
               <span className="text-xs font-bold" style={{ color: corStatusProduto[p.status] }}>
                 {rotuloDe(statusProdutoOpcoes, p.status)}

@@ -1,6 +1,5 @@
 import { useUi } from '../context/useUi'
 import Icon from '../components/Icon'
-import IconeElemento from '../components/IconeElemento'
 import { RECURSOS } from '../config/recursos'
 
 // O ícone de cada opção é o do que vai ser criado: os mesmos usados no menu e nas telas (financiador, projeto,
@@ -34,7 +33,7 @@ export default function NovoElemento() {
             className="flex items-center gap-3 rounded-[10px] border border-[var(--color-border)] bg-white px-4 py-3.5 text-left font-medium hover:border-[var(--color-accent)]"
           >
             <span className="flex h-7 w-7 shrink-0 items-center justify-center">
-              {elemento ? <IconeElemento tipo={elemento} size={24} /> : <Icon name={icone} size={24} />}
+              <Icon name={elemento ?? icone} size={24} className="shrink-0" />
             </span>
             {label}
           </button>
