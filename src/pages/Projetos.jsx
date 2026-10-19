@@ -36,13 +36,13 @@ function linhasExportacao(projetos) {
 
 // Orçado, gasto e saldo do projeto, no mesmo formato do cartão de rubrica da Consulta Financeira. Vêm de
 // GET /projetos/{id}/dados-financeiros; enquanto carrega, ou se a rota falhar, saem da mesma conta com os
-// campos do próprio projeto (gasto = só o executado pago e ativo, saldo = orçado − gasto).
+// campos do próprio projeto (gasto = só o executado pago e ativo, saldo = `saldoDisponivel`).
 function DadosFinanceirosDoProjeto({ projeto: p }) {
   const dadosQ = useDadosFinanceirosProjeto(p.id)
   const dados = dadosQ.data
   const orcado = dados ? Number(dados.valorOrcado) : p.valorOrcado != null ? Number(p.valorOrcado) : null
   const gasto = dados ? Number(dados.totalExecutado) : Number(p.valorExecutado ?? 0)
-  const saldo = dados ? Number(dados.saldo) : orcado != null ? orcado - gasto : null
+  const saldo = dados ? Number(dados.saldo) : p.saldoDisponivel != null ? Number(p.saldoDisponivel) : null
   return (
     <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
       <dt className="text-[var(--color-muted-3)]">Orçado</dt>

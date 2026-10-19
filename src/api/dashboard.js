@@ -177,7 +177,7 @@ async function dashboardLocal(instituicao) {
     for (const r of rubricasDaCategoria) {
       if (!r.naturezaDespesa) continue
       if (!naturezasDaCategoria.includes(r.naturezaDespesa)) naturezasDaCategoria.push(r.naturezaDespesa)
-      const saldoRubrica = Number(r.valorOrcado ?? 0) - Number(r.valorExecutado ?? 0)
+      const saldoRubrica = Number(r.saldoDisponivel ?? 0)
       const doProjeto = porProjetoCategoria.get(r.projetoId) ?? new Map()
       doProjeto.set(r.naturezaDespesa, (doProjeto.get(r.naturezaDespesa) ?? 0) + saldoRubrica)
       porProjetoCategoria.set(r.projetoId, doProjeto)

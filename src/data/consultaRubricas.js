@@ -1,5 +1,4 @@
 import { normalizar } from './filtros'
-import { saldoDaRubrica } from './saldo'
 
 // Consulta de Rubricas (Consulta Financeira): cada rubrica geral com o projeto, o financiador e a conta EFETIVA
 // dela (a da rubrica ou, se ela não tiver, a do projeto) já resolvidos, mais o gasto e o saldo.
@@ -20,7 +19,8 @@ export function enriquecerRubricas(rubricas, projetos = [], contas = [], financi
       contaId: conta?.id ?? null,
       conta: conta?.nome ?? null,
       gasto: Number(r.valorExecutado ?? 0),
-      saldo: saldoDaRubrica(r),
+      // `saldoDisponivel` (orçado − executado) já vem calculado pelo backend em toda rubrica
+      saldo: r.saldoDisponivel != null ? Number(r.saldoDisponivel) : null,
     }
   })
 }

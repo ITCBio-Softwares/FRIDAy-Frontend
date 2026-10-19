@@ -489,7 +489,7 @@ function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
   const dados = dadosQ.data
   const orcado = dados ? Number(dados.valorOrcado) : r.valorOrcado != null ? Number(r.valorOrcado) : null
   const gasto = dados ? Number(dados.totalExecutado) : Number(r.valorExecutado ?? 0)
-  const saldo = dados ? Number(dados.saldo) : orcado != null ? orcado - gasto : null
+  const saldo = dados ? Number(dados.saldo) : r.saldoDisponivel != null ? Number(r.saldoDisponivel) : null
 
   return (
     <div
