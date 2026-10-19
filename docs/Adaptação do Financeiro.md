@@ -392,7 +392,7 @@ executável** das contas que o backend precisa repetir.
   `useContas`, `useEtapasFinanceiro`, `useRubricasEtapa`.
 - `formSpecs.js`: novo formulário **Conta**; **Projeto** ganha `contaId` e a lista de etapas financeiras
   (`etapasFinanceiroProjeto`); **Rubrica** ganha `contaId` (já preenchida com a do projeto) e o preview da divisão
-  por etapa (`DivisaoPorEtapa.jsx`, abaixo do campo de valor); **Dedução** passa a escolher **"Rubrica — Etapa N"**
+  por etapa (`DivisaoPorEtapa`, em `components/PreviasDoFormulario.jsx`, abaixo do campo de valor); **Dedução** passa a escolher **"Rubrica — Etapa N"**
   (fatia), mostra o **saldo da fatia** ao lado, aceita **itens** (`itensDeducao`) e avisa se o saldo ficar negativo.
 - `PaginaFormulario.jsx`: ao salvar projeto, `sincronizarEtapasFinanceiro` cria/atualiza/apaga etapas e
   `redistribuirRubricasDoProjeto` recalcula todas as fatias; ao salvar rubrica, recalcula as fatias dela. Hoje

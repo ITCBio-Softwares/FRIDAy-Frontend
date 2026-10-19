@@ -274,7 +274,7 @@ export const FORM_SPECS = {
       { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true, padraoDoProjeto: true, pendenteBackend: true },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
-      // `mostrarDivisaoEtapas`: PaginaFormulario.jsx desenha o preview de DivisaoPorEtapa.jsx ao lado deste campo.
+      // `mostrarDivisaoEtapas`: PaginaFormulario.jsx desenha o preview de DivisaoPorEtapa (components/PreviasDoFormulario.jsx) ao lado deste campo.
       { chave: 'valorOrcado', rotulo: 'Valor total da rubrica (R$)', tipo: 'float', obrigatorio: true, min: 0, mostrarDivisaoEtapas: true, requerListas: ['etapasFinanceiro', 'rubricasEtapa'] },
       { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
       { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },

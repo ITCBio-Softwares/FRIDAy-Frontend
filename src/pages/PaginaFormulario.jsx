@@ -8,8 +8,7 @@ import { FORM_SPECS, listasNecessarias, montarOpcoesDoCampo, valorPadrao } from 
 import { prefillDaUrl } from '../forms/rotas'
 import { campoEditavel, campoVisivel, montarPayload, validarFormulario } from '../forms/validacao'
 import CampoFormulario from '../components/CampoFormulario'
-import SaldoDaRubrica from '../components/SaldoDaRubrica'
-import DivisaoPorEtapa from '../components/DivisaoPorEtapa'
+import { DivisaoPorEtapa, SaldoDaRubrica } from '../components/PreviasDoFormulario'
 import { DialogoAviso, DialogoConfirmacao } from '../components/Dialogos'
 import { Carregando, ErroCarga } from '../components/Estados'
 import { dividirPorEtapas, montarFatias } from '../data/financeiro'
@@ -143,7 +142,7 @@ async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
 
 // Aplica a divisão proporcional do valor de UMA rubrica às etapas dadas: atualiza as fatias que existem e cria as que
 // faltam (a fatia nunca é editada à mão: o sistema sempre a recalcula) — a diferença de
-// centavos fica na última etapa (dividirPorEtapas, a mesma conta do preview DivisaoPorEtapa.jsx).
+// centavos fica na última etapa (dividirPorEtapas, a mesma conta do preview DivisaoPorEtapa).
 function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubrica) {
   const fatias = dividirPorEtapas(valorTotal, etapas)
   const existentesPorEtapa = new Map(fatiasDaRubrica.map((re) => [re.etapaFinanceiroId, re]))
@@ -381,7 +380,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
                 )
               }
               // `mostrarDivisaoEtapas`: preview de como o valor total da rubrica se divide pelas etapas
-              // financeiras do projeto escolhido (DivisaoPorEtapa.jsx) — logo abaixo do campo de valor.
+              // financeiras do projeto escolhido (DivisaoPorEtapa) — logo abaixo do campo de valor.
               if (campo.mostrarDivisaoEtapas) {
                 const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === dados.projetoId)
                 return (
