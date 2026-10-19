@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import AlertasPeek from './AlertasPeek'
+import { AlertasPeek } from './AlertasModal'
 import { servicos } from '../api/servicos'
 import { renderizarNaRota } from '../suporte-testes/utilitarios'
 

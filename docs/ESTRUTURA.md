@@ -147,7 +147,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | `NotificacoesAoEntrar.jsx` / `AlertaNotificacao.jsx` | Ao entrar no app, alerta por notificação de limiar (elemento, limiar, intervalo) com Ok e Mudar intervalo (`MudancaDeIntervalo`); lógica de quando mostrar em `data/notificacoes.js`. |
 | `SaldoDaRubrica.jsx` | No formulário de dedução, ao lado do select "Rubrica e etapa": saldo restante da fatia escolhida (orçado da etapa − deduzido; vem de `montarFatias` em `data/financeiro.js`). Ligado pela chave `mostrarSaldo` do campo no `formSpecs.js`. |
 | `projeto/ModalEncerrarEtapa.jsx` | Encerrar uma etapa financeira: mostra o saldo restante e, havendo próxima etapa, pergunta se repassa e como (igualmente entre as rubricas ou editando à mão, soma tem que fechar). Na última etapa só marca como concluída. |
-| `AlertasModal.jsx` / `AlertasPeek.jsx` | O sino da barra superior: modal com o histórico das notificações **já entregues** (`ultimoEnvio`), um card de texto por notificação, da mais recente à mais antiga (10 por vez, com "Ver mais" para o resto; o sino não tem selo numérico). Esc e clique fora fecham. |
+| `AlertasModal.jsx` (exporta também `AlertasPeek`, o conteúdo da janela) | O sino da barra superior: modal com o histórico das notificações **já entregues** (`ultimoEnvio`), um card de texto por notificação, da mais recente à mais antiga (10 por vez, com "Ver mais" para o resto; o sino não tem selo numérico). Esc e clique fora fecham. |
 | `GanttChart.jsx` | Wrapper da `frappe-gantt`; limpa o gráfico ao trocar de tarefas ou desmontar. |
 | `Estados.jsx` | `Carregando` e `ErroCarga` (com "Tentar novamente"). |
 | `ErrorBoundary.jsx` | Evita a tela em branco quando algo lança erro ao renderizar. |
