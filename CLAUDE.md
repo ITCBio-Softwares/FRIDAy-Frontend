@@ -17,7 +17,7 @@ npm run build            # falha com VITE_USE_MOCKS=true (salvo VITE_PERMITIR_MO
 npm run contrato         # regenera docs/CONTRATO_API.md a partir de src/forms/formSpecs.js
 npm run validar-backend  # confere formulários x schemas do backend (0 erros hoje)
 ```
-Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.main:app --reload --port 8080`; no front `.env`: `VITE_USE_MOCKS=false`, `VITE_API_URL=http://localhost:8080`. Variáveis em `.env.example` (mocks, caso snake/camel, `VITE_RECURSO_GANTT`, `VITE_RECURSO_LIMIARES`).
+Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.main:app --reload --port 8080`; no front `.env`: `VITE_USE_MOCKS=false`, `VITE_API_URL=http://localhost:8080`. Variáveis em `.env` (versionado; ajustes só da sua máquina em `.env.local`; mocks, caso snake/camel, `VITE_RECURSO_GANTT`, `VITE_RECURSO_LIMIARES`).
 
 ## Arquitetura (página → hook → serviço → cliente)
 - `src/api/client.js`: fetch, converte camelCase⇄snake_case, datas `DD/MM/AAAA`→ISO, `ApiError` (com `campos` do 422), desvia para `api/mock/` com `VITE_USE_MOCKS=true`.

@@ -10,7 +10,7 @@ SIGPRO-Frontend/
 ├── package.json
 ├── vite.config.js
 ├── .oxlintrc.json
-├── .env.example       (modelo das variáveis de ambiente)
+├── .env               (variáveis de ambiente, versionado)
 ├── README.md
 ├── ESTRUTURA.md
 ├── vercel.json        (redirect de rotas para a Vercel)
@@ -56,7 +56,7 @@ SIGPRO-Frontend/
 | `vercel.json` | Redirect de rotas para o `index.html` na Vercel (ver seção Deploy do `README.md`). |
 | `deploy/nginx.conf.example` | Exemplo de servidor Nginx: `try_files` com fallback para o `index.html` e cache dos assets. Não é usado pelo build; é para copiar e ajustar. |
 | `.oxlintrc.json` | Configuração do linter (`oxlint`). |
-| `.env.example` | Modelo das variáveis de ambiente (`VITE_API_URL`, `VITE_USE_MOCKS`, `VITE_API_CASE`, `VITE_RECURSO_GANTT` e `VITE_MOCK_LATENCIA_MS`), explicadas no `README.md`. Copie para `.env` (ignorado pelo Git). |
+| `.env` | Variáveis de ambiente (`VITE_API_URL`, `VITE_USE_MOCKS`, `VITE_API_CASE`, `VITE_RECURSO_GANTT` e `VITE_MOCK_LATENCIA_MS`), explicadas no `README.md`. Versionado, sem segredos; ajustes só da sua máquina vão em `.env.local` (ignorado pelo Git). |
 | `scripts/gerar-contrato.mjs` | `npm run contrato`: lê `src/forms/formSpecs.js` e gera `docs/CONTRATO_API.md`, o contrato de envio dos formulários para o backend. Nunca edite o `.md` à mão. |
 | `scripts/validar-backend.mjs` | `npm run validar-backend`: lê `enums.py`, `schemas/*.py` e `models/*.py` do repositório do backend (pasta vizinha `../SIGPRO---Backend` ou `BACKEND_PATH`, **somente leitura**) e confere enums, campos, obrigatoriedade e limites de cada formulário. Lista erros do front, avisos, inconsistências do próprio backend e o que o front **adiantou** (propostas que dependem do backend). |
 | `README.md` | Como rodar, variáveis de ambiente, como conectar ao backend, como fazer deploy (com os redirects por hospedagem) e como rodar os testes. |
