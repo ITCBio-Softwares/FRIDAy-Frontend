@@ -16,7 +16,7 @@ import Financiadores from '../pages/Financiadores'
 import Contas from '../pages/Contas'
 import ConsultaRubricas from '../pages/ConsultaRubricas'
 import ConsultaDeducoes from '../pages/ConsultaDeducoes'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../suporte-testes/utilitarios'
 
 describe('formulários de busca (role search)', () => {
   it('projetos: busca e filtro de financiador estão dentro de um search', async () => {

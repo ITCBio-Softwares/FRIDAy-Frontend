@@ -3,7 +3,7 @@ import { screen, waitFor } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import NotificacoesAoEntrar from './NotificacoesAoEntrar'
 import { servicos } from '../api/servicos'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../suporte-testes/utilitarios'
 
 const rotas = [<Route key="n" path="/" element={<NotificacoesAoEntrar />} />]
 const alerta = () => screen.findByRole('alertdialog')

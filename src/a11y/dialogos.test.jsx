@@ -13,7 +13,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import ProjetoDetalhe from '../pages/ProjetoDetalhe'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../suporte-testes/utilitarios'
 
 const rotasProjeto = [<Route key="p" path="/projetos/:id" element={<ProjetoDetalhe />} />]
 

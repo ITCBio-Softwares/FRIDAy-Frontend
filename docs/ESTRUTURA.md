@@ -29,12 +29,12 @@ SIGPRO-Frontend/
     ├── config/        (chaves de recursos, ex.: Gantt escondido)
     ├── context/
     ├── data/
-    ├── deploy/        (testes da configuração de redirect)
     ├── forms/
     ├── hooks/
+    ├── hospedagem/    (testes da configuração de redirect das hospedagens)
     ├── layouts/
     ├── pages/
-    └── testes/        (setup e utilitários dos testes)
+    └── suporte-testes/ (setup e utilitários dos testes; não tem testes dentro)
 ```
 
 ## Como tudo se conecta (do zero até a tela)
@@ -174,7 +174,7 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 
 | Arquivo | O que cobre |
 |---|---|
-| `src/testes/setup.js`, `utilitarios.jsx`, `LocalAtual.jsx` | Preparação comum: `jest-dom`, polyfills do jsdom, limpeza e reinício do backend falso entre testes; `renderizarNaRota` monta uma página com roteador, React Query e `UiProvider`. |
+| `src/suporte-testes/setup.js`, `utilitarios.jsx`, `LocalAtual.jsx` | Preparação comum: `jest-dom`, polyfills do jsdom, limpeza e reinício do backend falso entre testes; `renderizarNaRota` monta uma página com roteador, React Query e `UiProvider`. |
 | `src/forms/validacao.test.js`, `formSpecs.test.js` | Validação (obrigatório, tamanhos, e-mail, URL, mês, números, datas, campos condicionais), montagem do payload, integridade das specs, valores de enum do backend, rotas e pré-preenchimento. |
 | `src/data/dados.test.js` | Formatadores, rótulos e os filtros (projetos e financiadores). |
 | `src/api/http.test.js` | Cliente HTTP e serviços contra um **servidor HTTP de mentira** (sem mocks): snake/camel, datas, 422 do FastAPI, mensagens por status, download, erro de rede, paginação por `skip`/`limit`, `PUT`, produtos com `projeto_id`, numeração sugerida de meta e etapa e o dashboard calculado quando `/dashboard` responde 404. |
@@ -187,7 +187,7 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 | `src/a11y/teclado.test.jsx` | Teclado e abas: cartões clicáveis abrem com Enter e Espaço, botões internos não disparam o cartão, `tablist`/`tab` com `aria-selected` (seções do projeto e etapas financeiras). |
 | `src/a11y/nomes.test.jsx` | Nomes acessíveis: nenhum botão ou link sem nome nas telas principais, "Editar <nome>" em vez de só "Editar", imagens decorativas com `alt=""`, cartões como `article` com título. |
 | `src/App.test.jsx` | Rotas do app: raiz (vai direto para `/dashboard`), 404, precedência de `/projetos/novo`, **Gantt escondido** (menu, redirect) e reativação pela chave. |
-| `src/deploy/redirects.test.js` | Conteúdo dos arquivos de redirect (`_redirects`, `.htaccess`, `vercel.json`, exemplo do Nginx). |
+| `src/hospedagem/redirects.test.js` | Conteúdo dos arquivos de redirect (`_redirects`, `.htaccess`, `vercel.json`, exemplo do Nginx). |
 
 ### `src/layouts/`
 
@@ -225,5 +225,5 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 - **Identificadores**: use `id` (não o nome) como valor de selects e como `key` de listas.
 - **Tela escondida do usuário**: não apague o código; ponha uma chave em `src/config/recursos.js` (lida da variável `VITE_RECURSO_*`) e faça o menu e a rota a consultarem. Assim ela volta sem mexer no código.
 - **Publicar**: as rotas são resolvidas no navegador; a hospedagem precisa do redirect para o `index.html` (`public/_redirects`, `public/.htaccess`, `vercel.json` ou `deploy/nginx.conf.example`).
-- **Testes**: mudou um comportamento? Rode `npm test` e atualize/adicione o teste ao lado do arquivo. Novo formulário ou tela: acrescente-o aos testes de `formSpecs`/`roles`. Tela nova com tabela ou busca: use `<table>` e `<form role="search">`.
+- **Testes**: mudou um comportamento? Rode `npm test` e atualize/adicione o teste ao lado do arquivo. Novo formulário ou tela: acrescente-o aos testes de `formSpecs` e de `src/a11y`. Tela nova com tabela ou busca: use `<table>` e `<form role="search">`.
 - **Pendências conhecidas**: veja `docs/TODO.md` (o que fazer, com dependências) e `docs/DIAGNOSTICO.md` (estado atual) antes de começar algo novo; ao concluir um item, atualize os dois.

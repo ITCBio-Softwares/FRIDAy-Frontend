@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { FORM_SPECS } from '../forms/formSpecs'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../suporte-testes/utilitarios'
 
 describe('formulários de cadastro (role form)', () => {
   it('cada tela de formulário tem um form com o título como nome acessível', () => {

@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import AlertasPeek from './AlertasPeek'
 import { servicos } from '../api/servicos'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../suporte-testes/utilitarios'
 
 const rotas = [<Route key="a" path="/" element={<AlertasPeek />} />]
 
