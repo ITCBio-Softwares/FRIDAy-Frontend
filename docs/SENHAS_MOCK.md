@@ -3,7 +3,7 @@
 Só pra uso local, com `VITE_USE_MOCKS=true` — login contra o backend real ainda não existe (ver
 `docs/PROPOSTA_ROTAS_AUTH.md`). As senhas em texto claro **não** ficam no código: `src/api/mock/fixtures.js`
 e `src/api/mock/fixturesDemo.js` guardam só o `senhaHash` (SHA-256 da senha + uma "pimenta" fixa — não é
-segurança de verdade, só evita texto puro na memória do mock; ver `hashSenha` em `src/api/mock/handler.js`).
+segurança de verdade, só evita texto puro na memória do mock; ver `hashSenha` em `src/api/mock/senhas.js`).
 
 Todas seguem a regra do backend: 8+ caracteres, 1 maiúscula, 1 minúscula, 1 número.
 

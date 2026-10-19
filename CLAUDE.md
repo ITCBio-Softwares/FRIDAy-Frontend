@@ -35,7 +35,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - `numero` de meta/etapa ainda é obrigatório no schema: o front sugere o próximo (`proximoNumero`).
 
 ## Decisões já tomadas (não reabrir sem pedir)
-- Sem login por enquanto (autenticação será discutida **depois do MVP**); só mostrar em localhost/rede restrita.
+- Existe página de login (`/login`), menu do usuário e "Editar informações" (branch `auth-login`), mas **sem guarda de rota** e só contra o mock: o Backend ainda não tem `POST /login`. Travar as rotas por sessão e proteger a API ficam **depois do MVP**; até lá, só mostrar em localhost/rede restrita.
 - Gantt escondido (`VITE_RECURSO_GANTT`). Cálculos do dashboard e o CSV ficam no front. Pendências 3, 5 e 7 do backend aceitas.
 - Visual: fontes **Manrope** (texto) e **Nunito Sans** (títulos, classe `font-serif`) locais em `src/assets/fonts`; logo e ícones em `src/assets/`; ícones por nome em `components/Icon.jsx` (PNG pretos usados também como máscara em `IconeColorido`).
 - Escopo do MVP: financiadores, projetos, rubricas, deduções, metas, etapas, produtos, usuários. Entrega prevista para sexta (02/10/2026).

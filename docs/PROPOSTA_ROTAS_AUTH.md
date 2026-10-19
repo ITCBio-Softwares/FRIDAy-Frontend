@@ -38,9 +38,25 @@ usa o app e for preciso revalidar.
 - `servicos.auth.login(email, senha)` → `POST /login`.
 - `AuthContext` (`src/context/AuthContext.jsx`) guarda `{ token, usuario }` no `localStorage`, expõe
   `login`/`logout`/`atualizarUsuario`.
-- Rotas de dentro do app (`AppLayout`) exigem sessão — sem ela, redireciona pra `/login`.
-- "Editar informações" usa `PUT /usuarios/{id}` (rota que já existe de verdade) pra nome, e-mail e senha.
+- As rotas do app **não exigem sessão** (decisão: travar as rotas fica para depois do MVP). Sem sessão, o menu do usuário só oferece "Entrar"; com sessão, oferece "Editar informações" e "Sair".
+- "Editar informações" usa `PUT /usuarios/{id}` (rota que já existe de verdade) pra nome, e-mail e senha, e valida no front com as mesmas regras do formulário de usuário (`FORM_SPECS.usuario`): a senha precisa de 8+ caracteres, maiúscula, minúscula e número, e a mensagem diz tudo o que falta de uma vez.
 - "Esqueci a senha" não chama nada: a regra de negócio não foi definida, o botão só mostra um aviso.
+
+## Estado do Backend (clone em `d291dcd`)
+
+Conferido de novo ao continuar a branch: `UsuarioLogin` e `TokenResponse` seguem sem router, e nenhum
+`login`/`auth` existe em `src/routers`. O resto do Backend andou (Conta, lixeira, numeração automática), mas
+nada disso muda esta proposta.
+
+## Checklist para o Backend
+
+- [ ] `POST /login` (corpo `UsuarioLogin`, resposta `TokenResponse`): 401 para e-mail ou senha errados (mesma
+      mensagem), 403 para usuário inativo só depois de a senha conferir.
+- [ ] `PUT /usuarios/{id}` já cobre "Editar informações" (nome, e-mail e senha); confirmar que o e-mail
+      duplicado devolve 400 e a senha inválida 422, como o front espera.
+- [ ] (Depois do MVP) `Depends(usuario_atual)` nas demais rotas e, se for preciso revalidar a sessão,
+      `GET /usuarios/me`.
+- [ ] "Esqueci a senha": definir a regra de negócio (hoje o front só mostra "REGRA DE NEGÓCIO NÃO ESPECIFICADA").
 
 ## Checklist de conformidade
 
