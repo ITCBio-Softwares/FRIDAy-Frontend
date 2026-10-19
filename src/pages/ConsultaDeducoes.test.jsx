@@ -61,7 +61,7 @@ describe('Consulta de Deduções', () => {
     const daConta = await screen.findAllByRole('article')
     expect(daConta.length).toBeGreaterThan(0)
     expect(daConta.length).toBeLessThan(total)
-    daConta.forEach((c) => expect(c).toHaveTextContent('Conta SOLAR-EPESA'))
+    daConta.forEach((c) => expect(c).toHaveTextContent('SOLAR-EPESA'))
     await usuario.selectOptions(screen.getByLabelText('Conta'), '')
 
     // Etapa: pelo número da etapa financeira

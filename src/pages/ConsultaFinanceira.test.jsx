@@ -46,7 +46,7 @@ describe('Consulta de Rubricas', () => {
     renderizarNaRota(rotas, '/consulta-financeira/rubricas')
     const reagentes = (await screen.findAllByRole('article')).find((a) => within(a).queryByRole('heading', { name: 'Reagentes' }))
     expect(reagentes).toHaveTextContent('PROJ-01')
-    expect(reagentes).toHaveTextContent('Conta CARCINI-BNB')
+    expect(reagentes).toHaveTextContent('CARCINI-BNB')
     expect(reagentes).not.toHaveTextContent('herdada')
     expect(reagentes).toHaveTextContent(/250\.000,00/) // orçado
     expect(reagentes).toHaveTextContent(/48\.500,00/) // gasto: só o executado (o gasto anterior não entra)
@@ -61,7 +61,7 @@ describe('Consulta de Rubricas', () => {
     const daConta = await screen.findAllByRole('article')
     expect(daConta.length).toBeGreaterThan(0)
     expect(daConta.length).toBeLessThan(total)
-    daConta.forEach((c) => expect(c).toHaveTextContent('Conta SOLAR-EPESA'))
+    daConta.forEach((c) => expect(c).toHaveTextContent('SOLAR-EPESA'))
     await usuario.selectOptions(screen.getByLabelText('Conta'), '')
 
     await usuario.type(screen.getByRole('searchbox', { name: 'Buscar rubrica' }), 'reagentes')

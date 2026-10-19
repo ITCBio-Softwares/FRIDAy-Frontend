@@ -53,17 +53,17 @@ export const financiadores = [
 ]
 
 export const contas = [
-  { id: 'cta-bnb-carcini', financiadorId: 'fin-bnb', nome: 'Conta CARCINI-BNB', identificador: 'Banco do Nordeste · Ag. 0042 · CC 20000-2 · Recursos FUNDECI', ativo: true },
-  { id: 'cta-bnb-smart', financiadorId: 'fin-bnb', nome: 'Conta SMART-BNB', identificador: 'Banco do Nordeste · Ag. 0042 · CC 20010-7 · Conta vinculada', ativo: true },
-  { id: 'cta-caixa', financiadorId: 'fin-caixa', nome: 'Conta COMUN-CAIXA', identificador: 'Caixa · Ag. 1234 · CC 30000-3 · Operação 003', ativo: true },
-  { id: 'cta-epesa', financiadorId: 'fin-epesa', nome: 'Conta SOLAR-EPESA', identificador: 'Itaú · Ag. 0911 · CC 40000-4', ativo: true },
-  { id: 'cta-axia', financiadorId: 'fin-axia', nome: 'Conta HIDRO-AXIA', identificador: 'Bradesco · Ag. 2201 · CC 50000-5', ativo: true },
-  { id: 'cta-fade', financiadorId: 'fin-fade', nome: 'Conta NANOMAT-FADE', identificador: 'Banco do Brasil · Ag. 3301 · CC 60000-6 · Convênio FADE', ativo: true },
-  { id: 'cta-finep', financiadorId: 'fin-finep', nome: 'Conta ROBO-FINEP', identificador: 'Banco do Brasil · Ag. 3302 · CC 70000-7 · Convênio FINEP', ativo: true },
-  { id: 'cta-cnpq', financiadorId: 'fin-cnpq', nome: 'Conta GENOMA-CNPQ', identificador: 'Banco do Brasil · Ag. 3303 · CC 80000-8', ativo: true },
-  { id: 'cta-facepe', financiadorId: 'fin-facepe', nome: 'Conta BIOTEC-FACEPE', identificador: 'Banco do Brasil · Ag. 3304 · CC 90000-9 · Auxílio APQ', ativo: true },
-  { id: 'cta-itcbio', financiadorId: 'fin-itcbio', nome: 'Conta ITCBio (recursos próprios)', identificador: 'Banco do Brasil · Ag. 0001 · CC 10000-1 · Contrapartida', ativo: true },
-  { id: 'cta-itcbio-antiga', financiadorId: 'fin-itcbio', nome: 'Conta ITCBio (encerrada em 2025)', identificador: 'Caixa · Ag. 0007 · CC 11000-0', ativo: false },
+  { id: 'cta-bnb-carcini', financiadorId: 'fin-bnb', nome: 'CARCINI-BNB', identificador: 'Banco do Nordeste · Ag. 0042 · CC 20000-2 · Recursos FUNDECI', ativo: true },
+  { id: 'cta-bnb-smart', financiadorId: 'fin-bnb', nome: 'SMART-BNB', identificador: 'Banco do Nordeste · Ag. 0042 · CC 20010-7 · Conta vinculada', ativo: true },
+  { id: 'cta-caixa', financiadorId: 'fin-caixa', nome: 'COMUN-CAIXA', identificador: 'Caixa · Ag. 1234 · CC 30000-3 · Operação 003', ativo: true },
+  { id: 'cta-epesa', financiadorId: 'fin-epesa', nome: 'SOLAR-EPESA', identificador: 'Itaú · Ag. 0911 · CC 40000-4', ativo: true },
+  { id: 'cta-axia', financiadorId: 'fin-axia', nome: 'HIDRO-AXIA', identificador: 'Bradesco · Ag. 2201 · CC 50000-5', ativo: true },
+  { id: 'cta-fade', financiadorId: 'fin-fade', nome: 'NANOMAT-FADE', identificador: 'Banco do Brasil · Ag. 3301 · CC 60000-6 · Convênio FADE', ativo: true },
+  { id: 'cta-finep', financiadorId: 'fin-finep', nome: 'ROBO-FINEP', identificador: 'Banco do Brasil · Ag. 3302 · CC 70000-7 · Convênio FINEP', ativo: true },
+  { id: 'cta-cnpq', financiadorId: 'fin-cnpq', nome: 'GENOMA-CNPQ', identificador: 'Banco do Brasil · Ag. 3303 · CC 80000-8', ativo: true },
+  { id: 'cta-facepe', financiadorId: 'fin-facepe', nome: 'BIOTEC-FACEPE', identificador: 'Banco do Brasil · Ag. 3304 · CC 90000-9 · Auxílio APQ', ativo: true },
+  { id: 'cta-itcbio', financiadorId: 'fin-itcbio', nome: 'ITCBio (recursos próprios)', identificador: 'Banco do Brasil · Ag. 0001 · CC 10000-1 · Contrapartida', ativo: true },
+  { id: 'cta-itcbio-antiga', financiadorId: 'fin-itcbio', nome: 'ITCBio (encerrada em 2025)', identificador: 'Caixa · Ag. 0007 · CC 11000-0', ativo: false },
 ]
 
 // ---------------------------------------------------------------------------------------------------------

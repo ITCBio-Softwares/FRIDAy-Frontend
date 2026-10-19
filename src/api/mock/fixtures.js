@@ -33,11 +33,11 @@ export const financiadores = [
 // acima). O projeto tem uma conta padrão (`contaId`, obrigatória); a rubrica pode ter a própria conta
 // (`contaId` opcional — null = herda do projeto). Uma conta pode ser usada por mais de um projeto.
 export const contas = [
-  { id: 'cta-itcbio', financiadorId: 'f4', nome: 'Conta ITCBio', identificador: 'Ag. 0001 / CC 10000-1', ativo: true },
-  { id: 'cta-bnb', financiadorId: 'f1', nome: 'Conta CARCINI-BNB', identificador: 'Ag. 0002 / CC 20000-2', ativo: true },
-  { id: 'cta-finep', financiadorId: 'f3', nome: 'Conta ROBO-FINEP', identificador: 'Ag. 0003 / CC 30000-3', ativo: true },
-  { id: 'cta-epesa', financiadorId: 'f5', nome: 'Conta SOLAR-EPESA', identificador: 'Ag. 0004 / CC 40000-4', ativo: true },
-  { id: 'cta-facepe', financiadorId: 'f2', nome: 'Conta BIOTEC-FACEPE', identificador: 'Ag. 0005 / CC 50000-5', ativo: true },
+  { id: 'cta-itcbio', financiadorId: 'f4', nome: 'ITCBio', identificador: 'Ag. 0001 / CC 10000-1', ativo: true },
+  { id: 'cta-bnb', financiadorId: 'f1', nome: 'CARCINI-BNB', identificador: 'Ag. 0002 / CC 20000-2', ativo: true },
+  { id: 'cta-finep', financiadorId: 'f3', nome: 'ROBO-FINEP', identificador: 'Ag. 0003 / CC 30000-3', ativo: true },
+  { id: 'cta-epesa', financiadorId: 'f5', nome: 'SOLAR-EPESA', identificador: 'Ag. 0004 / CC 40000-4', ativo: true },
+  { id: 'cta-facepe', financiadorId: 'f2', nome: 'BIOTEC-FACEPE', identificador: 'Ag. 0005 / CC 50000-5', ativo: true },
 ]
 
 export const projetos = [
