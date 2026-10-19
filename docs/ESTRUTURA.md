@@ -166,7 +166,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 
 | Arquivo | Para que serve |
 |---|---|
-| `recursos.js` | Chaves de recursos: telas prontas mas escondidas do usuário. Hoje só `RECURSOS.gantt` (desligada por padrão; `VITE_RECURSO_GANTT=true` reativa). Sidebar, a rota `/cronograma` e a tela de origem da etapa consultam esta chave. |
+| `recursos.js` | Chaves de recursos: telas prontas mas escondidas do usuário, congeladas (`Object.freeze`) em `RECURSOS`. **`gantt`** (`VITE_RECURSO_GANTT`): página Cronograma Gantt (`/cronograma`); desligada, some do menu e a URL redireciona para `/dashboard` (a aba "Cronograma" do projeto é outra tela e fica ativa). **`limiares`** (`VITE_RECURSO_LIMIARES`): atalho "Novo limiar de alerta" no hub `/novo`; o "+" do Painel de Risco do projeto não depende dela. Uma chave liga com `true` ou `1` (qualquer caixa, espaços ignorados, função `ligado`); outro valor ou variável ausente deixa desligada. O valor é lido no build: mudar exige gerar de novo. Consultam as chaves: `Sidebar.jsx`, `App.jsx` (rota) e `NovoElemento.jsx`. Teste: `recursos.test.js`. |
 
 ### Testes (`npm test`)
 
