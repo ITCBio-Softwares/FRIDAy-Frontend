@@ -1,59 +1,20 @@
-// Roles de acessibilidade: tabelas de verdade (table) e formulários (form/search) no lugar de div com aparência.
+// Acessibilidade — FORMULÁRIOS DE CADASTRO.
+//
+// Todas as telas /{recurso}/novo e /{recurso}/:id/editar são geradas a partir de FORM_SPECS
+// (src/forms/formSpecs.js) por PaginaFormulario.jsx. Como são geradas, uma regressão num campo novo atinge todos
+// os formulários de uma vez, e por isso os testes percorrem a lista inteira de FORM_SPECS em vez de um formulário só.
+//
+// O que é conferido:
+//   - o <form> tem NOME ACESSÍVEL (o título da tela), então aparece na lista de regiões do leitor de tela;
+//   - TODO controle (campo de texto, número, data, lista, caixa de marcação) e todo botão tem nome acessível,
+//     vindo de um <label> ligado ao campo ou de aria-label. Placeholder não é nome;
+//   - campos obrigatórios são marcados para tecnologia assistiva (aria-required), e não só pelo asterisco visual;
+//   - a mensagem de erro de um campo fica ligada a ele por aria-describedby, então o leitor lê o erro junto do campo;
+//   - a lista suspensa de status (vários valores) abre, marca várias opções e fecha com Esc, como um menu.
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
-import { Route } from 'react-router-dom'
-import Usuarios from '../pages/Usuarios'
-import Projetos from '../pages/Projetos'
-import Financiadores from '../pages/Financiadores'
 import { FORM_SPECS } from '../forms/formSpecs'
 import { renderizarNaRota } from '../testes/utilitarios'
-
-describe('tabela de usuários (role table)', () => {
-  const rotas = [<Route key="u" path="/usuarios" element={<Usuarios />} />]
-
-  it('é uma tabela com legenda, cabeçalhos de coluna e cabeçalho de linha', async () => {
-    renderizarNaRota(rotas, '/usuarios')
-    const tabela = await screen.findByRole('table', { name: 'Usuários cadastrados' })
-    const cabecalhos = within(tabela).getAllByRole('columnheader').map((c) => c.textContent)
-    expect(cabecalhos).toEqual(['Nome', 'E-mail', 'Status', 'Ações'])
-    expect(within(tabela).getAllByRole('columnheader')[0]).toHaveAttribute('scope', 'col')
-    expect(within(tabela).getByRole('rowheader', { name: 'Gabriela Lima' })).toBeInTheDocument()
-    // 1 linha de cabeçalho + 3 usuários
-    expect(within(tabela).getAllByRole('row')).toHaveLength(4)
-  })
-
-  it('cada linha tem as células e os botões de ação dentro dela', async () => {
-    renderizarNaRota(rotas, '/usuarios')
-    const linha = (await screen.findByRole('rowheader', { name: 'Gabriela Lima' })).closest('tr')
-    expect(within(linha).getByRole('cell', { name: 'gabriela@exemplo.org' })).toBeInTheDocument()
-    expect(within(linha).getByText('Ativo')).toBeInTheDocument()
-    expect(within(linha).getByRole('button', { name: 'Editar Gabriela Lima' })).toBeInTheDocument()
-    expect(within(linha).getByRole('switch', { name: 'Inativar Gabriela Lima' })).toBeInTheDocument()
-  })
-
-  it('não há tabela enquanto os dados carregam (só depois que chegam)', async () => {
-    renderizarNaRota(rotas, '/usuarios')
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
-    await screen.findByRole('table')
-  })
-})
-
-describe('formulários de busca (role search)', () => {
-  it('projetos: busca e filtro de financiador estão dentro de um search', async () => {
-    renderizarNaRota([<Route key="p" path="/projetos" element={<Projetos />} />], '/projetos')
-    const busca = await screen.findByRole('search', { name: 'Filtrar projetos' })
-    expect(within(busca).getByRole('searchbox')).toBeInTheDocument()
-    expect(within(busca).getByRole('combobox', { name: 'Financiador' })).toBeInTheDocument()
-  })
-
-  it('financiadores: a busca é um search e Enter não recarrega a página', async () => {
-    const { usuario } = renderizarNaRota([<Route key="f" path="/financiadores" element={<Financiadores />} />], '/financiadores')
-    await screen.findAllByRole('article')
-    const busca = screen.getByRole('search', { name: 'Buscar financiadores' })
-    await usuario.type(within(busca).getByRole('searchbox'), 'bnb{Enter}')
-    expect(await screen.findAllByRole('article')).toHaveLength(1)
-  })
-})
 
 describe('formulários de cadastro (role form)', () => {
   it('cada tela de formulário tem um form com o título como nome acessível', () => {
@@ -96,3 +57,42 @@ describe('formulários de cadastro (role form)', () => {
     expect(nome).toHaveAccessibleDescription('Campo obrigatório')
   })
 })
+
+describe('todos os formulários (percorre FORM_SPECS)', () => {
+  it('nenhum campo ou botão fica sem nome acessível', () => {
+    for (const [chave, spec] of Object.entries(FORM_SPECS)) {
+      const { unmount } = renderizarNaRota([], `/${spec.recurso}/novo`)
+      const form = screen.getByRole('form', { name: spec.titulo })
+      // inputs escondidos (type=hidden) não são lidos; todo o resto precisa de nome
+      const controles = form.querySelectorAll('input:not([type="hidden"]), select, textarea, button')
+      expect(controles.length, chave).toBeGreaterThan(0)
+      for (const controle of controles) expect(controle, `${chave}: ${controle.outerHTML.slice(0, 80)}`).toHaveAccessibleName()
+      unmount()
+    }
+  })
+
+  it('todo campo marcado como obrigatório no FORM_SPECS tem aria-required (formulário de projeto)', () => {
+    renderizarNaRota([], '/projetos/novo')
+    const form = screen.getByRole('form', { name: 'Novo Projeto' })
+    const obrigatorios = FORM_SPECS.projeto.campos.filter((c) => c.obrigatorio && ['texto', 'float', 'data', 'int'].includes(c.tipo))
+    expect(obrigatorios.length).toBeGreaterThan(0)
+    for (const campo of obrigatorios) {
+      const rotulo = new RegExp(campo.rotulo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+      expect(within(form).getByLabelText(rotulo), campo.chave).toBeRequired()
+    }
+  })
+
+  it('o asterisco de obrigatório é decorativo (aria-hidden): o leitor usa aria-required, sem ler "asterisco"', () => {
+    renderizarNaRota([], '/financiadores/novo')
+    const asteriscos = screen.getByRole('form', { name: 'Novo Financiador' }).querySelectorAll('span[aria-hidden="true"]')
+    expect([...asteriscos].some((a) => a.textContent.includes('*'))).toBe(true)
+  })
+
+  it('formulário de conta: financiador e nome são obrigatórios e a lista de financiadores tem nome', async () => {
+    renderizarNaRota([], '/contas/novo')
+    const form = await screen.findByRole('form', { name: FORM_SPECS.conta.titulo })
+    expect(within(form).getByRole('textbox', { name: /Nome/ })).toBeRequired()
+    expect(await within(form).findByRole('combobox', { name: /Financiador/ })).toBeRequired()
+  })
+})
+

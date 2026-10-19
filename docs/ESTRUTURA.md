@@ -22,7 +22,7 @@ SIGPRO-Frontend/
     ├── main.jsx
     ├── App.jsx
     ├── index.css
-    ├── a11y/          (testes de roles: table, form, search)
+    ├── a11y/          (testes de acessibilidade, por tema: tabelas, buscas, formulários, diálogos, teclado e nomes)
     ├── api/           (cliente HTTP, rotas do backend, backend falso)
     │   └── mock/
     ├── components/
@@ -180,7 +180,12 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 | `src/api/http.test.js` | Cliente HTTP e serviços contra um **servidor HTTP de mentira** (sem mocks): snake/camel, datas, 422 do FastAPI, mensagens por status, download, erro de rede, paginação por `skip`/`limit`, `PUT`, produtos com `projeto_id`, numeração sugerida de meta e etapa e o dashboard calculado quando `/dashboard` responde 404. |
 | `src/api/servicos.mock.test.js` | Serviços com o backend falso: adaptadores, criação, edição, validações (422/409) e exclusão com travas e cascatas. |
 | `src/pages/*.test.jsx` | Telas: Financiadores (busca, grade), Projetos (filtro por financiador), Usuários (confirmação de status), Dashboard (abas por instituição), Detalhe do projeto e as telas de formulário (criar, editar, excluir, erros). |
-| `src/a11y/roles.test.jsx` | Roles: `table` (usuários), `search` (buscas) e `form` (todos os formulários têm nome acessível e campos rotulados). |
+| `src/a11y/tabelas.test.jsx` | Tabela de usuários: `table` com legenda, cabeçalhos de coluna e de linha, ações dentro da linha, `switch` com estado. |
+| `src/a11y/buscas.test.jsx` | Buscas e filtros (Projetos, Financiadores, Contas e Consulta Financeira): `search` com nome, campos e listas com nome, Enter sem recarregar, contagem em região `aria-live`, breadcrumb. |
+| `src/a11y/formularios.test.jsx` | Todos os formulários de `FORM_SPECS`: `form` com nome, todo controle e botão com nome acessível, `aria-required`, erro ligado ao campo (`aria-describedby`), lista suspensa de status. |
+| `src/a11y/dialogos.test.jsx` | Diálogos (peek da rubrica e confirmação de exclusão): `dialog`/`alertdialog` modais com nome e descrição, foco entra, Tab preso, Esc fecha e o foco volta. |
+| `src/a11y/teclado.test.jsx` | Teclado e abas: cartões clicáveis abrem com Enter e Espaço, botões internos não disparam o cartão, `tablist`/`tab` com `aria-selected` (seções do projeto e etapas financeiras). |
+| `src/a11y/nomes.test.jsx` | Nomes acessíveis: nenhum botão ou link sem nome nas telas principais, "Editar <nome>" em vez de só "Editar", imagens decorativas com `alt=""`, cartões como `article` com título. |
 | `src/App.test.jsx` | Rotas do app: raiz (vai direto para `/dashboard`), 404, precedência de `/projetos/novo`, **Gantt escondido** (menu, redirect) e reativação pela chave. |
 | `src/deploy/redirects.test.js` | Conteúdo dos arquivos de redirect (`_redirects`, `.htaccess`, `vercel.json`, exemplo do Nginx). |
 
