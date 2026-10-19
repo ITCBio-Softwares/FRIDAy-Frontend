@@ -38,7 +38,8 @@ usa o app e for preciso revalidar.
 - `servicos.auth.login(email, senha)` → `POST /login`.
 - `AuthContext` (`src/context/AuthContext.jsx`) guarda `{ token, usuario }` no `localStorage`, expõe
   `login`/`logout`/`atualizarUsuario`.
-- As rotas do app **não exigem sessão** (decisão: travar as rotas fica para depois do MVP). Sem sessão, o menu do usuário só oferece "Entrar"; com sessão, oferece "Editar informações" e "Sair".
+- **A primeira tela é o login e as rotas do app exigem sessão** (`ExigeLogin`): sem ela, qualquer URL, inclusive as desconhecidas, leva a `/login`, e depois de entrar a pessoa volta à tela que pediu (`state.de`). É só uma guarda de interface: o Backend ainda não valida token, então a API continua aberta a quem a chamar direto. O menu do usuário oferece "Editar informações" e "Sair".
+- "Sair" apaga a sessão e o cache de consultas e leva ao login.
 - "Editar informações" usa `PUT /usuarios/{id}` (rota que já existe de verdade) pra nome, e-mail e senha, e valida no front com as mesmas regras do formulário de usuário (`FORM_SPECS.usuario`): a senha precisa de 8+ caracteres, maiúscula, minúscula e número, e a mensagem diz tudo o que falta de uma vez.
 - "Esqueci a senha" não chama nada: a regra de negócio não foi definida, o botão só mostra um aviso.
 
@@ -54,8 +55,8 @@ nada disso muda esta proposta.
       mensagem), 403 para usuário inativo só depois de a senha conferir.
 - [ ] `PUT /usuarios/{id}` já cobre "Editar informações" (nome, e-mail e senha); confirmar que o e-mail
       duplicado devolve 400 e a senha inválida 422, como o front espera.
-- [ ] (Depois do MVP) `Depends(usuario_atual)` nas demais rotas e, se for preciso revalidar a sessão,
-      `GET /usuarios/me`.
+- [ ] `Depends(usuario_atual)` nas demais rotas, para a API também exigir o token (hoje só o front esconde as telas) e,
+      se for preciso revalidar a sessão ao abrir o app (usuário inativado depois de entrar), `GET /usuarios/me`.
 - [ ] "Esqueci a senha": definir a regra de negócio (hoje o front só mostra "REGRA DE NEGÓCIO NÃO ESPECIFICADA").
 
 ## Checklist de conformidade
