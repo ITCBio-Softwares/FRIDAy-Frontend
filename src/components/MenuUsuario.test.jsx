@@ -1,0 +1,173 @@
+import { describe, expect, it } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import { Route } from 'react-router-dom'
+import MenuUsuario from './MenuUsuario'
+import { servicos } from '../api/servicos'
+import { localAtual, renderizarNaRota } from '../suporte-testes/utilitarios'
+
+const rotas = [
+  <Route key="m" path="/inicio" element={<MenuUsuario />} />,
+  <Route key="l" path="/login" element={<p>Tela de login</p>} />,
+]
+
+// Simula quem já fez login (o AuthProvider lê a sessão do localStorage ao montar).
+const logarComo = (usuario) => localStorage.setItem('sigpro_sessao', JSON.stringify({ token: 't', usuario }))
+const GABRIELA = { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' }
+
+async function abrirMenu(usuario) {
+  await usuario.click(await screen.findByRole('button', { name: 'Menu do usuário' }))
+  return screen.getByRole('group', { name: 'Menu do usuário' })
+}
+
+describe('menu do usuário (ícone ao lado do sino)', () => {
+  it('é um botão que abre um menu só com "Editar informações" e "Sair", e mostra nome e e-mail de quem está logado', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const botao = await screen.findByRole('button', { name: 'Menu do usuário' })
+    expect(botao).toHaveAttribute('aria-expanded', 'false')
+    const menu = await abrirMenu(usuario)
+    expect(botao).toHaveAttribute('aria-expanded', 'true')
+    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Editar informações', 'Sair'])
+    expect(menu).toHaveTextContent('Gabriela Lima')
+    expect(menu).toHaveTextContent('gabriela@exemplo.org')
+  })
+
+  it('fecha com Esc e com o clique fora', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    await abrirMenu(usuario)
+    await usuario.keyboard('{Escape}')
+    expect(screen.queryByRole('group', { name: 'Menu do usuário' })).not.toBeInTheDocument()
+    await abrirMenu(usuario)
+    await usuario.click(document.body)
+    expect(screen.queryByRole('group', { name: 'Menu do usuário' })).not.toBeInTheDocument()
+  })
+
+  it('"Sair" apaga a sessão e leva ao login', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const menu = await abrirMenu(usuario)
+    await usuario.click(within(menu).getByRole('button', { name: 'Sair' }))
+    expect(await screen.findByText('Tela de login')).toBeInTheDocument()
+    expect(localAtual()).toBe('/login')
+    expect(localStorage.getItem('sigpro_sessao')).toBeNull()
+  })
+
+  it('sem sessão (abriu pela URL), o menu só oferece "Entrar"', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const menu = await abrirMenu(usuario)
+    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrar'])
+    await usuario.click(within(menu).getByRole('button', { name: 'Entrar' }))
+    expect(localAtual()).toBe('/login')
+  })
+})
+
+describe('Editar informações', () => {
+  async function abrirPerfil(usuario) {
+    const menu = await abrirMenu(usuario)
+    await usuario.click(within(menu).getByRole('button', { name: 'Editar informações' }))
+    return screen.findByRole('dialog', { name: 'Editar informações' })
+  }
+
+  it('abre um formulário pequeno com nome e e-mail preenchidos e o campo de mudar a senha vazio', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const dialogo = await abrirPerfil(usuario)
+    expect(dialogo).toHaveAttribute('aria-modal', 'true')
+    expect(within(dialogo).getByLabelText('Nome')).toHaveValue('Gabriela Lima')
+    expect(within(dialogo).getByLabelText('E-mail')).toHaveValue('gabriela@exemplo.org')
+    const senha = within(dialogo).getByLabelText(/Mudar a senha/)
+    expect(senha).toHaveValue('')
+    expect(senha).toHaveAttribute('type', 'password')
+  })
+
+  it('salva nome e e-mail pela rota de usuários e atualiza a sessão sem pedir login de novo', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const dialogo = await abrirPerfil(usuario)
+    const nome = within(dialogo).getByLabelText('Nome')
+    await usuario.clear(nome)
+    await usuario.type(nome, 'Gabriela L. Souza')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Informações atualizadas')
+    expect(screen.queryByRole('dialog', { name: 'Editar informações' })).not.toBeInTheDocument()
+    expect((await servicos.usuarios.listar()).find((u) => u.id === 'u1').nome).toBe('Gabriela L. Souza')
+    expect(JSON.parse(localStorage.getItem('sigpro_sessao')).usuario.nome).toBe('Gabriela L. Souza')
+  })
+
+  it('senha em branco mantém a senha atual', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const dialogo = await abrirPerfil(usuario)
+    await usuario.type(within(dialogo).getByLabelText('Nome'), ' Jr')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    await screen.findByRole('status')
+    expect((await servicos.auth.login('gabriela@exemplo.org', 'SenhaForte1')).usuario.id).toBe('u1')
+  })
+
+  it('aplica a regra de senha do backend e diz o que falta', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const dialogo = await abrirPerfil(usuario)
+    const senha = within(dialogo).getByLabelText(/Mudar a senha/)
+    await usuario.type(senha, 'abc')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    const erro = await within(dialogo).findByText(/A senha precisa ter/)
+    expect(erro).toHaveTextContent(/8\+ caracteres/)
+    expect(erro).toHaveTextContent(/maiúscula/)
+    expect(erro).toHaveTextContent(/número/)
+    expect(erro).not.toHaveTextContent(/minúscula/) // "abc" já tem minúscula
+    expect(senha).toHaveAttribute('aria-invalid', 'true')
+    // nada foi gravado: a senha antiga continua valendo e o diálogo segue aberto
+    expect((await servicos.auth.login('gabriela@exemplo.org', 'SenhaForte1')).usuario.id).toBe('u1')
+    expect(screen.getByRole('dialog', { name: 'Editar informações' })).toBeInTheDocument()
+  })
+
+  it('com uma senha válida, troca: a nova entra e a antiga deixa de funcionar', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const dialogo = await abrirPerfil(usuario)
+    await usuario.type(within(dialogo).getByLabelText(/Mudar a senha/), 'NovaSenha7')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    await screen.findByRole('status')
+    expect((await servicos.auth.login('gabriela@exemplo.org', 'NovaSenha7')).usuario.id).toBe('u1')
+    await expect(servicos.auth.login('gabriela@exemplo.org', 'SenhaForte1')).rejects.toMatchObject({ status: 401 })
+  })
+
+  it('valida nome e e-mail como o formulário de usuário', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const dialogo = await abrirPerfil(usuario)
+    await usuario.clear(within(dialogo).getByLabelText('Nome'))
+    await usuario.clear(within(dialogo).getByLabelText('E-mail'))
+    await usuario.type(within(dialogo).getByLabelText('E-mail'), 'sem-arroba')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    expect(await within(dialogo).findByText('Campo obrigatório')).toBeInTheDocument()
+    expect(within(dialogo).getByText('Informe um e-mail válido')).toBeInTheDocument()
+  })
+
+  it('e-mail já usado por outra pessoa: o erro do servidor aparece e nada muda', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const dialogo = await abrirPerfil(usuario)
+    const email = within(dialogo).getByLabelText('E-mail')
+    await usuario.clear(email)
+    await usuario.type(email, 'rafael@exemplo.org')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+    expect(await within(dialogo).findByRole('alert')).toBeInTheDocument()
+    expect((await servicos.usuarios.listar()).find((u) => u.id === 'u1').email).toBe('gabriela@exemplo.org')
+  })
+
+  it('Cancelar e Esc fecham sem gravar', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    let dialogo = await abrirPerfil(usuario)
+    await usuario.type(within(dialogo).getByLabelText('Nome'), ' X')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog', { name: 'Editar informações' })).not.toBeInTheDocument()
+    dialogo = await abrirPerfil(usuario)
+    await usuario.keyboard('{Escape}')
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Editar informações' })).not.toBeInTheDocument())
+    expect((await servicos.usuarios.listar()).find((u) => u.id === 'u1').nome).toBe('Gabriela Lima')
+  })
+})
