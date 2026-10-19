@@ -12,8 +12,8 @@ dist
 dist-ssr
 *.local
 
-# Variáveis de ambiente locais (mantenha .env.example atualizado em vez deste)
-.env
+# O .env é versionado (só tem valores que não são segredo). Ajustes só da sua máquina vão em .env.local
+# (já ignorado pelo *.local acima). Nunca ponha segredos em variáveis VITE_*: elas vão para o navegador.
 
 # Editor directories and files
 .vscode/*

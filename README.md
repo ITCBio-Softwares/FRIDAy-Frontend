@@ -8,11 +8,12 @@ Novo no projeto? Veja [ESTRUTURA.md](./ESTRUTURA.md) para um guia de cada pasta 
 
 ```bash
 npm install
-cp .env.example .env   # no Windows: copy .env.example .env
+npm run dev:mock   # sem backend, com dados fictícios (usa o .env.mock)
+# ou, com o backend de pé em http://localhost:8080 (o .env já aponta para ele):
 npm run dev
 ```
 
-Abre em `http://localhost:3000`. Com `VITE_USE_MOCKS=true` (o padrão do `.env.example`) o app roda **sem backend**, com dados fictícios em memória; não há login: o app abre direto na tela inicial (autenticação será implementada depois; veja [`docs/TODO.md`](./docs/TODO.md)).
+Abre em `http://localhost:3000`. O `.env` é versionado (sem segredos); ajustes só da sua máquina vão em `.env.local`, que o Git ignora. Com `npm run dev:mock` (ou `VITE_USE_MOCKS=true`) o app roda **sem backend**, com dados fictícios em memória; não há login: o app abre direto na tela inicial (autenticação será implementada depois; veja [`docs/TODO.md`](./docs/TODO.md)).
 
 ## Variáveis de ambiente
 

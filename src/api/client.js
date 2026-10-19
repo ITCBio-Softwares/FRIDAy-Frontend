@@ -1,7 +1,7 @@
 // Autenticação por token foi retirada por enquanto (será implementada depois; ver docs/TODO.md):
 // nenhuma chamada envia Authorization e um 401 é tratado como um erro comum.
 //
-// Configuração (ver .env.example):
+// Configuração (ver .env):
 //   VITE_API_URL     base da API. Em desenvolvimento cai em http://localhost:8080; em produção é obrigatória.
 //   VITE_USE_MOCKS   'true' troca o fetch por src/api/mock (dados fictícios em memória, sem backend).
 //   VITE_API_CASE    'snake' (padrão, FastAPI/Pydantic) ou 'camel': formato das chaves JSON da API.
