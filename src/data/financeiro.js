@@ -4,7 +4,7 @@
 // Divide `valorTotal` (de uma rubrica geral) proporcionalmente entre as etapas financeiras do projeto, pela
 // fatia que cada etapa tem na soma de todas (`valorDistribuido`), arredondado pra 2 casas — a diferença de
 // centavos cai na última etapa, pra soma sempre fechar com o total exato (seção "Arredondamento"). Usada
-// tanto no preview do formulário de rubrica (DivisaoPorEtapa.jsx) quanto de verdade ao salvar
+// tanto no preview do formulário de rubrica (DivisaoPorEtapa, em PreviasDoFormulario.jsx) quanto de verdade ao salvar
 // (PaginaFormulario.jsx, criarOuAtualizarRubricasEtapa).
 export function dividirPorEtapas(valorTotal, etapasFinanceiro) {
   const etapas = [...(etapasFinanceiro ?? [])].sort((a, b) => a.numero - b.numero)

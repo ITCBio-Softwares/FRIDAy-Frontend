@@ -9,9 +9,9 @@ const projetos = [
 const contas = [{ id: 'c1', nome: 'Conta BNB' }, { id: 'c2', nome: 'Conta FINEP' }, { id: 'c3', nome: 'Conta ITCBio' }]
 const financiadores = [{ id: 'f1', sigla: 'BNB', nome: 'Banco do Nordeste' }, { id: 'f2', nome: 'FINEP' }]
 const rubricas = [
-  { id: 'r1', projetoId: 'p1', contaId: null, nome: 'Equipamentos', categoria: 'MATERIAL_PERMANENTE', valorOrcado: 400000, gastoAnterior: 0, valorExecutado: 100000 },
-  { id: 'r2', projetoId: 'p1', contaId: 'c3', nome: 'Reagentes', categoria: 'MATERIAL_CONSUMO', valorOrcado: 250000, gastoAnterior: 12000, valorExecutado: 48500 },
-  { id: 'r3', projetoId: 'p2', contaId: null, nome: 'Bolsas', categoria: 'RECURSOS_HUMANOS', valorOrcado: 800000, gastoAnterior: 0, valorExecutado: 0 },
+  { id: 'r1', projetoId: 'p1', contaId: null, nome: 'Equipamentos', categoria: 'MATERIAL_PERMANENTE', valorOrcado: 400000, gastoAnterior: 0, valorExecutado: 100000, saldoDisponivel: 300000 },
+  { id: 'r2', projetoId: 'p1', contaId: 'c3', nome: 'Reagentes', categoria: 'MATERIAL_CONSUMO', valorOrcado: 250000, gastoAnterior: 12000, valorExecutado: 48500, saldoDisponivel: 201500 },
+  { id: 'r3', projetoId: 'p2', contaId: null, nome: 'Bolsas', categoria: 'RECURSOS_HUMANOS', valorOrcado: 800000, gastoAnterior: 0, valorExecutado: 0, saldoDisponivel: 800000 },
 ]
 const lista = enriquecerRubricas(rubricas, projetos, contas, financiadores)
 

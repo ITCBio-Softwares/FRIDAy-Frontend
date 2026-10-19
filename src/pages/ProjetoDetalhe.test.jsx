@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import ProjetoDetalhe from './ProjetoDetalhe'
-import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/utilitarios'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte-testes/utilitarios'
 
 const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
 

@@ -22,7 +22,7 @@ import ConsultaFinanceira from '../pages/ConsultaFinanceira'
 import ConsultaRubricas from '../pages/ConsultaRubricas'
 import ConsultaDeducoes from '../pages/ConsultaDeducoes'
 import ProjetoDetalhe from '../pages/ProjetoDetalhe'
-import { renderizarNaRota } from '../testes/utilitarios'
+import { renderizarNaRota } from '../suporte-testes/utilitarios'
 
 // Telas a percorrer: [descrição, rota registrada, URL, algo que indica que os dados já chegaram].
 const TELAS = [

@@ -5,7 +5,6 @@ import { useCronogramaDoProjeto, useEtapas, useMetas, useProdutos } from '../../
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon, { IconeColorido } from '../../components/Icon'
-import IconeElemento from '../../components/IconeElemento'
 import { DetalheEtapa, DetalheMeta } from '../../components/DetalhePlanejamento'
 
 // Linhas de cada planilha do arquivo de cronograma (uma aba por tipo: metas, etapas, produtos).
@@ -150,7 +149,7 @@ export default function PlanejamentoFisico({ projeto }) {
                   <span aria-hidden="true" className="w-3 shrink-0 text-xs text-[var(--color-muted-3)]">
                     {aberto ? '▾' : '▸'}
                   </span>
-                  <IconeElemento tipo={meta ? 'meta' : 'etapa'} size={meta ? 20 : 18} />
+                  <Icon name={meta ? 'meta' : 'etapa'} size={meta ? 20 : 18} className="shrink-0" />
                   <span>{n.rotulo}</span>
                 </button>
                 {n.status && (

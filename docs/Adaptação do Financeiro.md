@@ -392,7 +392,7 @@ executável** das contas que o backend precisa repetir.
   `useContas`, `useEtapasFinanceiro`, `useRubricasEtapa`.
 - `formSpecs.js`: novo formulário **Conta**; **Projeto** ganha `contaId` e a lista de etapas financeiras
   (`etapasFinanceiroProjeto`); **Rubrica** ganha `contaId` (já preenchida com a do projeto) e o preview da divisão
-  por etapa (`DivisaoPorEtapa.jsx`, abaixo do campo de valor); **Dedução** passa a escolher **"Rubrica — Etapa N"**
+  por etapa (`DivisaoPorEtapa`, em `components/PreviasDoFormulario.jsx`, abaixo do campo de valor); **Dedução** passa a escolher **"Rubrica — Etapa N"**
   (fatia), mostra o **saldo da fatia** ao lado, aceita **itens** (`itensDeducao`) e avisa se o saldo ficar negativo.
 - `PaginaFormulario.jsx`: ao salvar projeto, `sincronizarEtapasFinanceiro` cria/atualiza/apaga etapas e
   `redistribuirRubricasDoProjeto` recalcula todas as fatias; ao salvar rubrica, recalcula as fatias dela. Hoje
@@ -552,7 +552,7 @@ Rotas de **encerrar** e **reabrir** (contrato completo em `PROPOSTA_ROTAS_FINANC
 > projeto (com `saldo_disponivel` calculado = orçado − executado; o `gasto_anterior` deixou de entrar na conta) e
 > trocou `GET /rubricas/{id}/saldo` por `GET /rubricas/{id}/dados-financeiros` (e criou o equivalente em
 > `/projetos/{id}`), com `{ valor_orcado, total_executado, saldo, porcentagem_executada }`. O front já segue essa
-> conta (`src/data/saldo.js`, `api/dashboard.js`). Continua valendo a diferença desta seção: o `DeducaoService`
+> conta (`saldo_disponivel` nas listas e `api/dashboard.js`). Continua valendo a diferença desta seção: o `DeducaoService`
 > atual **bloqueia** (400) a dedução que passa de `orçado − executado` da rubrica inteira; ficou **decidido** que a
 > fatia pode ficar negativa, então essa trava sai (ver o to-do na seção 3.9).
 

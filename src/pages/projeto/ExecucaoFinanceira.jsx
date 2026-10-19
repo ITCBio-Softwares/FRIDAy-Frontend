@@ -8,7 +8,7 @@ import { servicos } from '../../api/servicos'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon, { IconeColorido } from '../../components/Icon'
 import DetalheRubrica from '../../components/DetalheRubrica'
-import DialogoConfirmacao from '../../components/DialogoConfirmacao'
+import { DialogoConfirmacao } from '../../components/Dialogos'
 import ModalEncerrarEtapa from './ModalEncerrarEtapa'
 
 const hoje = () => new Date().toISOString().slice(0, 10)
@@ -489,7 +489,7 @@ function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
   const dados = dadosQ.data
   const orcado = dados ? Number(dados.valorOrcado) : r.valorOrcado != null ? Number(r.valorOrcado) : null
   const gasto = dados ? Number(dados.totalExecutado) : Number(r.valorExecutado ?? 0)
-  const saldo = dados ? Number(dados.saldo) : orcado != null ? orcado - gasto : null
+  const saldo = dados ? Number(dados.saldo) : r.saldoDisponivel != null ? Number(r.saldoDisponivel) : null
 
   return (
     <div

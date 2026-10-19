@@ -1,8 +1,27 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Gantt from 'frappe-gantt'
+import 'frappe-gantt/dist/frappe-gantt.css'
 import { rotuloProjeto } from '../data/dados'
 import { useGantt, useProjetos } from '../hooks/useDados'
-import GanttChart from '../components/GanttChart'
 import { Carregando, ErroCarga } from '../components/Estados'
+
+// Gráfico de Gantt (biblioteca frappe-gantt) desenhado dentro de um <div>. Só esta página o usa.
+function GanttChart({ tasks, viewMode = 'Month' }) {
+  const containerRef = useRef(null)
+
+  useEffect(() => {
+    const container = containerRef.current
+    if (!container) return
+    container.innerHTML = ''
+    if (tasks.length > 0) new Gantt(container, tasks, { view_mode: viewMode })
+    // frappe-gantt não tem destroy(): limpar o DOM evita gráfico antigo sobrando
+    return () => {
+      container.innerHTML = ''
+    }
+  }, [tasks, viewMode])
+
+  return <div ref={containerRef} />
+}
 
 export default function Cronograma() {
   const [escolhido, setEscolhido] = useState(null)

@@ -3,7 +3,13 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 // O Gantt usa a biblioteca frappe-gantt (SVG), que o jsdom não desenha: aqui basta saber que a página abre.
-vi.mock('./components/GanttChart', () => ({ default: () => <div>Gráfico de Gantt (simulado)</div> }))
+vi.mock('frappe-gantt', () => ({
+  default: class GanttSimulado {
+    constructor(container) {
+      container.textContent = 'Gráfico de Gantt (simulado)'
+    }
+  },
+}))
 
 const ir = (caminho) => window.history.pushState({}, '', caminho)
 
