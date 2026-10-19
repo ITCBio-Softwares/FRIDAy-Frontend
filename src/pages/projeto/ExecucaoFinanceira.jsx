@@ -8,7 +8,7 @@ import { servicos } from '../../api/servicos'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon, { IconeColorido } from '../../components/Icon'
 import DetalheRubrica from '../../components/DetalheRubrica'
-import DialogoConfirmacao from '../../components/DialogoConfirmacao'
+import { DialogoConfirmacao } from '../../components/Dialogos'
 import ModalEncerrarEtapa from './ModalEncerrarEtapa'
 
 const hoje = () => new Date().toISOString().slice(0, 10)

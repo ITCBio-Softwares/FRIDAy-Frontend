@@ -10,8 +10,7 @@ import { campoEditavel, campoVisivel, montarPayload, validarFormulario } from '.
 import CampoFormulario from '../components/CampoFormulario'
 import SaldoDaRubrica from '../components/SaldoDaRubrica'
 import DivisaoPorEtapa from '../components/DivisaoPorEtapa'
-import DialogoConfirmacao from '../components/DialogoConfirmacao'
-import DialogoAviso from '../components/DialogoAviso'
+import { DialogoAviso, DialogoConfirmacao } from '../components/Dialogos'
 import { Carregando, ErroCarga } from '../components/Estados'
 import { dividirPorEtapas, montarFatias } from '../data/financeiro'
 
