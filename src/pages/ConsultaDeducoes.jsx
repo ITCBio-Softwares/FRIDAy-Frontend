@@ -139,165 +139,164 @@ export default function ConsultaDeducoes() {
         </button>
       </div>
 
-      <form
-        role="search"
-        aria-label="Buscar e filtrar deduções"
-        onSubmit={(e) => e.preventDefault()}
-        className="mb-4 flex flex-wrap items-end gap-3"
-      >
-        <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
-          <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
-          <input
-            type="search"
-            value={filtro.busca}
-            onChange={(e) => definir('q', e.target.value)}
-            placeholder="buscar por rubrica, nota fiscal ou observação"
-            aria-label="Buscar dedução"
-            className="flex-1 border-none bg-transparent outline-none"
-          />
+      <form role="search" aria-label="Buscar e filtrar deduções" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-col gap-3">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex min-w-[320px] flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
+            <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
+            <input
+              type="search"
+              value={filtro.busca}
+              onChange={(e) => definir('q', e.target.value)}
+              placeholder="buscar por rubrica, nota fiscal ou observação"
+              aria-label="Buscar dedução"
+              className="flex-1 border-none bg-transparent outline-none"
+            />
+          </div>
+
+          <Campo rotulo="Projeto">
+            <select
+              value={filtro.projetoId}
+              onChange={(e) => definir('projeto', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            >
+              <option value="">Todos</option>
+              {projetos.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.apelido || p.nome}
+                </option>
+              ))}
+            </select>
+          </Campo>
+
+          <Campo rotulo="Financiador">
+            <select
+              value={filtro.financiadorId}
+              onChange={(e) => definir('financiador', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            >
+              <option value="">Todos</option>
+              {financiadores.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.sigla || f.nome}
+                </option>
+              ))}
+            </select>
+          </Campo>
+
+          <Campo rotulo="Conta">
+            <select
+              value={filtro.contaId}
+              onChange={(e) => definir('conta', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            >
+              <option value="">Todas</option>
+              {contas.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.nome}
+                </option>
+              ))}
+            </select>
+          </Campo>
+
+          <Campo rotulo="Etapa">
+            <select
+              value={filtro.etapa}
+              onChange={(e) => definir('etapa', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            >
+              <option value="">Todas</option>
+              {numerosDeEtapa.map((n) => (
+                <option key={n} value={n}>
+                  Etapa {n}
+                </option>
+              ))}
+            </select>
+          </Campo>
         </div>
 
-        <Campo rotulo="Projeto">
-          <select
-            value={filtro.projetoId}
-            onChange={(e) => definir('projeto', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          >
-            <option value="">Todos</option>
-            {projetos.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.apelido || p.nome}
-              </option>
-            ))}
-          </select>
-        </Campo>
+        <div className="flex flex-wrap items-end gap-3">
+          <Campo rotulo="Rubrica">
+            <select
+              value={filtro.rubricaId}
+              onChange={(e) => definir('rubrica', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            >
+              <option value="">Todas</option>
+              {rubricas.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.projeto ? `${r.nome} (${r.projeto})` : r.nome}
+                </option>
+              ))}
+            </select>
+          </Campo>
 
-        <Campo rotulo="Financiador">
-          <select
-            value={filtro.financiadorId}
-            onChange={(e) => definir('financiador', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          >
-            <option value="">Todos</option>
-            {financiadores.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.sigla || f.nome}
-              </option>
-            ))}
-          </select>
-        </Campo>
+          <Campo rotulo="Status">
+            <select
+              value={filtro.status}
+              onChange={(e) => definir('status', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            >
+              <option value="">Todos</option>
+              {situacaoFinanceiraOpcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.rotulo}
+                </option>
+              ))}
+            </select>
+          </Campo>
 
-        <Campo rotulo="Conta">
-          <select
-            value={filtro.contaId}
-            onChange={(e) => definir('conta', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          >
-            <option value="">Todas</option>
-            {contas.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.nome}
-              </option>
-            ))}
-          </select>
-        </Campo>
+          <Campo rotulo="Data de">
+            <input
+              type="date"
+              value={filtro.dataDe}
+              onChange={(e) => definir('de', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            />
+          </Campo>
+          <Campo rotulo="Data até">
+            <input
+              type="date"
+              value={filtro.dataAte}
+              onChange={(e) => definir('ate', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            />
+          </Campo>
 
-        <Campo rotulo="Etapa">
-          <select
-            value={filtro.etapa}
-            onChange={(e) => definir('etapa', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          >
-            <option value="">Todas</option>
-            {numerosDeEtapa.map((n) => (
-              <option key={n} value={n}>
-                Etapa {n}
-              </option>
-            ))}
-          </select>
-        </Campo>
+          <Campo rotulo="Valor de (R$)">
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={filtro.valorMin}
+              onChange={(e) => definir('valorMin', e.target.value)}
+              className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            />
+          </Campo>
+          <Campo rotulo="Valor até (R$)">
+            <input
+              type="number"
+              min="0"
+              step="0.01"
+              value={filtro.valorMax}
+              onChange={(e) => definir('valorMax', e.target.value)}
+              className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            />
+          </Campo>
 
-        <Campo rotulo="Rubrica">
-          <select
-            value={filtro.rubricaId}
-            onChange={(e) => definir('rubrica', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          >
-            <option value="">Todas</option>
-            {rubricas.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.projeto ? `${r.nome} (${r.projeto})` : r.nome}
-              </option>
-            ))}
-          </select>
-        </Campo>
-
-        <Campo rotulo="Status">
-          <select
-            value={filtro.status}
-            onChange={(e) => definir('status', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          >
-            <option value="">Todos</option>
-            {situacaoFinanceiraOpcoes.map((o) => (
-              <option key={o.valor} value={o.valor}>
-                {o.rotulo}
-              </option>
-            ))}
-          </select>
-        </Campo>
-
-        <Campo rotulo="Data de">
-          <input
-            type="date"
-            value={filtro.dataDe}
-            onChange={(e) => definir('de', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          />
-        </Campo>
-        <Campo rotulo="Data até">
-          <input
-            type="date"
-            value={filtro.dataAte}
-            onChange={(e) => definir('ate', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          />
-        </Campo>
-
-        <Campo rotulo="Valor de (R$)">
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={filtro.valorMin}
-            onChange={(e) => definir('valorMin', e.target.value)}
-            className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          />
-        </Campo>
-        <Campo rotulo="Valor até (R$)">
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={filtro.valorMax}
-            onChange={(e) => definir('valorMax', e.target.value)}
-            className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          />
-        </Campo>
-
-        <Campo rotulo="Ordenar por">
-          <select
-            value={ordenacao}
-            onChange={(e) => definir('ordenar', e.target.value)}
-            className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
-          >
-            {ordenacaoDeducoesOpcoes.map((o) => (
-              <option key={o.valor} value={o.valor}>
-                {o.rotulo}
-              </option>
-            ))}
-          </select>
-        </Campo>
+          <Campo rotulo="Ordenar por">
+            <select
+              value={ordenacao}
+              onChange={(e) => definir('ordenar', e.target.value)}
+              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            >
+              {ordenacaoDeducoesOpcoes.map((o) => (
+                <option key={o.valor} value={o.valor}>
+                  {o.rotulo}
+                </option>
+              ))}
+            </select>
+          </Campo>
+        </div>
       </form>
 
       {deducoesQ.isSuccess && (
