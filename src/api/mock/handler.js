@@ -18,7 +18,9 @@ const LATENCIA_MS = Number(import.meta.env.VITE_MOCK_LATENCIA_MS ?? 300)
 // Campos aceitos em POST/PUT de cada recurso (Create/Update do backend).
 const CAMPOS = {
   financiadores: ['nome', 'sigla', 'descricao', 'site', 'logoUrl', 'ativo'],
-  contas: ['financiadorId', 'nome', 'identificador', 'ativo'],
+  // `identificador` é o campo de verdade (schema do backend, um texto só); banco/agencia/numeroConta/
+  // observacoes só existem aqui no mock — a leitura (`ler`, abaixo) compõe um a partir dos outros.
+  contas: ['financiadorId', 'nome', 'identificador', 'banco', 'agencia', 'numeroConta', 'observacoes', 'ativo'],
   projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'contaId', 'instituicao', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
   limiares: ['projetoId', 'nome', 'valor', 'carater', 'escopo', 'escopoId', 'cor', 'ativo'],
   // Entidade nova "Etapa Financeiro" (parcela do financiador) — diferente de `etapas` (cronograma), mais abaixo.
@@ -277,6 +279,13 @@ function ler(tabela, item) {
       .filter((r) => r.projetoId === item.id)
       .reduce((s, r) => s + executadoDaRubrica(r.id), 0)
     return { ...base, valorExecutado, saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado }
+  }
+  if (tabela === 'contas') {
+    // `identificador` é o único campo que existe de verdade (schema do backend); banco/agencia/numeroConta/
+    // observacoes são só da seed do mock, pra ficar mais fácil de editar — nunca saem da resposta.
+    const { banco, agencia, numeroConta, observacoes, ...contaBase } = base
+    const partes = [banco, agencia ? `Ag. ${agencia}` : null, numeroConta ? `CC ${numeroConta}` : null, observacoes].filter(Boolean)
+    return partes.length > 0 ? { ...contaBase, identificador: partes.join(' · ') } : contaBase
   }
   return base
 }
