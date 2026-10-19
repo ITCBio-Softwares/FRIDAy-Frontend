@@ -58,7 +58,10 @@ export default function Topbar() {
             aria-label="Voltar"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:cursor-not-allowed disabled:text-[var(--color-muted-4)] disabled:hover:bg-transparent"
           >
-            <span aria-hidden="true" className="text-lg leading-none">←</span>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="19" y1="12" x2="5" y2="12" />
+              <polyline points="12 19 5 12 12 5" />
+            </svg>
           </button>
         )}
         <span className="truncate font-semibold">{titulo}</span>
