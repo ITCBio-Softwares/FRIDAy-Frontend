@@ -40,10 +40,13 @@ export default function ProjetoDetalhe() {
 
   return (
     <div className="mx-auto max-w-[1600px]">
-      <div className="mb-[18px] flex gap-0.5 border-b border-[var(--color-border)]">
+      <div role="tablist" aria-label="Seções do projeto" className="mb-[18px] flex gap-0.5 border-b border-[var(--color-border)]">
         {ABAS.map(([chave, rotulo]) => (
           <button
             key={chave}
+            type="button"
+            role="tab"
+            aria-selected={aba === chave}
             onClick={() => setParams({ aba: chave }, { replace: true })}
             className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-4 py-2.5 font-medium ${
               aba === chave ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-2)]'

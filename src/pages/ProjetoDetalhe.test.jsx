@@ -25,7 +25,7 @@ describe('Detalhe do projeto', () => {
   it('a aba escolhida fica na URL e a aba inválida cai na visão geral', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
     await screen.findByText('PROJ-01')
-    await usuario.click(screen.getByRole('button', { name: 'Orçamento' }))
+    await usuario.click(screen.getByRole('tab', { name: 'Orçamento' }))
     expect(localAtual()).toBe('/projetos/p1?aba=financeiro')
     expect(await screen.findByText(/Saldo a alocar/)).toBeInTheDocument()
   })
