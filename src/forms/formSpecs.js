@@ -77,7 +77,7 @@ export const FORM_SPECS = {
     campos: [
       { chave: 'nome', rotulo: 'Nome oficial', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
       { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
-      { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'texto', maxLen: 150 },
+      { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'responsavel', maxLen: 150 },
       { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
       { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true },
       // Instituição executora (ITCBIO ou UFPE): também são as abas do Dashboard.
@@ -378,8 +378,9 @@ export const FORM_SPECS = {
       { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
       { chave: 'acoes', rotulo: 'Ações previstas', tipo: 'area' },
       { chave: 'justificativaAtraso', rotulo: 'Justificativa de atraso', tipo: 'area' },
-      // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa).
-      // O PUT substitui a lista inteira pela enviada; por isso o campo manda sempre todos, não só os novos.
+      // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa),
+      // escolhidos entre as pessoas de Configurações. O PUT substitui a lista inteira pela enviada; por isso o
+      // campo manda sempre todos, não só os novos.
       { chave: 'responsaveis', rotulo: 'Responsáveis', tipo: 'listaResponsaveis' },
       { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
     ],

@@ -52,7 +52,7 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 |---|---|---|---|---|---|
 | `nome` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
 | `apelido` | string | não | ≤ 50 caracteres | editável |  |
-| `coordenador` | string | não | ≤ 150 caracteres | editável |  |
+| `coordenador` | string (nome de um responsável escolhido em Configurações) | não | ≤ 150 caracteres | editável |  |
 | `financiador_id` | string (id) | não |  | editável | id de `financiadores` |
 | `conta_id` | string (id) | sim |  | editável | id de `contas` |
 | `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFPE` |
