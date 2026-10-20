@@ -107,3 +107,13 @@ h2,
 h3 {
   font-family: var(--font-titulo);
 }
+
+/* O Preflight do Tailwind 4 não força mais cursor: pointer em botões (era cursor: default do navegador) —
+   sem isso, <button> e cartões com role="button" ficam com o cursor de seta normal mesmo sendo clicáveis.
+   Em @layer base, então qualquer utilitário cursor-* (ex.: disabled:cursor-not-allowed) continua ganhando. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
+}
