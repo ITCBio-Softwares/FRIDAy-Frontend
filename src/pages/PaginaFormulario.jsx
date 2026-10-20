@@ -148,8 +148,10 @@ function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubrica) {
   const existentesPorEtapa = new Map(fatiasDaRubrica.map((re) => [re.etapaFinanceiroId, re]))
   return fatias.map((f) => {
     const existente = existentesPorEtapa.get(f.etapaFinanceiroId)
-    if (existente) return servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase })
-    return servicos.rubricasEtapa.criar({ rubricaId, etapaFinanceiroId: f.etapaFinanceiroId, valorBase: f.valorBase, sobraRecebida: 0 })
+    // `ajustadoManualmente: false` explícito: o backend marca a fatia como ajustada à mão sempre que o `valor_base` muda
+    // sem esse campo (RubricaEtapaService.atualizar), e uma redistribuição automática não é um ajuste manual.
+    if (existente) return servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase, ajustadoManualmente: false })
+    return servicos.rubricasEtapa.criar({ rubricaId, etapaFinanceiroId: f.etapaFinanceiroId, valorBase: f.valorBase, sobraRecebida: 0, ajustadoManualmente: false })
   })
 }
 

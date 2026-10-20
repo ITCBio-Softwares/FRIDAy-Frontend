@@ -133,4 +133,19 @@ describe('rubrica: editar o valor total', () => {
       expect(num(e1.valorBase)).toBe(142500) // 300.000 × 47,5%
     })
   })
+
+  it('a redistribuição automática não marca as fatias como ajustadas à mão', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/rubricas/rub-equip/editar')
+    const valor = await screen.findByRole('textbox', { name: /Valor total da rubrica/ })
+    await usuario.clear(valor)
+    await usuario.type(valor, '300000')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
+    await waitFor(async () => {
+      const fatias = (await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === 'rub-equip')
+      expect(fatias.every((re) => num(re.valorBase) > 0)).toBe(true)
+      expect(num(fatias.find((re) => re.id === 'rub-equip-e1').valorBase)).toBe(142500)
+      for (const re of fatias) expect(re.ajustadoManualmente, re.id).toBe(false)
+    })
+  })
 })

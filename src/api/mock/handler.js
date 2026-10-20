@@ -338,6 +338,8 @@ function crud(metodo, tabela, id, corpo, params) {
     checarPais(tabela, dados)
     if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
     checarEtapaAberta(tabela, dados, item)
+    // Como o RubricaEtapaService real: mudar o valor-base sem dizer `ajustadoManualmente` marca a fatia como ajustada à mão.
+    if (tabela === 'rubricasEtapa' && 'valorBase' in dados && !('ajustadoManualmente' in dados)) dados.ajustadoManualmente = true
     Object.assign(item, dados, { atualizadoEm: agora() })
     return ler(tabela, item)
   }
