@@ -15,7 +15,7 @@ describe('Alertas do sino: histórico de notificações entregues', () => {
     expect(cards).toHaveLength(3) // n1, n2 e a resolvida n3; a n4 nunca foi disparada
     expect(cards[0]).toHaveTextContent('A meta Meta 2 — Caracterização dos compostos atingiu 70 dias de seu cronograma no dia 11/10/2026. Esse valor estava marcado como alerta Meta em risco de atraso.')
     expect(cards[0]).toHaveTextContent('até que essa meta seja marcada como concluída')
-    expect(cards[1]).toHaveTextContent('O projeto PROJ-01 atingiu 90% de seu orçamento no dia 10/10/2026. Essa porcentagem estava marcada como alerta Crítico Orçamentário.')
+    expect(cards[1]).toHaveTextContent('O projeto PROJ-01 atingiu 90,00% de seu orçamento no dia 10/10/2026. Essa porcentagem estava marcada como alerta Crítico Orçamentário.')
     expect(cards[2]).toHaveTextContent('no dia 01/09/2026')
   })
 

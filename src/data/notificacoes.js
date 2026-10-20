@@ -96,7 +96,7 @@ export function montarAlerta(notificacao, limiares, dados) {
 
 // Valor do limiar como a pessoa lê: orçamento é porcentagem consumida, cronograma é antecedência em dias.
 export const rotuloValorLimiar = (carater, valor) =>
-  carater === 'CRONOGRAMA' ? rotuloIntervalo(valor) : `${valor.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%`
+  carater === 'CRONOGRAMA' ? rotuloIntervalo(valor) : `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
 
 export const rotuloIntervalo = (dias) => `${dias} ${dias === 1 ? 'dia' : 'dias'}`
 
