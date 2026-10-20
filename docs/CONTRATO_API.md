@@ -39,7 +39,7 @@ Telas do front: `/contas/novo` e `/contas/:id/editar`.
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
 | `financiador_id` | string (id) | sim |  | editável | id de `financiadores` |
-| `nome` | string | sim | ≥ 2 caracteres, ≤ 150 caracteres | editável |  |
+| `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
 | `identificador` | string | não | ≤ 200 caracteres | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
@@ -54,7 +54,7 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 | `apelido` | string | não | ≤ 50 caracteres | editável |  |
 | `coordenador` | string | não | ≤ 150 caracteres | editável |  |
 | `financiador_id` | string (id) | não |  | editável | id de `financiadores` |
-| `conta_id` | string (id) | sim (proposto) |  | editável | id de `contas` |
+| `conta_id` | string (id) | sim |  | editável | id de `contas` |
 | `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFPE` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim` | string `AAAA-MM-DD` | não |  | editável |  |
@@ -63,7 +63,7 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 | `link_pasta` | string (URL http/https) | não |  | editável |  |
 | `descricao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
-| `etapas_financeiro` | undefined | não (proposto) |  | editável |  |
+| `etapas_financeiro` | undefined | não |  | editável |  |
 | `novos_limiares` | undefined | não |  | editável |  |
 
 ## Limiar de Alerta (`limiar`)
@@ -98,7 +98,7 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
 | `categoria` | string (enum) | sim |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `RECURSOS_HUMANOS`, `OUTROS` |
 | `natureza_despesa` | string (enum) | não |  | editável | `EQUIPAMENTO`, `INSUMOS_LABORATORIAIS`, `CONSUMIVEIS_EXPEDIENTE`, `CONSUMIVEIS_EPI`, `CONSUMIVEIS_ALIMENTICIOS`, `CONSUMIVEIS_LIMPEZA`, `REDISTRIBUICAO_CONSUMIVEIS`, `LOCACAO_VEICULAR`, `DESIGNER`, `COMUNICACAO`, `DIARIAS`, `PASSAGENS_AEREAS`, `COMBUSTIVEIS`, `ANALISES`, `JURIDICO`, `MANUTENCAO`, `MATERIAIS_GRAFICOS`, `ALIMENTACAO_CAPACITACAO`, `OUTROS`, `PAGAMENTO_BOLSAS`, `REDISTRIBUICAO_BOLSAS` |
-| `conta_id` | string (id) | sim (proposto) |  | editável | id de `contas` |
+| `conta_id` | string (id) | sim |  | editável | id de `contas` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_conclusao` | string `AAAA-MM-DD` | não |  | editável |  |
 | `valor_orcado` | number | sim | ≥ 0 | editável |  |
@@ -137,7 +137,7 @@ Telas do front: `/metas/novo` e `/metas/:id/editar`.
 | `numero` | integer | não | ≥ 1 | editável |  |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
 | `objetivo` | string | não |  | editável |  |
-| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA` |
+| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA`, `PENDENTE` |
 | `novos_limiares` | undefined | não |  | editável |  |
 
 ## Etapa (`etapa`)
@@ -150,7 +150,7 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 | `meta_id` | string (id) | sim |  | travado | id de `metas` |
 | `numero` | integer | não | ≥ 1 | editável |  |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
-| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA` |
+| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA`, `PENDENTE` |
 | `data_inicio_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_inicio_real` | string `AAAA-MM-DD` | não |  | editável |  |
