@@ -67,13 +67,13 @@ describe('Aba Orçamento: etapas financeiras', () => {
     const modal = await screen.findByRole('alertdialog')
 
     await usuario.click(within(modal).getByRole('radio', { name: /manualmente/ }))
-    const equip = within(modal).getByRole('spinbutton', { name: 'Repasse para Equipamentos' })
+    const equip = within(modal).getByRole('textbox', { name: 'Repasse para Equipamentos' })
     await usuario.clear(equip)
     await usuario.type(equip, '50000') // 7.062,50 a mais que os 42.937,50 de antes
     expect(within(modal).getByRole('alert')).toHaveTextContent(/passou .*7\.062,50/)
     expect(within(modal).getByRole('button', { name: 'Encerrar etapa' })).toBeDisabled()
 
-    const bolsas = within(modal).getByRole('spinbutton', { name: 'Repasse para Bolsas de Pesquisa' })
+    const bolsas = within(modal).getByRole('textbox', { name: 'Repasse para Bolsas de Pesquisa' })
     await usuario.clear(bolsas)
     await usuario.type(bolsas, '35875') // 42.937,50 − 7.062,50
     expect(within(modal).queryByRole('alert')).not.toBeInTheDocument()

@@ -44,7 +44,7 @@ describe('formulário de dedução: rubrica, etapa e saldo', () => {
     await usuario.click(screen.getByRole('button', { name: /Adicionar item/ }))
     await usuario.selectOptions(screen.getByRole('combobox', { name: /Tipo do item 1/ }), 'produto')
     await usuario.type(screen.getByRole('textbox', { name: /Descrição do item 1/ }), 'Compra grande')
-    await usuario.type(screen.getByRole('spinbutton', { name: /Valor do item 1/ }), '300000')
+    await usuario.type(screen.getByRole('textbox', { name: /Valor do item 1/ }), '300000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
     const dialogo = await screen.findByRole('alertdialog')
     expect(dialogo).toHaveTextContent(/Isso deixará a rubrica .* em .*98\.500,00/)
