@@ -15,6 +15,7 @@ const titulos = {
   '/consulta-financeira/deducoes': 'Consulta de Deduções',
   '/consulta-financeira/rubricas': 'Consulta de Rubricas',
   '/cronograma': 'Cronograma',
+  '/configuracoes': 'Configurações',
   '/novo': 'Novo elemento',
 }
 

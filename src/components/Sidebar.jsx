@@ -16,6 +16,7 @@ const links = [
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/consulta-financeira', label: 'Consulta Financeira', icon: 'filtro' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
+  { to: '/configuracoes', label: 'Configurações', icon: 'configuracoes' },
 ]
   .filter((link) => !link.recurso || RECURSOS[link.recurso])
   .map((link) => ({ ...link, ...coresModulo[link.corKey ?? link.icon] }))
