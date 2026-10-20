@@ -4,6 +4,7 @@ import { useNotificacoes, useSalvarRegistro } from '../hooks/useDados'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { useUi } from '../context/useUi'
 import { deveMostrar, lerVistas, marcarVista, montarAlerta, rotuloIntervalo, textoSobre } from '../data/notificacoes'
+import { InputNumerico } from './CampoFormulario'
 
 const COR_PADRAO = '#488399'
 
@@ -153,13 +154,10 @@ function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancelar }) {
           </p>
           <label className="flex items-center justify-center gap-2">
             Novo intervalo (dias):
-            <input
-              type="number"
-              min={1}
-              step={1}
-              inputMode="numeric"
-              value={texto}
-              onChange={(e) => setTexto(e.target.value)}
+            <InputNumerico
+              aceitaDecimal={false}
+              valor={texto}
+              aoMudar={setTexto}
               aria-invalid={texto !== '' && !valido}
               className="w-24 rounded-md border-2 border-[var(--color-border)] px-2 py-1 text-center outline-none focus:border-[var(--cor-alerta)]"
             />

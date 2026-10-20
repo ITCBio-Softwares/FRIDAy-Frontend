@@ -16,6 +16,15 @@ const etapaDe = async (id) => {
 }
 
 describe('Aba Orçamento: etapas financeiras', () => {
+  it('os KPIs da etapa separam o que foi distribuído do que foi recebido da etapa anterior', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    // soma dos valorBase (325.000) e da sobraRecebida (18.750, líquido: a etapa 1 repassou mais do que tirou)
+    // das 4 rubricas da etapa 2 — ver fixtures.js.
+    expect((await screen.findByText('Distribuído inicialmente')).previousElementSibling).toHaveTextContent('325.000,00')
+    expect(screen.getByText('Recebido da etapa anterior').previousElementSibling).toHaveTextContent('18.750,00')
+  })
+
   it('cada etapa mostra o status pela data: encerrada depois do fim da vigência, atual dentro dela, aberta antes', async () => {
     abrirOrcamento()
     expect(await abaEtapa(1)).toHaveTextContent('encerrada')
@@ -58,13 +67,13 @@ describe('Aba Orçamento: etapas financeiras', () => {
     const modal = await screen.findByRole('alertdialog')
 
     await usuario.click(within(modal).getByRole('radio', { name: /manualmente/ }))
-    const equip = within(modal).getByRole('spinbutton', { name: 'Repasse para Equipamentos' })
+    const equip = within(modal).getByRole('textbox', { name: 'Repasse para Equipamentos' })
     await usuario.clear(equip)
     await usuario.type(equip, '50000') // 7.062,50 a mais que os 42.937,50 de antes
     expect(within(modal).getByRole('alert')).toHaveTextContent(/passou .*7\.062,50/)
     expect(within(modal).getByRole('button', { name: 'Encerrar etapa' })).toBeDisabled()
 
-    const bolsas = within(modal).getByRole('spinbutton', { name: 'Repasse para Bolsas de Pesquisa' })
+    const bolsas = within(modal).getByRole('textbox', { name: 'Repasse para Bolsas de Pesquisa' })
     await usuario.clear(bolsas)
     await usuario.type(bolsas, '35875') // 42.937,50 − 7.062,50
     expect(within(modal).queryByRole('alert')).not.toBeInTheDocument()
@@ -110,19 +119,27 @@ describe('Reabrir etapa', () => {
     expect((await etapaDe('prj-exemplo-e2'))).toMatchObject({ status: 'aberta', sobraRepassada: 0 })
   })
 
-  it('só reabre se a etapa seguinte não tiver deduções: a etapa 1 não reabre com a 2 já em uso', async () => {
-    await expect(servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')).rejects.toThrow(/já tem deduções/)
+  // Sem escolha de cascata (o backend real não aceita corpo nem bloqueia por isso): reabrir funciona mesmo
+  // que a etapa seguinte já tenha deduções lançadas em cima do repasse — o desfazimento só zera a sobra
+  // recebida dela (nunca fica negativo), sem travar.
+  it('reabre mesmo com a etapa seguinte já em uso (com deduções lançadas)', async () => {
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')
+    expect((await etapaDe('prj-exemplo-e1')).status).toBe('aberta')
+    expect(await sobraDaFatia('rub-equip-e2')).toBe(0)
+    expect(await sobraDaFatia('rub-bolsas-e2')).toBe(0)
   })
 
-  it('com a etapa seguinte encerrada, só reabre junto com ela (cascata)', async () => {
+  it('se a etapa seguinte também estiver encerrada, reabre ela em cascata automaticamente', async () => {
     await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', { repassar: false })
-    await expect(servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')).rejects.toThrow(/reabra as etapas seguintes/)
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')
+    expect((await etapaDe('prj-exemplo-e1')).status).toBe('aberta')
+    expect((await etapaDe('prj-exemplo-e2')).status).toBe('aberta')
   })
 
-  it('com cascata, reabre as etapas seguintes encerradas e desfaz os repasses de todas', async () => {
+  it('cascateia por várias etapas encerradas seguidas e desfaz os repasses de todas', async () => {
     await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
     await servicos.etapasFinanceiro.encerrar('prj-exemplo-e3', {})
-    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e2', { cascata: true })
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e2')
     expect((await etapaDe('prj-exemplo-e2')).status).toBe('aberta')
     expect((await etapaDe('prj-exemplo-e3')).status).toBe('aberta')
     expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
@@ -139,5 +156,39 @@ describe('Reabrir etapa', () => {
     await usuario.click(within(dialogo).getByRole('button', { name: 'Reabrir etapa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
+  })
+})
+
+describe('Devolver saldo negativo herdado de outra etapa', () => {
+  // Bolsas de Pesquisa, na Etapa 2, recebeu -5.000 da Etapa 1 (que encerrou com estouro nessa rubrica).
+  it('o detalhe da rubrica avisa do saldo negativo e devolvê-lo zera o recebido', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Bolsas de Pesquisa' }))
+    const aviso = await screen.findByText(/Saldo negativo/)
+    expect(aviso).toHaveTextContent('5.000,00')
+    expect(aviso).toHaveTextContent('Etapa 2')
+    expect(aviso).toHaveTextContent('Etapa 1')
+
+    await usuario.click(screen.getByRole('button', { name: 'Devolver à Etapa 1' }))
+    await waitFor(() => expect(screen.queryByText(/Saldo negativo/)).not.toBeInTheDocument())
+    expect(await sobraDaFatia('rub-bolsas-e2')).toBe(0)
+  })
+
+  it('não avisa numa rubrica sem saldo negativo herdado', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Serviços de Terceiros' }))
+    await screen.findByRole('dialog', { name: 'Serviços de Terceiros' })
+    expect(screen.queryByText(/Saldo negativo/)).not.toBeInTheDocument()
+  })
+
+  it('o mock rejeita devolver quando a fatia não tem saldo negativo recebido', async () => {
+    await expect(servicos.rubricasEtapa.devolverSaldoNegativo('rub-equip-e2')).rejects.toThrow(/não tem saldo negativo/)
+  })
+
+  it('o mock rejeita devolver depois que a etapa que recebeu foi encerrada', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
+    await expect(servicos.rubricasEtapa.devolverSaldoNegativo('rub-bolsas-e2')).rejects.toThrow(/já foi encerrada/)
   })
 })

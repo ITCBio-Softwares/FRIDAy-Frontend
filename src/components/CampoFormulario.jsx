@@ -6,8 +6,82 @@ import { caracterLimiarOpcoes, corLimiarOpcoes, formatarMoeda, tipoItemDeducaoOp
 export const CLASSE_INPUT =
   'w-full rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)] disabled:bg-[var(--color-app-bg)] disabled:text-[var(--color-muted-3)] aria-[invalid=true]:border-[var(--color-critical)]'
 
-const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', senha: 'password', float: 'number', inteiro: 'number', data: 'date', mes: 'month' }
+const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', senha: 'password', data: 'date', mes: 'month' }
 const AUTOCOMPLETE = { email: 'email', senha: 'new-password' }
+
+// Separador de milhar (pt-BR: ponto) e decimal (vírgula) ao digitar — o valor que chega em `aoMudar`
+// continua sendo o número "cru" de sempre (ponto decimal, sem separador de milhar), pra não mudar nada no
+// resto do formulário (validacao.js, paraPayload). `<input type="number">` não aceita esses caracteres de
+// formatação, por isso o controle é um `type="text"` com `inputMode` numérico.
+const SEPARADOR_MILHAR = /\B(?=(\d{3})+(?!\d))/g
+
+function formatarParaExibir(bruto) {
+  if (bruto === '' || bruto == null) return ''
+  const negativo = String(bruto).startsWith('-')
+  const [inteira, decimal] = String(bruto).slice(negativo ? 1 : 0).split('.')
+  const inteiraComPontos = inteira.replace(SEPARADOR_MILHAR, '.')
+  const semSinal = decimal !== undefined ? `${inteiraComPontos},${decimal}` : inteiraComPontos
+  return negativo ? `-${semSinal}` : semSinal
+}
+
+// Dígitos e, se o campo aceita decimal, uma vírgula (que vira ponto no valor cru); um "-" bem no início,
+// se o campo aceita negativo (ex.: repasse de saldo negativo ao encerrar etapa).
+function paraValorCru(exibido, aceitaDecimal, permiteNegativo) {
+  const negativo = permiteNegativo && exibido.trim().startsWith('-')
+  const limpo = exibido.replace(aceitaDecimal ? /[^\d,]/g : /\D/g, '')
+  const [inteira, ...resto] = limpo.split(',')
+  const semSinal = aceitaDecimal && resto.length ? `${inteira}.${resto.join('')}` : inteira
+  return negativo ? `-${semSinal}` : semSinal
+}
+
+const CARACTERE_RELEVANTE = /[\d,-]/
+
+// Pra manter o cursor no lugar certo depois de reformatar a cada tecla: conta quantos dígitos (vírgula ou
+// sinal de negativo) tinha antes do cursor no texto digitado, e devolve a posição depois do mesmo tanto no
+// texto já formatado.
+const contarRelevantes = (texto, ateIndice) => (texto.slice(0, ateIndice).match(/[\d,-]/g) ?? []).length
+function posicaoApos(texto, n) {
+  if (n <= 0) return 0
+  let contados = 0
+  for (let i = 0; i < texto.length; i++) {
+    if (CARACTERE_RELEVANTE.test(texto[i])) {
+      contados++
+      if (contados === n) return i + 1
+    }
+  }
+  return texto.length
+}
+
+// Input numérico com separador de milhar ao digitar. `aceitaDecimal: false` trava em dígitos inteiros (ex.:
+// número da etapa); `permiteNegativo` libera um "-" no início (ex.: repasse de saldo negativo). Exportado
+// pra quem monta um campo numérico avulso fora do fluxo normal (modais de limiares e de encerrar etapa, o
+// filtro de faixa da Consulta Financeira).
+export function InputNumerico({ aceitaDecimal = true, permiteNegativo = false, valor, aoMudar, className, ...props }) {
+  const aoDigitar = (e) => {
+    const campo = e.target
+    const cursor = campo.selectionStart ?? campo.value.length
+    const relevantesAntes = contarRelevantes(campo.value, cursor)
+    const cru = paraValorCru(campo.value, aceitaDecimal, permiteNegativo)
+    aoMudar(cru)
+    const exibidoDepois = formatarParaExibir(cru)
+    requestAnimationFrame(() => {
+      if (document.activeElement !== campo) return
+      const pos = posicaoApos(exibidoDepois, relevantesAntes)
+      campo.setSelectionRange(pos, pos)
+    })
+  }
+
+  return (
+    <input
+      {...props}
+      type="text"
+      inputMode={aceitaDecimal ? 'decimal' : 'numeric'}
+      value={formatarParaExibir(valor)}
+      onChange={aoDigitar}
+      className={className}
+    />
+  )
+}
 
 // Escolha de vários valores numa lista suspensa: fica fechada mostrando os valores atuais (o padrão do
 // formulário ou o do registro) e abre as opções, com caixas de marcar, ao clicar. Esc ou clique fora fecham.
@@ -169,14 +243,12 @@ function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
                     ))}
                   </select>
                 )}
-                <input
-                  type="number"
+                <InputNumerico
+                  aceitaDecimal={linha.carater !== 'CRONOGRAMA'}
                   placeholder={linha.carater === 'CRONOGRAMA' ? 'Dias' : linha.carater === 'FINANCEIRO' ? '%' : 'Valor'}
-                  value={linha.valor ?? ''}
-                  onChange={(e) => atualizarLinha(i, { valor: e.target.value })}
+                  valor={linha.valor ?? ''}
+                  aoMudar={(v) => atualizarLinha(i, { valor: v })}
                   disabled={desabilitado || !linha.carater}
-                  min={linha.carater === 'CRONOGRAMA' ? 1 : 0}
-                  max={linha.carater === 'FINANCEIRO' ? 100 : undefined}
                   aria-label={`Valor do limiar ${i + 1}`}
                   className={`${CLASSE_INPUT} !w-24 shrink-0`}
                 />
@@ -278,13 +350,10 @@ function ItensDeducao({ campo, valor, desabilitado, aoMudar }) {
               aria-label={`Descrição do item ${i + 1}`}
               className={`${CLASSE_INPUT} min-w-0 flex-1`}
             />
-            <input
-              type="number"
+            <InputNumerico
               placeholder="Valor"
-              min={0}
-              step="0.01"
-              value={linha.valor ?? ''}
-              onChange={(e) => atualizarLinha(i, { valor: e.target.value })}
+              valor={linha.valor ?? ''}
+              aoMudar={(v) => atualizarLinha(i, { valor: v })}
               disabled={desabilitado}
               aria-label={`Valor do item ${i + 1}`}
               className={`${CLASSE_INPUT} !w-28 shrink-0`}
@@ -346,13 +415,11 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
                 <p className="mb-1.5 text-xs text-[var(--color-muted-3)]">Etapa encerrada (o saldo dela já foi registrado): mudar os valores pede confirmação.</p>
               )}
               <div className="mb-2 flex items-start gap-2">
-                <input
-                  type="number"
-                  min={1}
-                  step={1}
+                <InputNumerico
+                  aceitaDecimal={false}
                   placeholder="Nº"
-                  value={linha.numero ?? ''}
-                  onChange={(e) => atualizarLinha(i, { numero: e.target.value })}
+                  valor={linha.numero ?? ''}
+                  aoMudar={(v) => atualizarLinha(i, { numero: v })}
                   disabled={desabilitado}
                   aria-label={`Número da etapa ${i + 1}`}
                   className={`${CLASSE_INPUT} !w-16 shrink-0`}
@@ -384,18 +451,15 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
                 </button>
               </div>
               <div className="flex items-center gap-2">
-                <input
-                  type="number"
-                  min={0}
-                  step="0.01"
+                <InputNumerico
                   placeholder="Valor distribuído (R$)"
-                  value={linha.valorDistribuido ?? ''}
-                  onChange={(e) => atualizarLinha(i, { valorDistribuido: e.target.value })}
+                  valor={linha.valorDistribuido ?? ''}
+                  aoMudar={(v) => atualizarLinha(i, { valorDistribuido: v })}
                   disabled={desabilitado}
                   aria-label={`Valor distribuído na etapa ${i + 1}`}
                   className={`${CLASSE_INPUT} min-w-0 flex-1`}
                 />
-                <span className="w-16 shrink-0 text-right font-mono text-sm text-[var(--color-muted-2)]">{percentual.toFixed(1)}%</span>
+                <span className="w-16 shrink-0 text-right font-mono text-sm text-[var(--color-muted-2)]">{percentual.toFixed(2)}%</span>
               </div>
             </div>
           )
@@ -504,13 +568,21 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
         {campo.rotulo}
       </label>
     )
+  } else if (campo.tipo === 'float' || campo.tipo === 'inteiro') {
+    controle = (
+      <InputNumerico
+        {...props}
+        aceitaDecimal={campo.tipo === 'float'}
+        valor={valor ?? ''}
+        aoMudar={aoMudar}
+        className={CLASSE_INPUT}
+      />
+    )
   } else {
     controle = (
       <input
         {...props}
         type={TIPO_DO_INPUT[campo.tipo] ?? 'text'}
-        step={campo.tipo === 'float' ? '0.01' : campo.tipo === 'inteiro' ? '1' : undefined}
-        min={campo.tipo === 'float' || campo.tipo === 'inteiro' ? (campo.min ?? 0) : undefined}
         max={campo.max}
         maxLength={campo.maxLen}
         autoComplete={AUTOCOMPLETE[campo.tipo] ?? 'off'}

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { formatarMoeda, rotuloEtapaFinanceiro } from '../../data/dados'
 import { distribuirIgualmente } from '../../data/financeiro'
 import { useModalAcessivel } from '../../hooks/useModalAcessivel'
+import { InputNumerico } from '../../components/CampoFormulario'
 
 const CLASSE_INPUT = 'w-32 rounded-md border border-[var(--color-border)] px-2 py-1 text-right font-mono text-sm'
 
@@ -130,11 +131,10 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
                 {vaiRepassar && (
                   <td className="py-1 text-right font-mono">
                     {modo === 'manual' ? (
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={manuais[i]}
-                        onChange={(e) => setManuais((m) => m.map((v, idx) => (idx === i ? e.target.value : v)))}
+                      <InputNumerico
+                        permiteNegativo
+                        valor={manuais[i]}
+                        aoMudar={(v) => setManuais((m) => m.map((x, idx) => (idx === i ? v : x)))}
                         aria-label={`Repasse para ${l.nome}`}
                         className={CLASSE_INPUT}
                       />

@@ -133,7 +133,7 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
               <div className="mb-1.5 text-[var(--color-muted-2)]">
                 Executado:{' '}
                 <span className="font-mono text-[var(--color-ink)]">
-                  {formatarMoeda(dados.totalExecutado)} ({Number(dados.porcentagemExecutada).toLocaleString('pt-BR')}%)
+                  {formatarMoeda(dados.totalExecutado)} ({Number(dados.porcentagemExecutada).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)
                 </span>
               </div>
               <div className="mb-1.5 text-[var(--color-muted-2)]">

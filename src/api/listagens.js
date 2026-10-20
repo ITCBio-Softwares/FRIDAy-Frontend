@@ -38,15 +38,18 @@ export async function listarComProjeto(base) {
   return comProjeto(itens, projetos)
 }
 
+// Meta e etapa agora são excluídas por inativação (ativo=false), não mais apagadas de verdade: o
+// backend devolve as inativas também, por isso esconde com soAtivos (mesma convenção de projeto/
+// financiador/produto).
 export async function listarMetas() {
   const metas = await listarComProjeto('/metas')
-  return metas.map((m) => ({ ...m, rotulo: rotuloMeta(m) }))
+  return soAtivos(metas).map((m) => ({ ...m, rotulo: rotuloMeta(m) }))
 }
 
 export async function listarEtapas() {
   const [etapas, metas] = await Promise.all([listarTudo('/etapas'), listarTudo('/metas')])
   const mapa = porId(metas)
-  return etapas.map((e) => ({ ...e, meta: rotuloMeta(mapa.get(e.metaId)) ?? null, rotulo: rotuloEtapa(e) }))
+  return soAtivos(etapas).map((e) => ({ ...e, meta: rotuloMeta(mapa.get(e.metaId)) ?? null, rotulo: rotuloEtapa(e) }))
 }
 
 // Produto pertence a um projeto (projeto_id obrigatório) e, opcionalmente, a uma meta e a uma etapa.
@@ -63,6 +66,25 @@ export async function listarProdutos() {
     meta: rotuloMeta(metaPorId.get(p.metaId)) ?? null,
     projeto: rotuloProjeto(projetoPorId.get(p.projetoId)) ?? null,
   }))
+}
+
+// Recalcula `deduzido`/`saldo` de cada fatia a partir das deduções de verdade: o backend real tem um bug
+// (o model RubricaEtapa só calcula `orcado`, não tem as propriedades `deduzido`/`saldo` — o schema sempre
+// devolve o default 0.00 pra elas, não importa quantas deduções a fatia tenha; ver docs/TODO.md). `orcado`
+// continua vindo do backend (esse está certo). Mesma regra do mock (handler.js, deduzidoDaRubricaEtapa):
+// soma as deduções ativas da fatia, pagas ou "a pagar". Remover esta função quando o backend corrigir.
+export async function listarRubricasEtapa() {
+  const [fatias, deducoes] = await Promise.all([listarTudo('/rubricas-etapa'), listarTudo('/deducoes')])
+  const deduzidoPorFatia = new Map()
+  for (const d of deducoes) {
+    if (d.ativo === false) continue
+    deduzidoPorFatia.set(d.rubricaEtapaId, (deduzidoPorFatia.get(d.rubricaEtapaId) ?? 0) + Number(d.valor ?? 0))
+  }
+  return fatias.map((f) => {
+    const orcado = Number(f.orcado ?? 0)
+    const deduzido = Math.round((deduzidoPorFatia.get(f.id) ?? 0) * 100) / 100
+    return { ...f, deduzido, saldo: Math.round((orcado - deduzido) * 100) / 100 }
+  })
 }
 
 // Dedução pertence a uma rubrica-etapa (fatia), que pertence a uma rubrica geral, que pertence a um

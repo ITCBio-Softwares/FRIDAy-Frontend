@@ -71,7 +71,7 @@ function lerSchema(arquivo) {
     }
   }
 }
-for (const a of ['usuario', 'financiador', 'projeto', 'limiar_projeto', 'rubrica', 'deducao', 'meta', 'etapa', 'produto']) {
+for (const a of ['usuario', 'financiador', 'projeto', 'limiar_projeto', 'rubrica', 'deducao', 'meta', 'etapa', 'produto', 'conta']) {
   lerSchema(`${a}_schema.py`)
 }
 function camposDe(nome, visitados = new Set()) {
@@ -113,7 +113,7 @@ const ENUMS_DO_FRONT = {
   situacaoNotaFiscalOpcoes: ['SituacaoNotaFiscal'],
   categoriaRubricaOpcoes: ['CategoriaRubrica'],
   naturezaDespesaOpcoes: ['NaturezaDespesa'],
-  statusMetaOuEtapaOpcoes: ['StatusMeta', 'StatusEtapa'],
+  statusMetaOuEtapaOpcoes: ['StatusCronograma'],
   statusProdutoOpcoes: ['StatusProduto'],
   statusUsuarioOpcoes: ['StatusUsuario'],
   caracterLimiarOpcoes: ['CaracterLimiar'],
@@ -141,6 +141,7 @@ const SCHEMAS = {
   etapa: ['EtapaCreate', 'EtapaUpdate', 'Etapa', 'etapa.py'],
   produto: ['ProdutoCreate', 'ProdutoUpdate', 'Produto', 'produto.py'],
   usuario: ['UsuarioCreate', 'UsuarioUpdate', 'Usuario', 'usuario.py'],
+  conta: ['ContaCreate', 'ContaUpdate', 'Conta', 'conta.py'],
 }
 // Campos que o backend preenche sozinho ou que não vêm de formulário.
 const AUTOMATICOS = new Set(['senha'])

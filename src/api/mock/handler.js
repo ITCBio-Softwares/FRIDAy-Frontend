@@ -78,8 +78,8 @@ const PADROES = {
   rubricasEtapa: { sobraRecebida: 0, ajustadoManualmente: false },
   rubricas: { ativo: true, gastoAnterior: 0 },
   deducoes: { ativo: true, situacaoFinanceira: 'A_PAGAR', itens: [] },
-  metas: { status: 'A_INICIAR' },
-  etapas: { status: 'A_INICIAR' },
+  metas: { status: 'A_INICIAR', ativo: true },
+  etapas: { status: 'A_INICIAR', ativo: true },
   produtos: { metaId: null, etapaId: null, status: 'PLANEJADO', ativo: true },
   usuarios: { status: 'ATIVO' },
   notificacoes: { ultimoEnvio: null, resolvido: false, resolvidoEm: null },
@@ -310,6 +310,20 @@ async function trocarSenhaPorHash(dados) {
   }
 }
 
+// Não dá pra lançar (nem mudar uma dedução pra) uma fatia de etapa já encerrada — só reabrindo a etapa
+// primeiro. Editar uma dedução que já pertencia a uma etapa encerrada SEM trocar a fatia continua permitido
+// (corrigir um lançamento antigo não é "lançar uma dedução nela"); por isso só entra em ação quando o
+// `rubricaEtapaId` é novo ou está mudando. `itemAtual`: o registro de antes, null ao criar.
+function checarEtapaAberta(tabela, dados, itemAtual) {
+  if (tabela !== 'deducoes' || !dados.rubricaEtapaId) return
+  if (itemAtual && dados.rubricaEtapaId === itemAtual.rubricaEtapaId) return
+  const fatia = achar('rubricasEtapa', dados.rubricaEtapaId)
+  const etapa = fatia ? achar('etapasFinanceiro', fatia.etapaFinanceiroId) : null
+  if (etapa?.status === 'encerrada') {
+    throw new ApiError(409, `A Etapa ${etapa.numero} já foi encerrada — não é possível lançar uma dedução nela. Reabra a etapa primeiro.`)
+  }
+}
+
 async function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
@@ -320,6 +334,7 @@ async function crud(metodo, tabela, id, corpo, params) {
       validar(tabela, dados, { criando: true })
       checarPais(tabela, dados)
       if (tabela === 'usuarios') await trocarSenhaPorHash(dados)
+      checarEtapaAberta(tabela, dados, null)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
       return ler(tabela, novo)
@@ -334,6 +349,7 @@ async function crud(metodo, tabela, id, corpo, params) {
     validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
     checarPais(tabela, dados)
     if (tabela === 'usuarios') await trocarSenhaPorHash(dados)
+    checarEtapaAberta(tabela, dados, item)
     Object.assign(item, dados, { atualizadoEm: agora() })
     return ler(tabela, item)
   }
@@ -378,22 +394,25 @@ function excluir(tabela, item) {
     if (temDeducoes(item.id)) throw new ApiError(409, 'Não é possível excluir uma etapa que já tem deduções lançadas.')
     remover('rubricasEtapa', (re) => re.etapaFinanceiroId === item.id) // as fatias das rubricas nessa etapa vão junto
   }
+  // Meta e etapa agora são inativadas (ativo=false, como todo o resto), não mais apagadas de verdade — o
+  // backend move pra uma "lixeira" com cascata (inativa metas/etapas/produtos/limiares dependentes e
+  // renumera o que sobrou); o mock fica só com o essencial: a mesma trava de negócio e as etapas da meta
+  // indo junto, mas sem a lixeira nem a renumeração automática (ver docs/TODO.md).
   if (tabela === 'metas') {
     const entregues = tabelas.produtos.filter((p) => p.metaId === item.id && ['ENTREGUE', 'CONCLUIDO'].includes(p.status)).length
     if (entregues > 0) {
       throw new ApiError(409, `Não é permitido excluir esta meta pois ela possui ${entregues} produto(s) já entregue(s) ou concluído(s).`)
     }
-    const etapasDaMeta = tabelas.etapas.filter((e) => e.metaId === item.id).map((e) => e.id)
-    for (const p of tabelas.produtos) {
-      if (p.metaId === item.id) p.metaId = null
-      if (etapasDaMeta.includes(p.etapaId)) p.etapaId = null
-    }
-    remover('etapas', (e) => e.metaId === item.id)
+    for (const e of tabelas.etapas) if (e.metaId === item.id) e.ativo = false
+    for (const p of tabelas.produtos) if (p.metaId === item.id) p.ativo = false
   }
   if (tabela === 'etapas') {
-    for (const p of tabelas.produtos) if (p.etapaId === item.id) p.etapaId = null
+    const produtosAtivos = tabelas.produtos.filter((p) => p.etapaId === item.id && p.ativo !== false).length
+    if (produtosAtivos > 0) {
+      throw new ApiError(409, `Não é permitido excluir esta etapa pois ela possui ${produtosAtivos} produto(s) vinculado(s).`)
+    }
   }
-  if (['projetos', 'financiadores', 'contas', 'rubricas', 'deducoes', 'produtos'].includes(tabela)) {
+  if (['projetos', 'financiadores', 'contas', 'rubricas', 'deducoes', 'produtos', 'metas', 'etapas'].includes(tabela)) {
     item.ativo = false // soft delete
     return
   }
@@ -457,33 +476,47 @@ function encerrarEtapaFinanceiro(id, corpo = {}) {
   return ler('etapasFinanceiro', etapa)
 }
 
-// Reabre a etapa e desfaz o repasse que ela fez. Regra: só se a etapa seguinte ainda não tiver deduções, ou se
-// ela também for reaberta (`cascata: true` reabre as seguintes que estão encerradas, da última para a primeira).
-function reabrirEtapaFinanceiro(id, corpo = {}) {
+// Reabre a etapa e desfaz o repasse que ela fez. Sem escolha de cascata (o backend real não aceita corpo
+// nem pergunta): se a seguinte também estiver encerrada, reabre ela primeiro, sempre — mesmo que já tenha
+// deduções lançadas em cima do repasse (o backend real também não bloqueia esse caso).
+function reabrirEtapaFinanceiro(id) {
   const etapa = achar('etapasFinanceiro', id)
   if (!etapa) throw naoEncontrado()
   if (etapa.status !== 'encerrada') throw new ApiError(400, 'Esta etapa não está encerrada.')
   const seguinte = proximaEtapa(id)
-  if (seguinte) {
-    if (seguinte.status === 'encerrada') {
-      if (!corpo.cascata) {
-        throw new ApiError(400, 'A etapa seguinte já foi encerrada em cima do repasse desta: reabra as etapas seguintes junto (ou primeiro).')
-      }
-      reabrirEtapaFinanceiro(seguinte.id, corpo)
-    } else if (temDeducoes(seguinte.id)) {
-      throw new ApiError(400, 'A etapa seguinte já tem deduções lançadas, então esta etapa não pode ser reaberta.')
-    }
-  }
-  // Desfaz o repasse: tira de volta, das fatias da etapa seguinte, o que ESTA etapa tinha somado.
+  if (seguinte?.status === 'encerrada') reabrirEtapaFinanceiro(seguinte.id)
+  // Desfaz o repasse: tira de volta, das fatias da etapa seguinte, o que ESTA etapa tinha somado — sem deixar
+  // negativo (se a seguinte já tiver sido reduzida por outro ajuste, o desfazimento só zera, não inverte).
   const repasse = etapa.repasse ?? fatiasDaEtapa(id).map((re) => ({ rubricaId: re.rubricaId, valor: Number(etapa.sobraRepassada) ? saldoAtualDaFatia(re) : 0 }))
   if (seguinte) {
     for (const r of repasse) {
       const alvo = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === r.rubricaId)
-      if (alvo) alvo.sobraRecebida = arredondar(Number(alvo.sobraRecebida ?? 0) - Number(r.valor ?? 0))
+      if (alvo) alvo.sobraRecebida = Math.max(0, arredondar(Number(alvo.sobraRecebida ?? 0) - Number(r.valor ?? 0)))
     }
   }
   Object.assign(etapa, { status: 'aberta', sobraRepassada: 0, saldoFinal: null, repasse: [], encerradaEm: null, encerradaPor: null })
   return ler('etapasFinanceiro', etapa)
+}
+
+// Devolve à etapa anterior (a que encerrou e repassou) o saldo negativo que uma fatia recebeu dela — pra quando
+// a pessoa decide que o estouro de orçamento fica registrado na etapa que o causou, em vez de reduzir a etapa
+// seguinte. Só vale para `sobraRecebida` negativa (devolver uma sobra positiva poderia deixar a fatia sem
+// orçamento pro que já foi deduzido nela, então essa ação não existe). Zera a `sobraRecebida` aqui e também o
+// valor correspondente no `repasse` guardado na etapa anterior, pra reabri-la depois não descontar de novo.
+function devolverSaldoNegativo(rubricaEtapaId) {
+  const fatia = achar('rubricasEtapa', rubricaEtapaId)
+  if (!fatia) throw naoEncontrado()
+  if (Number(fatia.sobraRecebida ?? 0) >= 0) {
+    throw new ApiError(400, 'Esta fatia não tem saldo negativo herdado de outra etapa para devolver.')
+  }
+  const etapa = achar('etapasFinanceiro', fatia.etapaFinanceiroId)
+  if (etapa.status === 'encerrada') {
+    throw new ApiError(409, `A Etapa ${etapa.numero} já foi encerrada — reabra-a antes de devolver o saldo recebido.`)
+  }
+  const anterior = tabelas.etapasFinanceiro.find((ef) => ef.projetoId === etapa.projetoId && ef.numero === etapa.numero - 1)
+  if (anterior?.repasse) anterior.repasse = anterior.repasse.map((r) => (r.rubricaId === fatia.rubricaId ? { ...r, valor: 0 } : r))
+  fatia.sobraRecebida = 0
+  return ler('rubricasEtapa', fatia)
 }
 
 // Rotas com mais de uma palavra usam kebab-case na URL (como o resto da API), mas a tabela interna é
@@ -512,7 +545,8 @@ export async function tratar(metodo, caminho, corpo) {
   }
 
   if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST') return comoBackend(encerrarEtapaFinanceiro(id, corpo))
-  if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id, corpo))
+  if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id))
+  if (recurso === 'rubricasEtapa' && id && acao === 'devolver-saldo-negativo' && metodo === 'POST') return comoBackend(devolverSaldoNegativo(id))
 
   // GET /rubricas/{id}/dados-financeiros e /projetos/{id}/dados-financeiros (FinanceiroService do backend):
   // orçado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).

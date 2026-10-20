@@ -93,6 +93,9 @@ export function montarFatias({ rubricas = [], etapasFinanceiro = [], rubricasEta
         rotulo: rubrica.projeto ? `${nome} (${rubrica.projeto})` : nome,
         saldo: saldoDaRubricaEtapa(re),
         nomeRubrica: rubrica.nome,
+        // Etapa encerrada (ação manual "Encerrar etapa", não só vencida): não dá pra lançar dedução nela —
+        // ver o filtro em PaginaFormulario.jsx e a trava equivalente no mock (handler.js).
+        etapaEncerrada: etapa.status === 'encerrada',
       }
     })
     .filter(Boolean)

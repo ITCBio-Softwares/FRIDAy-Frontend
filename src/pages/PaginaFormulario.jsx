@@ -505,7 +505,11 @@ export default function PaginaFormulario({ formKey }) {
   const listas = Object.fromEntries(nomesListas.map((nome, i) => [nome, consultas[i].data]))
   // Lista derivada das três acima (uma opção por rubrica-etapa), só quando as três já carregaram.
   if (spec.campos.some((c) => c.opcoes === 'fatias') && listas.rubricas && listas.etapasFinanceiro && listas.rubricasEtapa) {
-    listas.fatias = montarFatias(listas)
+    const todasAsFatias = montarFatias(listas)
+    // Lançamento novo: não oferece fatia de etapa já encerrada (não dá pra lançar dedução nela). Editando
+    // um já existente: mantém todas — o campo é travado mesmo (editavelEmEdicao: false), e sumir a opção
+    // selecionada faria o <select> mostrar em branco.
+    listas.fatias = id ? todasAsFatias : todasAsFatias.filter((f) => !f.etapaEncerrada)
   }
   const falhaAoCarregar = consultas.some((c) => c.isError)
 

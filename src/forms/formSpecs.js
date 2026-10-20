@@ -60,11 +60,11 @@ export const FORM_SPECS = {
     recurso: 'contas',
     lista: '/contas',
     ajuda: 'Conta bancária de quem o dinheiro é — de um financiador, ou da própria ITCBio quando ela executa diretamente. O projeto tem uma conta padrão; a rubrica pode usar outra.',
-    pendenteBackend: true,
     campos: [
       { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores', obrigatorio: true },
-      { chave: 'nome', rotulo: 'Nome da conta', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 150 },
+      { chave: 'nome', rotulo: 'Nome da conta', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
       { chave: 'identificador', rotulo: 'Identificador (banco, agência, número, característica...)', tipo: 'texto', maxLen: 200 },
+      { chave: 'descricao', rotulo: 'Descrição', tipo: 'area', maxLen: 255 },
       { chave: 'ativo', rotulo: 'Conta ativa', tipo: 'booleano', padrao: true },
     ],
   },
@@ -80,7 +80,7 @@ export const FORM_SPECS = {
       { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
       { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'texto', maxLen: 150 },
       { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
-      { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true, pendenteBackend: true },
+      { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true },
       // Instituição executora (ITCBIO ou UFPE): também são as abas do Dashboard.
       { chave: 'instituicao', rotulo: 'Instituição', tipo: 'select', opcoes: instituicaoOpcoes, obrigatorio: true, padrao: 'ITCBIO' },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
@@ -95,7 +95,6 @@ export const FORM_SPECS = {
         rotulo: 'Etapas financeiras (parcelas do financiador)',
         tipo: 'etapasFinanceiroProjeto',
         virtual: true,
-        pendenteBackend: true,
         requerListas: ['etapasFinanceiro'],
       },
       { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
@@ -271,7 +270,7 @@ export const FORM_SPECS = {
       { chave: 'naturezaDespesa', rotulo: 'Natureza da despesa', tipo: 'select', opcoes: naturezaDespesaOpcoes, filtrarPor: 'categoria' },
       // Obrigatória no formulário; vem preenchida com a conta do projeto (`padraoDoProjeto`), mas dá pra trocar por
       // outra conta existente. No backend a conta da rubrica pode ser nula (= herda a do projeto).
-      { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true, padraoDoProjeto: true, pendenteBackend: true },
+      { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true, padraoDoProjeto: true },
       { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
       { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
       // `mostrarDivisaoEtapas`: PaginaFormulario.jsx desenha o preview de DivisaoPorEtapa (components/PreviasDoFormulario.jsx) ao lado deste campo.

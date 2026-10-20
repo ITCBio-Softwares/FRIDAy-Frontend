@@ -187,7 +187,7 @@ describe('exclusão: travas e inativação', () => {
     expect((await servicos.financiadores.listar()).map((x) => x.id)).not.toContain(f.id)
   })
 
-  it('meta: bloqueada com produto concluído ou entregue (409); sem eles, apaga as etapas e solta os produtos', async () => {
+  it('meta: bloqueada com produto concluído ou entregue (409); sem eles, inativa a meta, as etapas e os produtos dela', async () => {
     const meta = await servicos.metas.criar({ projetoId: 'p1', titulo: 'Meta temp' })
     const etapa = await servicos.etapas.criar({ metaId: meta.id, titulo: 'Etapa temp' })
     const produto = await servicos.produtos.criar({ projetoId: 'p1', metaId: meta.id, etapaId: etapa.id, titulo: 'Produto temp' })
@@ -197,17 +197,18 @@ describe('exclusão: travas e inativação', () => {
 
     await servicos.produtos.parcial(produto.id, { status: 'PLANEJADO' })
     await servicos.metas.remover(meta.id)
+    // Mesma regra do backend real: meta, etapas e produtos vinculados ficam inativos (ativo=false), não
+    // são apagados nem desvinculados — por isso somem das listas (soAtivos), mas continuam ligados entre si.
     expect((await servicos.metas.listar()).map((m) => m.id)).not.toContain(meta.id)
     expect((await servicos.etapas.listar()).map((e) => e.id)).not.toContain(etapa.id)
-    expect((await servicos.produtos.listar()).find((p) => p.id === produto.id)).toMatchObject({ metaId: null, etapaId: null })
+    expect((await servicos.produtos.listar()).map((p) => p.id)).not.toContain(produto.id)
   })
 
-  it('etapa é excluída de verdade e o produto fica sem etapa', async () => {
+  it('etapa com produto vinculado não pode ser excluída (409)', async () => {
     const etapa = await servicos.etapas.criar({ metaId: 'm1', titulo: 'Etapa avulsa' })
-    const produto = await servicos.produtos.criar({ projetoId: 'p1', metaId: 'm1', etapaId: etapa.id, titulo: 'Produto da etapa' })
-    await servicos.etapas.remover(etapa.id)
-    expect((await servicos.etapas.listar()).map((e) => e.id)).not.toContain(etapa.id)
-    expect((await servicos.produtos.listar()).find((p) => p.id === produto.id).etapaId).toBeNull()
+    await servicos.produtos.criar({ projetoId: 'p1', metaId: 'm1', etapaId: etapa.id, titulo: 'Produto da etapa' })
+    expect((await erroDe(servicos.etapas.remover(etapa.id))).status).toBe(409)
+    expect((await servicos.etapas.listar()).map((e) => e.id)).toContain(etapa.id)
   })
 
   it('produto e dedução são inativados e somem das listas', async () => {
@@ -220,6 +221,57 @@ describe('exclusão: travas e inativação', () => {
     expect((await servicos.deducoes.listar()).some((x) => x.id === d.id)).toBe(false)
   })
 })
+
+describe('dedução em etapa encerrada', () => {
+  // prj-exemplo-e1 (status: encerrada) → rub-equip-e1 é uma fatia dela; ded-001 já está lançada lá.
+  it('não deixa criar uma dedução numa fatia de etapa já encerrada (409)', async () => {
+    const erro = await erroDe(
+      servicos.deducoes.criar({
+        rubricaEtapaId: 'rub-equip-e1',
+        dataLancamento: '2026-04-01',
+        itens: [{ tipo: 'produto', descricao: 'Teste', valor: 10 }],
+        situacaoFinanceira: 'A_PAGAR',
+      })
+    )
+    expect(erro.status).toBe(409)
+    expect(erro.message).toMatch(/encerrada/)
+  })
+
+  it('encerrar e depois reabrir a etapa: a criação é bloqueada e depois volta a funcionar', async () => {
+    // efu-p2 é a Etapa Única do projeto p2 (sem etapa seguinte): dá pra encerrar e reabrir sem as travas
+    // de ordem que prj-exemplo-e1 (com e2/e3 já com deduções) teria.
+    await servicos.etapasFinanceiro.encerrar('efu-p2')
+    const erro = await erroDe(
+      servicos.deducoes.criar({
+        rubricaEtapaId: 're-r4',
+        dataLancamento: '2026-04-01',
+        itens: [{ tipo: 'produto', descricao: 'Teste', valor: 10 }],
+        situacaoFinanceira: 'A_PAGAR',
+      })
+    )
+    expect(erro.status).toBe(409)
+
+    await servicos.etapasFinanceiro.reabrir('efu-p2')
+    const d = await servicos.deducoes.criar({
+      rubricaEtapaId: 're-r4',
+      dataLancamento: '2026-04-01',
+      itens: [{ tipo: 'produto', descricao: 'Teste', valor: 10 }],
+      situacaoFinanceira: 'A_PAGAR',
+    })
+    expect(d.rubricaEtapaId).toBe('re-r4')
+  })
+
+  it('editar um lançamento já existente na etapa encerrada, sem trocar a fatia, continua permitido', async () => {
+    const atualizada = await servicos.deducoes.atualizar('ded-001', { justificativa: 'Correção de digitação' })
+    expect(atualizada.justificativa).toBe('Correção de digitação')
+  })
+
+  it('não deixa mover um lançamento existente para uma fatia de etapa encerrada (409)', async () => {
+    const erro = await erroDe(servicos.deducoes.atualizar('d1', { rubricaEtapaId: 'rub-equip-e1' }))
+    expect(erro.status).toBe(409)
+  })
+})
+
 describe('dados financeiros (conciliação calculada no backend)', () => {
   it('rubrica e projeto devolvem orçado, total executado, saldo e porcentagem', async () => {
     const [rubrica] = await servicos.rubricas.listar()
@@ -228,5 +280,22 @@ describe('dados financeiros (conciliação calculada no backend)', () => {
     expect(typeof dados.porcentagemExecutada).toBe('number')
     const [projeto] = await servicos.projetos.listar()
     expect(Number((await servicos.projetos.dadosFinanceiros(projeto.id)).valorOrcado)).toBe(Number(projeto.valorOrcado))
+  })
+})
+
+// O backend real tem um bug: RubricaEtapa só calcula `orcado` no model, não `deduzido`/`saldo` — o schema
+// sempre devolve o default 0.00 pra eles. `listarRubricasEtapa` (api/listagens.js) contorna isso recalculando
+// a partir das deduções de verdade; o mock já calcula certo (handler.js), então este teste serve pra garantir
+// que o recálculo do front concorda com o cálculo do mock, não só que "não dá erro".
+describe('fatia de rubrica: deduzido/saldo recalculados no front (contorno do bug do backend)', () => {
+  it('soma só as deduções ativas daquela fatia — rub-equip-e1 tem só a ded-001 (108.750)', async () => {
+    const fatia = (await servicos.rubricasEtapa.listar()).find((f) => f.id === 'rub-equip-e1')
+    expect(fatia).toMatchObject({ orcado: '118750.00', deduzido: 108750, saldo: 10000 })
+  })
+
+  it('fatia sem nenhuma dedução fica com deduzido zero e saldo igual ao orçado', async () => {
+    const fatia = (await servicos.rubricasEtapa.listar()).find((f) => f.id === 'rub-serv-e3')
+    expect(fatia.deduzido).toBe(0)
+    expect(fatia.saldo).toBe(Number(fatia.orcado))
   })
 })
