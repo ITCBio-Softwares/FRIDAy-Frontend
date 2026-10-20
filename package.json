@@ -10,6 +10,7 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:integracao": "vitest run --config vitest.integracao.config.js",
     "contrato": "node scripts/gerar-contrato.mjs",
     "validar-backend": "node scripts/validar-backend.mjs",
     "preview": "vite preview"

@@ -15,6 +15,7 @@ npm test                 # 181 testes, ~9 s
 npm run lint             # oxlint (0 avisos hoje)
 npm run build            # falha com VITE_USE_MOCKS=true (salvo VITE_PERMITIR_MOCKS_EM_PRODUCAO=true)
 npm run contrato         # regenera docs/CONTRATO_API.md a partir de src/forms/formSpecs.js
+npm run test:integracao  # fluxos de escrita contra o Backend REAL (sem mock; INTEGRACAO_API_URL, padrão :8080). Grava no banco: só em dev, nunca com .env.prod
 npm run validar-backend  # confere formulários x schemas do backend (0 erros hoje)
 ```
 Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.main:app --reload --port 8080`; no front `.env`: `VITE_USE_MOCKS=false`, `VITE_API_URL=http://localhost:8080`. Variáveis em `.env` (versionado; ajustes só da sua máquina em `.env.local`; mocks, caso snake/camel, `VITE_RECURSO_GANTT`, `VITE_RECURSO_LIMIARES`).
