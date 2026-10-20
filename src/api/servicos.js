@@ -9,6 +9,7 @@ import {
   listarMetas,
   listarProdutos,
   listarProjetos,
+  listarRubricasEtapa,
   obterProjeto,
   proximoNumero,
 } from './listagens'
@@ -69,9 +70,10 @@ export const servicos = {
   etapasFinanceiro: {
     ...crud('/etapas-financeiro'),
     porProjeto: (projetoId) => listarTudo(`/etapas-financeiro?projeto_id=${projetoId}`),
-    // `corpo` de encerrar: { repassar, distribuicao: [{ rubricaId, valor }] }; de reabrir: { cascata }.
+    // `corpo` de encerrar: { repassar, distribuicao: [{ rubricaId, valor }] }. Reabrir não recebe corpo: sempre
+    // reabre em cascata as etapas seguintes que já estiverem encerradas (decisão do backend, sem escolha).
     encerrar: (id, corpo) => api.post(`/etapas-financeiro/${id}/encerrar`, corpo),
-    reabrir: (id, corpo) => api.post(`/etapas-financeiro/${id}/reabrir`, corpo),
+    reabrir: (id) => api.post(`/etapas-financeiro/${id}/reabrir`),
   },
   // Fatia de uma rubrica geral numa etapa financeira — auto-gerada na maior parte do tempo (ver
   // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por
@@ -79,6 +81,7 @@ export const servicos = {
   // do projeto já carregadas.
   rubricasEtapa: {
     ...crud('/rubricas-etapa'),
+    listar: listarRubricasEtapa,
     // Devolve à etapa anterior o saldo negativo que esta fatia recebeu dela (ver devolverSaldoNegativo em
     // api/mock/handler.js) — só existe para `sobraRecebida` negativa.
     devolverSaldoNegativo: (id) => api.post(`/rubricas-etapa/${id}/devolver-saldo-negativo`),

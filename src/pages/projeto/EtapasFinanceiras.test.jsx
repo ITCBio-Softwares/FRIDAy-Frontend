@@ -119,19 +119,27 @@ describe('Reabrir etapa', () => {
     expect((await etapaDe('prj-exemplo-e2'))).toMatchObject({ status: 'aberta', sobraRepassada: 0 })
   })
 
-  it('só reabre se a etapa seguinte não tiver deduções: a etapa 1 não reabre com a 2 já em uso', async () => {
-    await expect(servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')).rejects.toThrow(/já tem deduções/)
+  // Sem escolha de cascata (o backend real não aceita corpo nem bloqueia por isso): reabrir funciona mesmo
+  // que a etapa seguinte já tenha deduções lançadas em cima do repasse — o desfazimento só zera a sobra
+  // recebida dela (nunca fica negativo), sem travar.
+  it('reabre mesmo com a etapa seguinte já em uso (com deduções lançadas)', async () => {
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')
+    expect((await etapaDe('prj-exemplo-e1')).status).toBe('aberta')
+    expect(await sobraDaFatia('rub-equip-e2')).toBe(0)
+    expect(await sobraDaFatia('rub-bolsas-e2')).toBe(0)
   })
 
-  it('com a etapa seguinte encerrada, só reabre junto com ela (cascata)', async () => {
+  it('se a etapa seguinte também estiver encerrada, reabre ela em cascata automaticamente', async () => {
     await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', { repassar: false })
-    await expect(servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')).rejects.toThrow(/reabra as etapas seguintes/)
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')
+    expect((await etapaDe('prj-exemplo-e1')).status).toBe('aberta')
+    expect((await etapaDe('prj-exemplo-e2')).status).toBe('aberta')
   })
 
-  it('com cascata, reabre as etapas seguintes encerradas e desfaz os repasses de todas', async () => {
+  it('cascateia por várias etapas encerradas seguidas e desfaz os repasses de todas', async () => {
     await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
     await servicos.etapasFinanceiro.encerrar('prj-exemplo-e3', {})
-    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e2', { cascata: true })
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e2')
     expect((await etapaDe('prj-exemplo-e2')).status).toBe('aberta')
     expect((await etapaDe('prj-exemplo-e3')).status).toBe('aberta')
     expect(await sobraDaFatia('rub-equip-e3')).toBe(0)

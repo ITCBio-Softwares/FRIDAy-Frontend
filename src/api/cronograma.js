@@ -1,15 +1,17 @@
 import { rotuloEtapa, rotuloMeta } from '../data/dados'
-import { listarTudo } from './colecoes'
+import { listarTudo, soAtivos } from './colecoes'
 
 // Cronograma: montado a partir das coleções de metas e etapas (o backend não tem rota própria).
 
-const PROGRESSO = { A_INICIAR: 0, EM_ANDAMENTO: 50, CONCLUIDA: 100 }
+const PROGRESSO = { A_INICIAR: 0, EM_ANDAMENTO: 50, CONCLUIDA: 100, PENDENTE: 0 }
 const menor = (datas) => datas.filter(Boolean).sort()[0]
 const maior = (datas) => datas.filter(Boolean).sort().at(-1)
 
+// Meta e etapa agora são excluídas por inativação (ativo=false), não mais apagadas de verdade — mesma
+// convenção de projeto/financiador/produto (soAtivos): o backend devolve as inativas também, o front esconde.
 async function metasEEtapas() {
   const [metas, etapas] = await Promise.all([listarTudo('/metas'), listarTudo('/etapas')])
-  return { metas: [...metas].sort((a, b) => a.numero - b.numero), etapas: [...etapas].sort((a, b) => a.numero - b.numero) }
+  return { metas: soAtivos(metas).sort((a, b) => a.numero - b.numero), etapas: soAtivos(etapas).sort((a, b) => a.numero - b.numero) }
 }
 
 // Árvore Meta -> Etapa de um projeto, para a aba "Cronograma" do detalhe do projeto.

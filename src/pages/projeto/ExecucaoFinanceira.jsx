@@ -86,7 +86,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
     },
   })
   const reabrir = useMutation({
-    mutationFn: ({ id, corpo }) => servicos.etapasFinanceiro.reabrir(id, corpo),
+    mutationFn: (id) => servicos.etapasFinanceiro.reabrir(id),
     onSuccess: () => {
       queryClient.invalidateQueries()
       setDialogoEtapa(null)
@@ -274,7 +274,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           rotuloConfirmar="Reabrir etapa"
           ocupado={reabrir.isPending}
           erro={reabrir.error?.message}
-          aoConfirmar={() => reabrir.mutate({ id: abaAtual.id, corpo: { cascata: etapasSeguintesEncerradas(etapas, abaAtual).length > 0 } })}
+          aoConfirmar={() => reabrir.mutate(abaAtual.id)}
           aoCancelar={() => {
             reabrir.reset()
             setDialogoEtapa(null)

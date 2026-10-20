@@ -108,6 +108,7 @@ export const statusMetaOuEtapaOpcoes = [
   op('A_INICIAR', 'A Iniciar'),
   op('EM_ANDAMENTO', 'Em Andamento'),
   op('CONCLUIDA', 'Concluída'),
+  op('PENDENTE', 'Pendente'),
 ]
 
 export const statusProdutoOpcoes = [
