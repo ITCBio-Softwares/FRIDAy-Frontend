@@ -58,7 +58,7 @@ export default function GraficoNaturezaRubricas({ dados, naturezas }) {
         <>
           <ResponsiveContainer width="100%" height={240}>
             <BarChart data={dadosFiltrados}>
-              <CartesianGrid stroke="#ececec" vertical={false} />
+              <CartesianGrid stroke="var(--color-border-faint)" vertical={false} />
               <XAxis dataKey="projeto" tick={{ fontSize: 12 }} tickMargin={12} height={40} />
               <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
               <Tooltip {...propsTooltip} formatter={(v, nome) => [formatarMoeda(v), rotuloDe(naturezaDespesaOpcoes, nome)]} />

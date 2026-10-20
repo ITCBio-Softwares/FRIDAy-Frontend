@@ -19,7 +19,7 @@ function CartaoAlerta({ a }) {
   return (
     <li
       className="rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed"
-      style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 12%, white)` }}
+      style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 12%, var(--color-surface))` }}
     >
       {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de seu {caraterRotulo} no dia{' '}
       <strong>{formatarData(a.ultimoEnvio)}</strong>. {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}

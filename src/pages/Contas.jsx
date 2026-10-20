@@ -26,7 +26,7 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
     <article
       className="relative flex flex-col gap-2 rounded-xl border border-[var(--color-border)] p-4 shadow-sm"
       // O card todo ganha a cor do financiador da conta (a mesma do cartão dele), bem diluída em branco.
-      style={{ opacity: c.ativo === false ? 0.7 : 1, background: cor ? `color-mix(in srgb, ${cor.cor} 14%, white)` : 'white' }}
+      style={{ opacity: c.ativo === false ? 0.7 : 1, background: cor ? `color-mix(in srgb, ${cor.cor} 14%, var(--color-surface))` : 'var(--color-surface)' }}
     >
       <button
         type="button"

@@ -97,7 +97,7 @@ export default function Usuarios() {
                 <tr
                   key={u.id}
                   className="border-b border-[var(--color-border-faint)]"
-                  style={{ background: i % 2 === 1 ? 'var(--color-app-bg)' : '#fff' }}
+                  style={{ background: i % 2 === 1 ? 'var(--color-app-bg)' : 'var(--color-surface)' }}
                 >
                   <th scope="row" className="truncate px-3.5 py-2.5 font-normal">
                     {u.nome}

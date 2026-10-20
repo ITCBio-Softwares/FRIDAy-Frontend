@@ -78,7 +78,7 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
         <div className="w-full">
           <ResponsiveContainer width="100%" height={muitosProjetos ? 282 : 240}>
             <BarChart data={dados} maxBarSize={MAX_LARGURA_BARRA} margin={{ top: 5, right: 72, bottom: 5, left: 0 }}>
-              <CartesianGrid stroke="#ececec" vertical={false} />
+              <CartesianGrid stroke="var(--color-border-faint)" vertical={false} />
               {/* interval={0}: nenhum projeto fica sem o próprio nome embaixo da barra, mesmo com muitos
                   projetos. */}
               {/* Com muitos projetos os nomes não cabem na horizontal: inclinam e o eixo ganha altura. */}

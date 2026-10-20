@@ -38,7 +38,8 @@ const PNG = {
 }
 
 export default function Icon({ name, size = 18, className = '' }) {
-  return <img src={PNG[name] ?? `/${name}.svg`} alt="" width={size} height={size} className={className} />
+  // A classe `icone-escuro` deixa o traço preto legível no tema escuro (ver index.css).
+  return <img src={PNG[name] ?? `/${name}.svg`} alt="" width={size} height={size} className={`icone-escuro ${className}`.trim()} />
 }
 
 // Só os nomes de `PNG` servem de máscara pro IconeColorido; os de public/*.svg (cronograma, menu...) não.
