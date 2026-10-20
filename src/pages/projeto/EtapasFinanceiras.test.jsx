@@ -16,6 +16,15 @@ const etapaDe = async (id) => {
 }
 
 describe('Aba Orçamento: etapas financeiras', () => {
+  it('os KPIs da etapa separam o que foi distribuído do que foi recebido da etapa anterior', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    // soma dos valorBase (325.000) e da sobraRecebida (18.750, líquido: a etapa 1 repassou mais do que tirou)
+    // das 4 rubricas da etapa 2 — ver fixtures.js.
+    expect((await screen.findByText('Distribuído inicialmente')).previousElementSibling).toHaveTextContent('325.000,00')
+    expect(screen.getByText('Recebido da etapa anterior').previousElementSibling).toHaveTextContent('18.750,00')
+  })
+
   it('cada etapa mostra o status pela data: encerrada depois do fim da vigência, atual dentro dela, aberta antes', async () => {
     abrirOrcamento()
     expect(await abaEtapa(1)).toHaveTextContent('encerrada')
@@ -139,5 +148,39 @@ describe('Reabrir etapa', () => {
     await usuario.click(within(dialogo).getByRole('button', { name: 'Reabrir etapa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
+  })
+})
+
+describe('Devolver saldo negativo herdado de outra etapa', () => {
+  // Bolsas de Pesquisa, na Etapa 2, recebeu -5.000 da Etapa 1 (que encerrou com estouro nessa rubrica).
+  it('o detalhe da rubrica avisa do saldo negativo e devolvê-lo zera o recebido', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Bolsas de Pesquisa' }))
+    const aviso = await screen.findByText(/Saldo negativo/)
+    expect(aviso).toHaveTextContent('5.000,00')
+    expect(aviso).toHaveTextContent('Etapa 2')
+    expect(aviso).toHaveTextContent('Etapa 1')
+
+    await usuario.click(screen.getByRole('button', { name: 'Devolver à Etapa 1' }))
+    await waitFor(() => expect(screen.queryByText(/Saldo negativo/)).not.toBeInTheDocument())
+    expect(await sobraDaFatia('rub-bolsas-e2')).toBe(0)
+  })
+
+  it('não avisa numa rubrica sem saldo negativo herdado', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Serviços de Terceiros' }))
+    await screen.findByRole('dialog', { name: 'Serviços de Terceiros' })
+    expect(screen.queryByText(/Saldo negativo/)).not.toBeInTheDocument()
+  })
+
+  it('o mock rejeita devolver quando a fatia não tem saldo negativo recebido', async () => {
+    await expect(servicos.rubricasEtapa.devolverSaldoNegativo('rub-equip-e2')).rejects.toThrow(/não tem saldo negativo/)
+  })
+
+  it('o mock rejeita devolver depois que a etapa que recebeu foi encerrada', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
+    await expect(servicos.rubricasEtapa.devolverSaldoNegativo('rub-bolsas-e2')).rejects.toThrow(/já foi encerrada/)
   })
 })

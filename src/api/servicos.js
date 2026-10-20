@@ -77,7 +77,12 @@ export const servicos = {
   // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por
   // projeto na API (a fatia só tem rubricaId/etapaFinanceiroId): quem usa filtra no cliente pelas rubricas
   // do projeto já carregadas.
-  rubricasEtapa: crud('/rubricas-etapa'),
+  rubricasEtapa: {
+    ...crud('/rubricas-etapa'),
+    // Devolve à etapa anterior o saldo negativo que esta fatia recebeu dela (ver devolverSaldoNegativo em
+    // api/mock/handler.js) — só existe para `sobraRecebida` negativa.
+    devolverSaldoNegativo: (id) => api.post(`/rubricas-etapa/${id}/devolver-saldo-negativo`),
+  },
   deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },
   metas: {
     ...crud('/metas'),

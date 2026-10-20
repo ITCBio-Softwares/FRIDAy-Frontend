@@ -50,6 +50,15 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const rubricasEtapaDoProjeto = (rubricasEtapaQ.data ?? []).filter((re) => idsRubricas.has(re.rubricaId))
   const deducoesDaRubricaDetalhada = deducoes.filter((d) => d.rubricaId === detalheId)
   const rubricaDetalhada = rubricas.find((r) => r.id === detalheId)
+  // Fatias da rubrica aberta no detalhe que receberam saldo negativo de outra etapa (ver CartaoFatiaRubrica,
+  // "recebido da etapa anterior" em vermelho) — mostra ali a opção de devolver esse saldo à etapa que o causou.
+  const saldosNegativosHerdados = rubricasEtapaDoProjeto
+    .filter((re) => re.rubricaId === detalheId && Number(re.sobraRecebida ?? 0) < 0)
+    .map((re) => {
+      const etapaDaFatia = etapas.find((e) => e.id === re.etapaFinanceiroId)
+      const etapaOrigem = etapaDaFatia ? etapas.find((e) => e.numero === etapaDaFatia.numero - 1) : null
+      return { id: re.id, valor: Number(re.sobraRecebida), rotuloEtapa: rotuloEtapaFinanceiro(etapaDaFatia), rotuloOrigem: rotuloEtapaFinanceiro(etapaOrigem) }
+    })
 
   // Ao lançar uma dedução a partir de uma rubrica geral, sugere a fatia da etapa em que estamos hoje.
   const fatiaSugerida = (rubricaId) => {
@@ -83,6 +92,14 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
       setDialogoEtapa(null)
       ui.showToast('Etapa reaberta')
     },
+  })
+  const devolverSaldoNegativo = useMutation({
+    mutationFn: (id) => servicos.rubricasEtapa.devolverSaldoNegativo(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries()
+      ui.showToast('Saldo devolvido à etapa de origem')
+    },
+    onError: (erro) => ui.showToast(`Não foi possível devolver o saldo: ${erro.message}`),
   })
 
   // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas (MODULOS_E_FUNCIONALIDADES.md, módulo 3).
@@ -210,6 +227,8 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
         <DetalheRubrica
           rubrica={rubricaDetalhada}
           deducoes={deducoesDaRubricaDetalhada}
+          saldosNegativosHerdados={saldosNegativosHerdados}
+          aoDevolverSaldoNegativo={(id) => devolverSaldoNegativo.mutate(id)}
           aoFechar={() => setDetalheId(null)}
           aoEditarRubrica={() => {
             setDetalheId(null)
@@ -301,9 +320,12 @@ function CartaoKpi({ rotulo, valor, negativoEmCritico, carregando }) {
 function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDetalhe, aoEncerrar, aoReabrir }) {
   const ui = useUi()
   const rubricaPorId = new Map(rubricas.map((r) => [r.id, r]))
-  const orcadoEtapa = rubricasEtapa.reduce((s, re) => s + Number(re.orcado ?? 0), 0)
+  // Separado em dois KPIs (em vez do único "orçado" de antes): o que a etapa recebeu ao nascer e o que
+  // ganhou (ou perdeu, se negativo) de repasse da etapa anterior já encerrada — ver CartaoKpi abaixo.
+  const distribuidoEtapa = rubricasEtapa.reduce((s, re) => s + Number(re.valorBase ?? 0), 0)
+  const recebidoEtapa = rubricasEtapa.reduce((s, re) => s + Number(re.sobraRecebida ?? 0), 0)
   const deduzidoEtapa = rubricasEtapa.reduce((s, re) => s + Number(re.deduzido ?? 0), 0)
-  const saldoEtapa = orcadoEtapa - deduzidoEtapa
+  const saldoEtapa = distribuidoEtapa + recebidoEtapa - deduzidoEtapa
 
   const proxima = etapas.find((e) => e.numero === etapa.numero + 1)
   // Encerramento em ordem: a etapa N só encerra se a N−1 já estiver encerrada, ou seja, só a primeira ainda aberta.
@@ -315,8 +337,9 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
 
   return (
     <>
-      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <CartaoKpi rotulo="Valor distribuído (+ recebido)" valor={orcadoEtapa} />
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <CartaoKpi rotulo="Distribuído inicialmente" valor={distribuidoEtapa} />
+        <CartaoKpi rotulo="Recebido da etapa anterior" valor={recebidoEtapa} negativoEmCritico />
         <CartaoKpi rotulo="Deduzido" valor={deduzidoEtapa} />
         <CartaoKpi rotulo="Saldo da etapa" valor={saldoEtapa} negativoEmCritico />
         <div className="flex flex-col items-center justify-center gap-1 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center">

@@ -490,6 +490,27 @@ function reabrirEtapaFinanceiro(id, corpo = {}) {
   return ler('etapasFinanceiro', etapa)
 }
 
+// Devolve à etapa anterior (a que encerrou e repassou) o saldo negativo que uma fatia recebeu dela — pra quando
+// a pessoa decide que o estouro de orçamento fica registrado na etapa que o causou, em vez de reduzir a etapa
+// seguinte. Só vale para `sobraRecebida` negativa (devolver uma sobra positiva poderia deixar a fatia sem
+// orçamento pro que já foi deduzido nela, então essa ação não existe). Zera a `sobraRecebida` aqui e também o
+// valor correspondente no `repasse` guardado na etapa anterior, pra reabri-la depois não descontar de novo.
+function devolverSaldoNegativo(rubricaEtapaId) {
+  const fatia = achar('rubricasEtapa', rubricaEtapaId)
+  if (!fatia) throw naoEncontrado()
+  if (Number(fatia.sobraRecebida ?? 0) >= 0) {
+    throw new ApiError(400, 'Esta fatia não tem saldo negativo herdado de outra etapa para devolver.')
+  }
+  const etapa = achar('etapasFinanceiro', fatia.etapaFinanceiroId)
+  if (etapa.status === 'encerrada') {
+    throw new ApiError(409, `A Etapa ${etapa.numero} já foi encerrada — reabra-a antes de devolver o saldo recebido.`)
+  }
+  const anterior = tabelas.etapasFinanceiro.find((ef) => ef.projetoId === etapa.projetoId && ef.numero === etapa.numero - 1)
+  if (anterior?.repasse) anterior.repasse = anterior.repasse.map((r) => (r.rubricaId === fatia.rubricaId ? { ...r, valor: 0 } : r))
+  fatia.sobraRecebida = 0
+  return ler('rubricasEtapa', fatia)
+}
+
 // Rotas com mais de uma palavra usam kebab-case na URL (como o resto da API), mas a tabela interna é
 // camelCase (como todo o resto do código). Só precisa listar as que divergem.
 const TABELA_DA_ROTA = { 'etapas-financeiro': 'etapasFinanceiro', 'rubricas-etapa': 'rubricasEtapa' }
@@ -505,6 +526,7 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST') return comoBackend(encerrarEtapaFinanceiro(id, corpo))
   if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id, corpo))
+  if (recurso === 'rubricasEtapa' && id && acao === 'devolver-saldo-negativo' && metodo === 'POST') return comoBackend(devolverSaldoNegativo(id))
 
   // GET /rubricas/{id}/dados-financeiros e /projetos/{id}/dados-financeiros (FinanceiroService do backend):
   // orçado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).
