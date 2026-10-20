@@ -582,38 +582,58 @@ Rodar `npm run validar-backend` (compara formulários com os schemas do backend)
 `docs/CONTRATO_API.md`) depois de cada etapa. Divergências esperadas hoje: campos novos (`conta_id`,
 `rubrica_etapa_id`, `itens`) ainda ausentes nos schemas do backend.
 
-### 3.9 To-do do Backend (comparado ao Backend `e6e7eab`)
+### 3.9 To-do do Backend (comparado ao Backend `9b783fa`)
 
 **Decisão tomada:** a fatia (`rubricas_etapa`) **pode ficar negativa**. Lançar uma dedução que passa do saldo da
-fatia não é mais recusado pelo backend; o front apenas avisa antes de gravar.
+fatia não é recusado pelo backend; o front apenas avisa antes de gravar. **O Backend já faz isso**: o
+`DeducaoService._obter_saldo_rubrica` agora é "puramente informativo, sem bloqueio".
 
-Já feito no Backend:
+**Já feito no Backend**
 - [x] `valor_orcado` e `valor_executado` na rubrica e no projeto, com `saldo_disponivel` calculado (orçado − executado).
 - [x] Débito/estorno do executado ao lançar, editar ou excluir deduções PAGO e ativas.
 - [x] `GET /rubricas/{id}/dados-financeiros` e `GET /projetos/{id}/dados-financeiros` (`FinanceiroService`).
+- [x] **Saldo negativo permitido** (sem o 400 de "excede o saldo disponível").
+- [x] Tabela e router de **contas** (`/contas`: CRUD, inativar vai para a lixeira) e `conta_id` em projetos e rubricas.
+- [x] Tabelas `etapas_financeiro`, `rubricas_etapa` e `repasses_sobras_etapa` (o repasse fica numa tabela relacional,
+      campo `repasses_enviados` na resposta da etapa) e `deducao_itens` (`tipo` produto|beneficiario, `descricao`, `valor`).
+- [x] `/etapas-financeiro`: CRUD (`DELETE` dá 409 com deduções), `POST .../encerrar`, `POST .../reabrir`,
+      `GET /etapas-financeiro/garantir-etapa-unica?projeto_id=` e filtro `?projeto_id=`.
+- [x] `/rubricas-etapa`: `GET` (filtros `rubrica_id` e `etapa_financeiro_id`), `GET /{id}`, `POST` e `PUT` com os derivados
+      `orcado`, `deduzido` e `saldo`.
+- [x] Dedução ligada à fatia (`rubrica_etapa_id`), com `itens` (valor = soma dos itens quando omitido) e filtro
+      `rubrica_etapa_id` em `GET /deducoes`.
+- [x] `RubricaEtapaService.dividir_por_etapas` (proporcional, centavos na última etapa, divisão igual se as etapas
+      não têm valor).
 
-A fazer:
-- [ ] **Permitir saldo negativo (decidido):** remover o 400 "excede o saldo disponível" do `DeducaoService`
-      (`criar` e `atualizar`); o saldo passa a ser calculado pela **fatia** e pode ser negativo. Ajustar os testes
-      que esperam esse 400 (`tests/test_financeiro.py`, `tests/test_validacoes_rotas.py`).
-- [ ] Tabela `contas` + `conta_id` em `projetos` (padrão) e em `rubricas` (opcional).
-- [ ] Tabela `etapas_financeiro` (número, vigência, `valor_distribuido`, status, `sobra_repassada`, `saldo_final`,
-      `encerrada_em/por`).
-- [ ] Tabela `rubricas_etapa` (a fatia: `valor_base`, `sobra_recebida`) e `etapa_financeiro_repasses`.
-- [ ] Tabela `deducao_itens` e `rubrica_etapa_id` em `deducoes_mensais` (soma dos itens = valor, 422).
-- [ ] Migração de dados antigos: conta padrão por financiador, Etapa Única por projeto, uma fatia por rubrica,
-      deduções ligadas às fatias.
-- [ ] CRUD de `/contas` (inativar, exportar, 409 se em uso), `/etapas-financeiro` (409 ao excluir com deduções) e
-      `/rubricas-etapa` (derivados `orcado`, `deduzido`, `saldo`).
-- [ ] `POST /etapas-financeiro/{id}/encerrar` (repasse igual ou manual, ordem das etapas, soma = saldo senão 400,
-      última etapa sem repasse) e `/reabrir` (cascata).
-- [ ] `POST /projetos/{id}/redistribuir-rubricas` (atômico) e redistribuição automática ao salvar rubrica/etapas.
-- [ ] Funções com `Decimal`: `dividir_por_etapas` (resto na última), `garantir_etapa_unica`, `sincronizar_etapas`,
-      `validar_itens`.
-- [ ] `DeducaoService` na fatia, com itens; filtros `conta_id`, `etapa_financeiro_id`, `rubrica_etapa_id` em `GET /deducoes`.
+**Feito, mas com diferença do que o front espera** (decidir de que lado ajustar)
+- [ ] **`encerrar` não valida a distribuição:** o front manda a soma igual ao saldo da etapa, e o Backend não confere
+      (não devolve 400), não calcula `saldo_final` (fica 0,00) e **não exige encerrar em ordem**.
+- [ ] **`encerrar` ignora valores ≤ 0:** o front deixa repassar um saldo **negativo** (o estouro de uma etapa vai para a
+      seguinte), mas o Backend pula esses itens; só repassa positivos. O mesmo vale ao reabrir (só desfaz positivos).
+- [ ] **`reabrir` sempre em cascata** e sem corpo (o router nem usa o `ReabrirEtapaRequest`): reabre as etapas seguintes
+      encerradas, sem o 400 de "a seguinte tem deduções". O front já foi ajustado a isso (não pergunta mais).
+- [ ] **`PUT /rubricas-etapa/{id}` marca `ajustado_manualmente = true`** sempre que o `valor_base` muda sem esse campo.
+      O front agora manda `ajustadoManualmente: false` na redistribuição automática para não marcar à toa.
+- [ ] **`PUT /etapas-financeiro/{id}` não aceita `numero`** (só datas e `valor_distribuido`); renumerar uma etapa
+      é ignorado em silêncio.
+- [ ] **`itens` não são conferidos contra o `valor`** da dedução (só somados quando o valor vem vazio).
+- [ ] **Migração de dados antigos:** os commits corrigiram o grafo do Alembic e o seed das fatias, mas não conferi se
+      há migração de dados (Etapa Única por projeto, fatia por rubrica, deduções ligadas às fatias).
+
+**Ainda falta no Backend**
+- [ ] `POST /projetos/{id}/redistribuir-rubricas` (atômico) ou a redistribuição automática ao salvar rubrica ou
+      etapas: `dividir_por_etapas` existe no service, mas **nenhum router ou service o chama**; hoje é o front que
+      calcula a divisão e grava as fatias uma a uma.
+- [ ] `sincronizar_etapas` (criar/atualizar/apagar as etapas do projeto numa chamada) e a validação "soma das etapas =
+      `projeto.valor_orcado`", que hoje só o front confere.
+- [ ] `DELETE /rubricas-etapa/{id}` (não existe) e `GET /rubricas-etapa?projeto_id=` (o filtro não existe).
+- [ ] Filtros `conta_id`, `etapa_financeiro_id` e `projeto_id` em `GET /deducoes` (só há `rubrica_id` e `rubrica_etapa_id`).
+- [ ] `GET /etapas-financeiro/{id}/resumo`, `GET /contas/exportar` e `POST /rubricas/previa-divisao`.
+- [ ] `POST /rubricas-etapa/{id}/devolver-saldo-negativo`: o front já tem o botão (devolver à etapa anterior o saldo
+      negativo recebido) e o usa só no backend falso.
 - [ ] Monitoramento/limiares somando o consumo pelas fatias; inativar rubrica inativa as fatias (409 com deduções).
-- [ ] Manter os dois totais: `valor_executado` (só PAGO) e `deduzido` da fatia (toda dedução ativa).
-- [ ] Logs de auditoria (conta, etapa, fatia, encerrar, reabrir), seed (referência: `fixturesDemo.js`) e testes pytest.
+- [ ] Logs de auditoria (conta, etapa, fatia, encerrar, reabrir) e seed com itens de dedução e fatias
+      (referência: `fixturesDemo.js`).
 
 ---
 

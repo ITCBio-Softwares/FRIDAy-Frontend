@@ -1,5 +1,11 @@
 # Proposta de rotas — modelo financeiro com conta, etapa e itens de dedução
 
+> **Atualização (Backend `9b783fa`).** Boa parte desta proposta **já existe no Backend** (contas, etapas financeiras com
+> `encerrar`/`reabrir`, fatias, itens de dedução, saldo negativo permitido). O que ainda falta e onde o Backend
+> difere do que está descrito abaixo (por exemplo: `reabrir` sem corpo e sempre em cascata, `encerrar` sem
+> validar a soma e ignorando valores negativos) está na seção 3.9 de `docs/Adaptação do Financeiro.md`. Este texto
+> continua sendo a referência do que o front espera.
+
 O front já trabalha com o modelo descrito em "Adaptação do Financeiro" (conta, etapas financeiras, rubrica por
 etapa, dedução com itens), mas **nenhuma destas rotas existe no backend**: tudo roda no backend falso
 (`src/api/mock/handler.js`). Este documento descreve exatamente o que o front chama e espera, para o backend
