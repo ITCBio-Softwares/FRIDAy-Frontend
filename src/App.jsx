@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from './context/UiContext'
+import { PreferenciasProvider } from './context/PreferenciasContext'
 import AppLayout from './layouts/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
 import { Carregando } from './components/Estados'
@@ -21,6 +22,7 @@ const ConsultaRubricas = lazy(() => import('./pages/ConsultaRubricas'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
+const Configuracoes = lazy(() => import('./pages/Configuracoes'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
 
 // A URL antiga da consulta de deduções (/deducoes?...) leva à nova, mantendo os filtros da URL.
@@ -59,6 +61,7 @@ const router = createBrowserRouter(
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
+        <Route path="/configuracoes" element={<Configuracoes />} />
         <Route path="/financiadores" element={<Financiadores />} />
         <Route path="/contas" element={<Contas />} />
         <Route path="/projetos" element={<Projetos />} />
@@ -91,9 +94,11 @@ const router = createBrowserRouter(
 export default function App() {
   return (
     <ErrorBoundary>
-      <QueryClientProvider client={queryClient}>
-        <RouterProvider router={router} />
-      </QueryClientProvider>
+      <PreferenciasProvider>
+        <QueryClientProvider client={queryClient}>
+          <RouterProvider router={router} />
+        </QueryClientProvider>
+      </PreferenciasProvider>
     </ErrorBoundary>
   )
 }
