@@ -16,6 +16,7 @@ import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
+import { InputNumerico } from '../components/CampoFormulario'
 
 // Linhas da planilha da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
 function linhasExportacao(deducoes) {
@@ -263,22 +264,16 @@ export default function ConsultaDeducoes() {
           </Campo>
 
           <Campo rotulo="Valor de (R$)">
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={filtro.valorMin}
-              onChange={(e) => definir('valorMin', e.target.value)}
+            <InputNumerico
+              valor={filtro.valorMin}
+              aoMudar={(v) => definir('valorMin', v)}
               className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
             />
           </Campo>
           <Campo rotulo="Valor até (R$)">
-            <input
-              type="number"
-              min="0"
-              step="0.01"
-              value={filtro.valorMax}
-              onChange={(e) => definir('valorMax', e.target.value)}
+            <InputNumerico
+              valor={filtro.valorMax}
+              aoMudar={(v) => definir('valorMax', v)}
               className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
             />
           </Campo>

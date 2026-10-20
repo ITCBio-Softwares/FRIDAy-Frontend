@@ -21,8 +21,8 @@ describe('projeto: etapas financeiras no formulário', () => {
 
   it('projeto com várias etapas mostra uma linha por etapa, e a encerrada vem avisada', async () => {
     renderizarNaRota(destinos, '/projetos/prj-exemplo/editar')
-    expect(await screen.findByRole('spinbutton', { name: 'Valor distribuído na etapa 1' })).toHaveValue(950000)
-    expect(screen.getByRole('spinbutton', { name: 'Valor distribuído na etapa 3' })).toHaveValue(725000)
+    expect(await screen.findByRole('textbox', { name: 'Valor distribuído na etapa 1' })).toHaveValue('950.000,00')
+    expect(screen.getByRole('textbox', { name: 'Valor distribuído na etapa 3' })).toHaveValue('725.000,00')
     expect(screen.getByText(/Etapa encerrada/)).toBeInTheDocument()
   })
 
@@ -33,8 +33,8 @@ describe('projeto: etapas financeiras no formulário', () => {
     await usuario.click(screen.getByRole('button', { name: '+ Adicionar etapa' }))
     await preencherVigencia(usuario, 1, '2025-03-01', '2025-12-31')
     await preencherVigencia(usuario, 2, '2026-01-01', '2027-02-28')
-    await usuario.type(screen.getByRole('spinbutton', { name: 'Valor distribuído na etapa 1' }), '700000')
-    await usuario.type(screen.getByRole('spinbutton', { name: 'Valor distribuído na etapa 2' }), '500000')
+    await usuario.type(screen.getByRole('textbox', { name: 'Valor distribuído na etapa 1' }), '700000')
+    await usuario.type(screen.getByRole('textbox', { name: 'Valor distribuído na etapa 2' }), '500000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
     await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     expect(await screen.findByText(/Tela de projetos|Detalhe do projeto/)).toBeInTheDocument()
@@ -54,7 +54,7 @@ describe('projeto: etapas financeiras no formulário', () => {
     await screen.findByText(/única "Etapa Única"/)
     await usuario.click(screen.getByRole('button', { name: '+ Adicionar etapa' }))
     await preencherVigencia(usuario, 1, '2025-03-01', '2027-02-28')
-    await usuario.type(screen.getByRole('spinbutton', { name: 'Valor distribuído na etapa 1' }), '700000')
+    await usuario.type(screen.getByRole('textbox', { name: 'Valor distribuído na etapa 1' }), '700000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
     expect(await screen.findByText(/A soma das etapas .* precisa ser igual ao valor orçado/)).toBeInTheDocument()
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
@@ -62,10 +62,10 @@ describe('projeto: etapas financeiras no formulário', () => {
 
   it('alterar os valores com etapa já encerrada pede confirmação explícita (aviso no diálogo)', async () => {
     const { usuario } = renderizarNaRota(destinos, '/projetos/prj-exemplo/editar')
-    const etapa2 = await screen.findByRole('spinbutton', { name: 'Valor distribuído na etapa 2' })
+    const etapa2 = await screen.findByRole('textbox', { name: 'Valor distribuído na etapa 2' })
     await usuario.clear(etapa2)
     await usuario.type(etapa2, '300000')
-    const etapa3 = screen.getByRole('spinbutton', { name: 'Valor distribuído na etapa 3' })
+    const etapa3 = screen.getByRole('textbox', { name: 'Valor distribuído na etapa 3' })
     await usuario.clear(etapa3)
     await usuario.type(etapa3, '750000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
@@ -99,7 +99,7 @@ describe('dedução: fatia de etapa encerrada', () => {
 describe('rubrica: editar o valor total', () => {
   it('avisa, sem bloquear, quais etapas ficam com saldo negativo', async () => {
     const { usuario } = renderizarNaRota(destinos, '/rubricas/rub-equip/editar')
-    const valor = await screen.findByRole('spinbutton', { name: /Valor total da rubrica/ })
+    const valor = await screen.findByRole('textbox', { name: /Valor total da rubrica/ })
     await usuario.clear(valor)
     await usuario.type(valor, '40000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
@@ -113,7 +113,7 @@ describe('rubrica: editar o valor total', () => {
 
   it('sem etapa no negativo, não avisa', async () => {
     const { usuario } = renderizarNaRota(destinos, '/rubricas/rub-equip/editar')
-    const valor = await screen.findByRole('spinbutton', { name: /Valor total da rubrica/ })
+    const valor = await screen.findByRole('textbox', { name: /Valor total da rubrica/ })
     await usuario.clear(valor)
     await usuario.type(valor, '300000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
@@ -123,7 +123,7 @@ describe('rubrica: editar o valor total', () => {
 
   it('salvar recalcula a divisão entre as etapas', async () => {
     const { usuario } = renderizarNaRota(destinos, '/rubricas/rub-equip/editar')
-    const valor = await screen.findByRole('spinbutton', { name: /Valor total da rubrica/ })
+    const valor = await screen.findByRole('textbox', { name: /Valor total da rubrica/ })
     await usuario.clear(valor)
     await usuario.type(valor, '300000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))

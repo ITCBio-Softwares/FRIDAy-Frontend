@@ -7,7 +7,7 @@ import { useModalAcessivel } from '../../hooks/useModalAcessivel'
 import { FORM_SPECS, montarOpcoesDoCampo, valorPadrao } from '../../forms/formSpecs'
 import { campoVisivel, montarPayload, validarFormulario } from '../../forms/validacao'
 import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/dados'
-import CampoFormulario, { CLASSE_INPUT } from '../../components/CampoFormulario'
+import CampoFormulario, { CLASSE_INPUT, InputNumerico } from '../../components/CampoFormulario'
 
 function tituloDoElemento(escopo, escopoId, { rubricasPorId, metasPorId, etapasPorId, produtosPorId }) {
   if (escopo === 'PROJETO' || !escopoId) return 'Projeto inteiro'
@@ -33,13 +33,11 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
         <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-[var(--color-app-bg)] text-[var(--color-muted-2)]`}>
           {caracterLimiarOpcoes.find((o) => o.valor === limiar.carater)?.rotulo ?? limiar.carater}
         </div>
-        <input
-          type="number"
-          value={valores.valor}
-          onChange={(e) => aoMudar({ valor: e.target.value })}
+        <InputNumerico
+          aceitaDecimal={limiar.carater !== 'CRONOGRAMA'}
+          valor={valores.valor}
+          aoMudar={(v) => aoMudar({ valor: v })}
           disabled={salvando}
-          min={limiar.carater === 'CRONOGRAMA' ? 1 : 0}
-          max={limiar.carater === 'FINANCEIRO' ? 100 : undefined}
           aria-label={`Valor de ${limiar.nome}`}
           className={`${CLASSE_INPUT} !w-24 shrink-0`}
         />

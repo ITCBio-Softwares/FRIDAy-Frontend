@@ -41,6 +41,7 @@ Telas do front: `/contas/novo` e `/contas/:id/editar`.
 | `financiador_id` | string (id) | sim |  | editável | id de `financiadores` |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
 | `identificador` | string | não | ≤ 200 caracteres | editável |  |
+| `descricao` | string | não | ≤ 255 caracteres | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
 ## Projeto (`projeto`)
