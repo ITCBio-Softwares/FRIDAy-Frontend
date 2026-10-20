@@ -220,6 +220,57 @@ describe('exclusão: travas e inativação', () => {
     expect((await servicos.deducoes.listar()).some((x) => x.id === d.id)).toBe(false)
   })
 })
+
+describe('dedução em etapa encerrada', () => {
+  // prj-exemplo-e1 (status: encerrada) → rub-equip-e1 é uma fatia dela; ded-001 já está lançada lá.
+  it('não deixa criar uma dedução numa fatia de etapa já encerrada (409)', async () => {
+    const erro = await erroDe(
+      servicos.deducoes.criar({
+        rubricaEtapaId: 'rub-equip-e1',
+        dataLancamento: '2026-04-01',
+        itens: [{ tipo: 'produto', descricao: 'Teste', valor: 10 }],
+        situacaoFinanceira: 'A_PAGAR',
+      })
+    )
+    expect(erro.status).toBe(409)
+    expect(erro.message).toMatch(/encerrada/)
+  })
+
+  it('encerrar e depois reabrir a etapa: a criação é bloqueada e depois volta a funcionar', async () => {
+    // efu-p2 é a Etapa Única do projeto p2 (sem etapa seguinte): dá pra encerrar e reabrir sem as travas
+    // de ordem que prj-exemplo-e1 (com e2/e3 já com deduções) teria.
+    await servicos.etapasFinanceiro.encerrar('efu-p2')
+    const erro = await erroDe(
+      servicos.deducoes.criar({
+        rubricaEtapaId: 're-r4',
+        dataLancamento: '2026-04-01',
+        itens: [{ tipo: 'produto', descricao: 'Teste', valor: 10 }],
+        situacaoFinanceira: 'A_PAGAR',
+      })
+    )
+    expect(erro.status).toBe(409)
+
+    await servicos.etapasFinanceiro.reabrir('efu-p2')
+    const d = await servicos.deducoes.criar({
+      rubricaEtapaId: 're-r4',
+      dataLancamento: '2026-04-01',
+      itens: [{ tipo: 'produto', descricao: 'Teste', valor: 10 }],
+      situacaoFinanceira: 'A_PAGAR',
+    })
+    expect(d.rubricaEtapaId).toBe('re-r4')
+  })
+
+  it('editar um lançamento já existente na etapa encerrada, sem trocar a fatia, continua permitido', async () => {
+    const atualizada = await servicos.deducoes.atualizar('ded-001', { justificativa: 'Correção de digitação' })
+    expect(atualizada.justificativa).toBe('Correção de digitação')
+  })
+
+  it('não deixa mover um lançamento existente para uma fatia de etapa encerrada (409)', async () => {
+    const erro = await erroDe(servicos.deducoes.atualizar('d1', { rubricaEtapaId: 'rub-equip-e1' }))
+    expect(erro.status).toBe(409)
+  })
+})
+
 describe('dados financeiros (conciliação calculada no backend)', () => {
   it('rubrica e projeto devolvem orçado, total executado, saldo e porcentagem', async () => {
     const [rubrica] = await servicos.rubricas.listar()

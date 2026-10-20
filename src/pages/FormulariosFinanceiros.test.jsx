@@ -75,6 +75,27 @@ describe('projeto: etapas financeiras no formulário', () => {
   })
 })
 
+describe('dedução: fatia de etapa encerrada', () => {
+  // EXEMPLO-3ETAPAS: Etapa 1 encerrada, Etapa 2 aberta. rub-equip-e1/rub-equip-e2 são as fatias de
+  // Equipamentos em cada uma.
+  it('lançamento novo não oferece fatia de etapa já encerrada', async () => {
+    renderizarNaRota(destinos, '/deducoes/novo')
+    const campo = await screen.findByRole('combobox', { name: 'Rubrica e etapa' })
+    // As opções só ficam completas depois que rubricas/etapasFinanceiro/rubricasEtapa carregam.
+    await waitFor(() => expect([...campo.options].some((o) => o.textContent.includes('Equipamentos'))).toBe(true))
+    const opcoes = [...campo.options].map((o) => o.textContent)
+    expect(opcoes.some((o) => o.includes('Equipamentos') && o.includes('Etapa 1'))).toBe(false)
+    expect(opcoes.some((o) => o.includes('Equipamentos') && o.includes('Etapa 2'))).toBe(true)
+  })
+
+  it('editar um lançamento já numa etapa encerrada continua mostrando a fatia dele (campo travado)', async () => {
+    renderizarNaRota(destinos, '/deducoes/ded-001/editar')
+    const campo = await screen.findByRole('combobox', { name: 'Rubrica e etapa' })
+    expect(campo).toBeDisabled()
+    expect(campo).toHaveValue('rub-equip-e1')
+  })
+})
+
 describe('rubrica: editar o valor total', () => {
   it('avisa, sem bloquear, quais etapas ficam com saldo negativo', async () => {
     const { usuario } = renderizarNaRota(destinos, '/rubricas/rub-equip/editar')

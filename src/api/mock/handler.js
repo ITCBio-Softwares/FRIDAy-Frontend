@@ -299,6 +299,20 @@ function detalharProjeto(projeto) {
   }
 }
 
+// Não dá pra lançar (nem mudar uma dedução pra) uma fatia de etapa já encerrada — só reabrindo a etapa
+// primeiro. Editar uma dedução que já pertencia a uma etapa encerrada SEM trocar a fatia continua permitido
+// (corrigir um lançamento antigo não é "lançar uma dedução nela"); por isso só entra em ação quando o
+// `rubricaEtapaId` é novo ou está mudando. `itemAtual`: o registro de antes, null ao criar.
+function checarEtapaAberta(tabela, dados, itemAtual) {
+  if (tabela !== 'deducoes' || !dados.rubricaEtapaId) return
+  if (itemAtual && dados.rubricaEtapaId === itemAtual.rubricaEtapaId) return
+  const fatia = achar('rubricasEtapa', dados.rubricaEtapaId)
+  const etapa = fatia ? achar('etapasFinanceiro', fatia.etapaFinanceiroId) : null
+  if (etapa?.status === 'encerrada') {
+    throw new ApiError(409, `A Etapa ${etapa.numero} já foi encerrada — não é possível lançar uma dedução nela. Reabra a etapa primeiro.`)
+  }
+}
+
 function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
@@ -308,6 +322,7 @@ function crud(metodo, tabela, id, corpo, params) {
       const dados = { ...PADROES[tabela], ...filtrarCampos(tabela, corpo) }
       validar(tabela, dados, { criando: true })
       checarPais(tabela, dados)
+      checarEtapaAberta(tabela, dados, null)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
       return ler(tabela, novo)
@@ -322,6 +337,7 @@ function crud(metodo, tabela, id, corpo, params) {
     validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
     checarPais(tabela, dados)
     if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
+    checarEtapaAberta(tabela, dados, item)
     Object.assign(item, dados, { atualizadoEm: agora() })
     return ler(tabela, item)
   }

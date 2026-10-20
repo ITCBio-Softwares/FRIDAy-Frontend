@@ -26,13 +26,16 @@ describe('formulário de dedução: rubrica, etapa e saldo', () => {
     await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/201\.500,00/))
   })
 
-  it('projeto com várias etapas lista uma opção por etapa, cada uma com o próprio saldo', async () => {
+  it('projeto com várias etapas lista uma opção por etapa aberta, cada uma com o próprio saldo', async () => {
     const { usuario } = renderizarNaRota(destinos, '/deducoes/novo')
     await escolher(usuario, /^Equipamentos — Etapa 2 \(/)
     // Equipamentos na etapa 2: 40.625 + 10.000 recebidos − 20.000 deduzidos
     await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/30\.625,00/))
-    await escolher(usuario, /^Equipamentos — Etapa 1 \(/)
+    // Etapa 3 (também aberta) tem saldo diferente; a Etapa 1 (encerrada) nem aparece pra escolher — ver
+    // "não oferece fatia de etapa já encerrada" em FormulariosFinanceiros.test.jsx.
+    await escolher(usuario, /^Equipamentos — Etapa 3 \(/)
     await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).not.toHaveTextContent(/30\.625,00/))
+    expect(screen.queryByRole('option', { name: /^Equipamentos — Etapa 1 \(/ })).not.toBeInTheDocument()
   })
 
   it('dedução que deixa a rubrica no negativo avisa na confirmação, mas deixa salvar', async () => {

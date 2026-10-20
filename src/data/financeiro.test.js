@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { distribuirIgualmente, dividirPorEtapas, saldoDaRubricaEtapa, situacaoDaEtapa, statusDaEtapa } from './financeiro'
+import { distribuirIgualmente, dividirPorEtapas, montarFatias, saldoDaRubricaEtapa, situacaoDaEtapa, statusDaEtapa } from './financeiro'
 
 describe('dividirPorEtapas', () => {
   it('divide proporcionalmente pela distribuição de cada etapa (EXEMPLO-3ETAPAS do seed)', () => {
@@ -93,5 +93,23 @@ describe('situacaoDaEtapa', () => {
     expect(situacaoDaEtapa(etapa, '2026-07-01')).toBe('encerrada')
     expect(situacaoDaEtapa({ ...etapa, status: 'encerrada' }, '2026-03-01')).toBe('encerrada')
     expect(situacaoDaEtapa({ status: 'aberta' }, '2099-01-01')).toBe('atual')
+  })
+})
+
+describe('montarFatias', () => {
+  const rubricas = [{ id: 'r1', nome: 'Equipamentos', projeto: 'PROJ-01' }]
+  const etapasFinanceiro = [
+    { id: 'e1', projetoId: 'p1', numero: 1, status: 'encerrada' },
+    { id: 'e2', projetoId: 'p1', numero: 2, status: 'aberta' },
+  ]
+  const rubricasEtapa = [
+    { id: 're1', rubricaId: 'r1', etapaFinanceiroId: 'e1', valorBase: 1000, sobraRecebida: 0, deduzido: 0 },
+    { id: 're2', rubricaId: 'r1', etapaFinanceiroId: 'e2', valorBase: 1000, sobraRecebida: 0, deduzido: 0 },
+  ]
+
+  it('marca etapaEncerrada pelo status manual da etapa (não pela vigência)', () => {
+    const fatias = montarFatias({ rubricas, etapasFinanceiro, rubricasEtapa })
+    expect(fatias.find((f) => f.id === 're1')).toMatchObject({ etapaEncerrada: true })
+    expect(fatias.find((f) => f.id === 're2')).toMatchObject({ etapaEncerrada: false })
   })
 })
