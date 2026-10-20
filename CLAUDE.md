@@ -32,6 +32,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - Excluir **inativa** (`ativo=false`) projeto, financiador, rubrica, dedução e produto (o front esconde inativos); meta e etapa são apagadas; usuário vira `INATIVO`. Financiador só sai se nenhum projeto (nem inativo) o referenciar: o front mostra a recusa num alerta (`DialogoAviso`).
 - Projeto tem `instituicao` (`ITCBIO` ou `UFPE`): **são as abas do Dashboard** (não existem mais "escopos"). Produto exige `projeto_id`; meta/etapa são opcionais. Senha de usuário: 8+, maiúscula, minúscula, número. Financiador tem `logo_url`.
 - **Não existem no backend:** `GET /dashboard` (o front calcula em `api/dashboard.js`), `GET /usuarios/exportar` (CSV gerado no front), consumo/saldo/semáforo (telas mostram "—"), autenticação. `/limiares` já existe (escopo polimórfico: `nome`, `valor`, `carater`, `escopo`, `escopoId`, `cor`); o atalho no hub `/novo` continua opcional por `VITE_RECURSO_LIMIARES` (o "+" do Painel de Risco do projeto não depende dela).
+- **Responsáveis, tema e validade do token ficam só no navegador** (`/configuracoes`, `PreferenciasContext`): o backend tem `responsaveis` apenas por etapa (sem cadastro global), não tem login nem configuração de token. O coordenador do projeto e os responsáveis da etapa são escolhidos nessa lista, mas o que vai para a API não mudou (`coordenador` = nome; `responsaveis` = `{ nome, email }`).
 - `numero` de meta/etapa ainda é obrigatório no schema: o front sugere o próximo (`proximoNumero`).
 
 ## Decisões já tomadas (não reabrir sem pedir)
