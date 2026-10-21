@@ -102,7 +102,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
     onError: (erro) => ui.showToast(`Não foi possível devolver o saldo: ${erro.message}`),
   })
 
-  // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas (MODULOS_E_FUNCIONALIDADES.md, módulo 3).
+  // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas.
   const saldoAAlocar =
     projeto.valorOrcado != null && rubricasQ.isSuccess
       ? Number(projeto.valorOrcado) - rubricas.reduce((s, r) => s + Number(r.valorOrcado ?? 0), 0)
