@@ -1,5 +1,5 @@
 import { api } from './client'
-import { dinheiro, listarTudo, porId, soAtivos } from './colecoes'
+import { colecaoCrua, dinheiro, porId, soAtivos } from './colecoes'
 import { categoriaRubricaOpcoes, rotuloProjeto } from '../data/dados'
 import { somarValores } from '../data/financeiro'
 
@@ -50,11 +50,11 @@ function adaptarDashboard(r = {}) {
 // não guarda orçamento por trimestre, então o gráfico é por projeto).
 async function dashboardLocal(instituicao) {
   const [todosProjetos, financiadores, rubricas, deducoes, rubricasEtapa] = await Promise.all([
-    listarTudo('/projetos'),
-    listarTudo('/financiadores'),
-    listarTudo('/rubricas'),
-    listarTudo('/deducoes'),
-    listarTudo('/rubricas-etapa'),
+    colecaoCrua('/projetos'),
+    colecaoCrua('/financiadores'),
+    colecaoCrua('/rubricas'),
+    colecaoCrua('/deducoes'),
+    colecaoCrua('/rubricas-etapa'),
   ])
   const projetos = soAtivos(todosProjetos).filter((p) => !instituicao || p.instituicao === instituicao)
   const idsProjetos = new Set(projetos.map((p) => p.id))

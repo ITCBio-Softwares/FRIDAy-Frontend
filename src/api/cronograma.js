@@ -1,5 +1,5 @@
 import { rotuloEtapa, rotuloMeta } from '../data/dados'
-import { listarTudo, soAtivos } from './colecoes'
+import { colecaoCrua, soAtivos } from './colecoes'
 
 // Cronograma: montado a partir das coleções de metas e etapas (o backend não tem rota própria).
 
@@ -10,7 +10,7 @@ const maior = (datas) => datas.filter(Boolean).sort().at(-1)
 // Meta e etapa agora são excluídas por inativação (ativo=false), não mais apagadas de verdade — mesma
 // convenção de projeto/financiador/produto (soAtivos): o backend devolve as inativas também, o front esconde.
 async function metasEEtapas() {
-  const [metas, etapas] = await Promise.all([listarTudo('/metas'), listarTudo('/etapas')])
+  const [metas, etapas] = await Promise.all([colecaoCrua('/metas'), colecaoCrua('/etapas')])
   return { metas: soAtivos(metas).sort((a, b) => a.numero - b.numero), etapas: soAtivos(etapas).sort((a, b) => a.numero - b.numero) }
 }
 

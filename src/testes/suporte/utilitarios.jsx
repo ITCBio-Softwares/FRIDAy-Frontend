@@ -3,7 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom'
 import readXlsxFile from 'read-excel-file/node'
 import Raiz from './Raiz'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from '../../api/queryClient'
 import { FORM_SPECS } from '../../forms/formSpecs'
 import PaginaFormulario from '../../pages/PaginaFormulario'
 
@@ -18,7 +19,7 @@ export const rotasDeFormularios = Object.entries(FORM_SPECS).flatMap(([chave, sp
 // Roteador "de dados" (createMemoryRouter), igual ao App: PaginaFormulario usa useBlocker, que só
 // funciona dentro de um roteador assim (MemoryRouter/Routes simples não serve mais).
 export function renderizarNaRota(rotas, url) {
-  const cliente = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  const cliente = queryClient
   const usuario = userEvent.setup()
   const router = createMemoryRouter(
     createRoutesFromElements(

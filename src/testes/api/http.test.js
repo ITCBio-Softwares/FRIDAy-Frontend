@@ -10,6 +10,7 @@ let api
 let ApiError
 let normalizarDatas
 let servicos
+let queryClient
 
 beforeAll(async () => {
   servidor = http.createServer((req, res) => {
@@ -39,6 +40,7 @@ beforeAll(async () => {
   vi.resetModules()
   ;({ api, ApiError, normalizarDatas } = await import('../../api/client'))
   ;({ servicos } = await import('../../api/servicos'))
+  ;({ queryClient } = await import('../../api/queryClient'))
 })
 
 afterAll(async () => {
@@ -48,6 +50,7 @@ afterAll(async () => {
 })
 
 beforeEach(() => {
+  queryClient.clear() // as listas cruas ficam no cache: cada teste começa sem elas
   pedidos = []
   rotas = new Map()
 })

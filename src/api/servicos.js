@@ -1,5 +1,5 @@
 import { api } from './client'
-import { crud, listarTudo } from './colecoes'
+import { crud, gravando, listarTudo } from './colecoes'
 import {
   listarComProjeto,
   listarContas,
@@ -72,8 +72,9 @@ export const servicos = {
     porProjeto: (projetoId) => listarTudo(`/etapas-financeiro?projeto_id=${projetoId}`),
     // `corpo` de encerrar: { repassar, distribuicao: [{ rubricaId, valor }] }. Reabrir não recebe corpo: sempre
     // reabre em cascata as etapas seguintes que já estiverem encerradas (decisão do backend, sem escolha).
-    encerrar: (id, corpo) => api.post(`/etapas-financeiro/${id}/encerrar`, corpo),
-    reabrir: (id) => api.post(`/etapas-financeiro/${id}/reabrir`),
+    // As duas mexem nas etapas e nas fatias (repasse de sobra): descartam as listas cruas dessas coleções.
+    encerrar: (id, corpo) => gravando(api.post(`/etapas-financeiro/${id}/encerrar`, corpo), '/etapas-financeiro', '/rubricas-etapa'),
+    reabrir: (id) => gravando(api.post(`/etapas-financeiro/${id}/reabrir`), '/etapas-financeiro', '/rubricas-etapa'),
   },
   // Fatia de uma rubrica geral numa etapa financeira — auto-gerada na maior parte do tempo (ver
   // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por
@@ -84,7 +85,7 @@ export const servicos = {
     listar: listarRubricasEtapa,
     // Devolve à etapa anterior o saldo negativo que esta fatia recebeu dela (ver devolverSaldoNegativo em
     // api/mock/handler.js) — só existe para `sobraRecebida` negativa.
-    devolverSaldoNegativo: (id) => api.post(`/rubricas-etapa/${id}/devolver-saldo-negativo`),
+    devolverSaldoNegativo: (id) => gravando(api.post(`/rubricas-etapa/${id}/devolver-saldo-negativo`), '/rubricas-etapa'),
   },
   deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },
   metas: {

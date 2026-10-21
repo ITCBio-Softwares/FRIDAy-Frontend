@@ -1,6 +1,7 @@
 import { lazy } from 'react'
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useLocation } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from './api/queryClient'
 import { UiProvider } from './context/UiContext'
 import AppLayout from './layouts/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -27,17 +28,6 @@ function RedirecionaDeducoes() {
   const { search } = useLocation()
   return <Navigate to={`/consulta-financeira/deducoes${search}`} replace />
 }
-
-// Erros 4xx não melhoram tentando de novo; falhas de rede/5xx ganham uma segunda chance.
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 30_000,
-      refetchOnWindowFocus: false,
-      retry: (tentativas, erro) => !(erro?.status >= 400 && erro?.status < 500) && tentativas < 1,
-    },
-  },
-})
 
 // UiProvider usa useNavigate/useLocation: precisa estar dentro do roteador, não em volta dele.
 // Um "roteador de dados" (createBrowserRouter) é o que o useBlocker exige, para avisar antes de sair
