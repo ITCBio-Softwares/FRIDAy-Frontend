@@ -148,6 +148,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | `NotificacoesAoEntrar.jsx` (inclui `AlertaNotificacao` e `MudancaDeIntervalo`) | Ao entrar no app, alerta por notificação de limiar (elemento, limiar, intervalo) com Ok e Mudar intervalo (`MudancaDeIntervalo`); lógica de quando mostrar em `data/notificacoes.js`. |
 | `PreviasDoFormulario.jsx` | Exporta duas prévias somente leitura que o formulário mostra ao lado de um campo. **`SaldoDaRubrica`**: no formulário de dedução, ao lado do select "Rubrica e etapa": saldo restante da fatia escolhida (orçado da etapa − deduzido; vem de `montarFatias` em `data/financeiro.js`). Ligado pela chave `mostrarSaldo` do campo no `formSpecs.js`. **`DivisaoPorEtapa`**: no formulário de rubrica, abaixo de "Valor total", mostra como o valor será dividido entre as etapas do projeto (mesma conta de `dividirPorEtapas`; some com menos de 2 etapas). |
 | `projeto/ModalEncerrarEtapa.jsx` | Encerrar uma etapa financeira: mostra o saldo restante e, havendo próxima etapa, pergunta se repassa e como (igualmente entre as rubricas ou editando à mão, soma tem que fechar). Na última etapa só marca como concluída. |
+| `projeto/execucao/` | Peças da aba Orçamento (`projeto/ExecucaoFinanceira.jsx` fica com o estado e a escolha da aba): `KpisTotal.jsx` (aba Total, com o `CartaoKpi`), `AbaEtapa.jsx` (uma etapa financeira), `CartaoFatiaRubrica.jsx` (rubrica numa etapa) e `CartaoRubrica.jsx` (rubrica geral). |
 | `AlertasModal.jsx` (exporta também `AlertasPeek`, o conteúdo da janela) | O sino da barra superior: modal com o histórico das notificações **já entregues** (`ultimoEnvio`), um card de texto por notificação, da mais recente à mais antiga (10 por vez, com "Ver mais" para o resto; o sino não tem selo numérico). Esc e clique fora fecham. |
 | `Estados.jsx` | `Carregando` e `ErroCarga` (com "Tentar novamente"). |
 | `ErrorBoundary.jsx` | Evita a tela em branco quando algo lança erro ao renderizar. |
@@ -216,7 +217,7 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 ## Convenções que valem seguir
 
 - **Nomes de arquivo de componente/página**: `PascalCase.jsx`; hooks `useAlgo.js`.
-- **Cores**: sempre `var(--color-algo)`, definido em `src/index.css`.
+- **Cores**: definidas em `src/index.css` (`@theme`, `--color-algo`). Em classes do Tailwind use o nome curto (`text-muted-3`, `bg-accent`, `border-border`); `var(--color-algo)` só dentro de `style={{…}}` ou de strings JS.
 - **Dados**: nenhuma tela importa registro de arquivo local. Dados vêm de um hook de `useDados.js`; a tela trata carregando, erro e vazio. Dados de exemplo só existem em `src/api/mock/fixtures.js`.
 - **Nova chamada de API**: adicione em `servicos.js`, crie o hook em `useDados.js` e use na página. Nunca use `fetch` direto.
 - **Novo campo de formulário**: adicione em `formSpecs.js`; validação e envio já seguem a spec. Depois rode `npm run validar-backend` (o campo precisa existir no schema do backend) e `npm run contrato`, e entregue o `docs/CONTRATO_API.md` atualizado ao backend.
