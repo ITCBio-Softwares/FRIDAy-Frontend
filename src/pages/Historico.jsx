@@ -42,10 +42,14 @@ export default function Historico() {
   const [params, setParams] = useSearchParams()
   const usuarioFiltro = params.get('usuario') ?? ''
   const acaoFiltro = params.get('acao') ?? ''
+  const de = params.get('de') ?? ''
+  const ate = params.get('ate') ?? ''
 
   const nomes = useMemo(() => new Map((usuariosQ.data ?? []).map((u) => [u.id, u.nome])), [usuariosQ.data])
   const atividades = (consulta.data ?? []).filter(
-    (a) => (!usuarioFiltro || a.usuarioId === usuarioFiltro) && (!acaoFiltro || a.acao === acaoFiltro)
+    (a) => (!usuarioFiltro || a.usuarioId === usuarioFiltro) && (!acaoFiltro || a.acao === acaoFiltro) &&
+      (!de || a.ocorridoEm.slice(0, 10) >= de) &&
+      (!ate || a.ocorridoEm.slice(0, 10) <= ate)
   )
   const { pagina, totalPaginas, visiveis } = paginar(atividades, Number(params.get('pagina')) || 1)
 
@@ -59,7 +63,15 @@ export default function Historico() {
 
   return (
     <div className="mx-auto max-w-[1600px]">
-      <div className="mb-3.5 flex flex-wrap justify-end gap-2.5">
+      <div className="mb-3.5 flex flex-wrap items-center justify-end gap-2.5">
+        <label className="flex items-center gap-1.5 text-sm text-[var(--color-muted-2)]">
+          De
+          <input type="date" value={de} max={ate || undefined} onChange={(e) => mudar('de', e.target.value)} className={classeSelect} />
+        </label>
+        <label className="flex items-center gap-1.5 text-sm text-[var(--color-muted-2)]">
+          Até
+          <input type="date" value={ate} min={de || undefined} onChange={(e) => mudar('ate', e.target.value)} className={classeSelect} />
+        </label>
         <select aria-label="Filtrar por usuário" value={usuarioFiltro} onChange={(e) => mudar('usuario', e.target.value)} className={classeSelect}>
           <option value="">Todos os usuários</option>
           {[...(usuariosQ.data ?? [])]
@@ -96,7 +108,7 @@ export default function Historico() {
               <col className="w-40" />
               <col className="w-[22%]" />
               <col className="w-32" />
-              <col className="w-40" />
+              <col className="w-48" />
               <col />
             </colgroup>
             <thead>

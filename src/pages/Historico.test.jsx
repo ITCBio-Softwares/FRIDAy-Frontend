@@ -29,4 +29,20 @@ describe('Histórico de atividades', () => {
     await usuario.selectOptions(screen.getByRole('combobox', { name: 'Filtrar por ação' }), 'EXPORTOU')
     expect(await screen.findByText('Nenhuma atividade encontrada.')).toBeInTheDocument()
   })
+
+  it('filtra por intervalo de datas (inclusive nas duas pontas)', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/historico')
+    await screen.findByRole('table')
+    const de = screen.getByLabelText('De')
+    const ate = screen.getByLabelText('Até')
+
+    await usuario.type(de, '2026-09-03')
+    expect(screen.queryByText('Cadastrou o projeto Alfa')).not.toBeInTheDocument()
+    expect(screen.getByText('Exportou a relação de usuários')).toBeInTheDocument()
+
+    await usuario.clear(de)
+    await usuario.type(ate, '2026-09-02')
+    expect(screen.getByText('Cadastrou o projeto Alfa')).toBeInTheDocument()
+    expect(screen.queryByText('Exportou a relação de usuários')).not.toBeInTheDocument()
+  })
 })
