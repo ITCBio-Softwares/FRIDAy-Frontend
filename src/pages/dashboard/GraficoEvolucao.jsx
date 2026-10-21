@@ -30,12 +30,12 @@ function TooltipCategoria({ active, payload, categoriaAtiva, categorias, limiarS
     .filter((c) => Math.abs(Number(linha[c] ?? 0) - valorAtivo) <= limiarSobreposicao)
     .sort((a, b) => (a === categoriaAtiva ? -1 : b === categoriaAtiva ? 1 : 0))
   return (
-    <div className="rounded-lg border border-[var(--color-border)] bg-white px-3 py-2 text-xs shadow-sm">
+    <div className="rounded-lg border border-border bg-white px-3 py-2 text-xs shadow-sm">
       <div className="mb-1 font-semibold">{linha.competencia}</div>
       {categoriasSobrepostas.map((c, i) => {
         const naturezas = linha.porNatureza?.[c] ?? []
         return (
-          <div key={c} className={i > 0 ? 'mt-2 border-t border-[var(--color-border-faint)] pt-2' : ''}>
+          <div key={c} className={i > 0 ? 'mt-2 border-t border-border-faint pt-2' : ''}>
             <div className="font-semibold" style={{ color: CORES_CATEGORIA[c] }}>
               {rotuloDe(categoriaRubricaOpcoes, c)}
             </div>
@@ -86,14 +86,14 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
   }
 
   return (
-    <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
+    <section className="rounded-xl border border-border bg-white p-5">
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <div className="font-serif font-semibold">Deduções ocorridas por mês</div>
         <select
           value={projetoId}
           onChange={(e) => setProjetoId(e.target.value)}
           aria-label="Projeto do gráfico Deduções ocorridas por mês"
-          className="rounded-full border border-[var(--color-border)] bg-white px-3 py-1 text-xs"
+          className="rounded-full border border-border bg-white px-3 py-1 text-xs"
         >
           <option value="">Visão geral</option>
           {projetos.map((p) => (
@@ -104,7 +104,7 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
         </select>
       </div>
       {dados.length === 0 || categorias.length === 0 ? (
-        <div className="flex items-center justify-center text-sm text-[var(--color-muted-4)]" style={{ height: 280 }}>
+        <div className="flex items-center justify-center text-sm text-muted-4" style={{ height: 280 }}>
           Sem deduções suficientes para exibir o gráfico.
         </div>
       ) : (
@@ -135,10 +135,10 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
               ))}
             </LineChart>
           </ResponsiveContainer>
-          <p className="mt-1 text-center text-xs text-[var(--color-muted-4)]">
+          <p className="mt-1 text-center text-xs text-muted-4">
             Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver as deduções daquele período.
           </p>
-          <div className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-[var(--color-muted-2)]">
+          <div className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-muted-2">
             {categorias.map((c) => (
               <span key={c} className="flex items-center gap-1.5">
                 <span aria-hidden="true" className="block h-3 w-3 rounded" style={{ background: CORES_CATEGORIA[c] }} />

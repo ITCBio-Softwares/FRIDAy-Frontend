@@ -5,7 +5,7 @@ import Icon, { IconeColorido } from './Icon'
 function Item({ rotulo, children }) {
   return (
     <div>
-      <dt className="text-xs text-[var(--color-muted-3)]">{rotulo}</dt>
+      <dt className="text-xs text-muted-3">{rotulo}</dt>
       <dd className="mt-0.5 whitespace-pre-line">{children}</dd>
     </div>
   )
@@ -71,7 +71,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
                 <div
                   key={s.id}
                   role="note"
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-[var(--color-critical)] bg-red-50 px-3 py-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-critical bg-red-50 px-3 py-2 text-sm"
                 >
                   <span>
                     Saldo negativo de <strong className="font-mono">{formatarMoeda(Math.abs(s.valor))}</strong> na {s.rotuloEtapa}, recebido da {s.rotuloOrigem}.
@@ -79,7 +79,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
                   <button
                     type="button"
                     onClick={() => aoDevolverSaldoNegativo(s.id)}
-                    className="shrink-0 rounded-md border border-[var(--color-critical)] px-2.5 py-1 text-xs font-medium text-[var(--color-critical)] hover:bg-red-100"
+                    className="shrink-0 rounded-md border border-critical px-2.5 py-1 text-xs font-medium text-critical hover:bg-red-100"
                   >
                     Devolver à {s.rotuloOrigem}
                   </button>
@@ -90,28 +90,28 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
 
           <div className="mt-4">
             <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-xs font-semibold text-[var(--color-muted-2)]">Deduções ({deducoes.length})</span>
+              <span className="text-xs font-semibold text-muted-2">Deduções ({deducoes.length})</span>
               <button
                 type="button"
                 onClick={aoNovaDeducao}
                 title="Nova dedução"
                 aria-label="Nova dedução"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-ok-soft)]"
+                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-ok-soft"
               >
                 <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />
               </button>
             </div>
             {deducoes.length === 0 ? (
-              <p className="text-sm text-[var(--color-muted-4)]">Nenhuma dedução lançada.</p>
+              <p className="text-sm text-muted-4">Nenhuma dedução lançada.</p>
             ) : (
               <ul className="flex flex-col gap-1.5">
                 {deducoes.map((d) => (
                   <li
                     key={d.id}
-                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-[var(--color-border-soft)] px-2.5 py-1.5 text-sm"
+                    className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border-soft px-2.5 py-1.5 text-sm"
                     style={{ opacity: d.ativo === false ? 0.5 : 1 }}
                   >
-                    <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
+                    <span className="font-mono text-xs text-muted-3">{d.competencia ?? formatarData(d.dataLancamento)}</span>
                     <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
                       {d.notaFiscal || rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
                     </span>
@@ -120,7 +120,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
                       type="button"
                       onClick={() => aoEditarDeducao(d)}
                       aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
-                      className="text-[var(--color-accent)]"
+                      className="text-accent"
                     >
                       <Icon name="editar" size={16} />
                     </button>
@@ -131,18 +131,18 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
           </div>
         </div>
 
-        <div className="mt-5 flex justify-end gap-2 border-t border-[var(--color-border-faint)] pt-4">
+        <div className="mt-5 flex justify-end gap-2 border-t border-border-faint pt-4">
           <button
             type="button"
             onClick={aoFechar}
-            className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-app-bg)]"
+            className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg"
           >
             Fechar
           </button>
           <button
             type="button"
             onClick={aoEditarRubrica}
-            className="flex items-center gap-1.5 rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)]"
+            className="flex items-center gap-1.5 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
           >
             <Icon name="editar" size={16} /> Editar rubrica
           </button>

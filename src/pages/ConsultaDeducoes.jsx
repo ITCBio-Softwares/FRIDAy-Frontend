@@ -112,8 +112,8 @@ export default function ConsultaDeducoes() {
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <nav aria-label="Você está em" className="text-sm text-[var(--color-muted-3)]">
-            <Link to="/consulta-financeira" className="text-[var(--color-accent)] hover:underline">
+          <nav aria-label="Você está em" className="text-sm text-muted-3">
+            <Link to="/consulta-financeira" className="text-accent hover:underline">
               Consulta Financeira
             </Link>
             <span aria-hidden="true"> › </span>
@@ -125,7 +125,7 @@ export default function ConsultaDeducoes() {
           onClick={() => ui.openForm('deducao')}
           title="Nova dedução"
           aria-label="Nova dedução"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
         >
           <Icon name="adicionar" size={28} />
         </button>
@@ -134,7 +134,7 @@ export default function ConsultaDeducoes() {
           disabled={filtrados.length === 0 || exportando}
           title="Exportar deduções filtradas"
           aria-label="Exportar deduções filtradas"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
         >
           <Icon name="download" size={17} />
         </button>
@@ -142,8 +142,8 @@ export default function ConsultaDeducoes() {
 
       <form role="search" aria-label="Buscar e filtrar deduções" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="flex min-w-[320px] flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
-            <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
+          <div className="flex min-w-[320px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2">
+            <span aria-hidden="true" className="text-muted-4">⌕</span>
             <input
               type="search"
               value={filtro.busca}
@@ -158,7 +158,7 @@ export default function ConsultaDeducoes() {
             <select
               value={filtro.projetoId}
               onChange={(e) => definir('projeto', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             >
               <option value="">Todos</option>
               {projetos.map((p) => (
@@ -173,7 +173,7 @@ export default function ConsultaDeducoes() {
             <select
               value={filtro.financiadorId}
               onChange={(e) => definir('financiador', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             >
               <option value="">Todos</option>
               {financiadores.map((f) => (
@@ -188,7 +188,7 @@ export default function ConsultaDeducoes() {
             <select
               value={filtro.contaId}
               onChange={(e) => definir('conta', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             >
               <option value="">Todas</option>
               {contas.map((c) => (
@@ -203,7 +203,7 @@ export default function ConsultaDeducoes() {
             <select
               value={filtro.etapa}
               onChange={(e) => definir('etapa', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             >
               <option value="">Todas</option>
               {numerosDeEtapa.map((n) => (
@@ -220,7 +220,7 @@ export default function ConsultaDeducoes() {
             <select
               value={filtro.rubricaId}
               onChange={(e) => definir('rubrica', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             >
               <option value="">Todas</option>
               {rubricas.map((r) => (
@@ -235,7 +235,7 @@ export default function ConsultaDeducoes() {
             <select
               value={filtro.status}
               onChange={(e) => definir('status', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             >
               <option value="">Todos</option>
               {situacaoFinanceiraOpcoes.map((o) => (
@@ -251,7 +251,7 @@ export default function ConsultaDeducoes() {
               type="date"
               value={filtro.dataDe}
               onChange={(e) => definir('de', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             />
           </Campo>
           <Campo rotulo="Data até">
@@ -259,7 +259,7 @@ export default function ConsultaDeducoes() {
               type="date"
               value={filtro.dataAte}
               onChange={(e) => definir('ate', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             />
           </Campo>
 
@@ -267,14 +267,14 @@ export default function ConsultaDeducoes() {
             <InputNumerico
               valor={filtro.valorMin}
               aoMudar={(v) => definir('valorMin', v)}
-              className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="w-28 rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             />
           </Campo>
           <Campo rotulo="Valor até (R$)">
             <InputNumerico
               valor={filtro.valorMax}
               aoMudar={(v) => definir('valorMax', v)}
-              className="w-28 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="w-28 rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             />
           </Campo>
 
@@ -282,7 +282,7 @@ export default function ConsultaDeducoes() {
             <select
               value={ordenacao}
               onChange={(e) => definir('ordenar', e.target.value)}
-              className="rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             >
               {ordenacaoDeducoesOpcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>
@@ -295,14 +295,14 @@ export default function ConsultaDeducoes() {
       </form>
 
       {deducoesQ.isSuccess && (
-        <div className="mb-4 flex items-center gap-3 text-sm text-[var(--color-muted-3)]" aria-live="polite">
+        <div className="mb-4 flex items-center gap-3 text-sm text-muted-3" aria-live="polite">
           <span>
             {filtrados.length} de {deducoes.length} deduções
           </span>
           {filtroAtivo && (
             <button
               onClick={() => setParams({ ordenar: ordenacao }, { replace: true })}
-              className="font-medium text-[var(--color-accent)] hover:underline"
+              className="font-medium text-accent hover:underline"
             >
               Limpar filtros
             </button>
@@ -321,7 +321,7 @@ export default function ConsultaDeducoes() {
         </div>
       )}
       {deducoesQ.isSuccess && filtrados.length === 0 && (
-        <p className="p-[18px] text-[var(--color-muted-3)]">
+        <p className="p-[18px] text-muted-3">
           {deducoes.length === 0 ? 'Nenhuma dedução lançada ainda.' : 'Nenhuma dedução corresponde ao filtro.'}
         </p>
       )}
@@ -332,7 +332,7 @@ export default function ConsultaDeducoes() {
 
 function Campo({ rotulo, children }) {
   return (
-    <label className="flex flex-col gap-1 text-xs text-[var(--color-muted-2)]">
+    <label className="flex flex-col gap-1 text-xs text-muted-2">
       {rotulo}
       {children}
     </label>
@@ -344,7 +344,7 @@ function Campo({ rotulo, children }) {
 function CartaoDeducao({ d, cor, aoEditar }) {
   return (
     <article
-      className="rounded-xl border border-[var(--color-border)] bg-white p-4"
+      className="rounded-xl border border-border bg-white p-4"
       style={{ opacity: d.ativo === false ? 0.6 : 1, borderTop: cor ? `3px solid ${cor.cor}` : undefined }}
     >
       <div className="mb-1 flex items-start justify-between gap-2">
@@ -353,30 +353,30 @@ function CartaoDeducao({ d, cor, aoEditar }) {
           onClick={aoEditar}
           title="Editar"
           aria-label={`Editar dedução de ${formatarMoeda(d.valor)}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
         >
           <Icon name="editar" size={16} />
         </button>
       </div>
-      <div className="mb-2 text-xs font-semibold text-[var(--color-accent)]">
+      <div className="mb-2 text-xs font-semibold text-accent">
         {rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
-        {d.ativo === false && <span className="ml-2 text-[var(--color-critical)]">Inativa</span>}
+        {d.ativo === false && <span className="ml-2 text-critical">Inativa</span>}
       </div>
-      <div className="text-[var(--color-muted-1)]">
+      <div className="text-muted-1">
         {d.rubrica ?? '—'}
-        {d.projeto && <span className="text-[var(--color-muted-3)]"> — {d.projeto}</span>}
+        {d.projeto && <span className="text-muted-3"> — {d.projeto}</span>}
       </div>
-      <div className="mb-2 text-sm text-[var(--color-muted-3)]">
+      <div className="mb-2 text-sm text-muted-3">
         {d.financiador ?? 'Sem financiador'}
         {d.conta && <span> · {d.conta}</span>}
         {d.etapaFinanceiroNumero != null && <span> · Etapa {d.etapaFinanceiroNumero}</span>}
       </div>
-      <div className="mb-2 font-mono text-xs text-[var(--color-muted-4)]">
+      <div className="mb-2 font-mono text-xs text-muted-4">
         {d.competencia ?? '—'} · lançada em {formatarData(d.dataLancamento)}
       </div>
-      {d.notaFiscal && <div className="text-xs text-[var(--color-muted-3)]">NF: {d.notaFiscal}</div>}
+      {d.notaFiscal && <div className="text-xs text-muted-3">NF: {d.notaFiscal}</div>}
       {d.observacao && (
-        <p className="mt-1 line-clamp-2 text-sm text-[var(--color-muted-3)]" title={d.observacao}>
+        <p className="mt-1 line-clamp-2 text-sm text-muted-3" title={d.observacao}>
           {d.observacao}
         </p>
       )}

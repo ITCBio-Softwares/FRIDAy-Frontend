@@ -25,7 +25,7 @@ const links = [
 // `novo: true` do link, não precisa de outra limpeza.
 function SeloNovo() {
   return (
-    <span className="rounded-full bg-[var(--color-accent)] px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+    <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
       Novo
     </span>
   )
@@ -49,7 +49,7 @@ export default function Sidebar() {
 
   return (
     <aside
-      className="flex h-screen shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-[var(--color-border)] bg-white px-3 py-4 transition-[width] duration-150"
+      className="flex h-screen shrink-0 flex-col gap-1.5 overflow-y-auto border-r border-border bg-white px-3 py-4 transition-[width] duration-150"
       style={{ width: aberto ? '276px' : '84px' }}
     >
       <div className="mb-2.5 flex items-center gap-2">
@@ -58,7 +58,7 @@ export default function Sidebar() {
           title="Menu"
           aria-label={aberto ? 'Recolher menu' : 'Expandir menu'}
           aria-expanded={aberto}
-          className="flex h-11 w-11 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] bg-white text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+          className="flex h-11 w-11 items-center justify-center rounded-[9px] border border-border-soft bg-white text-muted-1 hover:bg-app-bg"
         >
           <Icon name="menu" size={20} />
         </button>
@@ -80,7 +80,7 @@ export default function Sidebar() {
                 key={link.to}
                 aria-current="page"
                 aria-label={link.label}
-                className="flex cursor-default items-center gap-3 rounded-[10px] p-2 text-left text-[var(--color-muted-1)] opacity-40"
+                className="flex cursor-default items-center gap-3 rounded-[10px] p-2 text-left text-muted-1 opacity-40"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px]" style={{ backgroundColor: link.fundo }}>
                   <IconeDoLink link={link} size={22} />
@@ -104,7 +104,7 @@ export default function Sidebar() {
               // salto deliberado entre seções, só faz sentido depois de um link dentro da própria tela.
               state={{ viaMenu: true }}
               aria-label={link.label}
-              className="flex items-center gap-3 rounded-[10px] p-2 text-left text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+              className="flex items-center gap-3 rounded-[10px] p-2 text-left text-muted-1 hover:bg-app-bg"
             >
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[9px]" style={{ backgroundColor: link.fundo }}>
                 <IconeDoLink link={link} size={22} />

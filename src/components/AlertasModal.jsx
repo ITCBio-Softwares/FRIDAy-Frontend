@@ -9,11 +9,11 @@ import { Carregando, ErroCarga } from './Estados'
 const COR_PADRAO = '#488399'
 const POR_PAGINA = 10 // cards mostrados de início e a cada "Ver mais"
 const SEM_FILTRO = { projetoId: '', carater: '', dataInicio: '', dataFim: '' }
-const CLASSE_CAMPO = 'rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm'
+const CLASSE_CAMPO = 'rounded-full border border-border bg-white px-3.5 py-2 text-sm'
 
 function Campo({ rotulo, children }) {
   return (
-    <label className="flex flex-col gap-1 text-xs font-medium text-[var(--color-muted-3)]">
+    <label className="flex flex-col gap-1 text-xs font-medium text-muted-3">
       {rotulo}
       {children}
     </label>
@@ -53,7 +53,7 @@ function FiltrosDeAlertas({ filtro, aoMudar, projetos }) {
         <input type="date" value={filtro.dataFim} min={filtro.dataInicio || undefined} onChange={definir('dataFim')} className={CLASSE_CAMPO} />
       </Campo>
       {ativo && (
-        <button type="button" onClick={() => aoMudar(SEM_FILTRO)} className="rounded-md px-3 py-2 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]">
+        <button type="button" onClick={() => aoMudar(SEM_FILTRO)} className="rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-accent-soft">
           Limpar filtros
         </button>
       )}
@@ -102,7 +102,7 @@ export function AlertasPeek() {
     if (entreguesQ.isError) return <ErroCarga erro={entreguesQ.error} aoTentarNovamente={entreguesQ.refetch} />
     if (entregues.length === 0) {
       return (
-        <p className="text-center text-sm text-[var(--color-muted-4)]">
+        <p className="text-center text-sm text-muted-4">
           {filtrando ? 'Nenhuma notificação entregue com esses filtros.' : 'Nenhuma notificação entregue ainda.'}
         </p>
       )
@@ -126,7 +126,7 @@ export function AlertasPeek() {
           <button
             type="button"
             onClick={() => setLimite((l) => l + POR_PAGINA)}
-            className="self-center rounded-md border border-[var(--color-border-soft)] px-4 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+            className="self-center rounded-md border border-border-soft px-4 py-1.5 text-sm font-medium text-accent hover:bg-accent-soft"
           >
             Ver mais ({alertas.length - limite} {alertas.length - limite === 1 ? 'restante' : 'restantes'})
           </button>
@@ -173,7 +173,7 @@ export default function AlertasModal({ aoFechar }) {
             type="button"
             onClick={aoFechar}
             aria-label="Fechar"
-            className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]"
+            className="text-lg text-muted-3 hover:text-ink"
           >
             ✕
           </button>

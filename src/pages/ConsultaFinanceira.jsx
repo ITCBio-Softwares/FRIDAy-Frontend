@@ -21,13 +21,13 @@ export default function ConsultaFinanceira() {
   return (
     <div className="mx-auto max-w-3xl">
       <h2 className="mb-1 font-serif text-[26px] font-semibold">Consulta Financeira</h2>
-      <p className="mb-6 text-[var(--color-muted-2)]">O que você quer consultar?</p>
+      <p className="mb-6 text-muted-2">O que você quer consultar?</p>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {opcoes.map((o) => (
           <Link
             key={o.to}
             to={o.to}
-            className="flex flex-col gap-2 rounded-xl border border-[var(--color-border)] bg-white p-5 hover:border-[var(--color-accent)]"
+            className="flex flex-col gap-2 rounded-xl border border-border bg-white p-5 hover:border-accent"
             style={{ borderTop: `3px solid ${cor.cor}` }}
           >
             <span className="flex items-center gap-2 text-lg font-semibold">
@@ -36,7 +36,7 @@ export default function ConsultaFinanceira() {
               </span>
               {o.titulo}
             </span>
-            <span className="text-sm text-[var(--color-muted-2)]">{o.descricao}</span>
+            <span className="text-sm text-muted-2">{o.descricao}</span>
           </Link>
         ))}
       </div>

@@ -34,7 +34,7 @@ export default function GraficoNaturezaRubricas({ dados, naturezas }) {
   const naturezasVisiveis = naturezas.filter((n) => dadosFiltrados.some((d) => Number(d[n] ?? 0) > 0))
 
   return (
-    <section className="rounded-xl border border-[var(--color-border)] bg-white p-5">
+    <section className="rounded-xl border border-border bg-white p-5">
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <div className="font-serif font-semibold">Natureza das Rubricas de cada Projeto</div>
         {dados.length > 0 && (
@@ -47,11 +47,11 @@ export default function GraficoNaturezaRubricas({ dados, naturezas }) {
         )}
       </div>
       {dados.length === 0 ? (
-        <div className="flex items-center justify-center text-sm text-[var(--color-muted-4)]" style={{ height: 240 }}>
+        <div className="flex items-center justify-center text-sm text-muted-4" style={{ height: 240 }}>
           Sem rubricas suficientes para exibir o gráfico.
         </div>
       ) : dadosFiltrados.length === 0 ? (
-        <div className="flex items-center justify-center text-sm text-[var(--color-muted-4)]" style={{ height: 240 }}>
+        <div className="flex items-center justify-center text-sm text-muted-4" style={{ height: 240 }}>
           Nenhum projeto selecionado.
         </div>
       ) : (
@@ -67,7 +67,7 @@ export default function GraficoNaturezaRubricas({ dados, naturezas }) {
               ))}
             </BarChart>
           </ResponsiveContainer>
-          <div className="mt-2.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-[var(--color-muted-2)]">
+          <div className="mt-2.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-muted-2">
             {naturezasVisiveis.map((n) => (
               <span key={n} className="flex items-center gap-1.5">
                 <span aria-hidden="true" className="block h-3 w-3 rounded" style={{ background: corDaNatureza(n) }} />

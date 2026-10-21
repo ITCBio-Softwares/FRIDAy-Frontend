@@ -4,7 +4,7 @@ import { caracterLimiarOpcoes, corLimiarOpcoes, formatarMoeda, tipoItemDeducaoOp
 // Exportada pra quem monta um campo avulso fora do fluxo normal do formulário usar a mesma aparência
 // (ex. o modal de limiares do Painel de Risco, ver GerenciarLimiaresModal.jsx).
 export const CLASSE_INPUT =
-  'w-full rounded-md border border-[var(--color-border)] px-3 py-2 text-sm outline-none focus:border-[var(--color-accent)] disabled:bg-[var(--color-app-bg)] disabled:text-[var(--color-muted-3)] aria-[invalid=true]:border-[var(--color-critical)]'
+  'w-full rounded-md border border-border px-3 py-2 text-sm outline-none focus:border-accent disabled:bg-app-bg disabled:text-muted-3 aria-[invalid=true]:border-critical'
 
 const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', senha: 'password', data: 'date', mes: 'month' }
 const AUTOCOMPLETE = { email: 'email', senha: 'new-password' }
@@ -117,24 +117,24 @@ function ListaSuspensaMultipla({ props, campo, valor, opcoes, aoMudar }) {
         onClick={() => setAberta((a) => !a)}
         className={`${CLASSE_INPUT} flex items-center justify-between gap-2 bg-white text-left`}
       >
-        <span className={`min-w-0 flex-1 truncate ${rotulos.length === 0 ? 'text-[var(--color-muted-4)]' : ''}`}>
+        <span className={`min-w-0 flex-1 truncate ${rotulos.length === 0 ? 'text-muted-4' : ''}`}>
           {rotulos.length > 0 ? rotulos.join(', ') : (opcoes.mensagemVazia ?? 'Selecione…')}
         </span>
-        <span aria-hidden="true" className="text-[var(--color-muted-3)]">{aberta ? '▴' : '▾'}</span>
+        <span aria-hidden="true" className="text-muted-3">{aberta ? '▴' : '▾'}</span>
       </button>
       {aberta && (
         <div
           role="group"
           aria-label={campo.rotulo}
-          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-md border border-[var(--color-border)] bg-white py-1 shadow-lg"
+          className="absolute left-0 right-0 top-full z-20 mt-1 max-h-60 overflow-y-auto rounded-md border border-border bg-white py-1 shadow-lg"
         >
           {opcoes.lista.map((o) => (
-            <label key={o.valor} className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-[var(--color-app-bg)]">
+            <label key={o.valor} className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-app-bg">
               <input
                 type="checkbox"
                 checked={valor.includes(o.valor)}
                 onChange={() => alternar(o.valor)}
-                className="h-4 w-4 accent-[var(--color-accent)]"
+                className="h-4 w-4 accent-accent"
               />
               {o.rotulo}
             </label>
@@ -155,8 +155,8 @@ function ListaResponsaveis({ campo, valor, desabilitado, aoMudar }) {
 
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">{campo.rotulo}</legend>
-      {linhas.length === 0 && <p className="text-sm text-[var(--color-muted-4)]">Nenhum responsável adicionado.</p>}
+      <legend className="mb-1.5 text-sm text-muted-1">{campo.rotulo}</legend>
+      {linhas.length === 0 && <p className="text-sm text-muted-4">Nenhum responsável adicionado.</p>}
       <div className="flex flex-col gap-2">
         {linhas.map((linha, i) => (
           <div key={i} className="flex items-start gap-2">
@@ -183,7 +183,7 @@ function ListaResponsaveis({ campo, valor, desabilitado, aoMudar }) {
               onClick={() => remover(i)}
               disabled={desabilitado}
               aria-label={`Remover responsável ${i + 1}`}
-              className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+              className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-border text-critical hover:bg-red-50 disabled:opacity-50"
             >
               ✕
             </button>
@@ -194,7 +194,7 @@ function ListaResponsaveis({ campo, valor, desabilitado, aoMudar }) {
         type="button"
         onClick={() => aoMudar([...linhas, { nome: '', email: '' }])}
         disabled={desabilitado}
-        className="mt-2 text-sm font-medium text-[var(--color-accent)] hover:underline disabled:opacity-50"
+        className="mt-2 text-sm font-medium text-accent hover:underline disabled:opacity-50"
       >
         + Adicionar responsável
       </button>
@@ -215,16 +215,16 @@ function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
 
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">{campo.rotulo}</legend>
-      {linhas.length === 0 && <p className="text-sm text-[var(--color-muted-4)]">Nenhum limiar adicionado.</p>}
+      <legend className="mb-1.5 text-sm text-muted-1">{campo.rotulo}</legend>
+      {linhas.length === 0 && <p className="text-sm text-muted-4">Nenhum limiar adicionado.</p>}
       <div className="flex flex-col gap-3">
         {linhas.map((linha, i) => {
           const existente = Boolean(linha.id)
           return (
-            <div key={linha.id ?? `novo-${i}`} className="rounded-md border border-[var(--color-border)] p-3">
+            <div key={linha.id ?? `novo-${i}`} className="rounded-md border border-border p-3">
               <div className="mb-2 flex items-start gap-2">
                 {existente ? (
-                  <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-[var(--color-app-bg)] text-[var(--color-muted-2)]`}>
+                  <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-app-bg text-muted-2`}>
                     {caracterLimiarOpcoes.find((o) => o.valor === linha.carater)?.rotulo ?? linha.carater}
                   </div>
                 ) : (
@@ -258,7 +258,7 @@ function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
                     onClick={() => remover(i)}
                     disabled={desabilitado}
                     aria-label={`Remover limiar ${i + 1}`}
-                    className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+                    className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-border text-critical hover:bg-red-50 disabled:opacity-50"
                   >
                     ✕
                   </button>
@@ -294,13 +294,13 @@ function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
         })}
       </div>
       {existentes.length > 0 && (
-        <div className="mb-1 mt-3 text-sm font-medium text-[var(--color-muted-1)]">Novo limiar</div>
+        <div className="mb-1 mt-3 text-sm font-medium text-muted-1">Novo limiar</div>
       )}
       <button
         type="button"
         onClick={() => aoMudar([...linhas, { carater: '', valor: '', nome: '', cor: '' }])}
         disabled={desabilitado}
-        className="mt-2 text-sm font-medium text-[var(--color-accent)] hover:underline disabled:opacity-50"
+        className="mt-2 text-sm font-medium text-accent hover:underline disabled:opacity-50"
       >
         + Adicionar limiar
       </button>
@@ -319,11 +319,11 @@ function ItensDeducao({ campo, valor, desabilitado, aoMudar }) {
 
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">
+      <legend className="mb-1.5 text-sm text-muted-1">
         {campo.rotulo}
-        <span aria-hidden="true" className="text-[var(--color-critical)]"> *</span>
+        <span aria-hidden="true" className="text-critical"> *</span>
       </legend>
-      {linhas.length === 0 && <p className="text-sm text-[var(--color-muted-4)]">Nenhum item adicionado.</p>}
+      {linhas.length === 0 && <p className="text-sm text-muted-4">Nenhum item adicionado.</p>}
       <div className="flex flex-col gap-2">
         {linhas.map((linha, i) => (
           <div key={i} className="flex items-start gap-2">
@@ -363,7 +363,7 @@ function ItensDeducao({ campo, valor, desabilitado, aoMudar }) {
               onClick={() => remover(i)}
               disabled={desabilitado}
               aria-label={`Remover item ${i + 1}`}
-              className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+              className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-border text-critical hover:bg-red-50 disabled:opacity-50"
             >
               ✕
             </button>
@@ -374,11 +374,11 @@ function ItensDeducao({ campo, valor, desabilitado, aoMudar }) {
         type="button"
         onClick={() => aoMudar([...linhas, { tipo: '', descricao: '', valor: '' }])}
         disabled={desabilitado}
-        className="mt-2 text-sm font-medium text-[var(--color-accent)] hover:underline disabled:opacity-50"
+        className="mt-2 text-sm font-medium text-accent hover:underline disabled:opacity-50"
       >
         + Adicionar item
       </button>
-      <p className="mt-2 text-sm text-[var(--color-muted-1)]">
+      <p className="mt-2 text-sm text-muted-1">
         Total: <strong className="font-mono">{formatarMoeda(total)}</strong>
       </p>
     </fieldset>
@@ -400,9 +400,9 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
 
   return (
     <fieldset>
-      <legend className="mb-1.5 text-sm text-[var(--color-muted-1)]">{campo.rotulo}</legend>
+      <legend className="mb-1.5 text-sm text-muted-1">{campo.rotulo}</legend>
       {linhas.length === 0 && (
-        <p className="text-sm text-[var(--color-muted-4)]">
+        <p className="text-sm text-muted-4">
           Nenhuma etapa adicionada: o projeto tem uma única "Etapa Única" (100% do orçado). Adicione etapas para dividir o valor em parcelas; as rubricas serão redistribuídas.
         </p>
       )}
@@ -410,9 +410,9 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
         {linhas.map((linha, i) => {
           const percentual = valorOrcado > 0 ? ((Number(linha.valorDistribuido) || 0) / valorOrcado) * 100 : 0
           return (
-            <div key={i} className="rounded-md border border-[var(--color-border)] p-3">
+            <div key={i} className="rounded-md border border-border p-3">
               {linha.status === 'encerrada' && (
-                <p className="mb-1.5 text-xs text-[var(--color-muted-3)]">Etapa encerrada (o saldo dela já foi registrado): mudar os valores pede confirmação.</p>
+                <p className="mb-1.5 text-xs text-muted-3">Etapa encerrada (o saldo dela já foi registrado): mudar os valores pede confirmação.</p>
               )}
               <div className="mb-2 flex items-start gap-2">
                 <InputNumerico
@@ -445,7 +445,7 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
                   onClick={() => remover(i)}
                   disabled={desabilitado}
                   aria-label={`Remover etapa ${i + 1}`}
-                  className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+                  className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-md border border-border text-critical hover:bg-red-50 disabled:opacity-50"
                 >
                   ✕
                 </button>
@@ -459,7 +459,7 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
                   aria-label={`Valor distribuído na etapa ${i + 1}`}
                   className={`${CLASSE_INPUT} min-w-0 flex-1`}
                 />
-                <span className="w-16 shrink-0 text-right font-mono text-sm text-[var(--color-muted-2)]">{percentual.toFixed(2)}%</span>
+                <span className="w-16 shrink-0 text-right font-mono text-sm text-muted-2">{percentual.toFixed(2)}%</span>
               </div>
             </div>
           )
@@ -469,7 +469,7 @@ function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }
         type="button"
         onClick={() => aoMudar([...linhas, { numero: linhas.length + 1, dataInicio: '', dataFim: '', valorDistribuido: '' }])}
         disabled={desabilitado}
-        className="mt-2 text-sm font-medium text-[var(--color-accent)] hover:underline disabled:opacity-50"
+        className="mt-2 text-sm font-medium text-accent hover:underline disabled:opacity-50"
       >
         + Adicionar etapa
       </button>
@@ -557,13 +557,13 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
     controle = <EtapasFinanceiroProjeto campo={campo} valor={valor} desabilitado={desabilitado} opcoes={opcoes} aoMudar={aoMudar} />
   } else if (campo.tipo === 'booleano') {
     controle = (
-      <label className="flex items-center gap-2 text-sm text-[var(--color-muted-1)]">
+      <label className="flex items-center gap-2 text-sm text-muted-1">
         <input
           {...props}
           type="checkbox"
           checked={!!valor}
           onChange={(e) => aoMudar(e.target.checked)}
-          className="h-4 w-4 accent-[var(--color-accent)]"
+          className="h-4 w-4 accent-accent"
         />
         {campo.rotulo}
       </label>
@@ -600,14 +600,14 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
         campo.tipo !== 'limiares' &&
         campo.tipo !== 'itensDeducao' &&
         campo.tipo !== 'etapasFinanceiroProjeto' && (
-          <label htmlFor={id} className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
+          <label htmlFor={id} className="mb-1.5 block text-sm text-muted-1">
             {campo.rotulo}
-            {campo.obrigatorio && <span aria-hidden="true" className="text-[var(--color-critical)]"> *</span>}
+            {campo.obrigatorio && <span aria-hidden="true" className="text-critical"> *</span>}
           </label>
         )}
       {controle}
       {erro && (
-        <p id={`${id}-erro`} className="mt-1 text-xs text-[var(--color-critical)]">
+        <p id={`${id}-erro`} className="mt-1 text-xs text-critical">
           {erro}
         </p>
       )}

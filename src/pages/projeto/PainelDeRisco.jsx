@@ -119,24 +119,24 @@ export default function PainelDeRisco({ projeto, rubricas }) {
           onClick={() => setGerenciando(true)}
           title="Editar limiares"
           aria-label="Editar limiares"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
         >
           <Icon name="editar" size={20} />
         </button>
       </div>
 
       {barras.length === 0 ? (
-        <p className="text-sm text-[var(--color-muted-4)]">Nenhum limiar configurado.</p>
+        <p className="text-sm text-muted-4">Nenhum limiar configurado.</p>
       ) : (
         <div className="flex flex-col gap-9">
           {barras.map((b) => (
             <div key={`${b.escopo}:${b.escopoId}:${b.carater}`} className="w-full">
-              <div className="mb-5 text-sm font-semibold text-[var(--color-ink)]">{b.titulo}</div>
+              <div className="mb-5 text-sm font-semibold text-ink">{b.titulo}</div>
               {/* Barra cinza de propósito: a cor é o que chama atenção nos limiares, não no progresso. */}
-              <div className="relative h-6 w-full overflow-visible rounded-md bg-[var(--color-border-soft)]">
+              <div className="relative h-6 w-full overflow-visible rounded-md bg-border-soft">
                 {b.progresso != null && (
                   <div
-                    className="h-full rounded-md bg-[var(--color-muted-3)] transition-[width]"
+                    className="h-full rounded-md bg-muted-3 transition-[width]"
                     style={{ width: `${b.progresso}%` }}
                   />
                 )}

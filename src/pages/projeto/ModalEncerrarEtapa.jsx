@@ -4,7 +4,7 @@ import { arredondarCentavos, distribuirIgualmente, somarValores } from '../../da
 import { useModalAcessivel } from '../../hooks/useModalAcessivel'
 import { InputNumerico } from '../../components/CampoFormulario'
 
-const CLASSE_INPUT = 'w-32 rounded-md border border-[var(--color-border)] px-2 py-1 text-right font-mono text-sm'
+const CLASSE_INPUT = 'w-32 rounded-md border border-border px-2 py-1 text-right font-mono text-sm'
 
 // Encerrar uma etapa: mostra o saldo restante dela e, havendo próxima etapa, pergunta se a pessoa quer repassá-lo
 // — e como: igualmente entre as rubricas ou editando o valor de cada uma à mão (a soma tem que fechar com o
@@ -57,15 +57,15 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
           Encerrar {rotuloEtapaFinanceiro(etapa).toLowerCase()}?
         </h2>
 
-        <div className="mb-3 rounded-md border border-[var(--color-border-faint)] bg-[var(--color-app-bg)] p-3 text-center">
-          <div className="text-xs text-[var(--color-muted-3)]">Saldo restante da etapa</div>
+        <div className="mb-3 rounded-md border border-border-faint bg-app-bg p-3 text-center">
+          <div className="text-xs text-muted-3">Saldo restante da etapa</div>
           <div className="font-mono text-xl font-semibold" style={{ color: total < 0 ? 'var(--color-critical)' : undefined }}>
             {formatarMoeda(total)}
           </div>
         </div>
 
         {!proximaEtapa ? (
-          <p className="mb-3 text-sm text-[var(--color-muted-2)]">
+          <p className="mb-3 text-sm text-muted-2">
             Esta é a última etapa: não há para onde repassar. A sobra fica como saldo final do projeto, e encerrar só marca a etapa como concluída.
           </p>
         ) : (
@@ -81,7 +81,7 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
                 </label>
               </div>
               {repassar && total < 0 && (
-                <p role="note" className="mt-2 text-xs text-[var(--color-critical)]">
+                <p role="note" className="mt-2 text-xs text-critical">
                   O saldo da etapa é negativo: repassá-lo reduz o orçamento da {rotuloProxima}.
                 </p>
               )}
@@ -115,7 +115,7 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
         <table className="mb-2 w-full text-sm">
           <caption className="sr-only">Saldo e repasse por rubrica</caption>
           <thead>
-            <tr className="text-left text-xs text-[var(--color-muted-3)]">
+            <tr className="text-left text-xs text-muted-3">
               <th scope="col" className="pb-1 font-normal">Rubrica</th>
               <th scope="col" className="pb-1 text-right font-normal">Saldo na etapa</th>
               {vaiRepassar && <th scope="col" className="pb-1 text-right font-normal">Repasse</th>}
@@ -123,7 +123,7 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
           </thead>
           <tbody>
             {linhas.map((l, i) => (
-              <tr key={l.rubricaId} className="border-t border-[var(--color-border-faint)]">
+              <tr key={l.rubricaId} className="border-t border-border-faint">
                 <th scope="row" className="py-1 pr-2 text-left font-normal">{l.nome}</th>
                 <td className="py-1 text-right font-mono" style={{ color: l.saldo < 0 ? 'var(--color-critical)' : undefined }}>
                   {formatarMoeda(l.saldo)}
@@ -147,7 +147,7 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
             ))}
           </tbody>
           <tfoot>
-            <tr className="border-t border-[var(--color-border)] font-semibold">
+            <tr className="border-t border-border font-semibold">
               <th scope="row" className="py-1 text-left">Total</th>
               <td className="py-1 text-right font-mono">{formatarMoeda(total)}</td>
               {vaiRepassar && <td className="py-1 text-right font-mono">{formatarMoeda(soma)}</td>}
@@ -156,13 +156,13 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
         </table>
 
         {vaiRepassar && !somaFecha && (
-          <p role="alert" className="mb-2 text-sm text-[var(--color-critical)]">
+          <p role="alert" className="mb-2 text-sm text-critical">
             A soma do repasse precisa ser {formatarMoeda(total)}
             {diferenca > 0 ? ` (faltam ${formatarMoeda(diferenca)})` : ` (passou ${formatarMoeda(-diferenca)})`}.
           </p>
         )}
         {erro && (
-          <p role="alert" className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
+          <p role="alert" className="mt-2 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
             {erro}
           </p>
         )}
@@ -172,7 +172,7 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
             type="button"
             onClick={aoCancelar}
             disabled={ocupado}
-            className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-app-bg)] disabled:opacity-50"
+            className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg disabled:opacity-50"
           >
             Cancelar
           </button>
@@ -180,7 +180,7 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
             type="button"
             onClick={confirmar}
             disabled={!podeConfirmar}
-            className="rounded-md bg-[var(--color-accent)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+            className="rounded-md bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
           >
             {ocupado ? 'Aguarde…' : 'Encerrar etapa'}
           </button>

@@ -24,7 +24,7 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
 
   return (
     <article
-      className="relative flex flex-col gap-2 rounded-xl border border-[var(--color-border)] p-4 shadow-sm"
+      className="relative flex flex-col gap-2 rounded-xl border border-border p-4 shadow-sm"
       // O card todo ganha a cor do financiador da conta (a mesma do cartão dele), bem diluída em branco.
       style={{ opacity: c.ativo === false ? 0.7 : 1, background: cor ? `color-mix(in srgb, ${cor.cor} 14%, white)` : 'white' }}
     >
@@ -33,21 +33,21 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
         onClick={aoEditar}
         title="Editar"
         aria-label={`Editar ${c.nome}`}
-        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
       >
         <Icon name="editar" size={16} />
       </button>
 
-      <div className="min-w-0 pr-9 text-xs font-medium uppercase tracking-wide text-[var(--color-muted-3)]">
+      <div className="min-w-0 pr-9 text-xs font-medium uppercase tracking-wide text-muted-3">
         {c.financiador}
-        {c.ativo === false && <span className="ml-2 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-semibold normal-case">Inativa</span>}
+        {c.ativo === false && <span className="ml-2 rounded-full bg-app-bg px-2 py-0.5 font-semibold normal-case">Inativa</span>}
       </div>
 
       <h3 className="line-clamp-2 min-w-0 text-[19px] font-semibold leading-snug" title={c.nome}>
         {c.nome}
       </h3>
 
-      <ul className="min-w-0 space-y-0.5 border-t border-[var(--color-border-soft)] pt-2 text-sm text-[var(--color-muted-3)]">
+      <ul className="min-w-0 space-y-0.5 border-t border-border-soft pt-2 text-sm text-muted-3">
         {dados.length > 0 ? dados.map((d) => <li key={d} className="truncate" title={d}>{d}</li>) : <li>Sem identificador cadastrado.</li>}
       </ul>
     </article>
@@ -95,9 +95,9 @@ export default function Contas() {
           role="search"
           aria-label="Buscar contas"
           onSubmit={(e) => e.preventDefault()}
-          className="flex min-w-[240px] flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 sm:max-w-md"
+          className="flex min-w-[240px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2 sm:max-w-md"
         >
-          <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
+          <span aria-hidden="true" className="text-muted-4">⌕</span>
           <input
             type="search"
             value={busca}
@@ -111,7 +111,7 @@ export default function Contas() {
               type="button"
               onClick={() => definirBusca('')}
               aria-label="Apagar o texto da busca"
-              className="text-[var(--color-muted-3)] hover:text-[var(--color-ink)]"
+              className="text-muted-3 hover:text-ink"
             >
               ✕
             </button>
@@ -121,7 +121,7 @@ export default function Contas() {
           onClick={() => ui.openForm('conta')}
           title="Nova conta"
           aria-label="Nova conta"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
         >
           <Icon name="adicionar" size={28} />
         </button>
@@ -130,7 +130,7 @@ export default function Contas() {
           disabled={filtradas.length === 0 || exportando}
           title="Exportar contas filtradas"
           aria-label="Exportar contas filtradas"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
         >
           <Icon name="download" size={17} />
         </button>
@@ -141,22 +141,22 @@ export default function Contas() {
       ) : consulta.isError ? (
         <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />
       ) : contas.length === 0 ? (
-        <p className="text-sm text-[var(--color-muted-4)]">Nenhuma conta cadastrada ainda.</p>
+        <p className="text-sm text-muted-4">Nenhuma conta cadastrada ainda.</p>
       ) : (
         <>
-          <div className="mb-3 flex items-center gap-3 text-sm text-[var(--color-muted-3)]" aria-live="polite">
+          <div className="mb-3 flex items-center gap-3 text-sm text-muted-3" aria-live="polite">
             <span>
               {filtradas.length} de {contas.length} contas
             </span>
             {busca && (
-              <button type="button" onClick={() => definirBusca('')} className="font-medium text-[var(--color-accent)] hover:underline">
+              <button type="button" onClick={() => definirBusca('')} className="font-medium text-accent hover:underline">
                 Limpar busca
               </button>
             )}
           </div>
 
           {filtradas.length === 0 ? (
-            <p className="text-[var(--color-muted-3)]">Nenhuma conta corresponde à busca.</p>
+            <p className="text-muted-3">Nenhuma conta corresponde à busca.</p>
           ) : (
             <>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">

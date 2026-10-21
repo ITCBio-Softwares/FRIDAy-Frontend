@@ -119,7 +119,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
             aria-selected={aba === 'total'}
             onClick={() => setAba('total')}
             className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
-              aba === 'total' ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]' : 'border-[var(--color-border)] text-[var(--color-muted-2)]'
+              aba === 'total' ? 'border-accent bg-accent-soft text-accent' : 'border-border text-muted-2'
             }`}
           >
             Total
@@ -132,11 +132,11 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
               aria-selected={aba === e.id}
               onClick={() => setAba(e.id)}
               className={`rounded-full border px-4 py-1.5 text-sm font-medium ${
-                aba === e.id ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]' : 'border-[var(--color-border)] text-[var(--color-muted-2)]'
+                aba === e.id ? 'border-accent bg-accent-soft text-accent' : 'border-border text-muted-2'
               }`}
             >
               {rotuloEtapaFinanceiro(e)}
-              <span className="ml-1.5 text-xs font-normal text-[var(--color-muted-3)]">{situacaoDaEtapa(e, hoje())}</span>
+              <span className="ml-1.5 text-xs font-normal text-muted-3">{situacaoDaEtapa(e, hoje())}</span>
             </button>
           ))}
         </div>
@@ -151,7 +151,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
               carregando={!rubricasQ.isSuccess}
             />
           )}
-          <div className="mb-4 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center font-medium">
+          <div className="mb-4 rounded-[9px] border border-border bg-white p-3 text-center font-medium">
             Saldo a alocar:{' '}
             <span
               className="font-mono"
@@ -159,17 +159,17 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
             >
               {saldoAAlocar != null ? formatarMoeda(saldoAAlocar) : '—'}
             </span>
-            {saldoAAlocar === 0 && <span className="ml-2 text-xs text-[var(--color-ok)]">orçamento totalmente distribuído</span>}
-            {saldoAAlocar < 0 && <span className="ml-2 text-xs text-[var(--color-critical)]">as rubricas passam do orçamento</span>}
+            {saldoAAlocar === 0 && <span className="ml-2 text-xs text-ok">orçamento totalmente distribuído</span>}
+            {saldoAAlocar < 0 && <span className="ml-2 text-xs text-critical">as rubricas passam do orçamento</span>}
           </div>
           <div className="mb-4 flex items-center gap-3">
             <form
               role="search"
               aria-label="Buscar rubricas"
               onSubmit={(e) => e.preventDefault()}
-              className="flex flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2"
+              className="flex flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2"
             >
-              <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
+              <span aria-hidden="true" className="text-muted-4">⌕</span>
               <input
                 type="search"
                 value={busca}
@@ -183,7 +183,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
               onClick={() => ui.openForm('rubrica', { projetoId: projeto.id })}
               title="Nova rubrica"
               aria-label="Nova rubrica"
-              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
+              className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
             >
               <Icon name="adicionar" size={28} />
             </button>
@@ -193,7 +193,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           ) : rubricasQ.isError ? (
             <ErroCarga erro={rubricasQ.error} aoTentarNovamente={rubricasQ.refetch} />
           ) : rubricasFiltradas.length === 0 ? (
-            <p className="text-sm text-[var(--color-muted-4)]">
+            <p className="text-sm text-muted-4">
               {rubricas.length === 0 ? 'Nenhuma rubrica cadastrada.' : 'Nenhuma rubrica corresponde à busca.'}
             </p>
           ) : (
@@ -302,14 +302,14 @@ function KpisTotal({ projeto, rubricas, carregando }) {
 
 function CartaoKpi({ rotulo, valor, negativoEmCritico, carregando }) {
   return (
-    <div className="rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center">
+    <div className="rounded-[9px] border border-border bg-white p-3 text-center">
       <div
         className="font-mono text-lg font-medium"
         style={{ color: negativoEmCritico && valor < 0 ? 'var(--color-critical)' : undefined }}
       >
         {carregando ? '…' : valor != null ? formatarMoeda(valor) : '—'}
       </div>
-      <div className="mt-0.5 text-xs text-[var(--color-muted-3)]">{rotulo}</div>
+      <div className="mt-0.5 text-xs text-muted-3">{rotulo}</div>
     </div>
   )
 }
@@ -342,25 +342,25 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
         <CartaoKpi rotulo="Recebido da etapa anterior" valor={recebidoEtapa} negativoEmCritico />
         <CartaoKpi rotulo="Deduzido" valor={deduzidoEtapa} />
         <CartaoKpi rotulo="Saldo da etapa" valor={saldoEtapa} negativoEmCritico />
-        <div className="flex flex-col items-center justify-center gap-1 rounded-[9px] border border-[var(--color-border)] bg-white p-3 text-center">
+        <div className="flex flex-col items-center justify-center gap-1 rounded-[9px] border border-border bg-white p-3 text-center">
           <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-2)' }}>
             <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-3)' }} />
             {situacao === 'atual' ? 'Atual' : situacao === 'aberta' ? 'Aberta' : 'Encerrada'}
           </span>
-          <span className="font-mono text-xs text-[var(--color-muted-4)]">
+          <span className="font-mono text-xs text-muted-4">
             {formatarData(etapa.dataInicio)} a {formatarData(etapa.dataFim)}
           </span>
         </div>
       </div>
 
       {status.pendenteRepasse && (
-        <div role="note" className="mb-4 rounded-[9px] border border-[var(--color-warn)] bg-[var(--color-accent-amber-soft)] p-3 text-center text-sm">
+        <div role="note" className="mb-4 rounded-[9px] border border-warn bg-accent-amber-soft p-3 text-center text-sm">
           A vigência desta etapa terminou em {formatarData(etapa.dataFim)}. Encerre a etapa para registrar o saldo final e, se quiser, repassá-lo à próxima.
         </div>
       )}
 
       {etapa.status === 'aberta' && proxima && (
-        <div className="mb-4 rounded-[9px] border border-[var(--color-border-soft)] bg-[var(--color-app-bg)] p-3 text-center text-sm">
+        <div className="mb-4 rounded-[9px] border border-border-soft bg-app-bg p-3 text-center text-sm">
           Projeção da {rotuloEtapaFinanceiro(proxima)}: se esta etapa fosse encerrada agora, o saldo repassado seria{' '}
           <span className="font-mono font-medium" style={{ color: saldoEtapa < 0 ? 'var(--color-critical)' : undefined }}>
             {formatarMoeda(saldoEtapa)}
@@ -374,7 +374,7 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
           <button
             type="button"
             onClick={aoReabrir}
-            className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm font-medium hover:bg-[var(--color-app-bg)]"
+            className="rounded-md border border-border px-4 py-2 text-sm font-medium hover:bg-app-bg"
           >
             Reabrir etapa
           </button>
@@ -383,7 +383,7 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
           <button
             type="button"
             onClick={aoEncerrar}
-            className="rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)]"
+            className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover"
           >
             Encerrar {rotuloEtapaFinanceiro(etapa).toLowerCase()}
           </button>
@@ -391,7 +391,7 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
       </div>
 
       {rubricasEtapa.length === 0 ? (
-        <p className="text-sm text-[var(--color-muted-4)]">Nenhuma rubrica tem fatia nesta etapa.</p>
+        <p className="text-sm text-muted-4">Nenhuma rubrica tem fatia nesta etapa.</p>
       ) : (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(260px,1fr))] gap-4">
           {rubricasEtapa.map((re) => {
@@ -434,7 +434,7 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
           aoAbrir()
         }
       }}
-      className="flex max-w-[420px] cursor-pointer flex-col rounded-xl border border-[var(--color-border)] bg-white p-4 hover:border-[var(--color-accent)]"
+      className="flex max-w-[420px] cursor-pointer flex-col rounded-xl border border-border bg-white p-4 hover:border-accent"
     >
       <div className="mb-2 flex items-start justify-between gap-2">
         {/* nome sempre em 2 linhas e cada bloco abaixo com altura fixa: o saldo negativo ou a sobra recebida não
@@ -446,17 +446,17 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
           onClick={aoEditarRubrica}
           title="Editar rubrica geral"
           aria-label={`Editar rubrica geral ${r.nome}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
         >
           <Icon name="editar" size={16} />
         </button>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
-        <dt className="text-[var(--color-muted-3)]">Orçado nesta etapa</dt>
+        <dt className="text-muted-3">Orçado nesta etapa</dt>
         <dd className="text-right font-mono">{formatarMoeda(re.orcado)}</dd>
-        <dt className="text-[var(--color-muted-3)]">Deduzido</dt>
+        <dt className="text-muted-3">Deduzido</dt>
         <dd className="text-right font-mono">{formatarMoeda(re.deduzido)}</dd>
-        <dt className="text-[var(--color-muted-3)]">Saldo</dt>
+        <dt className="text-muted-3">Saldo</dt>
         <dd className="text-right font-mono font-semibold" style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }} title={saldo < 0 ? 'Acima do orçado' : undefined}>
           {saldo < 0 && <span aria-hidden="true">⚠ </span>}
           {saldo < 0 && <span className="sr-only">Acima do orçado: </span>}
@@ -476,10 +476,10 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
         {deducoes.map((d) => (
           <div
             key={d.id}
-            className="mt-2 flex items-center gap-2 border-t border-[var(--color-border-faint)] pt-2 text-sm"
+            className="mt-2 flex items-center gap-2 border-t border-border-faint pt-2 text-sm"
             style={{ opacity: d.ativo === false ? 0.5 : 1 }}
           >
-            <span className="font-mono text-xs text-[var(--color-muted-3)]">{d.competencia ?? formatarData(d.dataLancamento)}</span>
+            <span className="font-mono text-xs text-muted-3">{d.competencia ?? formatarData(d.dataLancamento)}</span>
             <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
               {d.notaFiscal || rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
             </span>
@@ -494,7 +494,7 @@ function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoAbrir, a
         }}
         title="Nova dedução nesta etapa"
         aria-label={`Nova dedução em ${r.nome}, nesta etapa`}
-        className="mt-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-ok-soft)]"
+        className="mt-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-ok-soft"
       >
         <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />
       </button>
@@ -528,8 +528,8 @@ function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
           aoAbrir()
         }
       }}
-      className={`flex cursor-pointer flex-col rounded-xl border bg-white p-4 hover:border-[var(--color-accent)] ${
-        destacada ? 'border-[var(--color-accent)] ring-2 ring-[var(--color-accent)]' : 'border-[var(--color-border)]'
+      className={`flex cursor-pointer flex-col rounded-xl border bg-white p-4 hover:border-accent ${
+        destacada ? 'border-accent ring-2 ring-accent' : 'border-border'
       }`}
     >
       <div className="mb-1 flex items-start justify-between gap-2">
@@ -544,19 +544,19 @@ function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
           }}
           title="Editar"
           aria-label={`Editar ${r.nome}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
         >
           <Icon name="editar" size={16} />
         </button>
       </div>
-      <div className="mb-2 text-xs font-semibold text-[var(--color-accent)]">{rotuloDe(categoriaRubricaOpcoes, r.categoria)}</div>
-      <div className="mb-2 text-sm text-[var(--color-muted-3)]">{conta ?? 'Sem conta'}</div>
+      <div className="mb-2 text-xs font-semibold text-accent">{rotuloDe(categoriaRubricaOpcoes, r.categoria)}</div>
+      <div className="mb-2 text-sm text-muted-3">{conta ?? 'Sem conta'}</div>
       <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
-        <dt className="text-[var(--color-muted-3)]">Orçado</dt>
+        <dt className="text-muted-3">Orçado</dt>
         <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
-        <dt className="text-[var(--color-muted-3)]">Gasto</dt>
+        <dt className="text-muted-3">Gasto</dt>
         <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
-        <dt className="text-[var(--color-muted-3)]">Saldo</dt>
+        <dt className="text-muted-3">Saldo</dt>
         <dd className="text-right font-mono font-semibold" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
           {saldo != null ? formatarMoeda(saldo) : '—'}
         </dd>

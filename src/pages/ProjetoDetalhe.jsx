@@ -26,8 +26,8 @@ export default function ProjetoDetalhe() {
       return (
         <div className="mx-auto max-w-[600px] py-10 text-center">
           <h2 className="mb-2 font-serif text-2xl font-semibold">Projeto não encontrado</h2>
-          <p className="mb-4 text-[var(--color-muted-2)]">Ele pode ter sido removido ou o endereço está incorreto.</p>
-          <Link to="/projetos" className="font-medium text-[var(--color-accent)] hover:underline">
+          <p className="mb-4 text-muted-2">Ele pode ter sido removido ou o endereço está incorreto.</p>
+          <Link to="/projetos" className="font-medium text-accent hover:underline">
             Voltar para a listagem
           </Link>
         </div>
@@ -40,7 +40,7 @@ export default function ProjetoDetalhe() {
 
   return (
     <div className="mx-auto max-w-[1600px]">
-      <div role="tablist" aria-label="Seções do projeto" className="mb-[18px] flex gap-0.5 border-b border-[var(--color-border)]">
+      <div role="tablist" aria-label="Seções do projeto" className="mb-[18px] flex gap-0.5 border-b border-border">
         {ABAS.map(([chave, rotulo]) => (
           <button
             key={chave}
@@ -48,8 +48,8 @@ export default function ProjetoDetalhe() {
             role="tab"
             aria-selected={aba === chave}
             onClick={() => setParams({ aba: chave }, { replace: true })}
-            className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-4 py-2.5 font-medium ${
-              aba === chave ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-2)]'
+            className={`rounded-t-[9px] border border-b-0 border-border px-4 py-2.5 font-medium ${
+              aba === chave ? 'bg-white' : 'bg-app-bg text-muted-2'
             }`}
           >
             {rotulo}

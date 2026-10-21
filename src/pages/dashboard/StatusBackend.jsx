@@ -5,7 +5,7 @@ import { useSaudeDaApi } from '../../hooks/useDados'
 export default function StatusBackend() {
   const saude = useSaudeDaApi()
   if (USAR_MOCKS) {
-    return <div className="text-xs text-[var(--color-muted-3)]">Modo demonstração: dados fictícios</div>
+    return <div className="text-xs text-muted-3">Modo demonstração: dados fictícios</div>
   }
   if (!import.meta.env.DEV) return null
 
@@ -18,7 +18,7 @@ export default function StatusBackend() {
   }[status]
 
   return (
-    <div className="flex items-center gap-2 text-xs text-[var(--color-muted-3)]">
+    <div className="flex items-center gap-2 text-xs text-muted-3">
       <span className="h-2 w-2 rounded-full" style={{ background: cor }} />
       {texto}
     </div>

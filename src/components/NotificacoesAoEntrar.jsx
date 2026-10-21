@@ -87,7 +87,7 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
         <h2 id="titulo-alerta-notificacao" className="px-6 pt-5 text-center font-serif text-xl font-semibold">
           Alerta
         </h2>
-        <p id="texto-alerta-notificacao" className="px-6 py-5 text-center text-[15px] leading-relaxed text-[var(--color-ink)]">
+        <p id="texto-alerta-notificacao" className="px-6 py-5 text-center text-[15px] leading-relaxed text-ink">
           {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu seu limiar <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{alerta.limiar}</strong> de seu{' '}
           {alerta.metrica}. O sistema enviará notificações periódicas até que <strong>{alerta.elemento}</strong> seja marcado como concluído. O intervalo entre as
           notificações é de <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
@@ -96,7 +96,7 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
           <button
             type="button"
             onClick={aoMudarIntervalo}
-            className="border-r-2 px-4 py-3 font-medium text-[var(--color-ink)] outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
+            className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
             style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
           >
             Mudar intervalo
@@ -159,17 +159,17 @@ function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancelar }) {
               valor={texto}
               aoMudar={setTexto}
               aria-invalid={texto !== '' && !valido}
-              className="w-24 rounded-md border-2 border-[var(--color-border)] px-2 py-1 text-center outline-none focus:border-[var(--cor-alerta)]"
+              className="w-24 rounded-md border-2 border-border px-2 py-1 text-center outline-none focus:border-[var(--cor-alerta)]"
             />
           </label>
-          {texto !== '' && !valido && <p role="alert" className="text-center text-sm text-[var(--color-critical)]">Informe um número inteiro de dias, 1 ou mais.</p>}
-          {erro && <p role="alert" className="text-center text-sm text-[var(--color-critical)]">{erro}</p>}
+          {texto !== '' && !valido && <p role="alert" className="text-center text-sm text-critical">Informe um número inteiro de dias, 1 ou mais.</p>}
+          {erro && <p role="alert" className="text-center text-sm text-critical">{erro}</p>}
         </div>
         <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
           <button
             type="button"
             onClick={aoCancelar}
-            className="border-r-2 px-4 py-3 font-medium text-[var(--color-ink)] outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
+            className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
             style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
           >
             Cancelar

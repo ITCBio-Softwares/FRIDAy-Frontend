@@ -45,7 +45,7 @@ export default function Cronograma() {
       ) : projetosQ.isError ? (
         <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />
       ) : projetos.length === 0 ? (
-        <p className="mb-4 text-sm text-[var(--color-muted-4)]">Nenhum projeto disponível.</p>
+        <p className="mb-4 text-sm text-muted-4">Nenhum projeto disponível.</p>
       ) : (
         <div className="mb-4 flex flex-wrap gap-2">
           {projetos.map((p) => (
@@ -53,7 +53,7 @@ export default function Cronograma() {
               key={p.id}
               onClick={() => setEscolhido(p.id)}
               aria-pressed={projetoAtivo === p.id}
-              className="rounded-full border border-[var(--color-border)] px-4 py-2 font-medium"
+              className="rounded-full border border-border px-4 py-2 font-medium"
               style={{
                 background: projetoAtivo === p.id ? 'var(--color-accent)' : '#fff',
                 color: projetoAtivo === p.id ? '#fff' : 'var(--color-muted-1)',
@@ -65,13 +65,13 @@ export default function Cronograma() {
         </div>
       )}
 
-      <section className="overflow-x-auto rounded-xl border border-[var(--color-border)] bg-white p-5">
+      <section className="overflow-x-auto rounded-xl border border-border bg-white p-5">
         {ganttQ.isPending ? (
           <Carregando texto="Carregando cronograma…" />
         ) : ganttQ.isError ? (
           <ErroCarga erro={ganttQ.error} aoTentarNovamente={ganttQ.refetch} />
         ) : tarefas.length === 0 ? (
-          <p className="text-sm text-[var(--color-muted-4)]">
+          <p className="text-sm text-muted-4">
             {gantt.length === 0
               ? 'Nenhuma meta ou etapa cadastrada ainda.'
               : 'Nenhuma meta ou etapa cadastrada para este projeto.'}

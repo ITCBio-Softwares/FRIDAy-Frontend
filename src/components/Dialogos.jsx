@@ -39,11 +39,11 @@ export function DialogoConfirmacao({
         <h2 id="titulo-confirmacao" className="mb-2 text-lg font-semibold">
           {titulo}
         </h2>
-        <p id="mensagem-confirmacao" className="text-sm text-[var(--color-muted-2)]">
+        <p id="mensagem-confirmacao" className="text-sm text-muted-2">
           {mensagem}
         </p>
         {erro && (
-          <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
+          <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
             {erro}
           </p>
         )}
@@ -52,7 +52,7 @@ export function DialogoConfirmacao({
             type="button"
             onClick={aoCancelar}
             disabled={ocupado}
-            className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-app-bg)] disabled:opacity-50"
+            className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg disabled:opacity-50"
           >
             {rotuloCancelar}
           </button>
@@ -62,8 +62,8 @@ export function DialogoConfirmacao({
             disabled={ocupado}
             className={`rounded-md px-5 py-2 text-sm font-medium text-white disabled:opacity-60 ${
               perigo
-                ? 'bg-[var(--color-critical)] hover:opacity-90'
-                : 'bg-[var(--color-accent)] hover:bg-[var(--color-accent-hover)]'
+                ? 'bg-critical hover:opacity-90'
+                : 'bg-accent hover:bg-accent-hover'
             }`}
           >
             {ocupado ? 'Aguarde…' : rotuloConfirmar}
@@ -98,18 +98,18 @@ export function DialogoAviso({ titulo, mensagem, rotuloFechar = 'Entendi', aoFec
         aria-describedby="mensagem-aviso"
         className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
       >
-        <h2 id="titulo-aviso" className="mb-2 flex items-center gap-2 text-lg font-semibold text-[var(--color-critical)]">
+        <h2 id="titulo-aviso" className="mb-2 flex items-center gap-2 text-lg font-semibold text-critical">
           <span aria-hidden="true">⚠</span>
           {titulo}
         </h2>
-        <p id="mensagem-aviso" className="text-sm text-[var(--color-ink)]">
+        <p id="mensagem-aviso" className="text-sm text-ink">
           {mensagem}
         </p>
         <div className="mt-6 flex justify-end">
           <button
             type="button"
             onClick={aoFechar}
-            className="rounded-md bg-[var(--color-accent)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)]"
+            className="rounded-md bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover"
           >
             {rotuloFechar}
           </button>

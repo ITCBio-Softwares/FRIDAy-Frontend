@@ -345,24 +345,24 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <nav aria-label="Você está em" className="mb-3 text-sm text-[var(--color-muted-3)]">
-        <Link to={spec.lista} className="text-[var(--color-accent)] hover:underline">
+      <nav aria-label="Você está em" className="mb-3 text-sm text-muted-3">
+        <Link to={spec.lista} className="text-accent hover:underline">
           {NOME_DA_LISTA[spec.lista] ?? 'Voltar'}
         </Link>
         <span aria-hidden="true"> › </span>
         <span>{titulo}</span>
       </nav>
       <h2 id="titulo-formulario" className="font-serif text-2xl font-semibold">{titulo}</h2>
-      {spec.ajuda && <p className="mb-5 mt-1 text-sm text-[var(--color-muted-2)]">{spec.ajuda}</p>}
+      {spec.ajuda && <p className="mb-5 mt-1 text-sm text-muted-2">{spec.ajuda}</p>}
 
       <form
         noValidate
         onSubmit={enviar}
         aria-labelledby="titulo-formulario"
-        className="rounded-xl border border-[var(--color-border)] bg-white p-6"
+        className="rounded-xl border border-border bg-white p-6"
       >
         {(erroGeral || falhaAoCarregar) && (
-          <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
+          <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
             {erroGeral || 'Não foi possível carregar algumas listas de opções. Recarregue a página.'}
           </p>
         )}
@@ -415,7 +415,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
                 type="button"
                 onClick={() => setDialogo('excluir')}
                 disabled={enviando}
-                className="rounded-md border border-[var(--color-critical)] px-4 py-2 text-sm font-medium text-[var(--color-critical)] hover:bg-red-50 disabled:opacity-50"
+                className="rounded-md border border-critical px-4 py-2 text-sm font-medium text-critical hover:bg-red-50 disabled:opacity-50"
               >
                 Excluir
               </button>
@@ -426,14 +426,14 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
               type="button"
               onClick={cancelar}
               disabled={enviando}
-              className="rounded-md border border-[var(--color-border)] px-4 py-2 text-sm hover:bg-[var(--color-app-bg)] disabled:opacity-50"
+              className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg disabled:opacity-50"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={enviando}
-              className="rounded-md bg-[var(--color-accent)] px-5 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+              className="rounded-md bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
             >
               {enviando ? 'Salvando…' : 'Salvar'}
             </button>
@@ -527,8 +527,8 @@ export default function PaginaFormulario({ formKey }) {
         return (
           <div className="mx-auto max-w-[600px] py-10 text-center">
             <h2 className="mb-2 font-serif text-2xl font-semibold">Registro não encontrado</h2>
-            <p className="mb-4 text-[var(--color-muted-2)]">Ele pode ter sido excluído ou o endereço está incorreto.</p>
-            <Link to={spec.lista} className="font-medium text-[var(--color-accent)] hover:underline">
+            <p className="mb-4 text-muted-2">Ele pode ter sido excluído ou o endereço está incorreto.</p>
+            <Link to={spec.lista} className="font-medium text-accent hover:underline">
               Voltar
             </Link>
           </div>

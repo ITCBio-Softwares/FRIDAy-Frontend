@@ -45,11 +45,11 @@ function DadosFinanceirosDoProjeto({ projeto: p }) {
   const saldo = dados ? Number(dados.saldo) : p.saldoDisponivel != null ? Number(p.saldoDisponivel) : null
   return (
     <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
-      <dt className="text-[var(--color-muted-3)]">Orçado</dt>
+      <dt className="text-muted-3">Orçado</dt>
       <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
-      <dt className="text-[var(--color-muted-3)]">Gasto</dt>
+      <dt className="text-muted-3">Gasto</dt>
       <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
-      <dt className="text-[var(--color-muted-3)]">Saldo</dt>
+      <dt className="text-muted-3">Saldo</dt>
       <dd className="text-right font-mono font-semibold" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
         {saldo != null ? formatarMoeda(saldo) : '—'}
       </dd>
@@ -100,8 +100,8 @@ export default function Projetos() {
           onSubmit={(e) => e.preventDefault()}
           className="flex min-w-[220px] flex-1 flex-wrap items-center gap-3"
         >
-        <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2">
-          <span aria-hidden="true" className="text-[var(--color-muted-4)]">⌕</span>
+        <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2">
+          <span aria-hidden="true" className="text-muted-4">⌕</span>
           <input
             type="search"
             value={busca}
@@ -113,14 +113,14 @@ export default function Projetos() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label htmlFor="filtro-financiador" className="text-sm text-[var(--color-muted-2)]">
+          <label htmlFor="filtro-financiador" className="text-sm text-muted-2">
             Financiador
           </label>
           <select
             id="filtro-financiador"
             value={filtroFinanciador}
             onChange={(e) => definir('financiador', e.target.value)}
-            className="max-w-[260px] rounded-full border border-[var(--color-border)] bg-white px-3.5 py-2 text-sm"
+            className="max-w-[260px] rounded-full border border-border bg-white px-3.5 py-2 text-sm"
             style={filtroFinanciador ? { borderColor: 'var(--color-accent)', background: 'var(--color-accent-soft)' } : undefined}
           >
             <option value="">Todos ({projetos.length})</option>
@@ -138,7 +138,7 @@ export default function Projetos() {
           onClick={() => ui.openForm('projeto')}
           title="Novo projeto"
           aria-label="Novo projeto"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
         >
           <Icon name="adicionar" size={28} />
         </button>
@@ -147,21 +147,21 @@ export default function Projetos() {
           disabled={filtrados.length === 0 || exportando}
           title="Exportar projetos filtrados"
           aria-label="Exportar projetos filtrados"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
         >
           <Icon name="download" size={17} />
         </button>
       </div>
 
       {projetosQ.isSuccess && (
-        <div className="mb-4 flex items-center gap-3 text-sm text-[var(--color-muted-3)]" aria-live="polite">
+        <div className="mb-4 flex items-center gap-3 text-sm text-muted-3" aria-live="polite">
           <span>
             {filtrados.length} de {projetos.length} projetos
           </span>
           {filtroAtivo && (
             <button
               onClick={() => setParams({}, { replace: true })}
-              className="font-medium text-[var(--color-accent)] hover:underline"
+              className="font-medium text-accent hover:underline"
             >
               Limpar filtros
             </button>
@@ -187,7 +187,7 @@ export default function Projetos() {
             role="button"
             tabIndex={0}
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
-            className="cursor-pointer rounded-xl border border-[var(--color-border)] p-[18px] hover:border-[var(--color-accent)] focus:outline-2 focus:outline-[var(--color-accent)]"
+            className="cursor-pointer rounded-xl border border-border p-[18px] hover:border-accent focus:outline-2 focus:outline-accent"
             // O card todo ganha a cor do projeto (a mesma usada na Consulta Financeira, por corDoProjeto), bem diluída em branco.
             style={{ background: `color-mix(in srgb, ${corDoProjeto(projetos, p.id).cor} 14%, white)` }}
           >
@@ -196,7 +196,7 @@ export default function Projetos() {
                 <div className="min-w-0 truncate text-2xl font-semibold">{rotuloProjeto(p)}</div>
                 {p.instituicao && (
                   <span
-                    className="shrink-0 rounded-full bg-[var(--color-app-bg)] px-2 py-0.5 font-mono text-[11px] font-semibold text-[var(--color-muted-3)]"
+                    className="shrink-0 rounded-full bg-app-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-3"
                   >
                     {p.instituicao}
                   </span>
@@ -209,23 +209,23 @@ export default function Projetos() {
                 }}
                 title="Editar"
                 aria-label={`Editar ${rotuloProjeto(p)}`}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
               >
                 <Icon name="editar" size={16} />
               </button>
             </div>
-            <div className="text-[var(--color-muted-1)]">{p.financiador}</div>
-            <div className="mb-2.5 font-mono text-xs text-[var(--color-muted-4)]">
+            <div className="text-muted-1">{p.financiador}</div>
+            <div className="mb-2.5 font-mono text-xs text-muted-4">
               {formatarData(p.dataInicio)} - {formatarData(p.dataFim)}
             </div>
             <DadosFinanceirosDoProjeto projeto={p} />
-            <div className="mb-1.5 text-[var(--color-muted-2)]">Descrição:</div>
-            <p className="text-sm text-[var(--color-muted-3)]">{p.descricao || 'Sem descrição.'}</p>
+            <div className="mb-1.5 text-muted-2">Descrição:</div>
+            <p className="text-sm text-muted-3">{p.descricao || 'Sem descrição.'}</p>
           </div>
         ))}
       </div>
       {projetosQ.isSuccess && filtrados.length === 0 && (
-        <div className="p-[18px] text-[var(--color-muted-3)]">
+        <div className="p-[18px] text-muted-3">
           {projetos.length === 0 ? 'Nenhum projeto cadastrado ainda.' : 'Nenhum projeto corresponde ao filtro.'}
         </div>
       )}

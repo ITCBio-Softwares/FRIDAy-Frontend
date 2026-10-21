@@ -90,7 +90,7 @@ export default function PlanejamentoFisico({ projeto }) {
   }
 
   return (
-    <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
+    <section className="min-h-[360px] rounded-xl border border-border bg-white p-6">
       {/* Criar meta, etapa ou produto, e exportar o cronograma do projeto: os atalhos ficam no canto, em vez de
           repetidos em cada linha. Cada "+" usa o símbolo do próprio elemento (o mesmo da árvore), em cinza
           (não é uma ação de destaque). */}
@@ -106,7 +106,7 @@ export default function PlanejamentoFisico({ projeto }) {
             onClick={() => ui.openForm(form, prefill)}
             title={rotulo}
             aria-label={rotulo}
-            className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-app-bg)]"
+            className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-app-bg"
           >
             <IconeColorido name={form} cor="var(--color-muted-1)" size={22} />
           </button>
@@ -117,7 +117,7 @@ export default function PlanejamentoFisico({ projeto }) {
           disabled={nadaParaExportar || exportando}
           title="Exportar cronograma do projeto"
           aria-label="Exportar cronograma do projeto"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
         >
           <Icon name="download" size={16} />
         </button>
@@ -126,7 +126,7 @@ export default function PlanejamentoFisico({ projeto }) {
         {cronogramaQ.isPending && <Carregando />}
         {cronogramaQ.isError && <ErroCarga erro={cronogramaQ.error} aoTentarNovamente={cronogramaQ.refetch} />}
         {cronogramaQ.isSuccess && cronograma.length === 0 && (
-          <p className="mb-2 text-sm text-[var(--color-muted-4)]">Nenhuma meta cadastrada ainda.</p>
+          <p className="mb-2 text-sm text-muted-4">Nenhuma meta cadastrada ainda.</p>
         )}
         {cronograma.map((n) => {
           const meta = n.tipo === 'meta'
@@ -136,7 +136,7 @@ export default function PlanejamentoFisico({ projeto }) {
 
           return (
             <div key={n.id} style={{ paddingLeft: n.nivel * 26 }}>
-              <div className="flex flex-wrap items-center gap-2 rounded-md p-1.5 hover:bg-[var(--color-app-bg)]">
+              <div className="flex flex-wrap items-center gap-2 rounded-md p-1.5 hover:bg-app-bg">
                 <button
                   type="button"
                   onClick={() => alternarDetalhe(n.id)}
@@ -146,7 +146,7 @@ export default function PlanejamentoFisico({ projeto }) {
                   className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1.5 text-left"
                   style={{ fontWeight: meta ? 600 : 400 }}
                 >
-                  <span aria-hidden="true" className="w-3 shrink-0 text-xs text-[var(--color-muted-3)]">
+                  <span aria-hidden="true" className="w-3 shrink-0 text-xs text-muted-3">
                     {aberto ? '▾' : '▸'}
                   </span>
                   <Icon name={meta ? 'meta' : 'etapa'} size={meta ? 20 : 18} className="shrink-0" />
@@ -166,7 +166,7 @@ export default function PlanejamentoFisico({ projeto }) {
                   onClick={() => ui.openForm(meta ? 'meta' : 'etapa', { id: n.id })}
                   title="Editar"
                   aria-label={`Editar ${n.rotulo}`}
-                  className="shrink-0 rounded-md px-2 py-1 text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                  className="shrink-0 rounded-md px-2 py-1 text-accent hover:bg-accent-soft"
                 >
                   <Icon name="editar" size={16} />
                 </button>

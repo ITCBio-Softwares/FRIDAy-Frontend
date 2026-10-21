@@ -27,10 +27,10 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
   const sujo = Boolean(edicao)
 
   return (
-    <div className="rounded-md border border-[var(--color-border)] p-3">
-      {erro && <p role="alert" className="mb-2 text-sm text-[var(--color-critical)]">{erro}</p>}
+    <div className="rounded-md border border-border p-3">
+      {erro && <p role="alert" className="mb-2 text-sm text-critical">{erro}</p>}
       <div className="mb-2 flex items-start gap-2">
-        <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-[var(--color-app-bg)] text-[var(--color-muted-2)]`}>
+        <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-app-bg text-muted-2`}>
           {caracterLimiarOpcoes.find((o) => o.valor === limiar.carater)?.rotulo ?? limiar.carater}
         </div>
         <InputNumerico
@@ -72,7 +72,7 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
             type="button"
             onClick={aoSalvar}
             disabled={salvando || !valores.nome.trim() || valores.valor === ''}
-            className="shrink-0 rounded-md bg-[var(--color-accent)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+            className="shrink-0 rounded-md bg-accent px-3 py-1 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
           >
             {salvando ? 'Salvando…' : 'Salvar'}
           </button>
@@ -127,10 +127,10 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
   }
 
   return (
-    <div className="rounded-md border border-dashed border-[var(--color-border)] p-4">
-      <div className="mb-3 text-sm font-semibold text-[var(--color-ink)]">Novo limiar</div>
+    <div className="rounded-md border border-dashed border-border p-4">
+      <div className="mb-3 text-sm font-semibold text-ink">Novo limiar</div>
       {erroGeral && (
-        <p role="alert" className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
+        <p role="alert" className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
           {erroGeral}
         </p>
       )}
@@ -156,7 +156,7 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
         type="button"
         onClick={adicionar}
         disabled={enviando}
-        className="mt-4 rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+        className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
       >
         {enviando ? 'Adicionando…' : '+ Adicionar limiar'}
       </button>
@@ -241,21 +241,21 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
             type="button"
             onClick={aoFechar}
             aria-label="Fechar"
-            className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]"
+            className="text-lg text-muted-3 hover:text-ink"
           >
             ✕
           </button>
         </div>
 
         {limiaresQ.isPending ? (
-          <p className="text-sm text-[var(--color-muted-4)]">Carregando…</p>
+          <p className="text-sm text-muted-4">Carregando…</p>
         ) : grupos.size === 0 ? (
-          <p className="mb-5 text-sm text-[var(--color-muted-4)]">Nenhum limiar configurado.</p>
+          <p className="mb-5 text-sm text-muted-4">Nenhum limiar configurado.</p>
         ) : (
           <div className="mb-5 flex flex-col gap-5">
             {[...grupos.values()].map((g) => (
               <div key={`${g.escopo}:${g.escopoId ?? 'projeto'}`}>
-                <div className="mb-2 text-sm font-semibold text-[var(--color-ink)]">
+                <div className="mb-2 text-sm font-semibold text-ink">
                   {tituloDoElemento(g.escopo, g.escopoId, ctxTitulos)}
                 </div>
                 <div className="flex flex-col gap-2">

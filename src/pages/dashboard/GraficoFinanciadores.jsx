@@ -20,14 +20,14 @@ export default function GraficoFinanciadores({ dados }) {
   }
 
   return (
-    <section className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-[var(--color-border)] bg-white p-5">
+    <section className="flex min-w-0 flex-col gap-3.5 rounded-xl border border-border bg-white p-5">
       <div className="text-center font-serif font-semibold">Orçamento por financiador</div>
       {/* O cartão estica até a altura do vizinho (Saldo Restante por Projeto); gráfico e legenda, lado a
           lado, ficam centralizados no espaço que sobra. */}
       <div className="flex w-full min-w-0 flex-1 items-center justify-center gap-4">
         {dados.length === 0 ? (
-          <div className="flex h-[150px] w-[150px] items-center justify-center rounded-full border border-[var(--color-border)]">
-            <span className="px-3 text-center text-xs text-[var(--color-muted-4)]">Sem dados ainda</span>
+          <div className="flex h-[150px] w-[150px] items-center justify-center rounded-full border border-border">
+            <span className="px-3 text-center text-xs text-muted-4">Sem dados ainda</span>
           </div>
         ) : (
           <>
@@ -45,7 +45,7 @@ export default function GraficoFinanciadores({ dados }) {
                 <Tooltip {...propsTooltip} formatter={(v) => formatarMoeda(v)} />
               </PieChart>
             </ResponsiveContainer>
-            <ul aria-label="Legenda: orçamento por financiador" className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm text-[var(--color-muted-2)]">
+            <ul aria-label="Legenda: orçamento por financiador" className="flex min-w-0 flex-1 flex-col gap-1.5 text-sm text-muted-2">
               {dados.map((f, i) => (
                 <li key={f.nome} className="flex min-w-0 items-center gap-1.5">
                   <span
@@ -60,7 +60,7 @@ export default function GraficoFinanciadores({ dados }) {
                       type="button"
                       onClick={() => aoClicarNoFinanciador(f.nome)}
                       title={`Ver ${f.nome} em Financiadores`}
-                      className="min-w-0 break-words text-left hover:text-[var(--color-accent)] hover:underline"
+                      className="min-w-0 break-words text-left hover:text-accent hover:underline"
                     >
                       {f.nome}
                     </button>

@@ -11,12 +11,12 @@ export function SaldoDaRubrica({ fatia }) {
 
   return (
     <div className="shrink-0 sm:w-56">
-      <div id="rotulo-saldo-rubrica" className="mb-1.5 text-sm text-[var(--color-muted-1)]">
+      <div id="rotulo-saldo-rubrica" className="mb-1.5 text-sm text-muted-1">
         Saldo restante da rubrica
       </div>
       <output
         aria-labelledby="rotulo-saldo-rubrica"
-        className="flex h-[42px] items-center rounded-md border border-[var(--color-border)] bg-[var(--color-app-bg)] px-3 font-mono text-sm"
+        className="flex h-[42px] items-center rounded-md border border-border bg-app-bg px-3 font-mono text-sm"
         style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}
       >
         {saldo != null ? formatarMoeda(saldo) : '—'}
@@ -35,7 +35,7 @@ export function DivisaoPorEtapa({ valorOrcado, etapasFinanceiro }) {
   const fatias = dividirPorEtapas(Number(valorOrcado) || 0, etapas)
 
   return (
-    <div className="mt-1.5 text-sm text-[var(--color-muted-2)]">
+    <div className="mt-1.5 text-sm text-muted-2">
       Dividido pelas etapas do projeto:{' '}
       {fatias.map((f, i) => (
         <span key={f.etapaFinanceiroId} className="font-mono">

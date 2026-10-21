@@ -3,10 +3,10 @@
 
 export function Carregando({ texto = 'Carregando…' }) {
   return (
-    <div role="status" aria-live="polite" className="flex items-center gap-2.5 p-4 text-sm text-[var(--color-muted-3)]">
+    <div role="status" aria-live="polite" className="flex items-center gap-2.5 p-4 text-sm text-muted-3">
       <span
         aria-hidden="true"
-        className="h-4 w-4 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-accent)]"
+        className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent"
       />
       {texto}
     </div>
@@ -15,15 +15,15 @@ export function Carregando({ texto = 'Carregando…' }) {
 
 export function ErroCarga({ erro, aoTentarNovamente }) {
   return (
-    <div role="alert" className="flex flex-col items-start gap-2.5 rounded-xl border border-[var(--color-border)] bg-white p-4">
-      <p className="text-sm text-[var(--color-critical)]">
+    <div role="alert" className="flex flex-col items-start gap-2.5 rounded-xl border border-border bg-white p-4">
+      <p className="text-sm text-critical">
         {erro?.message || 'Não foi possível carregar os dados.'}
       </p>
       {aoTentarNovamente && (
         <button
           type="button"
           onClick={() => aoTentarNovamente()}
-          className="rounded-md border border-[var(--color-border)] px-3 py-1.5 text-sm font-medium text-[var(--color-accent)] hover:bg-[var(--color-app-bg)]"
+          className="rounded-md border border-border px-3 py-1.5 text-sm font-medium text-accent hover:bg-app-bg"
         >
           Tentar novamente
         </button>

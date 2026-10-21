@@ -34,8 +34,8 @@ export default function Dashboard() {
                 key={i.valor}
                 onClick={() => setEscolhido(i.valor)}
                 aria-pressed={ativa}
-                className={`rounded-t-[9px] border border-b-0 border-[var(--color-border)] px-5 py-2.5 font-medium ${
-                  ativa ? 'bg-white' : 'bg-[var(--color-app-bg)] text-[var(--color-muted-3)]'
+                className={`rounded-t-[9px] border border-b-0 border-border px-5 py-2.5 font-medium ${
+                  ativa ? 'bg-white' : 'bg-app-bg text-muted-3'
                 }`}
               >
                 {i.rotulo}
