@@ -65,4 +65,49 @@ describe('Alertas do sino: histórico de notificações entregues', () => {
     expect(corDaBorda(cards[2])).toMatch(/#4f7fbf|rgb\(79, 127, 191\)/)
     expect(cards[0].style.background).toMatch(/7ED957|rgb\(126, 217, 87\)/i)
   })
+
+  describe('filtros (feitos pelo backend)', () => {
+    const itens = async () => within(await screen.findByRole('list', { name: 'Notificações entregues' })).getAllByRole('listitem')
+
+    it('por caráter: só as notificações de limiares daquele caráter', async () => {
+      const { usuario } = renderizarNaRota(rotas, '/')
+      await itens()
+      await usuario.selectOptions(screen.getByLabelText('Caráter'), 'CRONOGRAMA')
+      await waitFor(async () => expect(await itens()).toHaveLength(2)) // n2 e n3
+      expect((await itens())[0]).toHaveTextContent('Meta 2')
+      await usuario.selectOptions(screen.getByLabelText('Caráter'), 'FINANCEIRO')
+      await waitFor(async () => expect(await itens()).toHaveLength(1)) // n1
+    })
+
+    it('por período: compara com o dia do último envio, nas duas pontas', async () => {
+      const { usuario } = renderizarNaRota(rotas, '/')
+      await itens()
+      await usuario.type(screen.getByLabelText('De'), '2026-10-11')
+      await waitFor(async () => expect(await itens()).toHaveLength(1)) // só n2 (11/10)
+      await usuario.clear(screen.getByLabelText('De'))
+      await usuario.type(screen.getByLabelText('Até'), '2026-10-10')
+      await waitFor(async () => expect(await itens()).toHaveLength(2)) // n1 (10/10) e n3 (01/09)
+    })
+
+    it('por projeto: só as notificações dos limiares do projeto escolhido', async () => {
+      const projeto = await servicos.projetos.criar({ nome: 'Outro projeto', instituicao: 'UFPE' })
+      const limiar = await servicos.limiares.criar({ projetoId: projeto.id, nome: 'Outro', valor: 50, carater: 'FINANCEIRO', cor: '#E2735F' })
+      await servicos.notificacoes.criar({ limiarId: limiar.id, intervaloNotificacao: 7, ultimoEnvio: '2026-10-12T08:00:00' })
+      const { usuario } = renderizarNaRota(rotas, '/')
+      await waitFor(async () => expect(await itens()).toHaveLength(4))
+      await usuario.selectOptions(screen.getByLabelText('Projeto'), projeto.id)
+      await waitFor(async () => expect(await itens()).toHaveLength(1))
+      await usuario.selectOptions(screen.getByLabelText('Projeto'), 'p1')
+      await waitFor(async () => expect(await itens()).toHaveLength(3))
+    })
+
+    it('sem resultado avisa, e "Limpar filtros" volta à lista completa', async () => {
+      const { usuario } = renderizarNaRota(rotas, '/')
+      await itens()
+      await usuario.selectOptions(screen.getByLabelText('Caráter'), 'PAGAMENTO')
+      expect(await screen.findByText('Nenhuma notificação entregue com esses filtros.')).toBeInTheDocument()
+      await usuario.click(screen.getByRole('button', { name: 'Limpar filtros' }))
+      await waitFor(async () => expect(await itens()).toHaveLength(3))
+    })
+  })
 })
