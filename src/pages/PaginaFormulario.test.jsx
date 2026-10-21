@@ -119,10 +119,10 @@ describe('tela de criação', () => {
     expect(screen.getByRole('checkbox', { name: 'Rubrica ativa' })).toBeChecked()
   })
 
-  it('rubrica: a conta é obrigatória e vem com a conta do projeto, mas pode ser trocada', async () => {
+  it('rubrica: a conta é opcional, vem com a conta do projeto e pode ser trocada', async () => {
     const { usuario } = renderizarNaRota(destinos, '/rubricas/novo?projetoId=p1')
     const conta = screen.getByRole('combobox', { name: /^Conta/ })
-    expect(conta).toBeRequired()
+    expect(conta).not.toBeRequired()
     await waitFor(() => expect(conta).toHaveValue('cta-bnb')) // conta do PROJ-01
 
     // trocar de projeto leva a conta junto (a pessoa ainda não escolheu outra)

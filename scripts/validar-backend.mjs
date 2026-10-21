@@ -163,7 +163,7 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
       else if (!campo.virtual) erros.push(`${onde}: o campo "${nome}" não existe no schema; o backend o ignora ou rejeita`)
       continue
     }
-    if (campo.obrigatorio === true && !c.obrigatorio && campo.padrao === undefined && !campo.mostrarSe) avisos.push(`${onde}: "${nome}" é obrigatório no front e opcional no backend`)
+    if (campo.obrigatorio === true && !c.obrigatorio && campo.padrao === undefined && !campo.mostrarSe && !campo.obrigatorioNoServico) avisos.push(`${onde}: "${nome}" é obrigatório no front e opcional no backend`)
     if (c.obrigatorio && !campo.obrigatorio && campo.padrao === undefined && !campo.mostrarSe) {
       avisos.push(`${onde}: "${nome}" é obrigatório no backend e opcional no front (o front calcula o próximo número ao criar; sem isso o backend responde 422)`)
     }

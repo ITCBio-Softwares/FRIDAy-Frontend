@@ -88,7 +88,7 @@ export const limiar = {
       mostrarSe: (d) => d.carater === 'FINANCEIRO',
     },
     { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
-    { chave: 'cor', rotulo: 'Cor', tipo: 'corLimiar', opcoes: corLimiarOpcoes, obrigatorio: true },
+    { chave: 'cor', rotulo: 'Cor', tipo: 'corLimiar', opcoes: corLimiarOpcoes },
     { chave: 'ativo', rotulo: 'Monitoramento ativo', tipo: 'booleano', padrao: true },
   ],
   // Nomes que paraPayload monta a partir dos campos `virtual` acima (pra npm run validar-backend não

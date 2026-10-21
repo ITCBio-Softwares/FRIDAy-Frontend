@@ -12,15 +12,15 @@ export const rubrica = {
   campos: [
     { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true, editavelEmEdicao: false },
     { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
-    { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: categoriaRubricaOpcoes, obrigatorio: true },
+    { chave: 'categoria', rotulo: 'Categoria', tipo: 'select', opcoes: categoriaRubricaOpcoes },
     { chave: 'naturezaDespesa', rotulo: 'Natureza da despesa', tipo: 'select', opcoes: naturezaDespesaOpcoes, filtrarPor: 'categoria' },
     // Obrigatória no formulário; vem preenchida com a conta do projeto (`padraoDoProjeto`), mas dá pra trocar por
     // outra conta existente. No backend a conta da rubrica pode ser nula (= herda a do projeto).
-    { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', obrigatorio: true, padraoDoProjeto: true },
+    { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas', padraoDoProjeto: true },
     { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
     { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
     // `mostrarDivisaoEtapas`: PaginaFormulario.jsx desenha o preview de DivisaoPorEtapa (components/PreviasDoFormulario.jsx) ao lado deste campo.
-    { chave: 'valorOrcado', rotulo: 'Valor total da rubrica (R$)', tipo: 'float', obrigatorio: true, min: 0, mostrarDivisaoEtapas: true, requerListas: ['etapasFinanceiro', 'rubricasEtapa'] },
+    { chave: 'valorOrcado', rotulo: 'Valor total da rubrica (R$)', tipo: 'float', min: 0, mostrarDivisaoEtapas: true, requerListas: ['etapasFinanceiro', 'rubricasEtapa'] },
     { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
     { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },
     { chave: 'ativo', rotulo: 'Rubrica ativa', tipo: 'booleano', padrao: true },

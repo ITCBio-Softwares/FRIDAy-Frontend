@@ -57,11 +57,11 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 | `apelido` | string | não | ≤ 50 caracteres | editável |  |
 | `coordenador` | string | não | ≤ 150 caracteres | editável |  |
 | `financiador_id` | string (id) | não |  | editável | id de `financiadores` |
-| `conta_id` | string (id) | sim |  | editável | id de `contas` |
+| `conta_id` | string (id) | não |  | editável | id de `contas` |
 | `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFPE` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim` | string `AAAA-MM-DD` | não |  | editável |  |
-| `valor_orcado` | number | sim | ≥ 0 | editável |  |
+| `valor_orcado` | number | não | ≥ 0 | editável |  |
 | `status` | array de string (enum) | não |  | editável | `EM_PROCESSO`, `EM_EXECUCAO`, `APOSTILAMENTO`, `FINALIZADO`, `PRESTACAO_CONTAS_PARCIAL`, `PRESTACAO_CONTAS_FINAL`, `PENDENTE`, `EM_TERMO_ADITIVO` |
 | `link_pasta` | string (URL http/https) | não |  | editável |  |
 | `descricao` | string | não |  | editável |  |
@@ -87,7 +87,7 @@ Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 | `valor_dias` | integer | sim (conforme o tipo) | ≥ 1 | editável |  |
 | `valor_percentual` | number | sim (conforme o tipo) | ≥ 0, ≤ 100 | editável |  |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
-| `cor` | undefined | sim |  | editável | `#488399`, `#8366C9`, `#E2735F`, `#D9A441`, `#4F7FBF`, `#7ED957`, `#C45B8A`, `#9ABAC6` |
+| `cor` | undefined | não |  | editável | `#488399`, `#8366C9`, `#E2735F`, `#D9A441`, `#4F7FBF`, `#7ED957`, `#C45B8A`, `#9ABAC6` |
 | `ativo` | boolean | não |  | editável |  |
 
 ## Rubrica (`rubrica`)
@@ -99,12 +99,12 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 |---|---|---|---|---|---|
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
-| `categoria` | string (enum) | sim |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `RECURSOS_HUMANOS`, `OUTROS` |
+| `categoria` | string (enum) | não |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `RECURSOS_HUMANOS`, `OUTROS` |
 | `natureza_despesa` | string (enum) | não |  | editável | `EQUIPAMENTO`, `INSUMOS_LABORATORIAIS`, `CONSUMIVEIS_EXPEDIENTE`, `CONSUMIVEIS_EPI`, `CONSUMIVEIS_ALIMENTICIOS`, `CONSUMIVEIS_LIMPEZA`, `REDISTRIBUICAO_CONSUMIVEIS`, `LOCACAO_VEICULAR`, `DESIGNER`, `COMUNICACAO`, `DIARIAS`, `PASSAGENS_AEREAS`, `COMBUSTIVEIS`, `ANALISES`, `JURIDICO`, `MANUTENCAO`, `MATERIAIS_GRAFICOS`, `ALIMENTACAO_CAPACITACAO`, `OUTROS`, `PAGAMENTO_BOLSAS`, `REDISTRIBUICAO_BOLSAS` |
-| `conta_id` | string (id) | sim |  | editável | id de `contas` |
+| `conta_id` | string (id) | não |  | editável | id de `contas` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_conclusao` | string `AAAA-MM-DD` | não |  | editável |  |
-| `valor_orcado` | number | sim | ≥ 0 | editável |  |
+| `valor_orcado` | number | não | ≥ 0 | editável |  |
 | `gasto_anterior` | number | não | ≥ 0 | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
@@ -119,7 +119,7 @@ Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.
 |---|---|---|---|---|---|
 | `rubrica_etapa_id` | string (id) | sim |  | travado | id de `fatias` |
 | `data_lancamento` | string `AAAA-MM-DD` | sim |  | editável |  |
-| `itens` | undefined | sim |  | editável |  |
+| `itens` | undefined | não |  | editável |  |
 | `situacao_financeira` | string (enum) | sim |  | editável | `A_PAGAR`, `PAGO` |
 | `situacao_envio` | string (enum) | não |  | editável | `A_RECEBER`, `RECEBIDO` |
 | `situacao_nota_fiscal` | string (enum) | não |  | editável | `AGUARDANDO_NOTA_FISCAL`, `NOTA_FISCAL_OK`, `AGUARDANDO_CC`, `CARTA_CORRECAO_OK` |

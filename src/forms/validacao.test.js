@@ -6,7 +6,8 @@ describe('validarFormulario', () => {
   it('exige os campos obrigatórios e não exige os opcionais', () => {
     const e = validarFormulario(FORM_SPECS.projeto, {}, false)
     expect(e.nome).toBe('Campo obrigatório')
-    expect(e.valorOrcado).toBe('Campo obrigatório')
+    expect(e.valorOrcado).toBeUndefined() // opcional no backend (vira 0)
+    expect(e.contaId).toBeUndefined()
     expect(e.descricao).toBeUndefined()
   })
 

@@ -17,11 +17,14 @@ export const deducao = {
       tipo: 'select',
       opcoes: 'fatias',
       obrigatorio: true,
+      // O schema aceita `rubrica_id` ou `rubrica_etapa_id`, mas o service recusa (400) sem um dos dois, e o
+      // formulário só tem este: na prática é obrigatório.
+      obrigatorioNoServico: true,
       editavelEmEdicao: false,
       mostrarSaldo: true,
     },
     { chave: 'dataLancamento', rotulo: 'Data do lançamento', tipo: 'data', obrigatorio: true, padrao: hoje },
-    { chave: 'itens', rotulo: 'Itens (produtos ou beneficiários)', tipo: 'itensDeducao', obrigatorio: true },
+    { chave: 'itens', rotulo: 'Itens (produtos ou beneficiários)', tipo: 'itensDeducao' },
     { chave: 'situacaoFinanceira', rotulo: 'Situação financeira', tipo: 'select', opcoes: situacaoFinanceiraOpcoes, obrigatorio: true, padrao: 'A_PAGAR' },
     { chave: 'situacaoEnvio', rotulo: 'Situação de envio (opcional)', tipo: 'select', opcoes: situacaoEnvioOpcoes },
     { chave: 'situacaoNotaFiscal', rotulo: 'Situação da nota fiscal (opcional)', tipo: 'select', opcoes: situacaoNotaFiscalOpcoes },
