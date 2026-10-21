@@ -1,4 +1,4 @@
-import { situacaoFinanceiraOpcoes, situacaoEnvioOpcoes, situacaoNotaFiscalOpcoes } from '../../data/dados'
+import { situacaoFinanceiraOpcoes, situacaoEnvioOpcoes, situacaoNotaFiscalOpcoes } from '../../data/enums'
 import { somarValores } from '../../data/financeiro'
 import { hoje } from '../auxiliares'
 

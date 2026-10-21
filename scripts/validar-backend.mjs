@@ -97,7 +97,7 @@ const colunasDoModelo = (arquivo, classe) => {
 // --- front -----------------------------------------------------------------------------------------
 const vite = await createServer({ root: raiz, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const { FORM_SPECS } = await vite.ssrLoadModule('/src/forms/formSpecs.js')
-const dados = await vite.ssrLoadModule('/src/data/dados.js')
+const dados = await vite.ssrLoadModule('/src/data/enums.js')
 await vite.close()
 
 const erros = []

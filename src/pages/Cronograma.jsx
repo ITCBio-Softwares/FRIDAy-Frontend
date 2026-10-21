@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Gantt from 'frappe-gantt'
 import 'frappe-gantt/dist/frappe-gantt.css'
-import { rotuloProjeto } from '../data/dados'
+import { rotuloProjeto } from '../data/formatadores'
 import { useGantt, useProjetos } from '../hooks/useDados'
 import { Carregando, ErroCarga } from '../components/Estados'
 

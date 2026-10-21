@@ -1,6 +1,6 @@
 // Cálculos compartilhados do modelo financeiro novo (conta, etapas financeiras, rubrica-etapa) — ver
 // docs/FINANCEIRO.md.
-import { hojeLocal } from './dados'
+import { hojeLocal } from './formatadores'
 
 // Dinheiro sempre com 2 casas: evita o resíduo de ponto flutuante (0,1 + 0,2) nas somas e divisões.
 export const arredondarCentavos = (v) => Math.round(v * 100) / 100

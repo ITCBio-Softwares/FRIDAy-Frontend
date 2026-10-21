@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ResponsiveContainer, LineChart, Line, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
-import { categoriaRubricaOpcoes, formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe, rotuloProjeto } from '../../data/dados'
+import { categoriaRubricaOpcoes, naturezaDespesaOpcoes } from '../../data/enums'
+import { formatarMoeda, formatarMoedaCompacta, rotuloDe, rotuloProjeto } from '../../data/formatadores'
 import { propsTooltip } from './tooltip'
 import { periodoDoMes } from '../../data/filtros'
 

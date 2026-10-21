@@ -1,4 +1,4 @@
-import { formatarData, formatarMoeda, rotuloEtapaFinanceiro } from '../../../data/dados'
+import { formatarData, formatarMoeda, rotuloEtapaFinanceiro } from '../../../data/formatadores'
 import { situacaoDaEtapa, somarValores, statusDaEtapa } from '../../../data/financeiro'
 import { useUi } from '../../../context/useUi'
 import { CartaoFatiaRubrica } from './CartaoFatiaRubrica'

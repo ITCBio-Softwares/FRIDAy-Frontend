@@ -1,4 +1,4 @@
-import { formatarMoeda } from '../../../data/dados'
+import { formatarMoeda } from '../../../data/formatadores'
 import { somarValores } from '../../../data/financeiro'
 
 // Linha de KPIs do "Total", só quando o projeto tem mais de uma etapa financeira (senão a tela de sempre

@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts'
-import { formatarMoeda } from '../../data/dados'
+import { formatarMoeda } from '../../data/formatadores'
 import { propsTooltip } from './tooltip'
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro

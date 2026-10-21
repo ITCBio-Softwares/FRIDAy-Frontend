@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { formatarMoeda, hojeLocal, rotuloEtapaFinanceiro } from '../../data/dados'
+import { formatarMoeda, hojeLocal, rotuloEtapaFinanceiro } from '../../data/formatadores'
 import { etapaAtual, situacaoDaEtapa, somarValores } from '../../data/financeiro'
 import { useContas, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'

@@ -1,4 +1,4 @@
-import { statusMetaOuEtapaOpcoes } from '../../data/dados'
+import { statusMetaOuEtapaOpcoes } from '../../data/enums'
 import { RECURSOS } from '../../config/recursos'
 import { ordemDeDatas } from '../auxiliares'
 

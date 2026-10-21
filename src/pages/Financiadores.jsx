@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { corDoFinanciador, formatarMoeda } from '../data/dados'
+import { corDoFinanciador, formatarMoeda } from '../data/formatadores'
 import { somarValores } from '../data/financeiro'
 import { filtrarFinanciadores } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'

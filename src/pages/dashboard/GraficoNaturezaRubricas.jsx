@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
-import { formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe } from '../../data/dados'
+import { naturezaDespesaOpcoes } from '../../data/enums'
+import { formatarMoeda, formatarMoedaCompacta, rotuloDe } from '../../data/formatadores'
 import { propsTooltip } from './tooltip'
 import { distribuirCores } from './cores'
 import FiltroDeProjetos from './FiltroDeProjetos'

@@ -1,4 +1,5 @@
-import { formatarData, formatarMoeda, rotuloDe, situacaoFinanceiraOpcoes } from '../../data/dados'
+import { situacaoFinanceiraOpcoes } from '../../data/enums'
+import { formatarData, formatarMoeda, rotuloDe } from '../../data/formatadores'
 import { BotaoEditar } from '../../components/Botoes'
 
 // `cor`: a mesma cor do projeto dela (corDoProjeto), pra ficar fácil ver de relance quais lançamentos são

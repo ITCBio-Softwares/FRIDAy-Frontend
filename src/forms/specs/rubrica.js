@@ -1,4 +1,4 @@
-import { categoriaRubricaOpcoes, naturezaDespesaOpcoes } from '../../data/dados'
+import { categoriaRubricaOpcoes, naturezaDespesaOpcoes } from '../../data/enums'
 import { dividirPorEtapas } from '../../data/financeiro'
 import { ordemDeDatas } from '../auxiliares'
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { corStatusMetaOuEtapa, formatarData, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../../data/dados'
+import { statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../../data/enums'
+import { corStatusMetaOuEtapa, formatarData, rotuloDe } from '../../data/formatadores'
 import { gerarPlanilhaComAbas, salvarArquivo } from '../../data/planilha'
 import { useCronogramaDoProjeto, useEtapas, useMetas, useProdutos } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'

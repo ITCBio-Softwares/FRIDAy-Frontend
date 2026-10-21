@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
-import { categoriaRubricaOpcoes, formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe } from '../../data/dados'
+import { categoriaRubricaOpcoes, naturezaDespesaOpcoes } from '../../data/enums'
+import { formatarMoeda, formatarMoedaCompacta, rotuloDe } from '../../data/formatadores'
 import { propsTooltip } from './tooltip'
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro e nem todo navegador

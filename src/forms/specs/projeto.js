@@ -1,4 +1,4 @@
-import { statusProjetoOpcoes, instituicaoOpcoes } from '../../data/dados'
+import { statusProjetoOpcoes, instituicaoOpcoes } from '../../data/enums'
 import { ordemDeDatas, validarEtapasFinanceiro, linhasDasEtapas } from '../auxiliares'
 
 export const projeto = {

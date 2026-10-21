@@ -1,4 +1,5 @@
-import { formatarData, formatarMoeda, rotuloDe, situacaoEnvioOpcoes, situacaoFinanceiraOpcoes, situacaoNotaFiscalOpcoes } from '../../data/dados'
+import { situacaoEnvioOpcoes, situacaoFinanceiraOpcoes, situacaoNotaFiscalOpcoes } from '../../data/enums'
+import { formatarData, formatarMoeda, rotuloDe } from '../../data/formatadores'
 
 // Linhas da planilha da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
 export function linhasExportacaoDeducoes(deducoes) {

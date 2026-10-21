@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { instituicaoOpcoes } from '../data/dados'
+import { instituicaoOpcoes } from '../data/enums'
 import { useDashboard, useProjetos } from '../hooks/useDados'
 import { ErroCarga } from '../components/Estados'
 import StatusBackend from './dashboard/StatusBackend'

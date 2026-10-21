@@ -1,4 +1,5 @@
-import { categoriaRubricaOpcoes, formatarMoeda, rotuloDe } from '../../../data/dados'
+import { categoriaRubricaOpcoes } from '../../../data/enums'
+import { formatarMoeda, rotuloDe } from '../../../data/formatadores'
 import { useDadosFinanceirosRubrica } from '../../../hooks/useDados'
 import { useUi } from '../../../context/useUi'
 import Icon from '../../../components/Icon'

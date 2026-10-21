@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import Icon, { IconeColorido } from './Icon'
 import { temMascara } from './iconesPng'
 import { RECURSOS } from '../config/recursos'
-import { coresModulo } from '../data/dados'
+import { coresModulo } from '../data/formatadores'
 import logoCompleto from '../assets/logo/friday-logo.webp'
 import logoMarca from '../assets/logo/friday-marca.webp'
 

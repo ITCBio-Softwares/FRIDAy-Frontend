@@ -1,13 +1,6 @@
 import { useNavigate } from 'react-router-dom'
-import {
-  corDoProjeto,
-  formatarData,
-  formatarMoeda,
-  instituicaoOpcoes,
-  rotuloDe,
-  rotuloProjeto,
-  statusProjetoOpcoes,
-} from '../data/dados'
+import { instituicaoOpcoes, statusProjetoOpcoes } from '../data/enums'
+import { corDoProjeto, formatarData, formatarMoeda, rotuloDe, rotuloProjeto } from '../data/formatadores'
 import { useDadosFinanceirosProjeto, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'

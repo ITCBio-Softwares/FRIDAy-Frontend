@@ -1,4 +1,5 @@
-import { rotuloDe, statusUsuarioOpcoes } from '../data/dados'
+import { statusUsuarioOpcoes } from '../data/enums'
+import { rotuloDe } from '../data/formatadores'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useUsuarios } from '../hooks/useDados'

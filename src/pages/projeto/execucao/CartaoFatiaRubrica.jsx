@@ -1,4 +1,5 @@
-import { formatarData, formatarMoeda, rotuloDe, situacaoFinanceiraOpcoes } from '../../../data/dados'
+import { situacaoFinanceiraOpcoes } from '../../../data/enums'
+import { formatarData, formatarMoeda, rotuloDe } from '../../../data/formatadores'
 import { useUi } from '../../../context/useUi'
 import Icon, { IconeColorido } from '../../../components/Icon'
 

@@ -1,4 +1,4 @@
-import { hojeLocal } from '../data/dados'
+import { hojeLocal } from '../data/formatadores'
 import { arredondarCentavos } from '../data/financeiro'
 
 export const hoje = hojeLocal

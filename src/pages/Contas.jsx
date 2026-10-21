@@ -1,4 +1,4 @@
-import { corDoFinanciador } from '../data/dados'
+import { corDoFinanciador } from '../data/formatadores'
 import { filtrarContas } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'

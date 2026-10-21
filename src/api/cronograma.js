@@ -1,4 +1,4 @@
-import { rotuloEtapa, rotuloMeta } from '../data/dados'
+import { rotuloEtapa, rotuloMeta } from '../data/formatadores'
 import { colecaoCrua, listarTudo, soAtivos } from './colecoes'
 
 // Cronograma: montado a partir das coleções de metas e etapas (o backend não tem rota própria).

@@ -1,4 +1,4 @@
-import { statusMetaOuEtapaOpcoes } from '../../data/dados'
+import { statusMetaOuEtapaOpcoes } from '../../data/enums'
 
 export const meta = {
   titulo: 'Nova Meta',

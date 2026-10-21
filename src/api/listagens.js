@@ -1,5 +1,5 @@
 import { api } from './client'
-import { rotuloEtapa, rotuloMeta, rotuloProjeto } from '../data/dados'
+import { rotuloEtapa, rotuloMeta, rotuloProjeto } from '../data/formatadores'
 import { colecaoCrua, listarTudo, porId, soAtivos } from './colecoes'
 import { arredondarCentavos } from '../data/financeiro'
 

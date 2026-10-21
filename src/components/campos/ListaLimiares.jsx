@@ -1,4 +1,4 @@
-import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/dados'
+import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/enums'
 import { CLASSE_INPUT } from './estilos'
 import { InputNumerico } from './InputNumerico'
 

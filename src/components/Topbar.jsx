@@ -3,7 +3,7 @@ import Icon from './Icon'
 import { useUi } from '../context/useUi'
 import { useProjeto } from '../hooks/useDados'
 import { FORM_SPECS } from '../forms/formSpecs'
-import { rotuloProjeto } from '../data/dados'
+import { rotuloProjeto } from '../data/formatadores'
 
 const titulos = {
   '/dashboard': 'Dashboard Executivo',

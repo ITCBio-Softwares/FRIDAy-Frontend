@@ -1,4 +1,4 @@
-import { statusProdutoOpcoes } from '../../data/dados'
+import { statusProdutoOpcoes } from '../../data/enums'
 import { ordemDeDatas } from '../auxiliares'
 
 export const produto = {

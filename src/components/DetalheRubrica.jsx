@@ -1,4 +1,5 @@
-import { categoriaRubricaOpcoes, corSemaforo, formatarData, formatarMoeda, naturezaDespesaOpcoes, rotuloDe, situacaoFinanceiraOpcoes } from '../data/dados'
+import { categoriaRubricaOpcoes, naturezaDespesaOpcoes, situacaoFinanceiraOpcoes } from '../data/enums'
+import { corSemaforo, formatarData, formatarMoeda, rotuloDe } from '../data/formatadores'
 import { useModalAcessivel } from '../hooks/useModalAcessivel'
 import Icon, { IconeColorido } from './Icon'
 

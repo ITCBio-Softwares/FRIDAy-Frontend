@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
-import { corDoProjeto, situacaoFinanceiraOpcoes } from '../data/dados'
+import { situacaoFinanceiraOpcoes } from '../data/enums'
+import { corDoProjeto } from '../data/formatadores'
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'

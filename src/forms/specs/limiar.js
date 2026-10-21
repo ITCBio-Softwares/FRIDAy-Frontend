@@ -1,4 +1,4 @@
-import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/dados'
+import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/enums'
 import { marcarElemento, desmarcarElemento } from '../auxiliares'
 
 export const limiar = {

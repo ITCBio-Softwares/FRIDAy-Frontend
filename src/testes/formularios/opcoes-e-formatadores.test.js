@@ -1,15 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import {
-  corPorcentagem,
-  formatarData,
-  formatarMoeda,
-  rotuloDe,
-  rotuloEtapa,
-  rotuloMeta,
-  rotuloProjeto,
-  situacaoNotaFiscalOpcoes,
-  statusProdutoOpcoes,
-} from '../../data/dados'
+import { situacaoNotaFiscalOpcoes, statusProdutoOpcoes } from '../../data/enums'
+import { corPorcentagem, formatarData, formatarMoeda, rotuloDe, rotuloEtapa, rotuloMeta, rotuloProjeto } from '../../data/formatadores'
 import { FILTRO_SEM_FINANCIADOR, filtrarFinanciadores, filtrarProjetos, normalizar } from '../../data/filtros'
 
 describe('formatação', () => {

@@ -1,4 +1,4 @@
-import { formatarMoeda, rotuloEtapa, rotuloMeta, rotuloProjeto } from './dados'
+import { formatarMoeda, rotuloEtapa, rotuloMeta, rotuloProjeto } from './formatadores'
 
 // Notificações de limiar (backend: /notificacoes). O backend guarda só a configuração de disparo
 // (intervalo em dias, último envio, resolvida) e NÃO guarda quem já viu: a ciência de cada pessoa fica no

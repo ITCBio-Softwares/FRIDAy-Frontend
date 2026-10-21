@@ -1,6 +1,7 @@
 import { api } from './client'
 import { colecaoCrua, dinheiro, porId, soAtivos } from './colecoes'
-import { categoriaRubricaOpcoes, rotuloProjeto } from '../data/dados'
+import { categoriaRubricaOpcoes } from '../data/enums'
+import { rotuloProjeto } from '../data/formatadores'
 import { somarValores } from '../data/financeiro'
 
 // Números do Dashboard. O backend ainda não tem GET /dashboard: enquanto a rota não existir (404/405/501),

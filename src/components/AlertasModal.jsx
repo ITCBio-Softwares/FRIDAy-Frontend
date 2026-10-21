@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { caracterLimiarOpcoes, formatarData, rotuloDe } from '../data/dados'
+import { caracterLimiarOpcoes } from '../data/enums'
+import { formatarData, rotuloDe } from '../data/formatadores'
 import { montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
 import { useNotificacoesEntregues, useProjetos } from '../hooks/useDados'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'

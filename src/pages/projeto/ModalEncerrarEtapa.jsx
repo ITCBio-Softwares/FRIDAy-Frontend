@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatarMoeda, rotuloEtapaFinanceiro } from '../../data/dados'
+import { formatarMoeda, rotuloEtapaFinanceiro } from '../../data/formatadores'
 import { arredondarCentavos, distribuirIgualmente, somarValores } from '../../data/financeiro'
 import { useModalAcessivel } from '../../hooks/useModalAcessivel'
 import { InputNumerico } from '../../components/campos/InputNumerico'

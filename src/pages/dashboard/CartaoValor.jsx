@@ -1,4 +1,4 @@
-import { formatarMoeda } from '../../data/dados'
+import { formatarMoeda } from '../../data/formatadores'
 
 // Um número em destaque (saldo global, total executado). Sem valor, mostra um traço.
 export default function CartaoValor({ valor, rotulo }) {
