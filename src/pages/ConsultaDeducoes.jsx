@@ -1,13 +1,5 @@
 import { Link } from 'react-router-dom'
-import {
-  corDoProjeto,
-  formatarData,
-  formatarMoeda,
-  rotuloDe,
-  situacaoEnvioOpcoes,
-  situacaoFinanceiraOpcoes,
-  situacaoNotaFiscalOpcoes,
-} from '../data/dados'
+import { corDoProjeto, situacaoFinanceiraOpcoes } from '../data/dados'
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -17,44 +9,10 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
 import { InputNumerico } from '../components/CampoFormulario'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
-import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { BotaoIcone } from '../components/Botoes'
 import { CampoDeBusca } from '../components/CaixaDeBusca'
-
-// Linhas da planilha da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
-function linhasExportacao(deducoes) {
-  return [
-    [
-      'Data',
-      'Competência',
-      'Rubrica',
-      'Projeto',
-      'Financiador',
-      'Conta',
-      'Etapa',
-      'Valor',
-      'Situação financeira',
-      'Situação de envio',
-      'Situação da nota fiscal',
-      'Nota fiscal',
-      'Justificativa',
-    ],
-    ...deducoes.map((d) => [
-      formatarData(d.dataLancamento),
-      d.competencia ?? '',
-      d.rubrica ?? '',
-      d.projeto ?? '',
-      d.financiador ?? '',
-      d.conta ?? '',
-      d.etapaFinanceiroNumero != null ? `Etapa ${d.etapaFinanceiroNumero}` : '',
-      formatarMoeda(d.valor),
-      rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira),
-      d.situacaoEnvio ? rotuloDe(situacaoEnvioOpcoes, d.situacaoEnvio) : '',
-      d.situacaoNotaFiscal ? rotuloDe(situacaoNotaFiscalOpcoes, d.situacaoNotaFiscal) : '',
-      d.notaFiscal ?? '',
-      d.justificativa ?? '',
-    ]),
-  ]
-}
+import { CartaoDeducao } from './consulta/CartaoDeducao'
+import { linhasExportacaoDeducoes } from './consulta/linhasExportacaoDeducoes'
 
 // Consulta de Deduções: todos os lançamentos financeiros do sistema (não só os de uma rubrica), com busca,
 // filtros (projeto, financiador, período, faixa de valor) e ordenação. Tudo fica na URL, como em Projetos.
@@ -93,7 +51,7 @@ export default function ConsultaDeducoes() {
 
 
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'deducoes', nome: 'deducoes.xlsx', linhas: () => linhasExportacao(filtrados) })
+  const { exportar, exportando } = useExportarPlanilha({ recurso: 'deducoes', nome: 'deducoes.xlsx', linhas: () => linhasExportacaoDeducoes(filtrados) })
   const filtroAtivo = Object.values(filtro).some(Boolean)
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
@@ -306,43 +264,5 @@ function Campo({ rotulo, children }) {
       {rotulo}
       {children}
     </label>
-  )
-}
-
-// `cor`: a mesma cor do projeto dela (corDoProjeto), pra ficar fácil ver de relance quais lançamentos são
-// do mesmo projeto numa lista com vários — mesma convenção visual de Contas.jsx/Financiadores.jsx.
-function CartaoDeducao({ d, cor, aoEditar }) {
-  return (
-    <article
-      className="rounded-xl border border-border bg-white p-4"
-      style={{ opacity: d.ativo === false ? 0.6 : 1, borderTop: cor ? `3px solid ${cor.cor}` : undefined }}
-    >
-      <div className="mb-1 flex items-start justify-between gap-2">
-        <span className="font-mono text-2xl font-semibold">{formatarMoeda(d.valor)}</span>
-        <BotaoEditar rotulo={`Editar dedução de ${formatarMoeda(d.valor)}`} onClick={aoEditar} />
-      </div>
-      <div className="mb-2 text-xs font-semibold text-accent">
-        {rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
-        {d.ativo === false && <span className="ml-2 text-critical">Inativa</span>}
-      </div>
-      <div className="text-muted-1">
-        {d.rubrica ?? '—'}
-        {d.projeto && <span className="text-muted-3"> — {d.projeto}</span>}
-      </div>
-      <div className="mb-2 text-sm text-muted-3">
-        {d.financiador ?? 'Sem financiador'}
-        {d.conta && <span> · {d.conta}</span>}
-        {d.etapaFinanceiroNumero != null && <span> · Etapa {d.etapaFinanceiroNumero}</span>}
-      </div>
-      <div className="mb-2 font-mono text-xs text-muted-4">
-        {d.competencia ?? '—'} · lançada em {formatarData(d.dataLancamento)}
-      </div>
-      {d.notaFiscal && <div className="text-xs text-muted-3">NF: {d.notaFiscal}</div>}
-      {d.observacao && (
-        <p className="mt-1 line-clamp-2 text-sm text-muted-3" title={d.observacao}>
-          {d.observacao}
-        </p>
-      )}
-    </article>
   )
 }
