@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { formatarMoeda, rotuloEtapaFinanceiro } from '../../data/dados'
 import { arredondarCentavos, distribuirIgualmente, somarValores } from '../../data/financeiro'
 import { useModalAcessivel } from '../../hooks/useModalAcessivel'
-import { InputNumerico } from '../../components/CampoFormulario'
+import { InputNumerico } from '../../components/campos/InputNumerico'
 
 const CLASSE_INPUT = 'w-32 rounded-md border border-border px-2 py-1 text-right font-mono text-sm'
 

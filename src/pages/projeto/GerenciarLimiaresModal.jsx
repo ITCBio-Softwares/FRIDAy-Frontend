@@ -8,7 +8,9 @@ import { useModalAcessivel } from '../../hooks/useModalAcessivel'
 import { FORM_SPECS, montarOpcoesDoCampo, valorPadrao } from '../../forms/formSpecs'
 import { campoVisivel, montarPayload, validarFormulario } from '../../forms/validacao'
 import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/dados'
-import CampoFormulario, { CLASSE_INPUT, InputNumerico } from '../../components/CampoFormulario'
+import CampoFormulario from '../../components/CampoFormulario'
+import { CLASSE_INPUT } from '../../components/campos/estilos'
+import { InputNumerico } from '../../components/campos/InputNumerico'
 
 function tituloDoElemento(escopo, escopoId, { rubricasPorId, metasPorId, etapasPorId, produtosPorId }) {
   if (escopo === 'PROJETO' || !escopoId) return 'Projeto inteiro'

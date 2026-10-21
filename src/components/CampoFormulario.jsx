@@ -6,7 +6,9 @@ import { ListaLimiares } from './campos/ListaLimiares'
 import { ListaResponsaveis } from './campos/ListaResponsaveis'
 import { ListaSuspensaMultipla } from './campos/ListaSuspensaMultipla'
 
-// Quem monta um campo avulso fora do formulário (modais de limiares e de encerrar etapa, filtros) importa daqui.
+// Reexportados por compatibilidade. Quem precisa só de `InputNumerico` ou `CLASSE_INPUT` deve importar de
+// `./campos/`: importar daqui arrasta todos os campos de formulário (listas de limiares, itens, etapas...) para o
+// pacote inicial, que é carregado em toda tela.
 export { CLASSE_INPUT, InputNumerico }
 
 const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', senha: 'password', data: 'date', mes: 'month' }

@@ -7,7 +7,7 @@ import { useContas, useDeducoes, useFinanciadores, useProjetos, useRubricas } fr
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
-import { InputNumerico } from '../components/CampoFormulario'
+import { InputNumerico } from '../components/campos/InputNumerico'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoIcone } from '../components/Botoes'
 import { CampoDeBusca } from '../components/CaixaDeBusca'

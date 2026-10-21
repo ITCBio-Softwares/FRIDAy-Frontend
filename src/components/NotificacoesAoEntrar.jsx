@@ -4,7 +4,7 @@ import { useNotificacoes, useSalvarRegistro } from '../hooks/useDados'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { useUi } from '../context/useUi'
 import { deveMostrar, lerVistas, marcarVista, montarAlerta, rotuloIntervalo, textoSobre } from '../data/notificacoes'
-import { InputNumerico } from './CampoFormulario'
+import { InputNumerico } from './campos/InputNumerico'
 
 const COR_PADRAO = '#488399'
 
