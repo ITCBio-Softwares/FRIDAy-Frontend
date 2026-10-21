@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import ProjetoDetalhe from '../ProjetoDetalhe'
+import ProjetoDetalhe from '../../pages/ProjetoDetalhe'
 import { servicos } from '../../api/servicos'
-import { renderizarNaRota } from '../../testes/suporte/utilitarios'
+import { renderizarNaRota } from '../suporte/utilitarios'
 
 const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
 const abrirOrcamento = () => renderizarNaRota(rotas, '/projetos/prj-exemplo?aba=financeiro')
