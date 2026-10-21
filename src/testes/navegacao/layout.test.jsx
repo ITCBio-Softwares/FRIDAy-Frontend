@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import ErrorBoundary from '../../components/ErrorBoundary'
+import Icon from '../../components/Icon'
+import { ICONES, temMascara } from '../../components/icones'
 import Sidebar from '../../components/Sidebar'
 import Topbar from '../../components/Topbar'
 import { renderizarNaRota } from '../suporte/utilitarios'
@@ -86,5 +88,31 @@ describe('ErrorBoundary', () => {
     )
     expect(screen.getByText('conteúdo normal')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})
+
+describe('Ícones', () => {
+  it('todo nome usado no código existe em ICONES', () => {
+    const usados = [
+      'dashboard', 'usuarios', 'financiadores', 'contas', 'projetos', 'filtro', 'cronograma', 'menu', 'sino',
+      'novo', 'adicionar', 'download', 'editar', 'produto', 'limiar', 'meta', 'etapa', 'exportar',
+    ]
+    for (const nome of usados) expect(ICONES[nome], nome).toBeTruthy()
+  })
+
+  it('um nome desconhecido não desenha nada (e avisa em desenvolvimento)', () => {
+    const avisar = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const { container } = render(<Icon name="nao-existe" />)
+      expect(container.querySelector('img')).toBeNull()
+      expect(avisar).toHaveBeenCalledWith(expect.stringContaining('nao-existe'))
+    } finally {
+      avisar.mockRestore()
+    }
+  })
+
+  it('só os PNG servem de máscara para o IconeColorido', () => {
+    expect(temMascara('cronograma')).toBe(false)
+    expect(temMascara('editar')).toBe(true)
   })
 })

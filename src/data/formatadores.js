@@ -37,7 +37,7 @@ export const corInstituicao = { ITCBIO: 'var(--color-accent-blue)', UFPE: 'var(-
 export const corInstituicaoSoft = { ITCBIO: 'var(--color-accent-blue-soft)', UFPE: 'var(--color-accent-violet-soft)' }
 
 // Cor por módulo do menu/tela inicial — mesmo "name" usado em components/Icon.jsx.
-// 'cronograma' é SVG solto em public/ (sem máscara PNG): quem for colorir precisa tratar à parte.
+// 'cronograma' é SVG (só os PNG servem de máscara): quem for colorir precisa tratar à parte.
 export const coresModulo = {
   dashboard: { cor: 'var(--color-accent)', fundo: 'var(--color-accent-soft)' },
   usuarios: { cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },

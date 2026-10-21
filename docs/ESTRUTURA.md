@@ -16,7 +16,7 @@ SIGPRO-Frontend/
 ├── docs/              (contrato de envio, estrutura, modelo financeiro e proposta de rotas dos gráficos)
 ├── scripts/           (contrato e validação contra o backend)
 ├── deploy/            (exemplo de configuração do Nginx)
-├── public/            (ícones — ver tabela abaixo)
+├── public/            (favicon e redirects da hospedagem)
 └── src/
     ├── main.jsx
     ├── App.jsx
@@ -67,14 +67,11 @@ SIGPRO-Frontend/
 
 ## `public/`
 
-Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os ícones mais antigos ficam aqui porque `Icon.jsx` monta o caminho como string em tempo de execução (`/${name}.svg`); os novos ficam em `src/assets/icons/` (ver abaixo).
+Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só ficam aqui os que precisam de caminho fixo; os ícones ficam em `src/assets/icons/` e são importados (ver `components/icones.js`).
 
 | Arquivo | Para que serve |
 |---|---|
 | `favicon.png` | Ícone da aba do navegador (o símbolo da logo). |
-| `cronograma.svg` | Ícone do módulo Cronograma (página escondida por enquanto). |
-| `home.svg`, `menu.svg`, `sino.svg`, `usuario.svg`, `filtro.svg`, `check.svg` | Ícones de interface (topbar, sidebar, filtro de Projetos, marcar alerta como lido). |
-| `alertas.svg` | Sem uso hoje. Pode ser removido. |
 | `_redirects` | Redirect de rotas para o `index.html` (Netlify e Cloudflare Pages). O Vite copia `public/` para o `dist/` no build. |
 | `.htaccess` | O mesmo para Apache/Hostgator/cPanel (`mod_rewrite`). Arquivo oculto: fica na raiz do `dist/` e precisa ir junto no upload. |
 
@@ -137,9 +134,9 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 
 | Arquivo | Para que serve |
 |---|---|
-| `Icon.jsx` | Ícone por nome: os de `src/assets/icons/` (`dashboard`, `usuarios`, `financiadores`, `projetos`, `produtos`, `novo`, `adicionar`, `editar`, `exportar`, `prioridade`, `status`, `usuario-ativo`, `usuario-inativo`) ou, se o nome não estiver lá, `public/<nome>.svg`. Traz também `IconeColorido`, que pinta um PNG com a cor pedida (usado em prioridade e status de produto). |
-| `iconesPng.js` | O mapa nome → PNG de `src/assets/icons/` e `temMascara(nome)` (só esses servem de máscara). Fica fora de `Icon.jsx` para o arquivo exportar só componentes. |
-| `assets/icons/` | Ícones PNG com nome do arquivo de origem (traço preto, transparentes) e os dois interruptores de usuário em SVG (verde = ativo, vermelho = inativo). `Icon.jsx` expõe `meta`, `etapa` e `produto` (a prancheta, que é o ícone de produto em todo o sistema). |
+| `Icon.jsx` | Ícone por nome, a partir de `ICONES` (`icones.js`). Nome desconhecido não desenha nada e, em desenvolvimento, avisa no console. Traz também `IconeColorido`, que pinta um PNG com a cor pedida (usado em prioridade e status de produto). |
+| `icones.js` | Importa todos os ícones de `src/assets/icons/` (o build os confere e versiona) e exporta `ICONES` (nome → URL, com os apelidos `download` = `exportar` e `produto` = `produtos`), `MASCARAS` (os nomes que servem de máscara para o `IconeColorido`: só os PNG) e `temMascara(nome)`. Fica fora de `Icon.jsx` para o arquivo exportar só componentes. |
+| `assets/icons/` | Todos os ícones: PNG com nome do arquivo de origem (traço preto, transparentes; servem de máscara) e SVG (`cronograma`, `limiar`, `menu`, `sino`, `usuario`; não servem). `meta`, `etapa` e `produto` (a prancheta, que é o ícone de produto em todo o sistema) vêm daqui. |
 | `Sidebar.jsx` | Menu lateral recolhível, com os links dos módulos; o item da tela atual fica sem link (`aria-current`), e módulos com chave desligada em `config/recursos.js` (Gantt) não aparecem. |
 | `Topbar.jsx` | Título da tela (inclui as telas de formulário), botão de início e sino (conta só os **não lidos**). O menu do usuário (nome, e-mail, logout) foi retirado junto com a autenticação. |
 | `CampoFormulario.jsx` | Um campo de formulário dirigido por uma entrada de `FORM_SPECS` (texto, número, data, mês, select, multi-select, checkbox), com erro associado (`aria-invalid`). Exporta `CLASSE_INPUT` (a classe Tailwind base de quase todo campo), pra quem monta um campo avulso fora do fluxo normal do formulário usar a mesma aparência (ex. `GerenciarLimiaresModal.jsx`). `listaResponsaveis` (só a etapa usa) é um tipo de uso único: lista de linhas nome+e-mail (tabela `RESPONSAVEL` do backend, 1-N com a etapa), cada uma com botão de remover. `limiares` (projeto, rubrica, meta, etapa e produto usam, campo virtual `novosLimiares`): mesmo padrão de lista de linhas + "+ Adicionar", cada linha com Caráter/Valor/Nome/Cor (os mesmos controles do formulário de limiar); `PaginaFormulario.jsx` pré-popula essas linhas com os limiares já existentes do elemento (`GET /limiares?projeto_id=`) — uma linha com `id` é existente (Caráter travado, mostrado como texto; sem botão de remover) e vira `PUT`; uma linha sem `id` é nova (totalmente editável, com botão de remover) e vira `POST`, só depois do save do elemento principal ter sucesso. |

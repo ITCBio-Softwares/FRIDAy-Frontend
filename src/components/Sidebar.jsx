@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Icon, { IconeColorido } from './Icon'
-import { temMascara } from './iconesPng'
+import { temMascara } from './icones'
 import { RECURSOS } from '../config/recursos'
 import { coresModulo } from '../data/formatadores'
 import logoCompleto from '../assets/logo/friday-logo.webp'
@@ -31,7 +31,7 @@ function SeloNovo() {
   )
 }
 
-// 'cronograma' é SVG solto em public/, sem máscara PNG: não dá pra colorir com IconeColorido.
+// 'cronograma' é SVG e só os PNG servem de máscara: não dá pra colorir com IconeColorido.
 function IconeDoLink({ link, size }) {
   return temMascara(link.icon) ? (
     <IconeColorido name={link.icon} cor={link.cor} size={size} />

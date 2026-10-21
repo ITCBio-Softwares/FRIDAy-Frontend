@@ -1,13 +1,20 @@
-import { PNG } from './iconesPng'
+import { ICONES } from './icones'
 
+// Nome desconhecido não desenha nada (em vez de um ícone quebrado); em desenvolvimento avisa, para o erro de
+// digitação aparecer.
 export default function Icon({ name, size = 18, className = '' }) {
-  return <img src={PNG[name] ?? `/${name}.svg`} alt="" width={size} height={size} className={className} />
+  const url = ICONES[name]
+  if (!url) {
+    if (import.meta.env.DEV) console.warn(`Ícone desconhecido: "${name}" (src/components/icones.js)`)
+    return null
+  }
+  return <img src={url} alt="" width={size} height={size} className={className} />
 }
 
 // O mesmo ícone pintado de outra cor (ex.: usuário ativo em verde, inativo em vermelho): o PNG serve de
-// máscara e a cor vem do fundo. É decorativo (aria-hidden); o nome acessível fica no botão que o contém.
+// máscara (só os PNG de `icones.js` têm máscara, ver `temMascara`) e a cor vem do fundo. É decorativo (aria-hidden); o nome acessível fica no botão que o contém.
 export function IconeColorido({ name, cor, size = 18, className = '' }) {
-  const url = `url(${PNG[name]})`
+  const url = `url(${ICONES[name]})`
   return (
     <span
       aria-hidden="true"
