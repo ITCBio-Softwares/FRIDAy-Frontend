@@ -4,7 +4,7 @@ import { Navigate, Route, useLocation } from 'react-router-dom'
 import ConsultaFinanceira from './ConsultaFinanceira'
 import ConsultaDeducoes from './ConsultaDeducoes'
 import ConsultaRubricas from './ConsultaRubricas'
-import { localAtual, renderizarNaRota } from '../suporte-testes/utilitarios'
+import { localAtual, renderizarNaRota } from '../testes/suporte/utilitarios'
 
 function RedirecionaDeducoes() {
   const { search } = useLocation()

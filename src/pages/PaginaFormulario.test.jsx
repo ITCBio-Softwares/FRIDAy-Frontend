@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import { servicos } from '../api/servicos'
-import { localAtual, renderizarNaRota } from '../suporte-testes/utilitarios'
+import { localAtual, renderizarNaRota } from '../testes/suporte/utilitarios'
 
 // Páginas de destino simples: só importa para onde a tela de formulário manda a pessoa.
 const destinos = [

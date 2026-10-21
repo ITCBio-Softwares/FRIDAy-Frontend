@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import { servicos } from '../api/servicos'
-import { renderizarNaRota } from '../suporte-testes/utilitarios'
+import { renderizarNaRota } from '../testes/suporte/utilitarios'
 
 const destinos = [<Route key="p" path="/projetos" element={<div>Tela de projetos</div>} />, <Route key="pd" path="/projetos/:id" element={<div>Detalhe do projeto</div>} />]
 const num = (v) => Number(v)

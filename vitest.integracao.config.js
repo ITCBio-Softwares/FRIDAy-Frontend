@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     environment: 'node',
     globals: true,
-    include: ['src/integracao/**/*.integracao.js'],
+    include: ['src/testes/integracao/**/*.integracao.js'],
     testTimeout: 30000,
     env: {
       VITE_USE_MOCKS: 'false',

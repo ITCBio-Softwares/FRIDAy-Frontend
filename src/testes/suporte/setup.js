@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup } from '@testing-library/react'
 import { afterEach } from 'vitest'
-import { reiniciarMock } from '../api/mock/handler'
+import { reiniciarMock } from '../../api/mock/handler'
 
 // O jsdom não tem ResizeObserver (usado pelo Recharts) nem rolagem por script.
 globalThis.ResizeObserver ??= class {

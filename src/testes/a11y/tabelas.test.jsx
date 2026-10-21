@@ -14,8 +14,8 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Usuarios from '../pages/Usuarios'
-import { renderizarNaRota } from '../suporte-testes/utilitarios'
+import Usuarios from '../../pages/Usuarios'
+import { renderizarNaRota } from '../suporte/utilitarios'
 
 describe('tabela de usuários (role table)', () => {
   const rotas = [<Route key="u" path="/usuarios" element={<Usuarios />} />]

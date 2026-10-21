@@ -21,7 +21,6 @@ SIGPRO-Frontend/
     ├── main.jsx
     ├── App.jsx
     ├── index.css
-    ├── a11y/          (testes de acessibilidade, por tema: tabelas, buscas, formulários, diálogos, teclado e nomes)
     ├── api/           (cliente HTTP, rotas do backend, backend falso)
     │   └── mock/
     ├── components/
@@ -30,10 +29,9 @@ SIGPRO-Frontend/
     ├── data/
     ├── forms/
     ├── hooks/
-    ├── hospedagem/    (testes da configuração de redirect das hospedagens)
     ├── layouts/
     ├── pages/
-    └── suporte-testes/ (setup e utilitários dos testes; não tem testes dentro)
+    └── testes/        (testes que não ficam ao lado de um arquivo: a11y/, hospedagem/, integracao/ e suporte/ com o setup e os utilitários)
 ```
 
 ## Como tudo se conecta (do zero até a tela)
@@ -178,20 +176,21 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 
 | Arquivo | O que cobre |
 |---|---|
-| `src/suporte-testes/setup.js`, `utilitarios.jsx`, `Raiz.jsx`, `LocalAtual.jsx` | Preparação comum: `jest-dom`, polyfills do jsdom, limpeza e reinício do backend falso entre testes; `renderizarNaRota` monta uma página com roteador, React Query e `UiProvider`. |
+| `src/testes/suporte/setup.js`, `utilitarios.jsx`, `Raiz.jsx`, `LocalAtual.jsx` | Preparação comum: `jest-dom`, polyfills do jsdom, limpeza e reinício do backend falso entre testes; `renderizarNaRota` monta uma página com roteador, React Query e `UiProvider`. |
 | `src/forms/validacao.test.js`, `formSpecs.test.js` | Validação (obrigatório, tamanhos, e-mail, URL, mês, números, datas, campos condicionais), montagem do payload, integridade das specs, valores de enum do backend, rotas e pré-preenchimento. |
 | `src/data/dados.test.js` | Formatadores, rótulos e os filtros (projetos e financiadores). |
 | `src/api/http.test.js` | Cliente HTTP e serviços contra um **servidor HTTP de mentira** (sem mocks): snake/camel, datas, 422 do FastAPI, mensagens por status, download, erro de rede, paginação por `skip`/`limit`, `PUT`, produtos com `projeto_id`, numeração sugerida de meta e etapa e o dashboard calculado quando `/dashboard` responde 404. |
 | `src/api/servicos.mock.test.js` | Serviços com o backend falso: adaptadores, criação, edição, validações (422/409) e exclusão com travas e cascatas. |
 | `src/pages/*.test.jsx` | Telas: Financiadores (busca, grade), Projetos (filtro por financiador), Usuários (confirmação de status), Dashboard (abas por instituição), Detalhe do projeto e as telas de formulário (criar, editar, excluir, erros). |
-| `src/a11y/tabelas.test.jsx` | Tabela de usuários: `table` com legenda, cabeçalhos de coluna e de linha, ações dentro da linha, `switch` com estado. |
-| `src/a11y/buscas.test.jsx` | Buscas e filtros (Projetos, Financiadores, Contas e Consulta Financeira): `search` com nome, campos e listas com nome, Enter sem recarregar, contagem em região `aria-live`, breadcrumb. |
-| `src/a11y/formularios.test.jsx` | Todos os formulários de `FORM_SPECS`: `form` com nome, todo controle e botão com nome acessível, `aria-required`, erro ligado ao campo (`aria-describedby`), lista suspensa de status. |
-| `src/a11y/dialogos.test.jsx` | Diálogos (peek da rubrica e confirmação de exclusão): `dialog`/`alertdialog` modais com nome e descrição, foco entra, Tab preso, Esc fecha e o foco volta. |
-| `src/a11y/teclado.test.jsx` | Teclado e abas: cartões clicáveis abrem com Enter e Espaço, botões internos não disparam o cartão, `tablist`/`tab` com `aria-selected` (seções do projeto e etapas financeiras). |
-| `src/a11y/nomes.test.jsx` | Nomes acessíveis: nenhum botão ou link sem nome nas telas principais, "Editar <nome>" em vez de só "Editar", imagens decorativas com `alt=""`, cartões como `article` com título. |
+| `src/testes/a11y/tabelas.test.jsx` | Tabela de usuários: `table` com legenda, cabeçalhos de coluna e de linha, ações dentro da linha, `switch` com estado. |
+| `src/testes/a11y/buscas.test.jsx` | Buscas e filtros (Projetos, Financiadores, Contas e Consulta Financeira): `search` com nome, campos e listas com nome, Enter sem recarregar, contagem em região `aria-live`, breadcrumb. |
+| `src/testes/a11y/formularios.test.jsx` | Todos os formulários de `FORM_SPECS`: `form` com nome, todo controle e botão com nome acessível, `aria-required`, erro ligado ao campo (`aria-describedby`), lista suspensa de status. |
+| `src/testes/a11y/dialogos.test.jsx` | Diálogos (peek da rubrica e confirmação de exclusão): `dialog`/`alertdialog` modais com nome e descrição, foco entra, Tab preso, Esc fecha e o foco volta. |
+| `src/testes/a11y/teclado.test.jsx` | Teclado e abas: cartões clicáveis abrem com Enter e Espaço, botões internos não disparam o cartão, `tablist`/`tab` com `aria-selected` (seções do projeto e etapas financeiras). |
+| `src/testes/a11y/nomes.test.jsx` | Nomes acessíveis: nenhum botão ou link sem nome nas telas principais, "Editar <nome>" em vez de só "Editar", imagens decorativas com `alt=""`, cartões como `article` com título. |
 | `src/App.test.jsx` | Rotas do app: raiz (vai direto para `/dashboard`), 404, precedência de `/projetos/novo`, **Gantt escondido** (menu, redirect) e reativação pela chave. |
-| `src/hospedagem/redirects.test.js` | Conteúdo dos arquivos de redirect (`_redirects`, `.htaccess`, `vercel.json`, exemplo do Nginx). |
+| `src/testes/hospedagem/redirects.test.js` | Conteúdo dos arquivos de redirect (`_redirects`, `.htaccess`, `vercel.json`, exemplo do Nginx). |
+| `src/testes/integracao/backend-real.integracao.js` | Fluxos de escrita contra o Backend de verdade (sem mock), por `npm run test:integracao` (`vitest.integracao.config.js`). Grava no banco: só em desenvolvimento. |
 
 ### `src/layouts/`
 

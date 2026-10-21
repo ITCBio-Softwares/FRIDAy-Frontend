@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const raiz = resolve(import.meta.dirname, '..', '..')
+const raiz = resolve(import.meta.dirname, '..', '..', '..')
 const ler = (...partes) => readFileSync(resolve(raiz, ...partes), 'utf8')
 
 describe('fallback de rotas para o index.html', () => {

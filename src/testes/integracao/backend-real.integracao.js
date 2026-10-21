@@ -1,8 +1,8 @@
 // Fluxos de escrita contra o Backend de verdade (sem mock). Rodar com `npm run test:integracao`.
 // Tudo que é criado leva o prefixo abaixo e é inativado/removido no final (inativar mantém a linha no banco: use banco de desenvolvimento).
 import { afterAll, describe, expect, it } from 'vitest'
-import { servicos } from '../api/servicos'
-import { ApiError } from '../api/client'
+import { servicos } from '../../api/servicos'
+import { ApiError } from '../../api/client'
 
 const P = `ZZ-INTEG-${Date.now()}`
 const num = (v) => Number(v)

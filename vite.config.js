@@ -41,7 +41,7 @@ export default defineConfig(({ mode }) => ({
   test: {
     environment: 'jsdom',
     globals: true,
-    setupFiles: ['./src/suporte-testes/setup.js'],
+    setupFiles: ['./src/testes/suporte/setup.js'],
     include: ['src/**/*.test.{js,jsx}'],
     css: false,
     // Fixa o ambiente para o resultado não depender do .env de quem roda os testes.

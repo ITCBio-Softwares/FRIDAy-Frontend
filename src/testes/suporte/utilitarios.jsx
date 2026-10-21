@@ -4,8 +4,8 @@ import { createMemoryRouter, createRoutesFromElements, Route, RouterProvider } f
 import readXlsxFile from 'read-excel-file/node'
 import Raiz from './Raiz'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { FORM_SPECS } from '../forms/formSpecs'
-import PaginaFormulario from '../pages/PaginaFormulario'
+import { FORM_SPECS } from '../../forms/formSpecs'
+import PaginaFormulario from '../../pages/PaginaFormulario'
 
 // Rotas das telas de formulário, iguais às do App.
 export const rotasDeFormularios = Object.entries(FORM_SPECS).flatMap(([chave, spec]) => [

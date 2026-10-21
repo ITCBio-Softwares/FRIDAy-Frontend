@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Dashboard from './Dashboard'
 import { servicos } from '../api/servicos'
-import { localAtual, renderizarNaRota } from '../suporte-testes/utilitarios'
+import { localAtual, renderizarNaRota } from '../testes/suporte/utilitarios'
 
 const rotas = [
   <Route key="d" path="/dashboard" element={<Dashboard />} />,

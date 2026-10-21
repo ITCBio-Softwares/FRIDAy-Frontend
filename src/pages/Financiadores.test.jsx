@@ -3,7 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Financiadores from './Financiadores'
 import Projetos from './Projetos'
-import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte-testes/utilitarios'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/suporte/utilitarios'
 
 const rotas = [
   <Route key="f" path="/financiadores" element={<Financiadores />} />,

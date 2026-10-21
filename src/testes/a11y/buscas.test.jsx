@@ -11,12 +11,12 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Projetos from '../pages/Projetos'
-import Financiadores from '../pages/Financiadores'
-import Contas from '../pages/Contas'
-import ConsultaRubricas from '../pages/ConsultaRubricas'
-import ConsultaDeducoes from '../pages/ConsultaDeducoes'
-import { renderizarNaRota } from '../suporte-testes/utilitarios'
+import Projetos from '../../pages/Projetos'
+import Financiadores from '../../pages/Financiadores'
+import Contas from '../../pages/Contas'
+import ConsultaRubricas from '../../pages/ConsultaRubricas'
+import ConsultaDeducoes from '../../pages/ConsultaDeducoes'
+import { renderizarNaRota } from '../suporte/utilitarios'
 
 describe('formulários de busca (role search)', () => {
   it('projetos: busca e filtro de financiador estão dentro de um search', async () => {
