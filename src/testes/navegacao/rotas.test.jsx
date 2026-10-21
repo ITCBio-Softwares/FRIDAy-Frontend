@@ -15,7 +15,7 @@ const ir = (caminho) => window.history.pushState({}, '', caminho)
 
 async function abrirApp(caminho) {
   ir(caminho)
-  const { default: App } = await import('./App')
+  const { default: App } = await import('../../App')
   return render(<App />)
 }
 
@@ -151,7 +151,7 @@ describe('Gantt escondido (src/config/recursos.js)', () => {
   })
 
   it('a chave vem desligada por padrão', async () => {
-    const { RECURSOS } = await import('./config/recursos')
+    const { RECURSOS } = await import('../../config/recursos')
     expect(RECURSOS.gantt).toBe(false)
   })
 })

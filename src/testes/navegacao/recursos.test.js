@@ -1,12 +1,12 @@
 // Chaves de recursos (src/config/recursos.js): quais telas escondidas estão ligadas pelo .env.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ligado } from './recursos'
+import { ligado } from '../../config/recursos'
 
 // RECURSOS é calculado quando o módulo carrega, então cada caso recarrega o módulo com a variável já trocada.
 async function carregarCom(env) {
   vi.resetModules()
   for (const [chave, valor] of Object.entries(env)) vi.stubEnv(chave, valor)
-  return (await import('./recursos')).RECURSOS
+  return (await import('../../config/recursos')).RECURSOS
 }
 
 afterEach(() => vi.unstubAllEnvs())

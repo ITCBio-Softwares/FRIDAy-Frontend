@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Topbar from './Topbar'
-import { renderizarNaRota } from '../testes/suporte/utilitarios'
+import Topbar from '../../components/Topbar'
+import { renderizarNaRota } from '../suporte/utilitarios'
 
 describe('Topbar', () => {
   it('o sino de alertas não mostra número de pendentes', async () => {
