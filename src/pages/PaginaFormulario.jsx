@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQueries, useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
+import { CHAVES } from '../api/chaves'
 import {
   CAMPO_LIMIARES,
   limiaresExistentes,
@@ -22,8 +23,8 @@ import { DialogoAviso, DialogoConfirmacao } from '../components/Dialogos'
 import { Carregando, ErroCarga } from '../components/Estados'
 import { montarFatias } from '../data/financeiro'
 
-// Chaves iguais às strings usadas em `opcoes`/`requerListas` de formSpecs.js (não necessariamente as
-// mesmas chaves de query de src/hooks/useDados.js — ex. aqui é `etapasFinanceiro`, lá é `etapas-financeiro`).
+// Nomes iguais às strings usadas em `opcoes`/`requerListas` de formSpecs.js. A chave de cache de cada lista vem
+// de CHAVES (api/chaves.js), a mesma de src/hooks/useDados.js, para telas e formulário dividirem o mesmo dado.
 const LISTAS = {
   financiadores: servicos.financiadores.listar,
   contas: servicos.contas.listar,
@@ -366,7 +367,7 @@ export default function PaginaFormulario({ formKey }) {
   // campos como os níveis de cascata do limiar a partir do registro — também precisa delas.
   const nomesListas = listasNecessarias(spec)
   const consultas = useQueries({
-    queries: nomesListas.map((nome) => ({ queryKey: [nome], queryFn: LISTAS[nome] })),
+    queries: nomesListas.map((nome) => ({ queryKey: [CHAVES[nome]], queryFn: LISTAS[nome] })),
   })
   const listas = Object.fromEntries(nomesListas.map((nome, i) => [nome, consultas[i].data]))
   // Lista derivada das três acima (uma opção por rubrica-etapa), só quando as três já carregaram.
