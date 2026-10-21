@@ -16,6 +16,7 @@ const titulos = {
   '/consulta-financeira/rubricas': 'Consulta de Rubricas',
   '/cronograma': 'Cronograma',
   '/configuracoes': 'Configurações',
+  '/responsaveis': 'Responsáveis',
   '/novo': 'Novo elemento',
 }
 
@@ -69,6 +70,14 @@ export default function Topbar() {
       </div>
 
       <div className="flex items-center gap-2.5">
+        <button
+          onClick={() => navigate('/configuracoes')}
+          title="Configurações"
+          aria-label="Configurações"
+          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+        >
+          <Icon name="configuracoes" size={18} />
+        </button>
         <button
           onClick={() => navigate('/novo')}
           title="Novo elemento"

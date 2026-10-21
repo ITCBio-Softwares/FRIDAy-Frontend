@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Topbar from './Topbar'
-import { renderizarNaRota } from '../suporte-testes/utilitarios'
+import { localAtual, renderizarNaRota } from '../suporte-testes/utilitarios'
 
 describe('Topbar', () => {
   it('o sino de alertas não mostra número de pendentes', async () => {
@@ -12,5 +12,15 @@ describe('Topbar', () => {
     expect(sino).toHaveTextContent('')
     await new Promise((r) => setTimeout(r, 50)) // dá tempo de qualquer consulta antiga terminar
     expect(screen.getByRole('button', { name: 'Alertas' })).toBeInTheDocument()
+  })
+
+  it('o botão de configurações (tema e token) leva para /configuracoes', async () => {
+    const { usuario } = renderizarNaRota(
+      [<Route key="t" path="/" element={<Topbar />} />, <Route key="c" path="/configuracoes" element={<div>Tela de configurações</div>} />],
+      '/'
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Configurações' }))
+    expect(await screen.findByText('Tela de configurações')).toBeInTheDocument()
+    expect(localAtual()).toContain('/configuracoes')
   })
 })
