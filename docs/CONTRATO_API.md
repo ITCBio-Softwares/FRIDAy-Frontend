@@ -197,7 +197,7 @@ Telas do front: `/usuarios/novo` e `/usuarios/:id/editar`. Sem exclusão (a cont
 
 Caminhos usados pelo front (todos em `src/api/servicos.js`), conferidos com os routers do backend:
 
-- Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`. Ver `docs/TODO.md`.
+- Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`.
 - Existem no backend: `GET/POST /x` e `GET/PUT/DELETE /x/{id}` para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos` e `usuarios` (em usuários, `DELETE` inativa); `GET /alertas`; `GET /logs`. `GET /projetos/{id}` devolve `financiador` e `limiares` (`ProjetoDetalhadoResponse`).
 - **Não existem ainda no backend:** `/limiares` (CRUD), `GET /dashboard` e `GET /usuarios/exportar`. O front calcula o dashboard com as listas (e aceita a rota quando ela existir, com `?instituicao=ITCBIO|UFPE`) e gera o CSV de usuários localmente.
 - As abas do Dashboard são a **instituição executora** do projeto (`instituicao`: `ITCBIO` ou `UFPE`).

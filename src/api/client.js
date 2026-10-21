@@ -1,4 +1,4 @@
-// Autenticação por token foi retirada por enquanto (será implementada depois; ver docs/TODO.md):
+// Autenticação por token foi retirada por enquanto (será implementada depois):
 // nenhuma chamada envia Authorization e um 401 é tratado como um erro comum.
 //
 // Configuração (ver .env):

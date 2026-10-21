@@ -1,6 +1,6 @@
 # CLAUDE.md — SIGPRO Frontend (INTEGRABIO)
 
-Contexto para uma nova sessão. Detalhes por pasta em `docs/ESTRUTURA.md`; pendências e decisões em `docs/TODO.md`; fotografia do estado em `docs/DIAGNOSTICO.md`; campos enviados ao backend em `docs/CONTRATO_API.md` (gerado, não edite).
+Contexto para uma nova sessão. Detalhes por pasta em `docs/ESTRUTURA.md`; campos enviados ao backend em `docs/CONTRATO_API.md` (gerado, não edite).
 
 ## O que é
 Front-end do INTEGRABIO: gestão física e financeira de convênios/TEDs de pesquisa. React 19 + Vite 8 + React Router 7 + Tailwind 4 + TanStack Query 5 + Recharts; testes com Vitest + Testing Library + jsdom; lint com oxlint. Idioma do código, dos textos e da documentação: **português** (identificadores de domínio em português, como no backend).
@@ -30,7 +30,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 
 ## Contrato com o backend (commit lido: `9b783fa`)
 - Edição é **`PUT`** (corpo parcial). Listas são **arrays** com `?skip=&limit=` (máx. 500). Erros: `422` por campo, `400` duplicado, `409` trava, `404`.
-- Excluir **inativa** (`ativo=false`) projeto, financiador, rubrica, dedução e produto (o front esconde inativos); meta e etapa são apagadas; usuário vira `INATIVO`. Financiador só sai se nenhum projeto (nem inativo) o referenciar: o front mostra a recusa num alerta (`DialogoAviso`).
+- Excluir **inativa** (`ativo=false`) projeto, financiador, rubrica, dedução, produto, meta e etapa (o front esconde inativos); usuário vira `INATIVO`. Financiador só sai se nenhum projeto (nem inativo) o referenciar: o front mostra a recusa num alerta (`DialogoAviso`).
 - Projeto tem `instituicao` (`ITCBIO` ou `UFPE`): **são as abas do Dashboard** (não existem mais "escopos"). Produto exige `projeto_id`; meta/etapa são opcionais. Senha de usuário: 8+, maiúscula, minúscula, número. Financiador tem `logo_url`.
 - **Não existem no backend:** `GET /dashboard` (o front calcula em `api/dashboard.js`), `GET /usuarios/exportar` (CSV gerado no front), autenticação. `/limiares` já existe (escopo polimórfico: `nome`, `valor`, `carater`, `escopo`, `escopoId`, `cor`); o atalho no hub `/novo` continua opcional por `VITE_RECURSO_LIMIARES` (o "+" do Painel de Risco do projeto não depende dela).
 - `numero` de meta/etapa ainda é obrigatório no schema: o front sugere o próximo (`proximoNumero`).
@@ -46,7 +46,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - **Commits:** Conventional Commits **em inglês**, vários commits por escopo (nunca um gigante), **sem push** a menos que peçam. Antes de commitar: `npm test` e `npm run lint`.
 - Testes ao lado do código (`*.test.js[x]`); telas testadas por papel/nome acessível (Testing Library). Rodar tudo após qualquer mudança de contrato, e `npm run contrato` + `npm run validar-backend` se mexer em `formSpecs.js`.
 - Acessibilidade: diálogos com `role` e foco preso (`useModalAcessivel`), tabelas e buscas com roles certos, `aria-label` nos botões de ícone.
-- Documentação em português; o que mudou de contrato vai para `docs/TODO.md` (seção 2) e `docs/ESTRUTURA.md`.
+- Documentação em português; o que mudou de contrato vai para `docs/ESTRUTURA.md`.
 
 ## Armadilhas do ambiente (Windows + PowerShell 5.1)
 - Git não está no PATH: `$env:Path = "C:\Users\Gabriela\AppData\Local\GitHubDesktop\app-3.6.6\resources\app\git\cmd;" + $env:Path`. Avisos de CRLF são normais.
@@ -54,5 +54,5 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - `Get-Content` sem `-Encoding UTF8` mostra acentos quebrados mesmo com o arquivo correto.
 - Servidor de dev iniciado em segundo plano precisa ser encerrado (porta 3000 fixa).
 
-## Pendências abertas (resumo; lista completa em `docs/TODO.md`)
-Consumo/saldo/semáforo (BACK-04); rodar o **roteiro de aceite** (`docs/TODO.md`, seção 7) contra o backend de verdade, ainda não feito; tela de Auditoria (`GET /logs` existe); produtos sem meta não aparecem na árvore do Planejamento Físico; testes E2E (Playwright) e CI no GitHub (`.github/workflows/ci.yml`, ainda não executado no GitHub).
+## Pendências abertas
+Consumo/saldo/semáforo (BACK-04); rodar o **roteiro de aceite** contra o backend de verdade, ainda não feito; tela de Auditoria (`GET /logs` existe); produtos sem meta não aparecem na árvore do Planejamento Físico; testes E2E (Playwright) e CI no GitHub (`.github/workflows/ci.yml`, ainda não executado no GitHub).

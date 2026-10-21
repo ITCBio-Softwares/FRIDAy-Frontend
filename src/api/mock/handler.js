@@ -395,7 +395,7 @@ function excluir(tabela, item) {
   // Meta e etapa agora são inativadas (ativo=false, como todo o resto), não mais apagadas de verdade — o
   // backend move pra uma "lixeira" com cascata (inativa metas/etapas/produtos/limiares dependentes e
   // renumera o que sobrou); o mock fica só com o essencial: a mesma trava de negócio e as etapas da meta
-  // indo junto, mas sem a lixeira nem a renumeração automática (ver docs/TODO.md).
+  // indo junto, mas sem a lixeira nem a renumeração automática.
   if (tabela === 'metas') {
     const entregues = tabelas.produtos.filter((p) => p.metaId === item.id && ['ENTREGUE', 'CONCLUIDO'].includes(p.status)).length
     if (entregues > 0) {

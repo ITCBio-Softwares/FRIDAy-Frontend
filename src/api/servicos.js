@@ -29,8 +29,8 @@ import { buscarDashboard } from './dashboard'
 //   routers de usuários, financiadores, projetos, rubricas, deduções, metas, etapas, produtos, alertas e logs.
 //   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
-//   rubricas, deduções e produtos; em metas, etapas e alertas é exclusão física.
-// O que ainda NÃO existe no backend (ver docs/TODO.md, seção 2): /dashboard e /usuarios/exportar (e as
+//   rubricas, deduções, produtos, metas e etapas; em alertas é exclusão física.
+// O que ainda NÃO existe no backend: /dashboard e /usuarios/exportar (e as
 // exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e a planilha têm reserva
 // no próprio front.
 
@@ -45,7 +45,7 @@ export const servicos = {
 
   financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
-  // contas próprias). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md — rota ainda não existe no backend real.
+  // contas próprias). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md.
   contas: { ...crud('/contas'), listar: listarContas, exportar: exportador('/contas', 'contas.xlsx') },
   projetos: {
     ...crud('/projetos'),

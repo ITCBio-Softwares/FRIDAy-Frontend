@@ -18,8 +18,7 @@ const titulos = {
   '/novo': 'Novo elemento',
 }
 
-// O menu do usuário (nome, e-mail e logout) foi retirado junto com a autenticação; volta com ela
-// (ver docs/TODO.md).
+// O menu do usuário (nome, e-mail e logout) foi retirado junto com a autenticação; volta com ela.
 export default function Topbar() {
   const location = useLocation()
   const navigate = useNavigate()

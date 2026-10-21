@@ -86,7 +86,7 @@ const router = createBrowserRouter(
   )
 )
 
-// Autenticação (login/token) foi retirada por enquanto e será implementada depois (ver docs/TODO.md):
+// Autenticação (login/token) foi retirada por enquanto e será implementada depois:
 // hoje todas as rotas são abertas.
 export default function App() {
   return (

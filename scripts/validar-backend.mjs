@@ -209,7 +209,7 @@ for (const [chave, spec] of Object.entries(FORM_SPECS)) {
 // Outras observações do backend úteis ao front
 const meta = camposDe('MetaCreate')
 if (meta.numero?.obrigatorio) {
-  problemasDoBackend.push('MetaCreate.numero é obrigatório, mas docs/files/ESPECIFICACAO_REGRAS_DE_SERVICO.md diz que o serviço numera sozinho quando vem vazio. Deveria ser opcional.')
+  problemasDoBackend.push('MetaCreate.numero é obrigatório, mas a especificação das regras de serviço diz que o serviço numera sozinho quando vem vazio. Deveria ser opcional.')
 }
 const etapa = camposDe('EtapaCreate')
 if (etapa.numero?.obrigatorio) {

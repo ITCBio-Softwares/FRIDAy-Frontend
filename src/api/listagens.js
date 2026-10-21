@@ -70,7 +70,7 @@ export async function listarProdutos() {
 
 // Recalcula `deduzido`/`saldo` de cada fatia a partir das deduções de verdade: o backend real tem um bug
 // (o model RubricaEtapa só calcula `orcado`, não tem as propriedades `deduzido`/`saldo` — o schema sempre
-// devolve o default 0.00 pra elas, não importa quantas deduções a fatia tenha; ver docs/TODO.md). `orcado`
+// devolve o default 0.00 pra elas, não importa quantas deduções a fatia tenha). `orcado`
 // continua vindo do backend (esse está certo). Mesma regra do mock (handler.js, deduzidoDaRubricaEtapa):
 // soma as deduções ativas da fatia, pagas ou "a pagar". Remover esta função quando o backend corrigir.
 export async function listarRubricasEtapa() {

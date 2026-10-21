@@ -5,7 +5,7 @@ import { categoriaRubricaOpcoes, rotuloProjeto } from '../data/dados'
 // Números do Dashboard. O backend ainda não tem GET /dashboard: enquanto a rota não existir (404/405/501),
 // os números são calculados aqui a partir das listas. Quando existir, a resposta dele é usada.
 
-// docs/files/PADROES_DE_PROJETO.md (Factory do dashboard) propõe: KPIs { totalOrcado, totalExecutado,
+// Formato proposto para a rota (Factory do dashboard): KPIs { totalOrcado, totalExecutado,
 // saldoGlobal, taxaExecucao }, distribuição por financiador [{ financiador, valor, percentual }] e
 // curva S [{ competencia, previstoAcum, realAcum }]. O schema ainda não existe; aceitamos esses
 // nomes e os que as telas usavam antes.
