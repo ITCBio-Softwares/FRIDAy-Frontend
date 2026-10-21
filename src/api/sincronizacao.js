@@ -1,4 +1,5 @@
 import { servicos } from './servicos'
+import { listarTudo } from './colecoes'
 import { dividirPorEtapas } from '../data/financeiro'
 
 // Regras de negócio que gravam na API depois que o formulário salva (limiares, etapas financeiras e fatias de
@@ -125,24 +126,23 @@ export function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubric
 // salvar a rubrica (criação, ou edição com o valor total alterado).
 export async function sincronizarRubricasEtapa(spec, dados, rubricaId) {
   if (spec.recurso !== 'rubricas' || !rubricaId || !dados.projetoId) return
-  const [etapasDoProjeto, todasAsFatias] = await Promise.all([
+  // Só as fatias desta rubrica (o servidor filtra): `rubricasEtapa.listar()` baixaria todas as fatias e todas as
+  // deduções só para recalcular um saldo que a divisão não usa.
+  const [etapasDoProjeto, fatiasDaRubrica] = await Promise.all([
     servicos.etapasFinanceiro.porProjeto(dados.projetoId),
-    servicos.rubricasEtapa.listar(),
+    listarTudo(`/rubricas-etapa?rubrica_id=${rubricaId}`),
   ])
-  await Promise.all(
-    operacoesDeDivisao(rubricaId, Number(dados.valorOrcado) || 0, etapasDoProjeto, todasAsFatias.filter((re) => re.rubricaId === rubricaId))
-  )
+  await Promise.all(operacoesDeDivisao(rubricaId, Number(dados.valorOrcado) || 0, etapasDoProjeto, fatiasDaRubrica))
 }
 
 // Depois de mudar as etapas de um projeto (valores, número, novas ou removidas), TODAS as rubricas dele são
 // redistribuídas pelos novos valores — incluindo o caso da rubrica criada antes das etapas reais (que só tinha a
 // Etapa Única): ela passa a ter uma fatia em cada etapa nova.
 export async function redistribuirRubricasDoProjeto(projetoId) {
-  const [etapas, rubricas, todasAsFatias] = await Promise.all([
-    servicos.etapasFinanceiro.porProjeto(projetoId),
-    servicos.projetos.rubricas(projetoId),
-    servicos.rubricasEtapa.listar(),
-  ])
+  const [etapas, rubricas] = await Promise.all([servicos.etapasFinanceiro.porProjeto(projetoId), servicos.projetos.rubricas(projetoId)])
+  // As fatias do projeto são as das etapas dele: uma consulta por etapa, em paralelo (a divisão só usa id,
+  // rubricaId, etapaFinanceiroId e valorBase).
+  const todasAsFatias = (await Promise.all(etapas.map((e) => listarTudo(`/rubricas-etapa?etapa_financeiro_id=${e.id}`)))).flat()
   await Promise.all(
     rubricas.flatMap((r) => operacoesDeDivisao(r.id, Number(r.valorOrcado) || 0, etapas, todasAsFatias.filter((re) => re.rubricaId === r.id)))
   )

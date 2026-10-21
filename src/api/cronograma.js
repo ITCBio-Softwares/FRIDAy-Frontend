@@ -1,5 +1,5 @@
 import { rotuloEtapa, rotuloMeta } from '../data/dados'
-import { colecaoCrua, soAtivos } from './colecoes'
+import { colecaoCrua, listarTudo, soAtivos } from './colecoes'
 
 // Cronograma: montado a partir das coleções de metas e etapas (o backend não tem rota própria).
 
@@ -14,16 +14,19 @@ async function metasEEtapas() {
   return { metas: soAtivos(metas).sort((a, b) => a.numero - b.numero), etapas: soAtivos(etapas).sort((a, b) => a.numero - b.numero) }
 }
 
-// Árvore Meta -> Etapa de um projeto, para a aba "Cronograma" do detalhe do projeto.
+// Árvore Meta -> Etapa de um projeto, para a aba "Cronograma" do detalhe do projeto. O servidor filtra: as metas
+// do projeto (`/metas?projeto_id=`) e, em paralelo, as etapas de cada meta ativa (`/etapas?meta_id=`) — o backend
+// não aceita `projeto_id` em /etapas.
 export async function cronogramaDoProjeto(projetoId) {
-  const { metas, etapas } = await metasEEtapas()
+  const metas = soAtivos(await listarTudo(`/metas?projeto_id=${projetoId}`)).sort((a, b) => a.numero - b.numero)
+  const etapasPorMeta = await Promise.all(metas.map((m) => listarTudo(`/etapas?meta_id=${m.id}`)))
   const nos = []
-  for (const meta of metas.filter((m) => m.projetoId === projetoId)) {
+  metas.forEach((meta, i) => {
     nos.push({ id: meta.id, nivel: 0, tipo: 'meta', rotulo: rotuloMeta(meta), status: meta.status })
-    for (const etapa of etapas.filter((e) => e.metaId === meta.id)) {
+    for (const etapa of soAtivos(etapasPorMeta[i]).sort((a, b) => a.numero - b.numero)) {
       nos.push({ id: etapa.id, nivel: 1, tipo: 'etapa', rotulo: rotuloEtapa(etapa), status: etapa.status })
     }
-  }
+  })
   return nos
 }
 

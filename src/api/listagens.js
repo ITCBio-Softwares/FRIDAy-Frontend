@@ -34,8 +34,11 @@ export async function listarContas() {
   return soAtivos(contas).map((c) => ({ ...c, financiador: mapa.get(c.financiadorId)?.sigla ?? mapa.get(c.financiadorId)?.nome ?? null }))
 }
 
+// `base` pode trazer filtro do servidor (`/rubricas?projeto_id=…`): aí a lista vem filtrada e não passa pelo
+// cache das coleções cruas; os projetos (para o rótulo) continuam vindo dele.
 export async function listarComProjeto(base) {
-  const [itens, projetos] = await Promise.all([colecaoCrua(base), colecaoCrua('/projetos')])
+  const buscar = base.includes('?') ? listarTudo(base) : colecaoCrua(base)
+  const [itens, projetos] = await Promise.all([buscar, colecaoCrua('/projetos')])
   return comProjeto(itens, projetos)
 }
 

@@ -54,8 +54,8 @@ export const servicos = {
     obter: obterProjeto,
     // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/projetos/${id}/dados-financeiros`),
-    // Não há rota aninhada no backend (ainda): filtra as coleções no cliente.
-    rubricas: async (projetoId) => (await listarComProjeto('/rubricas')).filter((r) => r.projetoId === projetoId),
+    // Não há rota aninhada no backend: filtra no servidor por `?projeto_id=` (GET /rubricas).
+    rubricas: (projetoId) => listarComProjeto(`/rubricas?projeto_id=${projetoId}`),
     cronograma: cronogramaDoProjeto,
   },
   rubricas: {
