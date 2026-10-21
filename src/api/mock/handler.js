@@ -47,6 +47,7 @@ const CAMPOS = {
   produtos: ['projetoId', 'metaId', 'etapaId', 'titulo', 'status', 'dataInicioPrevista', 'dataEntregaPrevista', 'dataInicioReal', 'dataEntregaReal', 'linkPasta', 'ativo'],
   usuarios: ['nome', 'email', 'status', 'senha'],
   notificacoes: ['limiarId', 'intervaloNotificacao', 'ultimoEnvio', 'resolvido', 'resolvidoEm'],
+  atividades: [], // somente leitura (log de atividades): só existe em VITE_MOCK_DADOS=demo
 }
 
 // Obrigatórios ao criar e tamanho mínimo do texto.
@@ -64,6 +65,7 @@ const OBRIGATORIOS = {
   produtos: { projetoId: 0, titulo: 3 },
   usuarios: { nome: 2, email: 0, senha: 8 },
   notificacoes: { limiarId: 0, intervaloNotificacao: 0 },
+  atividades: {},
 }
 
 const UNICOS = { financiadores: ['nome'], projetos: ['nome', 'apelido'], usuarios: ['email'] }
@@ -85,7 +87,7 @@ const PADROES = {
 }
 
 const criarTabelas = () =>
-  Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome])]))
+  Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome] ?? [])]))
 
 let tabelas = criarTabelas()
 let sequencia = 1000
@@ -504,6 +506,13 @@ export async function tratar(metodo, caminho, corpo) {
       saldo: orcado - executado,
       porcentagemExecutada: orcado > 0 ? Math.round((executado / orcado) * 10000) / 100 : 0,
     })
+  }
+
+  if (recurso === 'atividades') {
+    if (metodo !== 'GET' || id) throw new ApiError(405, 'O log de atividades é somente leitura.')
+    // mais recentes primeiro, como um log
+    const recentes = [...tabelas.atividades].sort((a, b) => b.ocorridoEm.localeCompare(a.ocorridoEm))
+    return fatiar(recentes, params)
   }
 
   if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))

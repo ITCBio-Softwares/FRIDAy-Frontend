@@ -544,3 +544,40 @@ export const notificacoes = [
 
 // Mantido só por compatibilidade com quem importa os dois arquivos de fixtures do mesmo jeito.
 export const curvaS = []
+
+// ---------------------------------------------------------------------------------------------------------
+// Log de atividades dos usuários (página "Histórico de atividades", só no mock: GET /atividades)
+// ---------------------------------------------------------------------------------------------------------
+// acao: ENTROU | CRIOU | EDITOU | INATIVOU | EXCLUIU | EXPORTOU. `entidade` é o módulo afetado e `descricao` o
+// texto mostrado. Os usuários são os de `usuarios` acima (o nome vem do cadastro, pelo `usuarioId`).
+const A = (n, ocorridoEm, usuarioId, acao, entidade, descricao) => ({ id: `ativ-${pad(n)}`, ocorridoEm, usuarioId, acao, entidade, descricao })
+export const atividades = [
+  A(1, '2026-09-21T08:12:04', 'u-admin', 'CRIOU', 'usuarios', 'Cadastrou o usuário Lucas Albuquerque'),
+  A(2, '2026-09-21T09:40:31', 'u-gestora', 'CRIOU', 'projetos', 'Cadastrou o projeto SMART-BNB'),
+  A(3, '2026-09-23T14:05:12', 'u-lucas', 'CRIOU', 'rubricas', 'Cadastrou a rubrica "Sensores e estações IoT" em SMART-BNB'),
+  A(4, '2026-09-24T10:22:48', 'u-roberto', 'EDITOU', 'projetos', 'Atualizou o status de GENOMA-CNPQ para Pendente'),
+  A(5, '2026-09-28T16:31:09', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  A(6, '2026-09-29T11:03:27', 'u-juliana', 'EDITOU', 'metas', 'Atualizou a Meta 2 de NANOMAT-FADE'),
+  A(7, '2026-09-30T09:15:50', 'u-auditor', 'EXPORTOU', 'deducoes', 'Exportou a planilha de deduções de ROBO-FINEP'),
+  A(8, '2026-10-01T13:47:33', 'u-marcos', 'CRIOU', 'etapas', 'Cadastrou a Etapa 3 da Meta 2 de ROBO-FINEP'),
+  A(9, '2026-10-02T15:20:18', 'u-lucas', 'INATIVOU', 'produtos', 'Inativou o produto "Protótipo de estação meteorológica"'),
+  A(10, '2026-10-02T17:55:02', 'u-admin', 'EDITOU', 'usuarios', 'Inativou o usuário Lucas Albuquerque'),
+  A(11, '2026-10-05T08:30:41', 'u-gestora', 'CRIOU', 'deducoes', 'Lançou uma dedução de R$ 18.450,00 em CARCINI-BNB'),
+  A(12, '2026-10-05T10:12:09', 'u-gestora', 'EDITOU', 'deducoes', 'Marcou como paga a dedução de R$ 18.450,00 em CARCINI-BNB'),
+  A(13, '2026-10-06T14:44:55', 'u-camila', 'EDITOU', 'projetos', 'Atualizou o link da pasta de BIOTEC-FACEPE'),
+  A(14, '2026-10-07T09:02:13', 'u-marcelo', 'CRIOU', 'produtos', 'Cadastrou o produto "Relatório de qualidade da água" em HIDRO-AXIA'),
+  A(15, '2026-10-07T16:18:36', 'u-roberto', 'EDITOU', 'etapas', 'Marcou como concluída a Etapa 1 da Meta 1 de GENOMA-CNPQ'),
+  A(16, '2026-10-08T11:27:20', 'u-gestora', 'EDITOU', 'financiadores', 'Atualizou o site do financiador FACEPE'),
+  A(17, '2026-10-09T13:09:44', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  A(18, '2026-10-09T13:21:58', 'u-mariana', 'EXPORTOU', 'projetos', 'Exportou a listagem de projetos'),
+  A(19, '2026-10-12T08:48:07', 'u-admin', 'CRIOU', 'financiadores', 'Cadastrou o financiador FACEPE'),
+  A(20, '2026-10-12T10:35:29', 'u-gestora', 'EXCLUIU', 'metas', 'Excluiu a Meta 4 de COMUN-CAIXA'),
+  A(21, '2026-10-13T15:50:16', 'u-juliana', 'CRIOU', 'metas', 'Cadastrou a Meta 3 de NANOMAT-FADE'),
+  A(22, '2026-10-14T09:33:42', 'u-auditor', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  A(23, '2026-10-14T09:41:05', 'u-auditor', 'EXPORTOU', 'usuarios', 'Exportou a relação de usuários'),
+  A(24, '2026-10-14T14:12:51', 'u-marcos', 'EDITOU', 'rubricas', 'Reduziu o valor orçado da rubrica "Drones e baterias" em ROBO-FINEP'),
+  A(25, '2026-10-15T08:05:23', 'u-gestora', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  A(26, '2026-10-15T08:22:37', 'u-gestora', 'EDITOU', 'etapasFinanceiro', 'Encerrou a Etapa 1 de BIOTEC-FACEPE e repassou o saldo'),
+  A(27, '2026-10-15T11:46:10', 'u-camila', 'CRIOU', 'deducoes', 'Lançou uma dedução de R$ 7.320,00 em BIOTEC-FACEPE'),
+  A(28, '2026-10-15T16:59:48', 'u-marcelo', 'EDITOU', 'produtos', 'Marcou como entregue o produto "Planta piloto de dessalinização"'),
+]

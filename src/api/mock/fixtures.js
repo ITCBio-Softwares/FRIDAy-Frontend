@@ -431,3 +431,9 @@ export const curvaS = [
   { competencia: '2026-04', previstoAcum: 900000, realAcum: 710000 },
   { competencia: '2026-05', previstoAcum: 1150000, realAcum: 890000 },
 ]
+
+// Log de atividades (página "Histórico de atividades"): só duas entradas, o bastante para os testes.
+export const atividades = [
+  { id: 'ativ-1', ocorridoEm: '2026-09-02T09:00:00', usuarioId: 'u1', acao: 'CRIOU', entidade: 'projetos', descricao: 'Cadastrou o projeto Alfa' },
+  { id: 'ativ-2', ocorridoEm: '2026-09-03T14:30:00', usuarioId: 'u3', acao: 'EXPORTOU', entidade: 'usuarios', descricao: 'Exportou a relação de usuários' },
+]

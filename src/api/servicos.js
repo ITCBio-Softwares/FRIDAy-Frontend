@@ -112,6 +112,10 @@ export const servicos = {
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
   },
 
+  // Log de atividades dos usuários (quem fez o quê e quando). Só o mock tem a rota /atividades por enquanto;
+  // o backend real tem GET /logs, com formato ainda a conferir (RECURSOS.historico).
+  atividades: { listar: () => listarTudo('/atividades') },
+
   dashboard: buscarDashboard,
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]
   cronograma: tarefasGantt,
