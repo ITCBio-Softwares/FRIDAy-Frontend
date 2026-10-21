@@ -1,0 +1,53 @@
+import { hojeLocal } from '../data/dados'
+import { arredondarCentavos } from '../data/financeiro'
+
+export const hoje = hojeLocal
+
+export function ordemDeDatas(d, inicio, fim, mensagem) {
+  return d[inicio] && d[fim] && d[fim] < d[inicio] ? { [fim]: mensagem } : {}
+}
+
+// Restrição de integridade do modelo de etapas financeiras: a soma do que cada etapa recebe do financiador
+// tem que fechar com o valor orçado do projeto (Adaptação do Financeiro.md, "Restrições de integridade") —
+// diferente do "Saldo a alocar" das rubricas, que é só um aviso, não bloqueia. Sem nenhuma etapa
+// preenchida, não valida nada aqui: o projeto nasce com a Etapa Única automática.
+export function validarEtapasFinanceiro(d) {
+  const linhas = (d.etapasFinanceiro ?? []).filter((l) => l.numero || l.dataInicio || l.dataFim || l.valorDistribuido)
+  if (linhas.length === 0) return {}
+  const numeros = linhas.map((l) => Number(l.numero))
+  if (numeros.some((n) => !Number.isInteger(n) || n < 1) || new Set(numeros).size !== numeros.length) {
+    return { etapasFinanceiro: 'Cada etapa precisa de um número (ordem) inteiro e diferente das outras.' }
+  }
+  if (linhas.some((l) => l.dataInicio && l.dataFim && l.dataFim < l.dataInicio)) {
+    return { etapasFinanceiro: 'O término de uma etapa não pode ser antes do início.' }
+  }
+  const soma = linhas.reduce((s, l) => s + (Number(l.valorDistribuido) || 0), 0)
+  const diferenca = arredondarCentavos((Number(d.valorOrcado) || 0) - soma)
+  return diferenca !== 0 ? { etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor orçado do projeto.` } : {}
+}
+
+// Linhas do campo de etapas ao editar um projeto: as etapas que ele já tem. Uma única etapa que ainda acompanha o
+// valor orçado (a "Etapa Única" automática, não encerrada) não vira linha — o campo vazio já a representa.
+export function linhasDasEtapas(projeto, etapasFinanceiro) {
+  const doProjeto = (etapasFinanceiro ?? []).filter((e) => e.projetoId === projeto.id).sort((a, b) => a.numero - b.numero)
+  if (doProjeto.length === 0) return []
+  if (doProjeto.length === 1 && doProjeto[0].status !== 'encerrada' && Number(doProjeto[0].valorDistribuido) === Number(projeto.valorOrcado)) return []
+  return doProjeto.map((e) => ({
+    id: e.id,
+    numero: e.numero,
+    dataInicio: e.dataInicio ?? '',
+    dataFim: e.dataFim ?? '',
+    valorDistribuido: String(e.valorDistribuido ?? ''),
+    status: e.status,
+  }))
+}
+
+// Marca um valor de select em cascata com o tipo de elemento que ele representa (ex.: "META:abc123"),
+// usado pelos campos `elementoRelacionado` do limiar — meta, etapa e produto são UUIDs no mesmo formato,
+// então o valor sozinho não diz de qual tabela veio. Ver FORM_SPECS.limiar.
+export const marcarElemento = (tipo, id) => `${tipo}:${id}`
+export function desmarcarElemento(v) {
+  if (!v) return null
+  const i = v.indexOf(':')
+  return { tipo: v.slice(0, i), id: v.slice(i + 1) }
+}
