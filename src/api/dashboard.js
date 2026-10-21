@@ -1,6 +1,7 @@
 import { api } from './client'
 import { dinheiro, listarTudo, porId, soAtivos } from './colecoes'
 import { categoriaRubricaOpcoes, rotuloProjeto } from '../data/dados'
+import { somarValores } from '../data/financeiro'
 
 // Números do Dashboard. O backend ainda não tem GET /dashboard: enquanto a rota não existir (404/405/501),
 // os números são calculados aqui a partir das listas. Quando existir, a resposta dele é usada.
@@ -68,8 +69,8 @@ async function dashboardLocal(instituicao) {
   // `valorExecutado` já vem calculado pelo backend em cada rubrica (RubricaService; o `gastoAnterior` não entra): não
   // precisa mais somar as deduções no front pra saber o executado — só as "Deduções ocorridas por mês" (com
   // quebra por mês e natureza) ainda precisam da lista crua.
-  const totalExecutado = rubricasDoRecorte.reduce((s, r) => s + Number(r.valorExecutado ?? 0), 0)
-  const totalOrcado = projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
+  const totalExecutado = somarValores(rubricasDoRecorte, 'valorExecutado')
+  const totalOrcado = somarValores(projetos, 'valorOrcado')
 
   const porFinanciador = new Map()
   const nomeDoFinanciador = porId(financiadores)

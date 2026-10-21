@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { categoriaRubricaOpcoes, formatarData, formatarMoeda, hojeLocal, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
-import { etapaAtual, situacaoDaEtapa, statusDaEtapa } from '../../data/financeiro'
+import { etapaAtual, situacaoDaEtapa, somarValores, statusDaEtapa } from '../../data/financeiro'
 import { useContas, useDadosFinanceirosRubrica, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { servicos } from '../../api/servicos'
@@ -105,7 +105,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas.
   const saldoAAlocar =
     projeto.valorOrcado != null && rubricasQ.isSuccess
-      ? Number(projeto.valorOrcado) - rubricas.reduce((s, r) => s + Number(r.valorOrcado ?? 0), 0)
+      ? Number(projeto.valorOrcado) - somarValores(rubricas, 'valorOrcado')
       : null
   const rubricasFiltradas = rubricas.filter((r) => r.nome.toLowerCase().includes(busca.toLowerCase()))
 
@@ -289,7 +289,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 // já basta): orçado do projeto, gasto em todas as etapas e saldo geral (campos agregados calculados no
 // back/mock a partir de todas as RubricaEtapa — ver `ler('rubricas', ...)` em src/api/mock/handler.js).
 function KpisTotal({ projeto, rubricas, carregando }) {
-  const gastoTotal = rubricas.reduce((s, r) => s + Number(r.gastoTodasEtapas ?? 0), 0)
+  const gastoTotal = somarValores(rubricas, 'gastoTodasEtapas')
   const saldoGeral = Number(projeto.valorOrcado ?? 0) - gastoTotal
   return (
     <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -322,9 +322,9 @@ function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDet
   const rubricaPorId = new Map(rubricas.map((r) => [r.id, r]))
   // Separado em dois KPIs (em vez do único "orçado" de antes): o que a etapa recebeu ao nascer e o que
   // ganhou (ou perdeu, se negativo) de repasse da etapa anterior já encerrada — ver CartaoKpi abaixo.
-  const distribuidoEtapa = rubricasEtapa.reduce((s, re) => s + Number(re.valorBase ?? 0), 0)
-  const recebidoEtapa = rubricasEtapa.reduce((s, re) => s + Number(re.sobraRecebida ?? 0), 0)
-  const deduzidoEtapa = rubricasEtapa.reduce((s, re) => s + Number(re.deduzido ?? 0), 0)
+  const distribuidoEtapa = somarValores(rubricasEtapa, 'valorBase')
+  const recebidoEtapa = somarValores(rubricasEtapa, 'sobraRecebida')
+  const deduzidoEtapa = somarValores(rubricasEtapa, 'deduzido')
   const saldoEtapa = distribuidoEtapa + recebidoEtapa - deduzidoEtapa
 
   const proxima = etapas.find((e) => e.numero === etapa.numero + 1)

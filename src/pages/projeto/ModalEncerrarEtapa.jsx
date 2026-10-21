@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { formatarMoeda, rotuloEtapaFinanceiro } from '../../data/dados'
-import { distribuirIgualmente } from '../../data/financeiro'
+import { arredondarCentavos, distribuirIgualmente, somarValores } from '../../data/financeiro'
 import { useModalAcessivel } from '../../hooks/useModalAcessivel'
 import { InputNumerico } from '../../components/CampoFormulario'
 
@@ -15,13 +15,13 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
   const ref = useModalAcessivel(true)
   const [repassar, setRepassar] = useState(true)
   const [modo, setModo] = useState('igual') // 'igual' | 'manual'
-  const total = Math.round(linhas.reduce((s, l) => s + Number(l.saldo ?? 0), 0) * 100) / 100
+  const total = arredondarCentavos(somarValores(linhas, 'saldo'))
   const iguais = distribuirIgualmente(total, linhas.length)
   const [manuais, setManuais] = useState(() => iguais.map((v) => v.toFixed(2)))
 
   const valores = modo === 'igual' ? iguais : manuais.map((v) => Number(v) || 0)
-  const soma = Math.round(valores.reduce((s, v) => s + v, 0) * 100) / 100
-  const diferenca = Math.round((total - soma) * 100) / 100
+  const soma = arredondarCentavos(valores.reduce((s, v) => s + v, 0))
+  const diferenca = arredondarCentavos(total - soma)
   const somaFecha = Math.abs(diferenca) < 0.005
   const vaiRepassar = Boolean(proximaEtapa) && repassar
   const podeConfirmar = !ocupado && (!vaiRepassar || somaFecha)

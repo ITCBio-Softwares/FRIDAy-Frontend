@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useDadosFinanceirosProjeto, useEtapas, useLimiaresDoProjeto, useMetas, useProdutos } from '../../hooks/useDados'
+import { somarValores } from '../../data/financeiro'
 import Icon from '../../components/Icon'
 import GerenciarLimiaresModal from './GerenciarLimiaresModal'
 
@@ -95,7 +96,7 @@ export default function PainelDeRisco({ projeto, rubricas }) {
   // soma o `valorExecutado` que já vem em cada rubrica (mesma regra, o `gastoAnterior` não entra).
   const totalExecutadoProjeto = dadosFinanceirosQ.data
     ? Number(dadosFinanceirosQ.data.totalExecutado)
-    : rubricas.reduce((s, r) => s + Number(r.valorExecutado ?? 0), 0)
+    : somarValores(rubricas, 'valorExecutado')
 
   const ctx = { projeto, rubricasPorId, metasPorId, etapasPorId, produtosPorId, totalExecutadoProjeto }
 

@@ -12,7 +12,7 @@ import {
   statusProjetoOpcoes,
 } from '../../data/dados'
 import { useDadosFinanceirosProjeto, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
-import { situacaoDaEtapa } from '../../data/financeiro'
+import { situacaoDaEtapa, somarValores } from '../../data/financeiro'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
@@ -40,8 +40,8 @@ function ResumoDasEtapas({ projetoId, rubricas }) {
       <ul className="flex flex-col gap-2">
         {etapas.map((e) => {
           const doEtapa = fatias.filter((f) => f.etapaFinanceiroId === e.id)
-          const orcado = doEtapa.reduce((s, f) => s + Number(f.orcado ?? 0), 0)
-          const deduzido = doEtapa.reduce((s, f) => s + Number(f.deduzido ?? 0), 0)
+          const orcado = somarValores(doEtapa, 'orcado')
+          const deduzido = somarValores(doEtapa, 'deduzido')
           const saldo = orcado - deduzido
           const pct = orcado > 0 ? Math.min(100, Math.max(0, (deduzido / orcado) * 100)) : 0
           const est = estiloSituacao[situacaoDaEtapa(e, hoje())]

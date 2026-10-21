@@ -2,6 +2,12 @@
 // "Adaptação do Financeiro.md" e docs/PROPOSTA_ROTAS_FINANCEIRO.md.
 import { hojeLocal } from './dados'
 
+// Dinheiro sempre com 2 casas: evita o resíduo de ponto flutuante (0,1 + 0,2) nas somas e divisões.
+export const arredondarCentavos = (v) => Math.round(v * 100) / 100
+
+// Soma `campo` de cada item da lista (ausente ou nulo conta como 0).
+export const somarValores = (lista, campo) => lista.reduce((soma, item) => soma + Number(item[campo] ?? 0), 0)
+
 // Divide `valorTotal` (de uma rubrica geral) proporcionalmente entre as etapas financeiras do projeto, pela
 // fatia que cada etapa tem na soma de todas (`valorDistribuido`), arredondado pra 2 casas — a diferença de
 // centavos cai na última etapa, pra soma sempre fechar com o total exato (seção "Arredondamento"). Usada
@@ -9,15 +15,15 @@ import { hojeLocal } from './dados'
 // (PaginaFormulario.jsx, criarOuAtualizarRubricasEtapa).
 export function dividirPorEtapas(valorTotal, etapasFinanceiro) {
   const etapas = [...(etapasFinanceiro ?? [])].sort((a, b) => a.numero - b.numero)
-  const somaDistribuida = etapas.reduce((s, e) => s + Number(e.valorDistribuido ?? 0), 0)
+  const somaDistribuida = somarValores(etapas, 'valorDistribuido')
   if (etapas.length === 0 || somaDistribuida <= 0) return []
 
   const fatias = etapas.map((e) => {
     const proporcao = Number(e.valorDistribuido ?? 0) / somaDistribuida
-    return { etapaFinanceiroId: e.id, valorBase: Math.round(valorTotal * proporcao * 100) / 100 }
+    return { etapaFinanceiroId: e.id, valorBase: arredondarCentavos(valorTotal * proporcao) }
   })
   const somaFatias = fatias.reduce((s, f) => s + f.valorBase, 0)
-  const diferenca = Math.round((valorTotal - somaFatias) * 100) / 100
+  const diferenca = arredondarCentavos(valorTotal - somaFatias)
   if (diferenca !== 0 && fatias.length > 0) fatias[fatias.length - 1].valorBase += diferenca
   return fatias
 }

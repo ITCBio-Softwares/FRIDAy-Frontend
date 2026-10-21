@@ -13,7 +13,7 @@ import {
   hojeLocal,
 } from '../data/dados'
 import { RECURSOS } from '../config/recursos'
-import { dividirPorEtapas } from '../data/financeiro'
+import { arredondarCentavos, dividirPorEtapas, somarValores } from '../data/financeiro'
 
 // Descrição declarativa de cada formulário. Fonte: docs/diagrams/schema.dbml do backend (notas
 // "[FRONT - FORMULÁRIO]") e os schemas Pydantic de src/schemas. Propriedades de um campo:
@@ -332,7 +332,7 @@ export const FORM_SPECS = {
     // validar-backend que isso é intencional, não campo esquecido.
     produzCampos: ['valor'],
     paraPayload: (payload) => {
-      const valor = (payload.itens ?? []).reduce((s, i) => s + Number(i.valor ?? 0), 0)
+      const valor = somarValores(payload.itens ?? [], 'valor')
       return { ...payload, valor }
     },
     // Dedução que deixa a fatia no negativo é permitida: só avisa antes de gravar (sem bloquear).
@@ -450,7 +450,7 @@ function validarEtapasFinanceiro(d) {
     return { etapasFinanceiro: 'O término de uma etapa não pode ser antes do início.' }
   }
   const soma = linhas.reduce((s, l) => s + (Number(l.valorDistribuido) || 0), 0)
-  const diferenca = Math.round(((Number(d.valorOrcado) || 0) - soma) * 100) / 100
+  const diferenca = arredondarCentavos((Number(d.valorOrcado) || 0) - soma)
   return diferenca !== 0 ? { etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor orçado do projeto.` } : {}
 }
 

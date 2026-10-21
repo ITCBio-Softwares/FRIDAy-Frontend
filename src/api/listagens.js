@@ -1,6 +1,7 @@
 import { api } from './client'
 import { rotuloEtapa, rotuloMeta, rotuloProjeto } from '../data/dados'
 import { listarTudo, porId, soAtivos } from './colecoes'
+import { arredondarCentavos } from '../data/financeiro'
 
 // Listagens que o backend devolve só com ids e que as telas mostram com nomes: cada função junta o que
 // precisa (financiador, projeto, meta) e esconde o que foi inativado.
@@ -82,8 +83,8 @@ export async function listarRubricasEtapa() {
   }
   return fatias.map((f) => {
     const orcado = Number(f.orcado ?? 0)
-    const deduzido = Math.round((deduzidoPorFatia.get(f.id) ?? 0) * 100) / 100
-    return { ...f, deduzido, saldo: Math.round((orcado - deduzido) * 100) / 100 }
+    const deduzido = arredondarCentavos(deduzidoPorFatia.get(f.id) ?? 0)
+    return { ...f, deduzido, saldo: arredondarCentavos(orcado - deduzido) }
   })
 }
 

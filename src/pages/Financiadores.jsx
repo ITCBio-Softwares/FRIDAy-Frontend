@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { corDoFinanciador, formatarMoeda } from '../data/dados'
+import { somarValores } from '../data/financeiro'
 import { filtrarFinanciadores } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -16,14 +17,14 @@ function linhasExportacao(financiadores, projetos) {
     ['Nome', 'Sigla', 'Site', 'Projetos', 'Total orçado', 'Status'],
     ...financiadores.map((f) => {
       const doFinanciador = projetos.filter((p) => p.financiadorId === f.id)
-      const orcado = doFinanciador.reduce((soma, p) => soma + Number(p.valorOrcado ?? 0), 0)
+      const orcado = somarValores(doFinanciador, 'valorOrcado')
       return [f.nome, f.sigla ?? '', f.site ?? '', doFinanciador.length, formatarMoeda(orcado), f.ativo === false ? 'Inativo' : 'Ativo']
     }),
   ]
 }
 
 function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
-  const orcado = projetos.reduce((soma, p) => soma + Number(p.valorOrcado ?? 0), 0)
+  const orcado = somarValores(projetos, 'valorOrcado')
   const iniciais = (f.sigla || f.nome).slice(0, 3).toUpperCase()
   const [logoQuebrada, setLogoQuebrada] = useState(false) // URL da logo inválida: volta para as iniciais
 

@@ -1,6 +1,7 @@
 import { ApiError } from '../client'
 import * as fixturesTeste from './fixtures'
 import * as fixturesDemo from './fixturesDemo'
+import { arredondarCentavos, somarValores } from '../../data/financeiro'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
 // (src/schemas/*.py): só os campos conhecidos são aceitos (o Pydantic descarta o resto em
@@ -427,7 +428,6 @@ function proximaEtapa(etapaFinanceiroId) {
   return doProjeto.find((ef) => ef.numero === atual.numero + 1) ?? null
 }
 
-const arredondar = (v) => Math.round(v * 100) / 100
 const saldoAtualDaFatia = (re) => Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - deduzidoDaRubricaEtapa(re.id)
 const fatiasDaEtapa = (etapaId) => tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === etapaId)
 const temDeducoes = (etapaId) => {
@@ -446,20 +446,20 @@ function encerrarEtapaFinanceiro(id, corpo = {}) {
   if (etapa.status === 'encerrada') throw new ApiError(400, 'Esta etapa já está encerrada.')
   const seguinte = proximaEtapa(id)
   const fatias = fatiasDaEtapa(id)
-  const saldoTotal = arredondar(fatias.reduce((s, re) => s + saldoAtualDaFatia(re), 0))
+  const saldoTotal = arredondarCentavos(fatias.reduce((s, re) => s + saldoAtualDaFatia(re), 0))
 
   const repassar = seguinte ? corpo.repassar !== false : false
   let repasse = []
   if (repassar) {
-    repasse = corpo.distribuicao ?? fatias.map((re) => ({ rubricaId: re.rubricaId, valor: arredondar(saldoAtualDaFatia(re)) }))
-    const soma = arredondar(repasse.reduce((s, r) => s + Number(r.valor ?? 0), 0))
+    repasse = corpo.distribuicao ?? fatias.map((re) => ({ rubricaId: re.rubricaId, valor: arredondarCentavos(saldoAtualDaFatia(re)) }))
+    const soma = arredondarCentavos(somarValores(repasse, 'valor'))
     if (Math.abs(soma - saldoTotal) > 0.01) {
       throw new ApiError(400, `A distribuição do saldo precisa somar ${saldoTotal.toFixed(2)} (soma recebida: ${soma.toFixed(2)}).`)
     }
     for (const r of repasse) {
       const alvo = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === r.rubricaId)
       if (!alvo) throw new ApiError(400, 'Uma das rubricas não tem fatia na etapa seguinte.')
-      alvo.sobraRecebida = arredondar(Number(alvo.sobraRecebida ?? 0) + Number(r.valor ?? 0))
+      alvo.sobraRecebida = arredondarCentavos(Number(alvo.sobraRecebida ?? 0) + Number(r.valor ?? 0))
     }
   }
 
@@ -489,7 +489,7 @@ function reabrirEtapaFinanceiro(id) {
   if (seguinte) {
     for (const r of repasse) {
       const alvo = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === r.rubricaId)
-      if (alvo) alvo.sobraRecebida = Math.max(0, arredondar(Number(alvo.sobraRecebida ?? 0) - Number(r.valor ?? 0)))
+      if (alvo) alvo.sobraRecebida = Math.max(0, arredondarCentavos(Number(alvo.sobraRecebida ?? 0) - Number(r.valor ?? 0)))
     }
   }
   Object.assign(etapa, { status: 'aberta', sobraRepassada: 0, saldoFinal: null, repasse: [], encerradaEm: null, encerradaPor: null })

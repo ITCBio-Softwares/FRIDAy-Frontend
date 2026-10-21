@@ -15,11 +15,10 @@
 //   - ROBO-FINEP: 3 etapas, projeto grande, com várias rubricas e muitas deduções.
 //   - NANOMAT-FADE: finalizado, todas as etapas encerradas (a última guarda o saldo final) e saldo a alocar.
 //   - SMART-BNB: divide a conta do BNB com o CARCINI; uma rubrica usa outra conta (filtro por conta).
-import { dividirPorEtapas } from '../../data/financeiro'
+import { arredondarCentavos, dividirPorEtapas } from '../../data/financeiro'
 
 const HOJE = '2026-10-15' // "hoje" do mundo fictício: deduções só existem até aqui
 const pad = (n) => String(n).padStart(2, '0')
-const arred = (v) => Math.round(v * 100) / 100
 
 // ---------------------------------------------------------------------------------------------------------
 // Usuários (os do seed do backend, sem senha)
@@ -329,27 +328,27 @@ for (const r of RUBRICAS) {
     const meses = mesesDaEtapa(e.ini, e.fim)
     const ritmo = (e.exec ?? 0) * (r.fator ?? 1) * variacao(`${r.chave}${e.n}`)
     if (meses.length === 0 || ritmo <= 0) continue
-    const alvo = arred(fatia.valorBase * Math.min(ritmo, 1.25))
+    const alvo = arredondarCentavos(fatia.valorBase * Math.min(ritmo, 1.25))
     const quantidade = Math.max(1, Math.min(meses.length, r.tipo === 'beneficiario' ? meses.length : 4))
     const escolhidos = meses.slice(-quantidade)
     // parcelas iguais; a última leva a diferença de centavos
-    const parcela = arred(alvo / escolhidos.length)
+    const parcela = arredondarCentavos(alvo / escolhidos.length)
     escolhidos.forEach((mes, i) => {
-      const valorParcela = i === escolhidos.length - 1 ? arred(alvo - parcela * (escolhidos.length - 1)) : parcela
+      const valorParcela = i === escolhidos.length - 1 ? arredondarCentavos(alvo - parcela * (escolhidos.length - 1)) : parcela
       numeroDeducao += 1
       const aPagar = e.encerrada ? false : i === escolhidos.length - 1 && numeroDeducao % 3 === 0
       const dia = pad(8 + ((numeroDeducao * 5) % 20))
       let itens
       if (r.tipo === 'beneficiario') {
-        itens = BENEFICIARIOS.map(([nome, peso]) => ({ tipo: 'beneficiario', descricao: nome, valor: arred(valorParcela * peso) }))
+        itens = BENEFICIARIOS.map(([nome, peso]) => ({ tipo: 'beneficiario', descricao: nome, valor: arredondarCentavos(valorParcela * peso) }))
       } else {
         const nomes = PRODUTOS[r.natureza] ?? PRODUTOS.OUTROS
         const usados = nomes.slice(0, 1 + (numeroDeducao % nomes.length))
-        itens = usados.map((nome) => ({ tipo: 'produto', descricao: nome, valor: arred(valorParcela / usados.length) }))
+        itens = usados.map((nome) => ({ tipo: 'produto', descricao: nome, valor: arredondarCentavos(valorParcela / usados.length) }))
       }
       // fecha a soma dos itens com o valor da parcela (diferença de centavos no último item)
-      const somaItens = arred(itens.reduce((s, it) => s + it.valor, 0))
-      itens[itens.length - 1].valor = arred(itens[itens.length - 1].valor + (valorParcela - somaItens))
+      const somaItens = arredondarCentavos(itens.reduce((s, it) => s + it.valor, 0))
+      itens[itens.length - 1].valor = arredondarCentavos(itens[itens.length - 1].valor + (valorParcela - somaItens))
       const documento = r.tipo === 'beneficiario' ? `FOLHA-${p.apelido}-${mes.slice(5)}/${mes.slice(2, 4)}` : `NF-${String(1000 + numeroDeducao)}-${r.chave.split('-')[1].toUpperCase()}`
       deducoesGeradas.push({
         id: `ded-${String(numeroDeducao).padStart(3, '0')}`,
@@ -384,20 +383,20 @@ for (const p of PROJETOS) {
     if (!e.encerrada) continue
     const etapa = etapasFinanceiro.find((x) => x.id === idEtapaFin(p, e.n))
     const fatias = rubricasEtapa.filter((re) => re.etapaFinanceiroId === etapa.id)
-    const saldos = fatias.map((re) => ({ rubricaId: re.rubricaId, saldo: arred(re.valorBase + re.sobraRecebida - deduzidoDaFatia(re.id)) }))
-    const total = arred(saldos.reduce((s, x) => s + x.saldo, 0))
+    const saldos = fatias.map((re) => ({ rubricaId: re.rubricaId, saldo: arredondarCentavos(re.valorBase + re.sobraRecebida - deduzidoDaFatia(re.id)) }))
+    const total = arredondarCentavos(saldos.reduce((s, x) => s + x.saldo, 0))
     const seguinte = p.etapas.find((x) => x.n === e.n + 1)
     let repasse = []
     if (seguinte) {
       if (e.igual) {
-        const parte = arred(total / saldos.length)
-        repasse = saldos.map((x, i) => ({ rubricaId: x.rubricaId, valor: i === saldos.length - 1 ? arred(total - parte * (saldos.length - 1)) : parte }))
+        const parte = arredondarCentavos(total / saldos.length)
+        repasse = saldos.map((x, i) => ({ rubricaId: x.rubricaId, valor: i === saldos.length - 1 ? arredondarCentavos(total - parte * (saldos.length - 1)) : parte }))
       } else {
         repasse = saldos.map((x) => ({ rubricaId: x.rubricaId, valor: x.saldo }))
       }
       for (const r of repasse) {
         const alvo = rubricasEtapa.find((re) => re.etapaFinanceiroId === idEtapaFin(p, seguinte.n) && re.rubricaId === r.rubricaId)
-        alvo.sobraRecebida = arred(alvo.sobraRecebida + r.valor)
+        alvo.sobraRecebida = arredondarCentavos(alvo.sobraRecebida + r.valor)
       }
     }
     Object.assign(etapa, {
