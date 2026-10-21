@@ -88,7 +88,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | `App.jsx` | Provedores, `QueryClient` (não tenta de novo erros 4xx), rotas com `lazy` (todas abertas, sem login), geração das duas rotas de cada formulário a partir de `FORM_SPECS`, redirect de `/cronograma` enquanto o Gantt está escondido e a página 404. |
 | `index.css` | Tema visual: `@font-face` das fontes locais, cores e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. Texto: **Manrope** (`font-sans`); títulos: **Nunito Sans** (`font-serif` e `font-titulo`, e `h1` a `h3`); valores e códigos: **IBM Plex Mono** (`font-mono`). |
 | `assets/fonts/` | Manrope, Nunito Sans e IBM Plex Mono, todas em **WOFF2** (SIL OFL; o arquivo de licença de cada uma acompanha a fonte). Manrope e Nunito Sans foram reduzidas a subconjuntos latinos (Latin básico, Latin-1, Latin Estendido-A, pontuação, moedas, setas e símbolos matemáticos) com `pyftsubset`, mantendo os eixos variáveis da Nunito Sans; a IBM Plex Mono traz só os pesos 400 e 500 (`font-mono`). |
-| `assets/logo/` | Logo do INTEGRABIO com fundo transparente: `integrabio-logo.png` (símbolo + nome, menu aberto e tela inicial) e `integrabio-marca.png` (só o símbolo, menu recolhido). |
+| `assets/logo/` | Logo do FRIDAy com fundo transparente, em **WebP** redimensionado para 2× o tamanho em que aparece na barra lateral: `friday-logo.webp` (símbolo + nome, 296 px de largura; menu aberto) e `friday-marca.webp` (só o símbolo, 68×68; menu recolhido). `friday-logo-dm.png` e `friday-marca-dm.png` (versões para fundo escuro) não são importados por nenhum arquivo e ficaram como estavam. |
 
 ### `src/api/`
 
