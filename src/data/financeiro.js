@@ -1,5 +1,5 @@
 // Cálculos compartilhados do modelo financeiro novo (conta, etapas financeiras, rubrica-etapa) — ver
-// "Adaptação do Financeiro.md" e docs/PROPOSTA_ROTAS_FINANCEIRO.md.
+// docs/ADAPTACAO_FINANCEIRO.md e docs/propostas/PROPOSTA_ROTAS_FINANCEIRO.md.
 import { hojeLocal } from './dados'
 
 // Dinheiro sempre com 2 casas: evita o resíduo de ponto flutuante (0,1 + 0,2) nas somas e divisões.

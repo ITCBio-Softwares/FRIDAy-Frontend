@@ -3,7 +3,7 @@
 > **Atualização (Backend `9b783fa`).** Boa parte desta proposta **já existe no Backend** (contas, etapas financeiras com
 > `encerrar`/`reabrir`, fatias, itens de dedução, saldo negativo permitido). O que ainda falta e onde o Backend
 > difere do que está descrito abaixo (por exemplo: `reabrir` sem corpo e sempre em cascata, `encerrar` sem
-> validar a soma e ignorando valores negativos) está na seção 3.9 de `docs/Adaptação do Financeiro.md`. Este texto
+> validar a soma e ignorando valores negativos) está na seção 3.9 de `docs/ADAPTACAO_FINANCEIRO.md`. Este texto
 > continua sendo a referência do que o front espera.
 
 O front já trabalha com o modelo descrito em "Adaptação do Financeiro" (conta, etapas financeiras, rubrica por

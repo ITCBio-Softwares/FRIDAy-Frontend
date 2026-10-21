@@ -23,7 +23,7 @@ encerramento/reabertura de etapa e o repasse de saldo):
   evoluíram depois da especificação, como a fatia por etapa nunca ser editada à mão) e a Parte 1 para a
   **intenção original** do financeiro.
 
-Os detalhes de contrato das rotas ficam em `PROPOSTA_ROTAS_FINANCEIRO.md`.
+Os detalhes de contrato das rotas ficam em `propostas/PROPOSTA_ROTAS_FINANCEIRO.md`.
 
 ---
 
@@ -322,9 +322,9 @@ descreve, na parte 3, **como levar essas mudanças ao backend** (modelagem, fun�
 
 - Todo o comportamento descrito já funciona no front, contra o **backend falso** (`src/api/mock/`). Nenhuma rota
   nova existe ainda no backend real (repositório irmão, somente leitura para o front).
-- Detalhe fino das rotas (corpo, erros, regras): `docs/PROPOSTA_ROTAS_FINANCEIRO.md`. Este documento é a visão
+- Detalhe fino das rotas (corpo, erros, regras): `docs/propostas/PROPOSTA_ROTAS_FINANCEIRO.md`. Este documento é a visão
   completa e o plano de implementação; a proposta é a referência de contrato.
-- Cálculos do Dashboard e do Painel de Risco: `docs/PROPOSTA_ROTAS_GRAFICOS.md`.
+- Cálculos do Dashboard e do Painel de Risco: `docs/propostas/PROPOSTA_ROTAS_GRAFICOS.md`.
 - Nomes na API em `snake_case`; o `src/api/client.js` converte de/para `camelCase` no front.
 
 ---
@@ -505,7 +505,7 @@ como no resto da API); `valor_distribuido ≥ 0`; `numero ≥ 1`.
 | `rubricas_router.py` | `conta_id`; ao criar/editar o valor total, **redistribuir as fatias no servidor**. |
 | `deducoes_router.py` | `rubrica_etapa_id` e `itens` em `POST/PUT`; filtros `conta_id`, `etapa_financeiro_id`, `rubrica_etapa_id` em `GET /deducoes`. |
 
-Rotas de **encerrar** e **reabrir** (contrato completo em `PROPOSTA_ROTAS_FINANCEIRO.md`):
+Rotas de **encerrar** e **reabrir** (contrato completo em `propostas/PROPOSTA_ROTAS_FINANCEIRO.md`):
 
 - `POST /etapas-financeiro/{id}/encerrar` — corpo `{ repassar: bool, distribuicao: [{rubrica_id, valor}] }`.
   **400** se já encerrada ou se a soma de `distribuicao` ≠ saldo da etapa. Registra `status`, `sobra_repassada`,
@@ -544,7 +544,7 @@ Rotas de **encerrar** e **reabrir** (contrato completo em `PROPOSTA_ROTAS_FINANC
 3. **Monitoramento/limiares** (`MonitoramentoService`): hoje deriva consumo da rubrica; passar a somar as deduções
    pelas fatias da rubrica (`rubrica_etapa → deducao`).
 4. **Excluir/inativar rubrica**: apagar/inativar as fatias; **409** se alguma fatia tem deduções.
-5. **Cálculos do Dashboard/Painel**: `GET /dashboard` (proposto em `PROPOSTA_ROTAS_GRAFICOS.md`) deve resolver
+5. **Cálculos do Dashboard/Painel**: `GET /dashboard` (proposto em `propostas/PROPOSTA_ROTAS_GRAFICOS.md`) deve resolver
    dedução → fatia → rubrica → projeto.
 6. **Logs/auditoria**: registrar criação/edição/exclusão de conta, etapa e fatia, e `encerrar`/`reabrir`.
 

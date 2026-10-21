@@ -38,7 +38,7 @@ export const situacaoNotaFiscalOpcoes = [
 // o valor da dedução é sempre a soma dos itens — ver o campo `itensDeducao` em CampoFormulario.jsx.
 export const tipoItemDeducaoOpcoes = [op('produto', 'Produto'), op('beneficiario', 'Beneficiário')]
 
-// Status da etapa financeira (não é um enum do backend ainda — proposta em docs/PROPOSTA_ROTAS_FINANCEIRO.md):
+// Status da etapa financeira (não é um enum do backend ainda — proposta em docs/propostas/PROPOSTA_ROTAS_FINANCEIRO.md):
 // só muda pelas ações Encerrar/Reabrir, nunca é deduzido só pela data (a vigência vencida apenas destaca
 // visualmente que a etapa está pronta pra encerrar, sem forçar).
 export const statusEtapaFinanceiroOpcoes = [op('aberta', 'Aberta'), op('encerrada', 'Encerrada')]
