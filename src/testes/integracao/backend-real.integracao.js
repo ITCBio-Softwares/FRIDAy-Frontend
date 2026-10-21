@@ -3,6 +3,7 @@
 import { afterAll, describe, expect, it } from 'vitest'
 import { servicos } from '../../api/servicos'
 import { ApiError } from '../../api/client'
+import { listarTudo } from '../../api/colecoes'
 
 const P = `ZZ-INTEG-${Date.now()}`
 const num = (v) => Number(v)
@@ -116,5 +117,25 @@ describe('Backend real: filtros de alertas', () => {
     expect(filtradas.length).toBeLessThanOrEqual(todas.length)
     expect(await servicos.notificacoes.listarEntregues({ dataInicio: '2100-01-01' })).toEqual([])
     expect(await servicos.notificacoes.listarEntregues({ carater: 'PAGAMENTO', dataFim: '2000-01-01' })).toEqual([])
+  })
+})
+
+describe('Backend real: filtros no servidor', () => {
+  it('rubricas, cronograma e fatias respeitam os filtros usados pelo front', async () => {
+    const projetos = await servicos.projetos.listar()
+    const projeto = projetos[0]
+    const rubricas = await servicos.projetos.rubricas(projeto.id)
+    expect(rubricas.every((r) => r.projetoId === projeto.id)).toBe(true)
+
+    const nos = await servicos.projetos.cronograma(projeto.id)
+    expect(nos.filter((n) => n.nivel === 0).every((n) => n.tipo === 'meta')).toBe(true)
+
+    const etapas = await servicos.etapasFinanceiro.porProjeto(projeto.id)
+    const fatias = (await Promise.all(etapas.map((e) => listarTudo(`/rubricas-etapa?etapa_financeiro_id=${e.id}`)))).flat()
+    expect(fatias.every((f) => etapas.some((e) => e.id === f.etapaFinanceiroId))).toBe(true)
+    if (rubricas[0]) {
+      const daRubrica = await listarTudo(`/rubricas-etapa?rubrica_id=${rubricas[0].id}`)
+      expect(daRubrica.every((f) => f.rubricaId === rubricas[0].id)).toBe(true)
+    }
   })
 })

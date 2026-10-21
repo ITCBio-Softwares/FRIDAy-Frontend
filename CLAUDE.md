@@ -11,7 +11,7 @@ Repositório irmão (**somente leitura, nunca alterar**): `C:\Users\Gabriela\Doc
 ```
 npm run dev              # http://localhost:3000 (host 127.0.0.1, porta fixa: falha se estiver ocupada)
 npm run dev:mock         # igual ao dev, mas com a base de demonstração (src/api/mock/fixturesDemo.js, VITE_MOCK_DADOS=demo), sem backend: usa .env.mock
-npm test                 # 400 testes, ~30 s
+npm test                 # 412 testes, ~30 s
 npm run lint             # oxlint (0 avisos hoje)
 npm run build            # falha com VITE_USE_MOCKS=true (salvo VITE_PERMITIR_MOCKS_EM_PRODUCAO=true)
 npm run contrato         # regenera docs/CONTRATO_API.md a partir de src/forms/formSpecs.js
@@ -23,7 +23,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 ## Arquitetura (página → hook → serviço → cliente)
 - `src/api/client.js`: fetch, converte camelCase⇄snake_case, datas `DD/MM/AAAA`→ISO, `ApiError` (com `campos` do 422), desvia para `api/mock/` com `VITE_USE_MOCKS=true`.
 - `src/api/servicos.js`: **único** lugar com URLs; só compõe os módulos `colecoes.js` (paginação `skip`/`limit`, `soAtivos`, `crud`), `listagens.js`, `cronograma.js`, `dashboard.js`.
-- `src/hooks/useDados.js`: um hook por dado (React Query); gravar invalida o cache todo.
+- `src/hooks/useDados.js`: um hook por dado (React Query); gravar invalida só os recursos afetados (`AFETA` em `api/chaves.js`); as junções reaproveitam as listas já baixadas (`colecaoCrua`) e o que o backend filtra vai no servidor (`?projeto_id=`).
 - `src/forms/formSpecs.js`: 9 formulários declarativos (financiador, projeto, limiar, rubrica, dedução, meta, etapa, produto, usuário); `validacao.js` valida e monta o payload; `PaginaFormulario.jsx` gera as telas `/{recurso}/novo` e `/{recurso}/:id/editar` (rotas geradas em `App.jsx`).
 - `src/pages/` (telas; `projeto/` e `dashboard/` guardam os componentes de cada aba/bloco), `src/components/`, `src/context/` (`UiContext.jsx` = provedor; `useUi.js` = hook), `src/data/dados.js` (enums como `{valor, rotulo}`, formatadores), `src/config/recursos.js` (flags de telas escondidas).
 - `src/api/mock/`: backend falso que imita os routers/services lidos do backend (PUT, `skip`/`limit`, inativação, travas 409, duplicado 400). Estado volta ao das fixtures em cada teste.
@@ -39,7 +39,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 ## Decisões já tomadas (não reabrir sem pedir)
 - Sem login por enquanto (autenticação será discutida **depois do MVP**); só mostrar em localhost/rede restrita.
 - Gantt escondido (`VITE_RECURSO_GANTT`). Cálculos do dashboard e o CSV ficam no front. Pendências 3, 5 e 7 do backend aceitas.
-- Visual: fontes **Manrope** (texto) e **Nunito Sans** (títulos, classe `font-serif`) locais em `src/assets/fonts`; logo e ícones em `src/assets/`; ícones por nome em `components/Icon.jsx` (PNG pretos usados também como máscara em `IconeColorido`).
+- Visual: fontes **Manrope** (texto), **Nunito Sans** (títulos, classe `font-serif`) e **IBM Plex Mono** (`font-mono`), todas locais, em WOFF2, em `src/assets/fonts` (nada de Google Fonts); logo e ícones em `src/assets/`; ícones por nome em `components/Icon.jsx` (PNG pretos usados também como máscara em `IconeColorido`).
 - Escopo do MVP: financiadores, projetos, rubricas, deduções, metas, etapas, produtos, usuários. Entrega prevista para sexta (02/10/2026).
 
 ## Convenções

@@ -1,6 +1,9 @@
-// Contagem de requisições GET ao backend falso ao carregar as telas mais pesadas. Serve para medir o efeito
-// das otimizações de cache e de filtro no servidor e para acusar regressões (os tetos ficam no fim do trabalho).
-import { describe, it, vi, afterEach, beforeEach } from 'vitest'
+// Contagem de requisições GET ao backend falso ao carregar as telas mais pesadas. Os tetos acusam regressões:
+// subir um deles é uma decisão a justificar (nova consulta, cache perdido, filtro que deixou de ir ao servidor).
+// Antes das otimizações de cache e de filtro no servidor eram: Dashboard 9, Visão Geral 15, Orçamento 18,
+// Consulta de Deduções 14, Nova dedução 5 e Salvar rubrica 40. Para ver o que cada tela pede:
+// `LISTAR_GETS=1 npx vitest run src/testes/desempenho.test.jsx`.
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import * as handler from '../api/mock/handler'
@@ -41,7 +44,20 @@ async function esperarQuieto() {
   return gets.length
 }
 
-const relatar = (tela, total) => process.stdout.write(`DESEMPENHO ${tela}: ${total} GET\n`)
+const TETOS = {
+  Dashboard: 7,
+  'Projeto / Visão Geral': 11,
+  'Projeto / Orçamento': 12,
+  'Consulta de Deduções': 7,
+  'Nova dedução': 5,
+  'Salvar rubrica': 14,
+}
+
+const relatar = (tela, total) => {
+  const pedidos = process.env.LISTAR_GETS ? `${gets.map((g) => `   ${g}`).join('\n')}\n` : ''
+  process.stdout.write(`DESEMPENHO ${tela}: ${total} GET\n${pedidos}`)
+  expect(total, `GETs em ${tela}`).toBeLessThanOrEqual(TETOS[tela])
+}
 
 describe('requisições GET por tela', () => {
   it('Dashboard', async () => {

@@ -38,7 +38,7 @@ export const gravando = (pedido, ...bases) =>
   })
 
 export const crud = (base, adaptar) => ({
-  listar: async () => (adaptar ? adaptar(await listarTudo(base)) : listarTudo(base)),
+  listar: async () => (adaptar ? adaptar(await colecaoCrua(base)) : colecaoCrua(base)),
   obter: (id) => api.get(`${base}/${id}`),
   criar: (dados) => gravando(api.post(base, dados), base),
   // Os schemas *Update do backend são parciais (todos os campos opcionais): editar é PUT.
