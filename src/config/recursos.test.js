@@ -23,18 +23,18 @@ describe('ligado', () => {
 
 describe('RECURSOS', () => {
   it('liga cada tela pela sua variável', async () => {
-    const recursos = await carregarCom({ VITE_RECURSO_GANTT: 'true', VITE_RECURSO_LIMIARES: '1' })
-    expect(recursos).toEqual({ gantt: true, limiares: true })
+    const recursos = await carregarCom({ VITE_RECURSO_GANTT: 'true', VITE_RECURSO_LIMIARES: '1', VITE_RECURSO_HISTORICO: 'true' })
+    expect(recursos).toEqual({ gantt: true, limiares: true, historico: true })
   })
 
   it('uma chave não liga a outra', async () => {
-    const recursos = await carregarCom({ VITE_RECURSO_GANTT: 'true', VITE_RECURSO_LIMIARES: 'false' })
-    expect(recursos).toEqual({ gantt: true, limiares: false })
+    const recursos = await carregarCom({ VITE_RECURSO_GANTT: 'true', VITE_RECURSO_LIMIARES: 'false', VITE_RECURSO_HISTORICO: 'false' })
+    expect(recursos).toEqual({ gantt: true, limiares: false, historico: false })
   })
 
   it('com as variáveis vazias, tudo fica desligado', async () => {
-    const recursos = await carregarCom({ VITE_RECURSO_GANTT: '', VITE_RECURSO_LIMIARES: '' })
-    expect(recursos).toEqual({ gantt: false, limiares: false })
+    const recursos = await carregarCom({ VITE_RECURSO_GANTT: '', VITE_RECURSO_LIMIARES: '', VITE_RECURSO_HISTORICO: '' })
+    expect(recursos).toEqual({ gantt: false, limiares: false, historico: false })
   })
 
   it('o objeto é congelado: ninguém liga uma tela por engano em tempo de execução', async () => {

@@ -4,6 +4,7 @@ import { useUi } from '../context/useUi'
 import { useProjeto } from '../hooks/useDados'
 import { FORM_SPECS } from '../forms/formSpecs'
 import { rotuloProjeto } from '../data/dados'
+import { RECURSOS } from '../config/recursos'
 
 const titulos = {
   '/dashboard': 'Dashboard Executivo',
@@ -16,6 +17,7 @@ const titulos = {
   '/consulta-financeira/rubricas': 'Consulta de Rubricas',
   '/cronograma': 'Cronograma',
   '/novo': 'Novo elemento',
+  '/historico': 'Histórico de atividades',
 }
 
 // O menu do usuário (nome, e-mail e logout) foi retirado junto com a autenticação; volta com ela
@@ -68,6 +70,16 @@ export default function Topbar() {
       </div>
 
       <div className="flex items-center gap-2.5">
+        {RECURSOS.historico && (
+          <button
+            onClick={() => navigate('/historico')}
+            title="Histórico de atividades"
+            aria-label="Histórico de atividades"
+            className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
+          >
+            <Icon name="historico" size={18} />
+          </button>
+        )}
         <button
           onClick={() => navigate('/novo')}
           title="Novo elemento"
