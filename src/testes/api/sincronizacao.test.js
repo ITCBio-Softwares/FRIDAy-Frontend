@@ -1,7 +1,7 @@
 // @vitest-environment node
 // Regras que gravam na API depois que o formulário salva, contra o backend falso (como servicos.mock.test.js).
 import { describe, expect, it } from 'vitest'
-import { servicos } from './servicos'
+import { servicos } from '../../api/servicos'
 import {
   CAMPO_LIMIARES,
   limiaresExistentes,
@@ -12,7 +12,7 @@ import {
   sincronizarEtapasFinanceiro,
   sincronizarLimiares,
   sincronizarRubricasEtapa,
-} from './sincronizacao'
+} from '../../api/sincronizacao'
 
 const num = (v) => Number(v)
 

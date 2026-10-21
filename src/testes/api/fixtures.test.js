@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import * as fx from './fixturesDemo'
+import * as fx from '../../api/mock/fixturesDemo'
 
 const ids = (lista) => new Set(lista.map((i) => i.id))
 const soma = (lista, f) => lista.reduce((s, i) => s + Number(f(i)), 0)

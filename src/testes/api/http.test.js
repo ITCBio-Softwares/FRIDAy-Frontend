@@ -37,8 +37,8 @@ beforeAll(async () => {
   vi.stubEnv('VITE_API_URL', `http://localhost:${servidor.address().port}`)
   vi.stubEnv('VITE_API_CASE', 'snake')
   vi.resetModules()
-  ;({ api, ApiError, normalizarDatas } = await import('./client'))
-  ;({ servicos } = await import('./servicos'))
+  ;({ api, ApiError, normalizarDatas } = await import('../../api/client'))
+  ;({ servicos } = await import('../../api/servicos'))
 })
 
 afterAll(async () => {
@@ -127,7 +127,7 @@ describe('cliente HTTP', () => {
   it('erro de rede vira ApiError com status 0', async () => {
     vi.resetModules()
     vi.stubEnv('VITE_API_URL', 'http://localhost:1') // ninguém escuta na porta 1
-    const cliente = await import('./client')
+    const cliente = await import('../../api/client')
     const erro = await cliente.api.get('/x').catch((e) => e)
     vi.stubEnv('VITE_API_URL', `http://localhost:${servidor.address().port}`)
     expect(erro.status).toBe(0)

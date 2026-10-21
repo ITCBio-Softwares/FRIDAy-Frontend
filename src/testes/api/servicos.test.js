@@ -2,7 +2,7 @@
 // Serviços usando o backend falso, que imita os routers e services do backend: formatos (datas DD/MM/AAAA,
 // Decimal em texto, listas em array por skip/limit), edição por PUT, exclusão que inativa, travas (409).
 import { describe, expect, it } from 'vitest'
-import { servicos } from './servicos'
+import { servicos } from '../../api/servicos'
 
 const erroDe = (promessa) => promessa.then(() => null, (e) => e)
 const SENHA = 'SenhaForte1'
@@ -89,7 +89,7 @@ describe('criação e edição', () => {
   })
 
   it('o backend falso exige o número (como o schema MetaCreate), por isso o front calcula', async () => {
-    const { api } = await import('./client')
+    const { api } = await import('../../api/client')
     const erro = await erroDe(api.post('/metas', { projeto_id: 'p1', titulo: 'Sem número' }))
     expect(erro.status).toBe(422)
     expect(erro.campos.numero).toBeTruthy()
