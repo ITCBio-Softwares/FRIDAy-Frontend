@@ -11,7 +11,7 @@ Repositório irmão (**somente leitura, nunca alterar**): `C:\Users\Gabriela\Doc
 ```
 npm run dev              # http://localhost:3000 (host 127.0.0.1, porta fixa: falha se estiver ocupada)
 npm run dev:mock         # igual ao dev, mas com a base de demonstração (src/api/mock/fixturesDemo.js, VITE_MOCK_DADOS=demo), sem backend: usa .env.mock
-npm test                 # 181 testes, ~9 s
+npm test                 # 400 testes, ~30 s
 npm run lint             # oxlint (0 avisos hoje)
 npm run build            # falha com VITE_USE_MOCKS=true (salvo VITE_PERMITIR_MOCKS_EM_PRODUCAO=true)
 npm run contrato         # regenera docs/CONTRATO_API.md a partir de src/forms/formSpecs.js
@@ -44,7 +44,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 
 ## Convenções
 - **Commits:** Conventional Commits **em inglês**, vários commits por escopo (nunca um gigante), **sem push** a menos que peçam. Antes de commitar: `npm test` e `npm run lint`.
-- Testes ao lado do código (`*.test.js[x]`); telas testadas por papel/nome acessível (Testing Library). Rodar tudo após qualquer mudança de contrato, e `npm run contrato` + `npm run validar-backend` se mexer em `formSpecs.js`.
+- Testes agrupados por tema em `src/testes/<tema>/`; um arquivo por assunto, até ~350 linhas; telas testadas por papel/nome acessível (Testing Library). Rodar tudo após qualquer mudança de contrato, e `npm run contrato` + `npm run validar-backend` se mexer em `formSpecs.js`.
 - Acessibilidade: diálogos com `role` e foco preso (`useModalAcessivel`), tabelas e buscas com roles certos, `aria-label` nos botões de ícone.
 - Documentação em português; o que mudou de contrato vai para `docs/ESTRUTURA.md`.
 

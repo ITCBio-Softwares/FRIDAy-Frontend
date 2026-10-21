@@ -32,7 +32,7 @@ describe('formulário de dedução: rubrica, etapa e saldo', () => {
     // Equipamentos na etapa 2: 40.625 + 10.000 recebidos − 20.000 deduzidos
     await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/30\.625,00/))
     // Etapa 3 (também aberta) tem saldo diferente; a Etapa 1 (encerrada) nem aparece pra escolher — ver
-    // "não oferece fatia de etapa já encerrada" em FormulariosFinanceiros.test.jsx.
+    // "não oferece fatia de etapa já encerrada" em financeiros.test.jsx.
     await escolher(usuario, /^Equipamentos — Etapa 3 \(/)
     await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).not.toHaveTextContent(/30\.625,00/))
     expect(screen.queryByRole('option', { name: /^Equipamentos — Etapa 1 \(/ })).not.toBeInTheDocument()

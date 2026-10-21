@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Regras que gravam na API depois que o formulário salva, contra o backend falso (como servicos.mock.test.js).
+// Regras que gravam na API depois que o formulário salva, contra o backend falso (como servicos.test.js).
 import { describe, expect, it } from 'vitest'
 import { servicos } from '../../api/servicos'
 import {
