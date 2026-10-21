@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FORM_SPECS } from './formSpecs'
-import { montarPayload, validarFormulario } from './validacao'
+import { FORM_SPECS } from '../../forms/formSpecs'
+import { montarPayload, validarFormulario } from '../../forms/validacao'
 
 describe('validarFormulario', () => {
   it('exige os campos obrigatórios e não exige os opcionais', () => {

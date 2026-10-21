@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { FORM_SPECS, listasNecessarias, resolverOpcoes, valorPadrao } from './formSpecs'
-import { caminhoEdicao, caminhoNovo, prefillDaUrl } from './rotas'
+import { FORM_SPECS, listasNecessarias, resolverOpcoes, valorPadrao } from '../../forms/formSpecs'
+import { caminhoEdicao, caminhoNovo, prefillDaUrl } from '../../forms/rotas'
 
 describe('FORM_SPECS', () => {
   it('cada formulário tem recurso, tela de origem, ajuda e campos com chave única', () => {

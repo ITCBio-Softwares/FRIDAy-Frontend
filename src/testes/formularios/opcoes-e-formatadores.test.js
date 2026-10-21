@@ -9,8 +9,8 @@ import {
   rotuloProjeto,
   situacaoNotaFiscalOpcoes,
   statusProdutoOpcoes,
-} from './dados'
-import { FILTRO_SEM_FINANCIADOR, filtrarFinanciadores, filtrarProjetos, normalizar } from './filtros'
+} from '../../data/dados'
+import { FILTRO_SEM_FINANCIADOR, filtrarFinanciadores, filtrarProjetos, normalizar } from '../../data/filtros'
 
 describe('formatação', () => {
   it('formatarData converte ISO para DD/MM/AAAA sem mexer no fuso', () => {
