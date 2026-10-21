@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   corDoProjeto,
   formatarData,
@@ -14,9 +14,11 @@ import { paginar } from '../data/paginacao'
 import { useContas, useDeducoes, useFinanciadores, useProjetos, useRubricas } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
-import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
 import { InputNumerico } from '../components/CampoFormulario'
+import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
+import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { CampoDeBusca } from '../components/CaixaDeBusca'
 
 // Linhas da planilha da lista filtrada e ordenada (busca, projeto, financiador, período, faixa de valor e ordenação).
 function linhasExportacao(deducoes) {
@@ -58,7 +60,7 @@ function linhasExportacao(deducoes) {
 // filtros (projeto, financiador, período, faixa de valor) e ordenação. Tudo fica na URL, como em Projetos.
 // `servicos.deducoes.listar` (src/api/listagens.js) já junta rubrica → projeto → financiador.
 export default function ConsultaDeducoes() {
-  const [params, setParams] = useSearchParams()
+  const { params, definir, definirPagina, redefinir } = useFiltrosNaUrl()
   const ui = useUi()
   const deducoesQ = useDeducoes()
   const projetosQ = useProjetos()
@@ -88,20 +90,7 @@ export default function ConsultaDeducoes() {
   }
   const ordenacao = params.get('ordenar') || 'data_desc'
 
-  const definir = (chave, valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor) proximo.set(chave, valor)
-    else proximo.delete(chave)
-    proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
-  const definirPagina = (valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor > 1) proximo.set('pagina', String(valor))
-    else proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
   const { exportar, exportando } = useExportarPlanilha({ recurso: 'deducoes', nome: 'deducoes.xlsx', linhas: () => linhasExportacao(filtrados) })
@@ -121,38 +110,19 @@ export default function ConsultaDeducoes() {
           </nav>
           <h2 className="font-serif text-[26px] font-semibold">Consulta de Deduções</h2>
         </div>
-        <button
-          onClick={() => ui.openForm('deducao')}
-          title="Nova dedução"
-          aria-label="Nova dedução"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
-        >
-          <Icon name="adicionar" size={28} />
-        </button>
-        <button
-          onClick={() => exportar(params)}
-          disabled={filtrados.length === 0 || exportando}
-          title="Exportar deduções filtradas"
-          aria-label="Exportar deduções filtradas"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
-        >
-          <Icon name="download" size={17} />
-        </button>
+        <BotaoIcone icone="adicionar" rotulo="Nova dedução" onClick={() => ui.openForm('deducao')} />
+        <BotaoIcone contorno icone="download" rotulo="Exportar deduções filtradas" onClick={() => exportar(params)} disabled={filtrados.length === 0 || exportando} />
       </div>
 
       <form role="search" aria-label="Buscar e filtrar deduções" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div className="flex min-w-[320px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2">
-            <span aria-hidden="true" className="text-muted-4">⌕</span>
-            <input
-              type="search"
-              value={filtro.busca}
-              onChange={(e) => definir('q', e.target.value)}
-              placeholder="buscar por rubrica, nota fiscal ou observação"
-              aria-label="Buscar dedução"
-              className="flex-1 border-none bg-transparent outline-none"
-            />
-          </div>
+          <CampoDeBusca
+          valor={filtro.busca}
+          aoMudar={(v) => definir('q', v)}
+          placeholder="buscar por rubrica, nota fiscal ou observação"
+          rotuloInput="Buscar dedução"
+          className="min-w-[320px]"
+        />
 
           <Campo rotulo="Projeto">
             <select
@@ -301,7 +271,7 @@ export default function ConsultaDeducoes() {
           </span>
           {filtroAtivo && (
             <button
-              onClick={() => setParams({ ordenar: ordenacao }, { replace: true })}
+              onClick={() => redefinir({ ordenar: ordenacao })}
               className="font-medium text-accent hover:underline"
             >
               Limpar filtros
@@ -349,14 +319,7 @@ function CartaoDeducao({ d, cor, aoEditar }) {
     >
       <div className="mb-1 flex items-start justify-between gap-2">
         <span className="font-mono text-2xl font-semibold">{formatarMoeda(d.valor)}</span>
-        <button
-          onClick={aoEditar}
-          title="Editar"
-          aria-label={`Editar dedução de ${formatarMoeda(d.valor)}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
-        >
-          <Icon name="editar" size={16} />
-        </button>
+        <BotaoEditar rotulo={`Editar dedução de ${formatarMoeda(d.valor)}`} onClick={aoEditar} />
       </div>
       <div className="mb-2 text-xs font-semibold text-accent">
         {rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}

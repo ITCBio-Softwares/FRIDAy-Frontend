@@ -1,4 +1,4 @@
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import {
   corDoProjeto,
   formatarData,
@@ -11,11 +11,13 @@ import {
 import { useDadosFinanceirosProjeto, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
-import Icon from '../components/Icon'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import Paginacao from '../components/Paginacao'
+import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
+import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { CampoDeBusca } from '../components/CaixaDeBusca'
 
 // Linhas da planilha da lista filtrada (busca + financiador aplicados).
 function linhasExportacao(projetos) {
@@ -59,7 +61,7 @@ function DadosFinanceirosDoProjeto({ projeto: p }) {
 
 export default function Projetos() {
   // Busca e filtro ficam na URL (?q=...&financiador=...): sobrevivem ao F5 e podem ser compartilhados.
-  const [params, setParams] = useSearchParams()
+  const { params, definir, definirPagina, redefinir } = useFiltrosNaUrl()
   const busca = params.get('q') ?? ''
   const filtroFinanciador = params.get('financiador') ?? ''
   const navigate = useNavigate()
@@ -69,20 +71,7 @@ export default function Projetos() {
   const projetos = projetosQ.data ?? []
   const financiadores = financiadoresQ.data ?? []
 
-  const definir = (chave, valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor) proximo.set(chave, valor)
-    else proximo.delete(chave)
-    proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
-  const definirPagina = (valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor > 1) proximo.set('pagina', String(valor))
-    else proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
   const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
   const { exportar, exportando } = useExportarPlanilha({ recurso: 'projetos', nome: 'projetos.xlsx', linhas: () => linhasExportacao(filtrados) })
@@ -100,17 +89,13 @@ export default function Projetos() {
           onSubmit={(e) => e.preventDefault()}
           className="flex min-w-[220px] flex-1 flex-wrap items-center gap-3"
         >
-        <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2">
-          <span aria-hidden="true" className="text-muted-4">⌕</span>
-          <input
-            type="search"
-            value={busca}
-            onChange={(e) => definir('q', e.target.value)}
-            placeholder="buscar por nome ou código"
-            aria-label="Buscar projeto por nome ou código"
-            className="flex-1 border-none bg-transparent outline-none"
-          />
-        </div>
+        <CampoDeBusca
+          valor={busca}
+          aoMudar={(v) => definir('q', v)}
+          placeholder="buscar por nome ou código"
+          rotuloInput="Buscar projeto por nome ou código"
+          className="min-w-[220px]"
+        />
 
         <div className="flex items-center gap-2">
           <label htmlFor="filtro-financiador" className="text-sm text-muted-2">
@@ -134,23 +119,8 @@ export default function Projetos() {
         </div>
         </form>
 
-        <button
-          onClick={() => ui.openForm('projeto')}
-          title="Novo projeto"
-          aria-label="Novo projeto"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
-        >
-          <Icon name="adicionar" size={28} />
-        </button>
-        <button
-          onClick={() => exportar(params)}
-          disabled={filtrados.length === 0 || exportando}
-          title="Exportar projetos filtrados"
-          aria-label="Exportar projetos filtrados"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
-        >
-          <Icon name="download" size={17} />
-        </button>
+        <BotaoIcone icone="adicionar" rotulo="Novo projeto" onClick={() => ui.openForm('projeto')} />
+        <BotaoIcone contorno icone="download" rotulo="Exportar projetos filtrados" onClick={() => exportar(params)} disabled={filtrados.length === 0 || exportando} />
       </div>
 
       {projetosQ.isSuccess && (
@@ -160,7 +130,7 @@ export default function Projetos() {
           </span>
           {filtroAtivo && (
             <button
-              onClick={() => setParams({}, { replace: true })}
+              onClick={() => redefinir()}
               className="font-medium text-accent hover:underline"
             >
               Limpar filtros
@@ -202,17 +172,13 @@ export default function Projetos() {
                   </span>
                 )}
               </div>
-              <button
+              <BotaoEditar
+                rotulo={`Editar ${rotuloProjeto(p)}`}
                 onClick={(e) => {
                   e.stopPropagation()
                   ui.openForm('projeto', p)
                 }}
-                title="Editar"
-                aria-label={`Editar ${rotuloProjeto(p)}`}
-                className="flex h-7 w-7 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
-              >
-                <Icon name="editar" size={16} />
-              </button>
+              />
             </div>
             <div className="text-muted-1">{p.financiador}</div>
             <div className="mb-2.5 font-mono text-xs text-muted-4">

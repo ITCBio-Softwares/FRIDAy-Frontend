@@ -1,4 +1,4 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { categoriaRubricaOpcoes, corDoProjeto, formatarMoeda, rotuloDe } from '../data/dados'
 import { enriquecerRubricas, filtrarRubricas, ordenacaoRubricasOpcoes, ordenarRubricas } from '../data/consultaRubricas'
 import { paginar } from '../data/paginacao'
@@ -6,8 +6,10 @@ import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { useContas, useFinanciadores, useProjetos, useRubricas } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
-import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
+import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
+import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { CampoDeBusca } from '../components/CaixaDeBusca'
 
 // Linhas da planilha da lista filtrada e ordenada.
 function linhasExportacao(rubricas) {
@@ -29,7 +31,7 @@ function linhasExportacao(rubricas) {
 // Consulta de Rubricas (Consulta Financeira): todas as rubricas do sistema, com busca, filtros (projeto,
 // financiador, conta, categoria) e ordenação, tudo na URL. A conta é a efetiva: a da rubrica ou, sem ela, a do projeto.
 export default function ConsultaRubricas() {
-  const [params, setParams] = useSearchParams()
+  const { params, definir, definirPagina, redefinir } = useFiltrosNaUrl()
   const ui = useUi()
   const rubricasQ = useRubricas()
   const projetosQ = useProjetos()
@@ -49,19 +51,6 @@ export default function ConsultaRubricas() {
   }
   const ordenacao = params.get('ordenar') || 'nome'
 
-  const definir = (chave, valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor) proximo.set(chave, valor)
-    else proximo.delete(chave)
-    proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
-  const definirPagina = (valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor > 1) proximo.set('pagina', String(valor))
-    else proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
   const filtradas = ordenarRubricas(filtrarRubricas(rubricas, filtro), ordenacao)
   const { exportar, exportando } = useExportarPlanilha({ recurso: 'rubricas', nome: 'rubricas.xlsx', linhas: () => linhasExportacao(filtradas) })
@@ -81,37 +70,18 @@ export default function ConsultaRubricas() {
           </nav>
           <h2 className="font-serif text-[26px] font-semibold">Consulta de Rubricas</h2>
         </div>
-        <button
-          onClick={() => ui.openForm('rubrica')}
-          title="Nova rubrica"
-          aria-label="Nova rubrica"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
-        >
-          <Icon name="adicionar" size={28} />
-        </button>
-        <button
-          onClick={() => exportar(params)}
-          disabled={filtradas.length === 0 || exportando}
-          title="Exportar rubricas filtradas"
-          aria-label="Exportar rubricas filtradas"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
-        >
-          <Icon name="download" size={17} />
-        </button>
+        <BotaoIcone icone="adicionar" rotulo="Nova rubrica" onClick={() => ui.openForm('rubrica')} />
+        <BotaoIcone contorno icone="download" rotulo="Exportar rubricas filtradas" onClick={() => exportar(params)} disabled={filtradas.length === 0 || exportando} />
       </div>
 
       <form role="search" aria-label="Buscar e filtrar rubricas" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-wrap items-end gap-3">
-        <div className="flex min-w-[220px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2">
-          <span aria-hidden="true" className="text-muted-4">⌕</span>
-          <input
-            type="search"
-            value={filtro.busca}
-            onChange={(e) => definir('q', e.target.value)}
-            placeholder="buscar por rubrica, projeto ou conta"
-            aria-label="Buscar rubrica"
-            className="flex-1 border-none bg-transparent outline-none"
-          />
-        </div>
+        <CampoDeBusca
+          valor={filtro.busca}
+          aoMudar={(v) => definir('q', v)}
+          placeholder="buscar por rubrica, projeto ou conta"
+          rotuloInput="Buscar rubrica"
+          className="min-w-[220px]"
+        />
         <Seletor rotulo="Projeto" valor={filtro.projetoId} aoMudar={(v) => definir('projeto', v)} opcoes={projetos.map((p) => ({ valor: p.id, rotulo: p.apelido || p.nome }))} />
         <Seletor rotulo="Financiador" valor={filtro.financiadorId} aoMudar={(v) => definir('financiador', v)} opcoes={financiadores.map((f) => ({ valor: f.id, rotulo: f.sigla || f.nome }))} />
         <Seletor rotulo="Conta" valor={filtro.contaId} aoMudar={(v) => definir('conta', v)} opcoes={contas.map((c) => ({ valor: c.id, rotulo: c.nome }))} todas />
@@ -138,7 +108,7 @@ export default function ConsultaRubricas() {
             {filtradas.length} de {rubricas.length} rubricas
           </span>
           {filtroAtivo && (
-            <button onClick={() => setParams({ ordenar: ordenacao }, { replace: true })} className="font-medium text-accent hover:underline">
+            <button onClick={() => redefinir({ ordenar: ordenacao })} className="font-medium text-accent hover:underline">
               Limpar filtros
             </button>
           )}
@@ -193,14 +163,7 @@ function CartaoRubrica({ r, cor, aoEditar }) {
         <h3 className="line-clamp-2 min-h-[2lh] text-lg font-semibold leading-snug" title={r.nome}>
           {r.nome}
         </h3>
-        <button
-          onClick={aoEditar}
-          title="Editar"
-          aria-label={`Editar rubrica ${r.nome}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
-        >
-          <Icon name="editar" size={16} />
-        </button>
+        <BotaoEditar rotulo={`Editar rubrica ${r.nome}`} onClick={aoEditar} />
       </div>
       <div className="mb-2 text-xs font-semibold text-accent">{rotuloDe(categoriaRubricaOpcoes, r.categoria)}</div>
       <div className="text-muted-1">

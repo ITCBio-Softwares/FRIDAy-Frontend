@@ -1,4 +1,3 @@
-import { useSearchParams } from 'react-router-dom'
 import { corDoFinanciador } from '../data/dados'
 import { filtrarContas } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
@@ -6,8 +5,10 @@ import { paginar } from '../data/paginacao'
 import { useContas, useFinanciadores } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
-import Icon from '../components/Icon'
 import Paginacao from '../components/Paginacao'
+import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
+import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { CaixaDeBusca } from '../components/CaixaDeBusca'
 
 // Linhas da planilha da lista filtrada: nome, financiador, identificador e status.
 function linhasExportacao(contas) {
@@ -28,15 +29,7 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
       // O card todo ganha a cor do financiador da conta (a mesma do cartão dele), bem diluída em branco.
       style={{ opacity: c.ativo === false ? 0.7 : 1, background: cor ? `color-mix(in srgb, ${cor.cor} 14%, white)` : 'white' }}
     >
-      <button
-        type="button"
-        onClick={aoEditar}
-        title="Editar"
-        aria-label={`Editar ${c.nome}`}
-        className="absolute right-3 top-3 flex h-7 w-7 items-center justify-center rounded-md border border-border text-accent hover:bg-accent-soft"
-      >
-        <Icon name="editar" size={16} />
-      </button>
+      <BotaoEditar rotulo={`Editar ${c.nome}`} onClick={aoEditar} className="absolute right-3 top-3" />
 
       <div className="min-w-0 pr-9 text-xs font-medium uppercase tracking-wide text-muted-3">
         {c.financiador}
@@ -58,7 +51,7 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
 // diretamente): mesmo molde de Financiadores.jsx. Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md.
 export default function Contas() {
   // A busca fica na URL (?q=...): sobrevive ao F5 e pode ser compartilhada.
-  const [params, setParams] = useSearchParams()
+  const { params, definir, definirPagina } = useFiltrosNaUrl()
   const busca = params.get('q') ?? ''
   const ui = useUi()
   const consulta = useContas()
@@ -72,68 +65,22 @@ export default function Contas() {
   })
   const { pagina, totalPaginas, visiveis } = paginar(filtradas, Number(params.get('pagina')) || 1)
 
-  const definirBusca = (valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor) proximo.set('q', valor)
-    else proximo.delete('q')
-    proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
-  const definirPagina = (valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor > 1) proximo.set('pagina', String(valor))
-    else proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
   return (
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h2 className="mr-auto font-serif text-[26px] font-semibold">Contas</h2>
-        <form
-          role="search"
-          aria-label="Buscar contas"
-          onSubmit={(e) => e.preventDefault()}
-          className="flex min-w-[240px] flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2 sm:max-w-md"
-        >
-          <span aria-hidden="true" className="text-muted-4">⌕</span>
-          <input
-            type="search"
-            value={busca}
-            onChange={(e) => definirBusca(e.target.value)}
-            placeholder="buscar por nome, identificador ou financiador"
-            aria-label="Buscar conta por nome, identificador ou financiador"
-            className="flex-1 border-none bg-transparent outline-none"
-          />
-          {busca && (
-            <button
-              type="button"
-              onClick={() => definirBusca('')}
-              aria-label="Apagar o texto da busca"
-              className="text-muted-3 hover:text-ink"
-            >
-              ✕
-            </button>
-          )}
-        </form>
-        <button
-          onClick={() => ui.openForm('conta')}
-          title="Nova conta"
-          aria-label="Nova conta"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-accent-soft"
-        >
-          <Icon name="adicionar" size={28} />
-        </button>
-        <button
-          onClick={() => exportar(params)}
-          disabled={filtradas.length === 0 || exportando}
-          title="Exportar contas filtradas"
-          aria-label="Exportar contas filtradas"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
-        >
-          <Icon name="download" size={17} />
-        </button>
+        <CaixaDeBusca
+          rotuloForm="Buscar contas"
+          valor={busca}
+          aoMudar={(v) => definir('q', v)}
+          placeholder="buscar por nome, identificador ou financiador"
+          rotuloInput="Buscar conta por nome, identificador ou financiador"
+          className="min-w-[240px] sm:max-w-md"
+        />
+        <BotaoIcone icone="adicionar" rotulo="Nova conta" onClick={() => ui.openForm('conta')} />
+        <BotaoIcone contorno icone="download" rotulo="Exportar contas filtradas" onClick={() => exportar(params)} disabled={filtradas.length === 0 || exportando} />
       </div>
 
       {consulta.isPending ? (
@@ -149,7 +96,7 @@ export default function Contas() {
               {filtradas.length} de {contas.length} contas
             </span>
             {busca && (
-              <button type="button" onClick={() => definirBusca('')} className="font-medium text-accent hover:underline">
+              <button type="button" onClick={() => definir('q', '')} className="font-medium text-accent hover:underline">
                 Limpar busca
               </button>
             )}

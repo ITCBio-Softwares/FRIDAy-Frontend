@@ -1,4 +1,3 @@
-import { useSearchParams } from 'react-router-dom'
 import { rotuloDe, statusUsuarioOpcoes } from '../data/dados'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -7,6 +6,8 @@ import { useUi } from '../context/useUi'
 import Icon from '../components/Icon'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
+import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
+import { BotaoIcone } from '../components/Botoes'
 
 const linhasExportacao = (usuarios) => [
   ['Nome', 'E-mail', 'Status'],
@@ -20,14 +21,8 @@ export default function Usuarios() {
   // Ordenado por nome (não pela ordem que a API devolve, que muda quando o backend reordena por
   // atualização): sem isso, ativar/inativar um usuário fazia a lista inteira pular de posição.
   const usuarios = [...(consulta.data ?? [])].sort((a, b) => a.nome.localeCompare(b.nome))
-  const [params, setParams] = useSearchParams()
+  const { params, definirPagina } = useFiltrosNaUrl()
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
-  const definirPagina = (valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor > 1) proximo.set('pagina', String(valor))
-    else proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
   const { exportar, exportando } = useExportarPlanilha({ recurso: 'usuarios', nome: 'usuarios.xlsx', linhas: () => linhasExportacao(usuarios) })
 
@@ -45,23 +40,8 @@ export default function Usuarios() {
   return (
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-3.5 flex justify-end gap-2.5">
-        <button
-          onClick={() => ui.openForm('usuario')}
-          title="Novo usuário"
-          aria-label="Novo usuário"
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-full hover:bg-accent-soft"
-        >
-          <Icon name="adicionar" size={28} />
-        </button>
-        <button
-          onClick={() => exportar()}
-          disabled={usuarios.length === 0 || exportando}
-          title="Exportar relação de usuários"
-          aria-label="Exportar relação de usuários"
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
-        >
-          <Icon name="download" size={17} />
-        </button>
+        <BotaoIcone icone="adicionar" rotulo="Novo usuário" onClick={() => ui.openForm('usuario')} />
+        <BotaoIcone contorno icone="download" rotulo="Exportar relação de usuários" onClick={() => exportar()} disabled={usuarios.length === 0 || exportando} />
       </div>
 
       {consulta.isPending && <Carregando texto="Carregando usuários…" />}
