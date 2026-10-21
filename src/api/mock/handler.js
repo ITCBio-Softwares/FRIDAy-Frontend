@@ -221,8 +221,16 @@ function listaVisivel(tabela, itens, params) {
   if (tabela === 'notificacoes') {
     if (params.get('resolvido')) lista = lista.filter((i) => String(i.resolvido) === params.get('resolvido'))
     if (params.get('limiar_id')) lista = lista.filter((i) => i.limiarId === params.get('limiar_id'))
+    // Como o backend: projeto e caráter vêm do limiar; a data é a do último envio (ou a de criação, se nunca disparou).
+    const limiarDe = (n) => tabelas.limiares.find((l) => l.id === n.limiarId)
+    if (params.get('projeto_id')) lista = lista.filter((i) => limiarDe(i)?.projetoId === params.get('projeto_id'))
+    if (params.get('carater')) lista = lista.filter((i) => limiarDe(i)?.carater === params.get('carater'))
+    const diaDe = (n) => String(n.ultimoEnvio ?? ler('notificacoes', n).criadoEm).slice(0, 10)
+    if (params.get('data_inicio')) lista = lista.filter((i) => diaDe(i) >= params.get('data_inicio'))
+    if (params.get('data_fim')) lista = lista.filter((i) => diaDe(i) <= params.get('data_fim'))
   }
   for (const [param, campo] of Object.entries(FILTROS)) {
+    if (tabela === 'notificacoes' && param === 'projeto_id') continue
     if (params.get(param)) lista = lista.filter((i) => i[campo] === params.get(param))
   }
   return lista

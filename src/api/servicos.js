@@ -113,7 +113,16 @@ export const servicos = {
     ...crud('/notificacoes'),
     listar: () => listarTudo('/notificacoes?resolvido=false'),
     // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
-    listarEntregues: async () => (await listarTudo('/notificacoes')).filter((n) => n.ultimoEnvio),
+    // Filtros do backend (GET /notificacoes): projetoId, carater, dataInicio e dataFim (AAAA-MM-DD, comparados ao
+    // dia do último envio). Vazios não vão na consulta.
+    listarEntregues: async ({ projetoId, carater, dataInicio, dataFim } = {}) => {
+      const consulta = new URLSearchParams()
+      for (const [chave, valor] of Object.entries({ projeto_id: projetoId, carater, data_inicio: dataInicio, data_fim: dataFim })) {
+        if (valor) consulta.set(chave, valor)
+      }
+      const texto = consulta.toString()
+      return (await listarTudo(`/notificacoes${texto ? `?${texto}` : ''}`)).filter((n) => n.ultimoEnvio)
+    },
   },
   usuarios: {
     ...crud('/usuarios'),
