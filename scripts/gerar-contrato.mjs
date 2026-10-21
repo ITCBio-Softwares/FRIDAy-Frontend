@@ -23,7 +23,7 @@ const TIPO_JSON = {
   booleano: 'boolean',
   select: 'string (enum)',
   multiSelect: 'array de string (enum)',
-  responsavel: 'string (nome de um responsável escolhido em Configurações)',
+  responsavel: 'string (nome de um responsável escolhido em Responsáveis)',
   listaResponsaveis: 'array de objeto `{ nome, email }`',
 }
 

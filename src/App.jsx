@@ -23,6 +23,7 @@ const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
 const Configuracoes = lazy(() => import('./pages/Configuracoes'))
+const Responsaveis = lazy(() => import('./pages/Responsaveis'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
 
 // A URL antiga da consulta de deduções (/deducoes?...) leva à nova, mantendo os filtros da URL.
@@ -62,6 +63,7 @@ const router = createBrowserRouter(
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
         <Route path="/configuracoes" element={<Configuracoes />} />
+        <Route path="/responsaveis" element={<Responsaveis />} />
         <Route path="/financiadores" element={<Financiadores />} />
         <Route path="/contas" element={<Contas />} />
         <Route path="/projetos" element={<Projetos />} />

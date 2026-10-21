@@ -5,7 +5,7 @@ import { servicos } from '../api/servicos'
 import { localAtual, renderizarNaRota } from '../suporte-testes/utilitarios'
 import { CHAVE_RESPONSAVEIS } from '../data/responsaveis'
 
-// Cadastro de responsáveis (Configurações) que o seletor de etapa e o de coordenador leem.
+// Cadastro de responsáveis (tela Responsáveis) que o seletor de etapa e o de coordenador leem.
 const cadastrar = (...pessoas) => localStorage.setItem(CHAVE_RESPONSAVEIS, JSON.stringify(pessoas.map((p, i) => ({ id: `r${i}`, email: '', ...p }))))
 
 // Páginas de destino simples: só importa para onde a tela de formulário manda a pessoa.
@@ -274,12 +274,12 @@ describe('tela de criação', () => {
     })
   })
 
-  it('etapa: sem ninguém cadastrado, o seletor avisa e aponta para as Configurações', async () => {
+  it('etapa: sem ninguém cadastrado, o seletor avisa e aponta para o cadastro', async () => {
     renderizarNaRota(destinos, '/etapas/novo')
     const seletor = await screen.findByRole('combobox', { name: 'Adicionar responsáveis' })
     expect(seletor).toBeDisabled()
     expect(within(seletor).getByRole('option', { name: 'Nenhum responsável cadastrado' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'responsáveis em Configurações' })).toHaveAttribute('href', '/configuracoes')
+    expect(screen.getByRole('link', { name: 'Responsáveis' })).toHaveAttribute('href', '/responsaveis')
   })
 
   it('projeto: o coordenador é escolhido entre os responsáveis cadastrados', async () => {

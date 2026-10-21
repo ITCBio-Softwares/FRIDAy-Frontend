@@ -148,7 +148,7 @@ function ListaSuspensaMultipla({ props, campo, valor, opcoes, aoMudar }) {
   )
 }
 
-// Responsáveis de uma etapa, escolhidos entre as pessoas cadastradas em Configurações (usePreferencias). Cada
+// Responsáveis de uma etapa, escolhidos entre as pessoas cadastradas em Responsáveis (usePreferencias). Cada
 // escolha vira um registro da tabela RESPONSAVEL no backend (1-N com a etapa): `valor` é sempre a lista inteira
 // de `{ nome, email }` e adicionar ou tirar alguém manda a lista inteira de novo pro aoMudar (o PUT da etapa
 // substitui todos os responsáveis pelos que vierem no campo). Quem já estava na etapa mas não está (mais) no
@@ -218,8 +218,8 @@ function LinkGerenciarResponsaveis() {
   return (
     <p className="mt-1.5 text-xs text-[var(--color-muted-3)]">
       As pessoas vêm do cadastro de{' '}
-      <Link to="/configuracoes" className="font-medium text-[var(--color-accent)] hover:underline">
-        responsáveis em Configurações
+      <Link to="/responsaveis" className="font-medium text-[var(--color-accent)] hover:underline">
+        Responsáveis
       </Link>
       .
     </p>
