@@ -10,18 +10,18 @@ import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
 import { CaixaDeBusca } from '../components/CaixaDeBusca'
 
-// Linhas da planilha da lista filtrada: nome, financiador, identificador e status.
+// Linhas da planilha da lista filtrada: nome, financiador, dados bancários, observação e status.
 function linhasExportacao(contas) {
   return [
-    ['Nome', 'Financiador', 'Identificador', 'Status'],
-    ...contas.map((c) => [c.nome, c.financiador ?? '', c.identificador ?? '', c.ativo === false ? 'Inativa' : 'Ativa']),
+    ['Nome', 'Financiador', 'Banco', 'Agência', 'Conta', 'Observação', 'Status'],
+    ...contas.map((c) => [c.nome, c.financiador ?? '', c.banco ?? '', c.agencia ?? '', c.conta ?? '', c.observacao ?? '', c.ativo === false ? 'Inativa' : 'Ativa']),
   ]
 }
 
-// Cartão retangular e compacto, sem ícone nem imagem: financiador no alto, o nome e os dados da conta (o
-// identificador separado por " · ") logo abaixo, sem espaços vazios entre eles.
+// Cartão retangular e compacto, sem ícone nem imagem: financiador no alto, o nome e os dados da conta (banco,
+// agência, número e observação) logo abaixo, sem espaços vazios entre eles.
 function CartaoConta({ conta: c, aoEditar, cor }) {
-  const dados = (c.identificador ?? '').split('·').map((d) => d.trim()).filter(Boolean)
+  const dados = [c.banco, c.agencia ? `Ag. ${c.agencia}` : null, c.conta ? `CC ${c.conta}` : null, c.observacao].filter(Boolean)
 
   return (
     <article
@@ -41,7 +41,7 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
       </h3>
 
       <ul className="min-w-0 space-y-0.5 border-t border-border-soft pt-2 text-sm text-muted-3">
-        {dados.length > 0 ? dados.map((d) => <li key={d} className="truncate" title={d}>{d}</li>) : <li>Sem identificador cadastrado.</li>}
+        {dados.length > 0 ? dados.map((d) => <li key={d} className="truncate" title={d}>{d}</li>) : <li>Sem dados bancários cadastrados.</li>}
       </ul>
     </article>
   )
@@ -75,8 +75,8 @@ export default function Contas() {
           rotuloForm="Buscar contas"
           valor={busca}
           aoMudar={(v) => definir('q', v)}
-          placeholder="buscar por nome, identificador ou financiador"
-          rotuloInput="Buscar conta por nome, identificador ou financiador"
+          placeholder="buscar por nome, banco, conta ou financiador"
+          rotuloInput="Buscar conta por nome, banco, conta ou financiador"
           className="min-w-[240px] sm:max-w-md"
         />
         <BotaoIcone icone="adicionar" rotulo="Nova conta" onClick={() => ui.openForm('conta')} />

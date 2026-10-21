@@ -32,15 +32,12 @@ export const financiadores = [
 // Conta bancária de quem o dinheiro é: pertence a um financiador (ITCBio também é um financiador, ver
 // acima). O projeto tem uma conta padrão (`contaId`, obrigatória); a rubrica pode ter a própria conta
 // (`contaId` opcional — null = herda do projeto). Uma conta pode ser usada por mais de um projeto.
-// `identificador` (o campo de verdade, único no schema do backend) não é mais digitado direto aqui: o mock
-// compõe a partir de banco/agencia/numeroConta/observacoes na leitura (ver `ler('contas', ...)` em
-// handler.js) — só pra deixar a seed mais legível de editar. Nada disso existe fora do mock.
 export const contas = [
-  { id: 'cta-itcbio', financiadorId: 'f4', nome: 'ITCBio', banco: 'Banco do Brasil', agencia: '0001', numeroConta: '10000-1', ativo: true },
-  { id: 'cta-bnb', financiadorId: 'f1', nome: 'CARCINI-BNB', banco: 'Banco do Nordeste', agencia: '0002', numeroConta: '20000-2', ativo: true },
-  { id: 'cta-finep', financiadorId: 'f3', nome: 'ROBO-FINEP', banco: 'Banco do Brasil', agencia: '0003', numeroConta: '30000-3', ativo: true },
-  { id: 'cta-epesa', financiadorId: 'f5', nome: 'SOLAR-EPESA', banco: 'Itaú', agencia: '0004', numeroConta: '40000-4', ativo: true },
-  { id: 'cta-facepe', financiadorId: 'f2', nome: 'BIOTEC-FACEPE', banco: 'Banco do Brasil', agencia: '0005', numeroConta: '50000-5', ativo: true },
+  { id: 'cta-itcbio', financiadorId: 'f4', nome: 'ITCBio', banco: 'Banco do Brasil', agencia: '0001', conta: '10000-1', ativo: true },
+  { id: 'cta-bnb', financiadorId: 'f1', nome: 'CARCINI-BNB', banco: 'Banco do Nordeste', agencia: '0002', conta: '20000-2', ativo: true },
+  { id: 'cta-finep', financiadorId: 'f3', nome: 'ROBO-FINEP', banco: 'Banco do Brasil', agencia: '0003', conta: '30000-3', ativo: true },
+  { id: 'cta-epesa', financiadorId: 'f5', nome: 'SOLAR-EPESA', banco: 'Itaú', agencia: '0004', conta: '40000-4', ativo: true },
+  { id: 'cta-facepe', financiadorId: 'f2', nome: 'BIOTEC-FACEPE', banco: 'Banco do Brasil', agencia: '0005', conta: '50000-5', ativo: true },
 ]
 
 export const projetos = [

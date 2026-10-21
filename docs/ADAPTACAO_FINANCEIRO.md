@@ -90,7 +90,10 @@ erDiagram
         uuid id PK
         uuid financiador_id FK "ITCBio tambem e um financiador"
         string nome
-        string identificador "banco/agencia/numero"
+        string banco
+        string agencia
+        string conta
+        string observacao
     }
     PROJETO {
         uuid id PK
@@ -425,7 +428,10 @@ contas
   id UUID PK
   financiador_id UUID FK financiadores.id  NOT NULL, index
   nome VARCHAR(200) NOT NULL
-  identificador VARCHAR(200) NULL          -- banco/agência/número/característica
+  banco VARCHAR(100) NULL
+  agencia VARCHAR(20) NULL
+  conta VARCHAR(30) NULL                   -- número da conta corrente, com dígito
+  observacao VARCHAR(255) NULL
   ativo BOOL NOT NULL default true
   criado_em, atualizado_em
   UNIQUE (financiador_id, nome)

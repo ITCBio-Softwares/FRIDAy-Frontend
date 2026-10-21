@@ -313,3 +313,22 @@ describe('fatia de rubrica (como o RubricaEtapaService do backend)', () => {
     expect(depois.ajustadoManualmente).toBe(false)
   })
 })
+
+describe('contas: campos do backend', () => {
+  it('guarda e devolve banco, agência, conta e observação (e descarta o que o schema não tem)', async () => {
+    const criada = await servicos.contas.criar({
+      financiadorId: 'f1',
+      nome: 'Conta de teste',
+      banco: 'Banco do Brasil',
+      agencia: '1234-5',
+      conta: '56789-0',
+      observacao: 'Repasses de fomento',
+      identificador: 'não existe mais',
+    })
+    expect(criada).toMatchObject({ banco: 'Banco do Brasil', agencia: '1234-5', conta: '56789-0', observacao: 'Repasses de fomento' })
+    expect(criada.identificador).toBeUndefined()
+    const editada = await servicos.contas.atualizar(criada.id, { agencia: '9999' })
+    expect(editada).toMatchObject({ agencia: '9999', conta: '56789-0' })
+  })
+})
+

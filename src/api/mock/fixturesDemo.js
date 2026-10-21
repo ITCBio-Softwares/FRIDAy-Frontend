@@ -51,21 +51,18 @@ export const financiadores = [
   { id: 'fin-itcbio', nome: 'Instituto de Tecnologia e Pesquisa em Ciências Biológicas', sigla: 'ITCBio', site: null, logoUrl: null, descricao: 'Proponente e executora direta de projetos próprios.', ativo: true },
 ]
 
-// `identificador` (o campo de verdade, único no schema do backend) não é mais digitado direto aqui: o mock
-// compõe a partir de banco/agencia/numeroConta/observacoes na leitura (ver `ler('contas', ...)` em
-// handler.js) — só pra deixar a seed mais legível de editar. Nada disso existe fora do mock.
 export const contas = [
-  { id: 'cta-bnb-carcini', financiadorId: 'fin-bnb', nome: 'CARCINI-BNB', banco: 'Banco do Nordeste', agencia: '0042', numeroConta: '20000-2', observacoes: 'Recursos FUNDECI', ativo: true },
-  { id: 'cta-bnb-smart', financiadorId: 'fin-bnb', nome: 'SMART-BNB', banco: 'Banco do Nordeste', agencia: '0042', numeroConta: '20010-7', observacoes: 'Conta vinculada', ativo: true },
-  { id: 'cta-caixa', financiadorId: 'fin-caixa', nome: 'COMUN-CAIXA', banco: 'Caixa', agencia: '1234', numeroConta: '30000-3', observacoes: 'Operação 003', ativo: true },
-  { id: 'cta-epesa', financiadorId: 'fin-epesa', nome: 'SOLAR-EPESA', banco: 'Itaú', agencia: '0911', numeroConta: '40000-4', ativo: true },
-  { id: 'cta-axia', financiadorId: 'fin-axia', nome: 'HIDRO-AXIA', banco: 'Bradesco', agencia: '2201', numeroConta: '50000-5', ativo: true },
-  { id: 'cta-fade', financiadorId: 'fin-fade', nome: 'NANOMAT-FADE', banco: 'Banco do Brasil', agencia: '3301', numeroConta: '60000-6', observacoes: 'Convênio FADE', ativo: true },
-  { id: 'cta-finep', financiadorId: 'fin-finep', nome: 'ROBO-FINEP', banco: 'Banco do Brasil', agencia: '3302', numeroConta: '70000-7', observacoes: 'Convênio FINEP', ativo: true },
-  { id: 'cta-cnpq', financiadorId: 'fin-cnpq', nome: 'GENOMA-CNPQ', banco: 'Banco do Brasil', agencia: '3303', numeroConta: '80000-8', ativo: true },
-  { id: 'cta-facepe', financiadorId: 'fin-facepe', nome: 'BIOTEC-FACEPE', banco: 'Banco do Brasil', agencia: '3304', numeroConta: '90000-9', observacoes: 'Auxílio APQ', ativo: true },
-  { id: 'cta-itcbio', financiadorId: 'fin-itcbio', nome: 'ITCBio (recursos próprios)', banco: 'Banco do Brasil', agencia: '0001', numeroConta: '10000-1', observacoes: 'Contrapartida', ativo: true },
-  { id: 'cta-itcbio-antiga', financiadorId: 'fin-itcbio', nome: 'ITCBio (encerrada em 2025)', banco: 'Caixa', agencia: '0007', numeroConta: '11000-0', ativo: false },
+  { id: 'cta-bnb-carcini', financiadorId: 'fin-bnb', nome: 'CARCINI-BNB', banco: 'Banco do Nordeste', agencia: '0042', conta: '20000-2', observacao: 'Recursos FUNDECI', ativo: true },
+  { id: 'cta-bnb-smart', financiadorId: 'fin-bnb', nome: 'SMART-BNB', banco: 'Banco do Nordeste', agencia: '0042', conta: '20010-7', observacao: 'Conta vinculada', ativo: true },
+  { id: 'cta-caixa', financiadorId: 'fin-caixa', nome: 'COMUN-CAIXA', banco: 'Caixa', agencia: '1234', conta: '30000-3', observacao: 'Operação 003', ativo: true },
+  { id: 'cta-epesa', financiadorId: 'fin-epesa', nome: 'SOLAR-EPESA', banco: 'Itaú', agencia: '0911', conta: '40000-4', ativo: true },
+  { id: 'cta-axia', financiadorId: 'fin-axia', nome: 'HIDRO-AXIA', banco: 'Bradesco', agencia: '2201', conta: '50000-5', ativo: true },
+  { id: 'cta-fade', financiadorId: 'fin-fade', nome: 'NANOMAT-FADE', banco: 'Banco do Brasil', agencia: '3301', conta: '60000-6', observacao: 'Convênio FADE', ativo: true },
+  { id: 'cta-finep', financiadorId: 'fin-finep', nome: 'ROBO-FINEP', banco: 'Banco do Brasil', agencia: '3302', conta: '70000-7', observacao: 'Convênio FINEP', ativo: true },
+  { id: 'cta-cnpq', financiadorId: 'fin-cnpq', nome: 'GENOMA-CNPQ', banco: 'Banco do Brasil', agencia: '3303', conta: '80000-8', ativo: true },
+  { id: 'cta-facepe', financiadorId: 'fin-facepe', nome: 'BIOTEC-FACEPE', banco: 'Banco do Brasil', agencia: '3304', conta: '90000-9', observacao: 'Auxílio APQ', ativo: true },
+  { id: 'cta-itcbio', financiadorId: 'fin-itcbio', nome: 'ITCBio (recursos próprios)', banco: 'Banco do Brasil', agencia: '0001', conta: '10000-1', observacao: 'Contrapartida', ativo: true },
+  { id: 'cta-itcbio-antiga', financiadorId: 'fin-itcbio', nome: 'ITCBio (encerrada em 2025)', banco: 'Caixa', agencia: '0007', conta: '11000-0', ativo: false },
 ]
 
 // ---------------------------------------------------------------------------------------------------------

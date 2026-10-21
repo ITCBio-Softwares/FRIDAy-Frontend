@@ -4,9 +4,7 @@
 // Campos aceitos em POST/PUT de cada recurso (Create/Update do backend).
 export const CAMPOS = {
   financiadores: ['nome', 'sigla', 'descricao', 'site', 'logoUrl', 'ativo'],
-  // `identificador` é o campo de verdade (schema do backend, um texto só); banco/agencia/numeroConta/
-  // observacoes só existem aqui no mock — a leitura (`ler`, abaixo) compõe um a partir dos outros.
-  contas: ['financiadorId', 'nome', 'identificador', 'banco', 'agencia', 'numeroConta', 'observacoes', 'ativo'],
+  contas: ['financiadorId', 'nome', 'banco', 'agencia', 'conta', 'observacao', 'ativo'],
   projetos: ['nome', 'apelido', 'coordenador', 'linkPasta', 'descricao', 'financiadorId', 'contaId', 'instituicao', 'dataInicio', 'dataFim', 'valorOrcado', 'status', 'ativo'],
   limiares: ['projetoId', 'nome', 'valor', 'carater', 'escopo', 'escopoId', 'cor', 'ativo'],
   // Entidade nova "Etapa Financeiro" (parcela do financiador) — diferente de `etapas` (cronograma), mais abaixo.

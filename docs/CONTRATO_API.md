@@ -38,10 +38,12 @@ Telas do front: `/contas/novo` e `/contas/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
-| `financiador_id` | string (id) | sim |  | editável | id de `financiadores` |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
-| `identificador` | string | não | ≤ 200 caracteres | editável |  |
-| `descricao` | string | não | ≤ 255 caracteres | editável |  |
+| `financiador_id` | string (id) | sim |  | editável | id de `financiadores` |
+| `banco` | string | não | ≤ 100 caracteres | editável |  |
+| `conta` | string | não | ≤ 30 caracteres | editável |  |
+| `agencia` | string | não | ≤ 20 caracteres | editável |  |
+| `observacao` | string | não | ≤ 255 caracteres | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
 ## Projeto (`projeto`)

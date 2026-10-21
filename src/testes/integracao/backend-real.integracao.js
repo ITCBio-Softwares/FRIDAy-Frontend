@@ -26,10 +26,11 @@ describe('Backend real', () => {
     await servicos.financiadores.atualizar(f.id, { descricao: 'editado' })
     expect((await servicos.financiadores.obter(f.id)).descricao).toBe('editado')
 
-    const c = await servicos.contas.criar({ nome: `${P} Conta`, financiadorId: f.id })
+    const c = await servicos.contas.criar({ nome: `${P} Conta`, financiadorId: f.id, banco: 'Banco do Brasil', agencia: '1234-5', conta: '56789-0', observacao: 'teste' })
     ids.conta = c.id
     limpar.push(() => servicos.contas.remover(c.id))
-    expect((await servicos.contas.listar()).some((x) => x.id === c.id)).toBe(true)
+    const lida = (await servicos.contas.listar()).find((x) => x.id === c.id)
+    expect(lida).toMatchObject({ banco: 'Banco do Brasil', agencia: '1234-5', conta: '56789-0', observacao: 'teste' })
   })
 
   it('financiador com projeto não pode ser excluído (409/400 vira ApiError)', async () => {

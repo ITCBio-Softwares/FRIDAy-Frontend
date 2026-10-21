@@ -14,7 +14,7 @@ implementar sem adivinhar. Nomes em `snake_case` na API (o `src/api/client.js` c
 
 | Entidade | Campos |
 |---|---|
-| **Conta** | `id`, `financiador_id` (ITCBio também é um financiador), `nome`, `identificador` (banco, agência, número, característica…), `ativo` |
+| **Conta** | `id`, `financiador_id` (ITCBio também é um financiador), `nome`, `banco`, `agencia`, `conta`, `observacao`, `ativo` |
 | **Projeto** (novo) | `conta_id` (obrigatório; conta padrão) |
 | **Rubrica** (muda) | `conta_id` (opcional no banco: nulo = herda a do projeto; o formulário exige e já vem com a do projeto), `valor_orcado` = valor TOTAL da rubrica geral |
 | **EtapaFinanceiro** | `id`, `projeto_id`, `numero` (ordem), `data_inicio`, `data_fim`, `valor_distribuido`, `status` (`aberta` \| `encerrada`), `sobra_repassada`, `saldo_final`, `encerrada_em`, `encerrada_por` |

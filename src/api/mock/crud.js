@@ -164,13 +164,6 @@ export function ler(tabela, item) {
       .reduce((s, r) => s + executadoDaRubrica(r.id), 0)
     return { ...base, valorExecutado, saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado }
   }
-  if (tabela === 'contas') {
-    // `identificador` é o único campo que existe de verdade (schema do backend); banco/agencia/numeroConta/
-    // observacoes são só da seed do mock, pra ficar mais fácil de editar — nunca saem da resposta.
-    const { banco, agencia, numeroConta, observacoes, ...contaBase } = base
-    const partes = [banco, agencia ? `Ag. ${agencia}` : null, numeroConta ? `CC ${numeroConta}` : null, observacoes].filter(Boolean)
-    return partes.length > 0 ? { ...contaBase, identificador: partes.join(' · ') } : contaBase
-  }
   return base
 }
 
