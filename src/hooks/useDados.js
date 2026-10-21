@@ -85,7 +85,7 @@ export function useExcluirRegistro() {
 export function useAtualizarParcial(recurso) {
   const cliente = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, dados }) => servicos[recurso].parcial(id, dados),
+    mutationFn: ({ id, dados }) => servicos[recurso].atualizar(id, dados),
     onSuccess: () => cliente.invalidateQueries(),
   })
 }

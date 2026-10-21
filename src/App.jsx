@@ -1,10 +1,9 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useLocation } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { UiProvider } from './context/UiContext'
 import AppLayout from './layouts/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
-import { Carregando } from './components/Estados'
 import NaoEncontrado from './pages/NaoEncontrado'
 import { FORM_SPECS } from './forms/formSpecs'
 import { RECURSOS } from './config/recursos'
@@ -46,9 +45,7 @@ const queryClient = new QueryClient({
 function Raiz() {
   return (
     <UiProvider>
-      <Suspense fallback={<Carregando />}>
-        <Outlet />
-      </Suspense>
+      <Outlet />
     </UiProvider>
   )
 }

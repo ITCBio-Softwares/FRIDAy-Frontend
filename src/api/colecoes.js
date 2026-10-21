@@ -27,7 +27,6 @@ export const crud = (base, adaptar) => ({
   criar: (dados) => api.post(base, dados),
   // Os schemas *Update do backend são parciais (todos os campos opcionais): editar é PUT.
   atualizar: (id, dados) => api.put(`${base}/${id}`, dados),
-  parcial: (id, dados) => api.put(`${base}/${id}`, dados),
   remover: (id) => api.del(`${base}/${id}`),
 })
 

@@ -200,7 +200,7 @@ describe('serviços', () => {
 
   it('mudar só o status também é PUT (usuários e produtos)', async () => {
     rotas.set('PUT /usuarios/u1', json({ id: 'u1' }))
-    await servicos.usuarios.parcial('u1', { status: 'INATIVO' })
+    await servicos.usuarios.atualizar('u1', { status: 'INATIVO' })
     expect(pedidos[0]).toMatchObject({ metodo: 'PUT', corpo: { status: 'INATIVO' } })
   })
 

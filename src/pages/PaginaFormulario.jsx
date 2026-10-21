@@ -36,7 +36,19 @@ const NOME_DA_LISTA = {
   '/dashboard': 'Dashboard',
 }
 
-const nomeDoRegistro = (spec) => spec.titulo.replace(/^(Novo|Nova) /, '')
+const nomeDoRegistro = (spec, prefixo = '') => spec.titulo.replace(/^(Novo|Nova) /, prefixo)
+
+const DialogoDescartar = ({ aoConfirmar, aoCancelar }) => (
+  <DialogoConfirmacao
+    titulo="Descartar alterações?"
+    mensagem="O que você preencheu neste formulário será perdido."
+    rotuloConfirmar="Descartar"
+    rotuloCancelar="Continuar editando"
+    perigo
+    aoConfirmar={aoConfirmar}
+    aoCancelar={aoCancelar}
+  />
+)
 
 // Mesmo nome de campo em todo formulário com `escopoLimiar` (ver formSpecs.js): projeto, rubrica, meta,
 // etapa e produto.
@@ -200,7 +212,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const [dialogo, setDialogo] = useState(null) // 'excluir' | 'descartar' | 'salvar' | 'recusada'
   const saindo = useRef(false)
 
-  const titulo = emEdicao ? spec.titulo.replace(/^(Novo|Nova) /, 'Editar ') : spec.titulo
+  const titulo = emEdicao ? nomeDoRegistro(spec, 'Editar ') : spec.titulo
   const sujo = JSON.stringify(dados) !== JSON.stringify(baseline)
   const enviando = salvar.isPending
   const podeExcluir = emEdicao && spec.excluir !== false
@@ -430,27 +442,14 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
       </form>
 
       {dialogo === 'descartar' && (
-        <DialogoConfirmacao
-          titulo="Descartar alterações?"
-          mensagem="O que você preencheu neste formulário será perdido."
-          rotuloConfirmar="Descartar"
-          rotuloCancelar="Continuar editando"
-          perigo
+        <DialogoDescartar
           aoConfirmar={() => ir(location.state?.voltar ?? spec.voltarPara?.(dados, id) ?? spec.lista)}
           aoCancelar={() => setDialogo(null)}
         />
       )}
       {/* Mesmo aviso de "descartar", mas disparado por sair pela barra lateral, pelo voltar do navegador etc. */}
       {dialogo === null && blocker.state === 'blocked' && (
-        <DialogoConfirmacao
-          titulo="Descartar alterações?"
-          mensagem="O que você preencheu neste formulário será perdido."
-          rotuloConfirmar="Descartar"
-          rotuloCancelar="Continuar editando"
-          perigo
-          aoConfirmar={() => blocker.proceed()}
-          aoCancelar={() => blocker.reset()}
-        />
+        <DialogoDescartar aoConfirmar={() => blocker.proceed()} aoCancelar={() => blocker.reset()} />
       )}
       {dialogo === 'salvar' && (
         <DialogoConfirmacao

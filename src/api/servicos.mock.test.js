@@ -121,7 +121,7 @@ describe('criação e edição', () => {
     const u = await servicos.usuarios.criar({ nome: 'Fulano', email: 'f@x.co', senha: SENHA })
     expect(u).not.toHaveProperty('senha')
     expect(u.status).toBe('ATIVO')
-    expect((await servicos.usuarios.parcial('u1', { status: 'INATIVO' })).status).toBe('INATIVO')
+    expect((await servicos.usuarios.atualizar('u1', { status: 'INATIVO' })).status).toBe('INATIVO')
   })
 
   it('projeto novo: instituição padrão ITCBIO e nenhum limiar (só os cadastrados valem)', async () => {
@@ -192,10 +192,10 @@ describe('exclusão: travas e inativação', () => {
     const etapa = await servicos.etapas.criar({ metaId: meta.id, titulo: 'Etapa temp' })
     const produto = await servicos.produtos.criar({ projetoId: 'p1', metaId: meta.id, etapaId: etapa.id, titulo: 'Produto temp' })
 
-    await servicos.produtos.parcial(produto.id, { status: 'ENTREGUE' })
+    await servicos.produtos.atualizar(produto.id, { status: 'ENTREGUE' })
     expect((await erroDe(servicos.metas.remover(meta.id))).status).toBe(409)
 
-    await servicos.produtos.parcial(produto.id, { status: 'PLANEJADO' })
+    await servicos.produtos.atualizar(produto.id, { status: 'PLANEJADO' })
     await servicos.metas.remover(meta.id)
     // Mesma regra do backend real: meta, etapas e produtos vinculados ficam inativos (ativo=false), não
     // são apagados nem desvinculados — por isso somem das listas (soAtivos), mas continuam ligados entre si.
