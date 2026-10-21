@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Projetos from './Projetos'
-import { localAtual, renderizarNaRota, textoDaPlanilha } from '../testes/suporte/utilitarios'
+import Projetos from '../../pages/Projetos'
+import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte/utilitarios'
 
 const rotas = [<Route key="p" path="/projetos" element={<Projetos />} />]
 const titulos = () => screen.queryAllByRole('button', { name: /^Ver detalhes do projeto/ }).map((b) => b.getAttribute('aria-label').replace('Ver detalhes do projeto ', ''))
