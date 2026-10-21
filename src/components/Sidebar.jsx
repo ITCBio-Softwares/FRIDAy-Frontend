@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
-import Icon, { IconeColorido, temMascara } from './Icon'
+import Icon, { IconeColorido } from './Icon'
+import { temMascara } from './iconesPng'
 import { RECURSOS } from '../config/recursos'
 import { coresModulo } from '../data/dados'
 import logoCompleto from '../assets/logo/friday-logo.png'

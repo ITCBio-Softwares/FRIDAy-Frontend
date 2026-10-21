@@ -133,6 +133,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | Arquivo | Para que serve |
 |---|---|
 | `Icon.jsx` | Ícone por nome: os de `src/assets/icons/` (`dashboard`, `usuarios`, `financiadores`, `projetos`, `produtos`, `novo`, `adicionar`, `editar`, `exportar`, `prioridade`, `status`, `usuario-ativo`, `usuario-inativo`) ou, se o nome não estiver lá, `public/<nome>.svg`. Traz também `IconeColorido`, que pinta um PNG com a cor pedida (usado em prioridade e status de produto). |
+| `iconesPng.js` | O mapa nome → PNG de `src/assets/icons/` e `temMascara(nome)` (só esses servem de máscara). Fica fora de `Icon.jsx` para o arquivo exportar só componentes. |
 | `assets/icons/` | Ícones PNG com nome do arquivo de origem (traço preto, transparentes) e os dois interruptores de usuário em SVG (verde = ativo, vermelho = inativo). `Icon.jsx` expõe `meta`, `etapa` e `produto` (a prancheta, que é o ícone de produto em todo o sistema). |
 | `Sidebar.jsx` | Menu lateral recolhível, com os links dos módulos; o item da tela atual fica sem link (`aria-current`), e módulos com chave desligada em `config/recursos.js` (Gantt) não aparecem. |
 | `Topbar.jsx` | Título da tela (inclui as telas de formulário), botão de início e sino (conta só os **não lidos**). O menu do usuário (nome, e-mail, logout) foi retirado junto com a autenticação. |
@@ -168,7 +169,7 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 
 | Arquivo | O que cobre |
 |---|---|
-| `src/suporte-testes/setup.js`, `utilitarios.jsx`, `LocalAtual.jsx` | Preparação comum: `jest-dom`, polyfills do jsdom, limpeza e reinício do backend falso entre testes; `renderizarNaRota` monta uma página com roteador, React Query e `UiProvider`. |
+| `src/suporte-testes/setup.js`, `utilitarios.jsx`, `Raiz.jsx`, `LocalAtual.jsx` | Preparação comum: `jest-dom`, polyfills do jsdom, limpeza e reinício do backend falso entre testes; `renderizarNaRota` monta uma página com roteador, React Query e `UiProvider`. |
 | `src/forms/validacao.test.js`, `formSpecs.test.js` | Validação (obrigatório, tamanhos, e-mail, URL, mês, números, datas, campos condicionais), montagem do payload, integridade das specs, valores de enum do backend, rotas e pré-preenchimento. |
 | `src/data/dados.test.js` | Formatadores, rótulos e os filtros (projetos e financiadores). |
 | `src/api/http.test.js` | Cliente HTTP e serviços contra um **servidor HTTP de mentira** (sem mocks): snake/camel, datas, 422 do FastAPI, mensagens por status, download, erro de rede, paginação por `skip`/`limit`, `PUT`, produtos com `projeto_id`, numeração sugerida de meta e etapa e o dashboard calculado quando `/dashboard` responde 404. |

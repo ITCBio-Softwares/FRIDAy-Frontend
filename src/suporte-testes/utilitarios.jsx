@@ -1,10 +1,9 @@
 import { render } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { createMemoryRouter, createRoutesFromElements, Outlet, Route, RouterProvider } from 'react-router-dom'
+import { createMemoryRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom'
 import readXlsxFile from 'read-excel-file/node'
-import LocalAtual from './LocalAtual'
+import Raiz from './Raiz'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { UiProvider } from '../context/UiContext'
 import { FORM_SPECS } from '../forms/formSpecs'
 import PaginaFormulario from '../pages/PaginaFormulario'
 
@@ -13,16 +12,6 @@ export const rotasDeFormularios = Object.entries(FORM_SPECS).flatMap(([chave, sp
   <Route key={`${chave}-novo`} path={`/${spec.recurso}/novo`} element={<PaginaFormulario formKey={chave} />} />,
   <Route key={`${chave}-editar`} path={`/${spec.recurso}/:id/editar`} element={<PaginaFormulario formKey={chave} />} />,
 ])
-
-// UiProvider usa useNavigate/useLocation: precisa estar dentro do roteador, não em volta dele.
-function Raiz() {
-  return (
-    <UiProvider>
-      <LocalAtual />
-      <Outlet />
-    </UiProvider>
-  )
-}
 
 // Renderiza uma página com roteador, React Query e o UiProvider, como no app.
 // `rotas`: elementos <Route> das páginas; `url`: onde começar.
