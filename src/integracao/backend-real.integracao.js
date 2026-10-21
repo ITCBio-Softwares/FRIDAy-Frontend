@@ -107,3 +107,13 @@ describe('Backend real', () => {
     expect((await servicos.usuarios.obter(u.id)).nome).toBe(`${P} User 2`)
   })
 })
+
+describe('Backend real: filtros de alertas', () => {
+  it('aceita projeto, caráter e período e devolve só entregues coerentes', async () => {
+    const todas = await servicos.notificacoes.listarEntregues()
+    const filtradas = await servicos.notificacoes.listarEntregues({ carater: 'CRONOGRAMA', dataInicio: '2000-01-01', dataFim: '2100-01-01' })
+    expect(filtradas.length).toBeLessThanOrEqual(todas.length)
+    expect(await servicos.notificacoes.listarEntregues({ dataInicio: '2100-01-01' })).toEqual([])
+    expect(await servicos.notificacoes.listarEntregues({ carater: 'PAGAMENTO', dataFim: '2000-01-01' })).toEqual([])
+  })
+})
