@@ -1,6 +1,6 @@
-# INTEGRABIO (Front-end)
+# FRIDAy (Front-end)
 
-Front-end do INTEGRABIO, sistema de gestão física e financeira de convênios/TEDs de pesquisa. Construído com React + Vite + Tailwind CSS + TanStack Query; testado com Vitest e Testing Library.
+Front-end do FRIDAy, sistema de gestão física e financeira de convênios/TEDs de pesquisa. Construído com React + Vite + Tailwind CSS + TanStack Query; testado com Vitest e Testing Library.
 
 Novo no projeto? Veja [ESTRUTURA.md](./docs/ESTRUTURA.md) para um guia de cada pasta e arquivo do repositório.
 

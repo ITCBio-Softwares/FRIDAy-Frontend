@@ -92,9 +92,9 @@ export async function listarRubricasEtapa() {
 }
 
 // Dedução pertence a uma rubrica-etapa (fatia), que pertence a uma rubrica geral, que pertence a um
-// projeto, que pertence a um financiador: junta a cadeia toda (sem esconder inativas — diferente de
-// projeto/financiador/produto, aqui o "ativo=false" só muda a opacidade). Conta efetiva = a da rubrica, ou
-// a do projeto se a rubrica não tiver uma própria.
+// projeto, que pertence a um financiador: junta a cadeia toda. As deduções inativas não chegam:
+// `GET /deducoes` usa `apenas_ativas=true` por padrão. Conta efetiva = a da rubrica, ou a do projeto se a
+// rubrica não tiver uma própria.
 export async function listarDeducoes() {
   const [deducoes, rubricasEtapa, rubricas, projetos, financiadores, contas, etapasFinanceiro] = await Promise.all([
     colecaoCrua('/deducoes'),

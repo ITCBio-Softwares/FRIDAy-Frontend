@@ -7,7 +7,7 @@ export function CartaoDeducao({ d, cor, aoEditar }) {
   return (
     <article
       className="rounded-xl border border-border bg-white p-4"
-      style={{ opacity: d.ativo === false ? 0.6 : 1, borderTop: cor ? `3px solid ${cor.cor}` : undefined }}
+      style={{ borderTop: cor ? `3px solid ${cor.cor}` : undefined }}
     >
       <div className="mb-1 flex items-start justify-between gap-2">
         <span className="font-mono text-2xl font-semibold">{formatarMoeda(d.valor)}</span>
@@ -15,7 +15,6 @@ export function CartaoDeducao({ d, cor, aoEditar }) {
       </div>
       <div className="mb-2 text-xs font-semibold text-accent">
         {rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
-        {d.ativo === false && <span className="ml-2 text-critical">Inativa</span>}
       </div>
       <div className="text-muted-1">
         {d.rubrica ?? '—'}

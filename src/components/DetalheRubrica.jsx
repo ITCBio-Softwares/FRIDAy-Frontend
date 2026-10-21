@@ -109,7 +109,6 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
                   <li
                     key={d.id}
                     className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border-soft px-2.5 py-1.5 text-sm"
-                    style={{ opacity: d.ativo === false ? 0.5 : 1 }}
                   >
                     <span className="font-mono text-xs text-muted-3">{d.competencia ?? formatarData(d.dataLancamento)}</span>
                     <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>

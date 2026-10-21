@@ -1,17 +1,17 @@
-# CLAUDE.md — SIGPRO Frontend (INTEGRABIO)
+# CLAUDE.md — SIGPRO Frontend (FRIDAy)
 
 Contexto para uma nova sessão. Detalhes por pasta em `docs/ESTRUTURA.md`; campos enviados ao backend em `docs/CONTRATO_API.md` (gerado, não edite).
 
 ## O que é
-Front-end do INTEGRABIO: gestão física e financeira de convênios/TEDs de pesquisa. React 19 + Vite 8 + React Router 7 + Tailwind 4 + TanStack Query 5 + Recharts; testes com Vitest + Testing Library + jsdom; lint com oxlint. Idioma do código, dos textos e da documentação: **português** (identificadores de domínio em português, como no backend).
+Front-end do FRIDAy: gestão física e financeira de convênios/TEDs de pesquisa. React 19 + Vite 8 + React Router 7 + Tailwind 4 + TanStack Query 5 + Recharts; testes com Vitest + Testing Library + jsdom; lint com oxlint. Idioma do código, dos textos e da documentação: **português** (identificadores de domínio em português, como no backend).
 
-Repositório irmão (**somente leitura, nunca alterar**): `C:\Users\Gabriela\Documents\GitHub\SIGPRO---Backend` (FastAPI + SQLAlchemy + Pydantic v2). O front segue os schemas e o `docs/diagrams/schema.dbml` dele.
+Repositório irmão (**somente leitura, nunca alterar**): `C:\Users\Gabriela Leite\Documents\GitHub\SIGPRO---Backend` (FastAPI + SQLAlchemy + Pydantic v2). O front segue os schemas e o `docs/diagrams/schema.dbml` dele.
 
 ## Comandos
 ```
 npm run dev              # http://localhost:3000 (host 127.0.0.1, porta fixa: falha se estiver ocupada)
 npm run dev:mock         # igual ao dev, mas com a base de demonstração (src/api/mock/fixturesDemo.js, VITE_MOCK_DADOS=demo), sem backend: usa .env.mock
-npm test                 # 412 testes, ~30 s
+npm test                 # testes (Vitest, com o backend falso)
 npm run lint             # oxlint (0 avisos hoje)
 npm run build            # falha com VITE_USE_MOCKS=true (salvo VITE_PERMITIR_MOCKS_EM_PRODUCAO=true)
 npm run contrato         # regenera docs/CONTRATO_API.md a partir de src/forms/formSpecs.js
@@ -40,7 +40,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - Sem login por enquanto (autenticação será discutida **depois do MVP**); só mostrar em localhost/rede restrita.
 - Gantt escondido (`VITE_RECURSO_GANTT`). Cálculos do dashboard e o CSV ficam no front. Pendências 3, 5 e 7 do backend aceitas.
 - Visual: fontes **Manrope** (texto), **Nunito Sans** (títulos, classe `font-serif`) e **IBM Plex Mono** (`font-mono`), todas locais, em WOFF2, em `src/assets/fonts` (nada de Google Fonts); logo e ícones em `src/assets/`; ícones por nome em `components/Icon.jsx` (PNG pretos usados também como máscara em `IconeColorido`).
-- Escopo do MVP: financiadores, projetos, rubricas, deduções, metas, etapas, produtos, usuários. Entrega prevista para sexta (02/10/2026).
+- Escopo do MVP: financiadores, projetos, rubricas, deduções, metas, etapas, produtos, usuários.
 
 ## Convenções
 - **Commits:** Conventional Commits **em inglês**, vários commits por escopo (nunca um gigante), **sem push** a menos que peçam. Antes de commitar: `npm test` e `npm run lint`.
@@ -49,7 +49,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - Documentação em português; o que mudou de contrato vai para `docs/ESTRUTURA.md`.
 
 ## Armadilhas do ambiente (Windows + PowerShell 5.1)
-- Git não está no PATH: `$env:Path = "C:\Users\Gabriela\AppData\Local\GitHubDesktop\app-3.6.6\resources\app\git\cmd;" + $env:Path`. Avisos de CRLF são normais.
+- Git não está no PATH: `$env:Path = "C:\Users\Gabriela Leite\AppData\Local\GitHubDesktop\app-3.6.6\resources\app\git\cmd;" + $env:Path` (ajuste a versão do GitHub Desktop se mudar). Avisos de CRLF são normais.
 - Em strings do PowerShell, **crases e `${...}` são interpretados** (`` `v `` e `` `f `` viram caracteres de controle; `${x}` some). Para editar código com template literals, prefira a ferramenta Edit ou here-strings **entre aspas simples**, e leia/grave arquivos com `UTF8Encoding($false)`. Não use a função/alias `R` (colide com `Invoke-History`).
 - `Get-Content` sem `-Encoding UTF8` mostra acentos quebrados mesmo com o arquivo correto.
 - Servidor de dev iniciado em segundo plano precisa ser encerrado (porta 3000 fixa).

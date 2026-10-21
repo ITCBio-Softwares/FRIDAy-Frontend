@@ -176,7 +176,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 
 ### Testes (`npm test`)
 
-Vitest + Testing Library + jsdom (**400 testes em 29 arquivos**). Usam o backend falso (sem latência) e são reiniciados a cada teste, então não precisam de rede nem do backend. Todos ficam em `src/testes/<tema>/`, um arquivo por assunto (até ~350 linhas); quando juntei arquivos pequenos, cada original virou um `describe` próprio.
+Vitest + Testing Library + jsdom. Usam o backend falso (sem latência) e são reiniciados a cada teste, então não precisam de rede nem do backend. Todos ficam em `src/testes/<tema>/`, um arquivo por assunto (até ~350 linhas); quando juntei arquivos pequenos, cada original virou um `describe` próprio.
 
 | Arquivo | O que cobre |
 |---|---|

@@ -62,7 +62,6 @@ export function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoA
           <div
             key={d.id}
             className="mt-2 flex items-center gap-2 border-t border-border-faint pt-2 text-sm"
-            style={{ opacity: d.ativo === false ? 0.5 : 1 }}
           >
             <span className="font-mono text-xs text-muted-3">{d.competencia ?? formatarData(d.dataLancamento)}</span>
             <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
