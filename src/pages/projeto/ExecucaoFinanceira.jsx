@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { categoriaRubricaOpcoes, formatarData, formatarMoeda, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
+import { categoriaRubricaOpcoes, formatarData, formatarMoeda, hojeLocal, rotuloDe, rotuloEtapaFinanceiro, situacaoFinanceiraOpcoes } from '../../data/dados'
 import { etapaAtual, situacaoDaEtapa, statusDaEtapa } from '../../data/financeiro'
 import { useContas, useDadosFinanceirosRubrica, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
@@ -11,7 +11,7 @@ import DetalheRubrica from '../../components/DetalheRubrica'
 import { DialogoConfirmacao } from '../../components/Dialogos'
 import ModalEncerrarEtapa from './ModalEncerrarEtapa'
 
-const hoje = () => new Date().toISOString().slice(0, 10)
+const hoje = hojeLocal
 
 // Etapas logo após `etapa` que já estão encerradas (reabrir `etapa` exige reabri-las junto).
 function etapasSeguintesEncerradas(etapas, etapa) {

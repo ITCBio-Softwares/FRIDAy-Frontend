@@ -1,5 +1,6 @@
 // Cálculos compartilhados do modelo financeiro novo (conta, etapas financeiras, rubrica-etapa) — ver
 // "Adaptação do Financeiro.md" e docs/PROPOSTA_ROTAS_FINANCEIRO.md.
+import { hojeLocal } from './dados'
 
 // Divide `valorTotal` (de uma rubrica geral) proporcionalmente entre as etapas financeiras do projeto, pela
 // fatia que cada etapa tem na soma de todas (`valorDistribuido`), arredondado pra 2 casas — a diferença de
@@ -33,7 +34,7 @@ export function saldoDaRubricaEtapa(rubricaEtapa) {
 // dela — ou antes, se alguém a encerrou manualmente (botão "Encerrar etapa"). `pendenteRepasse` marca a etapa
 // que já passou da data mas ainda não foi formalmente encerrada (é o encerramento que repassa o saldo).
 // `hoje` em AAAA-MM-DD. Etapa sem data de fim só encerra manualmente.
-export function statusDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10)) {
+export function statusDaEtapa(etapa, hoje = hojeLocal()) {
   if (etapa.status === 'encerrada') return { valor: 'encerrada', manual: true, pendenteRepasse: false }
   const venceu = Boolean(etapa.dataFim) && etapa.dataFim < hoje
   return { valor: venceu ? 'encerrada' : 'aberta', manual: false, pendenteRepasse: venceu }
@@ -41,7 +42,7 @@ export function statusDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10
 
 // Situação para exibição: `encerrada` (encerrada manualmente ou com a vigência vencida), `atual` (hoje está dentro da
 // vigência) ou `aberta` (ainda não começou). Sem datas, a etapa não encerrada conta como `atual`.
-export function situacaoDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10)) {
+export function situacaoDaEtapa(etapa, hoje = hojeLocal()) {
   if (statusDaEtapa(etapa, hoje).valor === 'encerrada') return 'encerrada'
   return etapa.dataInicio && etapa.dataInicio > hoje ? 'aberta' : 'atual'
 }
@@ -59,7 +60,7 @@ export function distribuirIgualmente(total, n) {
 
 // A etapa em que "estamos": a que contém a data de hoje na vigência; senão a primeira ainda aberta (por número);
 // senão a última. `null` sem etapas. É a sugestão ao lançar uma dedução a partir de uma rubrica geral.
-export function etapaAtual(etapas, hoje = new Date().toISOString().slice(0, 10)) {
+export function etapaAtual(etapas, hoje = hojeLocal()) {
   const ordenadas = [...(etapas ?? [])].sort((a, b) => a.numero - b.numero)
   return (
     ordenadas.find((e) => e.status !== 'encerrada' && (!e.dataInicio || hoje >= e.dataInicio) && (!e.dataFim || hoje <= e.dataFim)) ??

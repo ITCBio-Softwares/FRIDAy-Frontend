@@ -10,6 +10,7 @@ import {
   instituicaoOpcoes,
   caracterLimiarOpcoes,
   corLimiarOpcoes,
+  hojeLocal,
 } from '../data/dados'
 import { RECURSOS } from '../config/recursos'
 import { dividirPorEtapas } from '../data/financeiro'
@@ -38,7 +39,7 @@ import { dividirPorEtapas } from '../data/financeiro'
 // `recurso` é a chave em src/api/servicos.js para onde o formulário grava. `npm run validar-backend`
 // confere estes campos contra os schemas do backend.
 
-const hoje = () => new Date().toISOString().slice(0, 10)
+const hoje = hojeLocal
 
 export const FORM_SPECS = {
   financiador: {

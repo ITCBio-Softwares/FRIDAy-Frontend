@@ -4,6 +4,7 @@ import {
   corSemaforo,
   formatarData,
   formatarMoeda,
+  hojeLocal,
   instituicaoOpcoes,
   rotuloDe,
   rotuloEtapaFinanceiro,
@@ -17,7 +18,7 @@ import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
 import PainelDeRisco from './PainelDeRisco'
 
-const hoje = () => new Date().toISOString().slice(0, 10)
+const hoje = hojeLocal
 const estiloSituacao = {
   atual: { rotulo: 'Atual', cor: 'var(--color-ok)' },
   aberta: { rotulo: 'Aberta', cor: 'var(--color-accent)' },

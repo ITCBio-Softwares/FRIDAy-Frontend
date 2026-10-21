@@ -22,6 +22,15 @@ export const formatarData = (iso) => {
   return dia && mes && ano ? `${dia}/${mes}/${ano}` : String(iso)
 }
 
+// Data de hoje em AAAA-MM-DD no fuso horário local — NÃO usar new Date().toISOString(), que é em UTC e
+// troca de dia 3h antes do horário de Recife: depois das 21h já mostra o dia seguinte, errando a etapa
+// atual, o status da etapa (statusDaEtapa/situacaoDaEtapa/etapaAtual em data/financeiro.js) e a data
+// padrão dos formulários.
+export const hojeLocal = () => {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 // Enums do backend (src/models/enums.py) como { valor, rotulo }. O `valor` é EXATAMENTE o que
 // o backend espera e devolve; o `rotulo` é o que a pessoa lê. `npm run validar-backend`
 // confere estas listas contra o enums.py do repositório do backend (só olha `valor`; `extra` é
