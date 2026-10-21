@@ -47,7 +47,7 @@ SIGPRO-Frontend/
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">` e a fonte IBM Plex Mono (Google Fonts); as fontes de texto e título são locais (`src/assets/fonts/`). |
+| `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">`. Todas as fontes são locais, em WOFF2 (`src/assets/fonts/`); não há mais chamada ao Google Fonts. |
 | `package.json` | Dependências (React, React Router, TanStack Query, Tailwind, Recharts, frappe-gantt) e comandos: `npm run dev`, `build`, `lint`, `preview`, `test`, `test:watch`, `contrato` e `validar-backend`. Dev: Vitest, Testing Library e jsdom. |
 | `vite.config.js` | Configuração do Vite: plugins do React e do Tailwind, um `resolve.alias` para o CSS da `frappe-gantt` (que não o declara em `exports`) e a seção `test` do Vitest (ambiente jsdom, arquivo de setup, backend falso sem latência e ambiente fixado para não depender do `.env` de quem roda). |
 | `vercel.json` | Redirect de rotas para o `index.html` na Vercel (ver seção Deploy do `README.md`). |
@@ -86,8 +86,8 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 |---|---|
 | `main.jsx` | Ponto de entrada. Só monta o `<App />`. |
 | `App.jsx` | Provedores, `QueryClient` (não tenta de novo erros 4xx), rotas com `lazy` (todas abertas, sem login), geração das duas rotas de cada formulário a partir de `FORM_SPECS`, redirect de `/cronograma` enquanto o Gantt está escondido e a página 404. |
-| `index.css` | Tema visual: `@font-face` das fontes locais, cores e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. Texto: **Manrope** (`font-sans`); títulos: **Nunito Sans** (`font-serif` e `font-titulo`, e `h1` a `h3`). |
-| `assets/fonts/` | Manrope e Nunito Sans (ambas SIL OFL; o arquivo de licença de cada uma acompanha a fonte, por isso está na pasta). |
+| `index.css` | Tema visual: `@font-face` das fontes locais, cores e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. Texto: **Manrope** (`font-sans`); títulos: **Nunito Sans** (`font-serif` e `font-titulo`, e `h1` a `h3`); valores e códigos: **IBM Plex Mono** (`font-mono`). |
+| `assets/fonts/` | Manrope, Nunito Sans e IBM Plex Mono, todas em **WOFF2** (SIL OFL; o arquivo de licença de cada uma acompanha a fonte). Manrope e Nunito Sans foram reduzidas a subconjuntos latinos (Latin básico, Latin-1, Latin Estendido-A, pontuação, moedas, setas e símbolos matemáticos) com `pyftsubset`, mantendo os eixos variáveis da Nunito Sans; a IBM Plex Mono traz só os pesos 400 e 500 (`font-mono`). |
 | `assets/logo/` | Logo do INTEGRABIO com fundo transparente: `integrabio-logo.png` (símbolo + nome, menu aberto e tela inicial) e `integrabio-marca.png` (só o símbolo, menu recolhido). |
 
 ### `src/api/`
