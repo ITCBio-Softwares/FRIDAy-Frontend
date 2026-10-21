@@ -12,9 +12,8 @@ SIGPRO-Frontend/
 ├── .oxlintrc.json
 ├── .env               (variáveis de ambiente, versionado)
 ├── README.md
-├── ESTRUTURA.md
 ├── vercel.json        (redirect de rotas para a Vercel)
-├── docs/              (contrato de envio, diagnóstico, TO-DO)
+├── docs/              (contrato de envio, estrutura, especificação e propostas de rotas)
 ├── scripts/           (contrato e validação contra o backend)
 ├── deploy/            (exemplo de configuração do Nginx)
 ├── public/            (ícones — ver tabela abaixo)
@@ -41,7 +40,7 @@ SIGPRO-Frontend/
 
 1. O navegador abre `index.html`, que carrega `src/main.jsx`, que monta `App`.
 2. `App.jsx` monta os provedores (`ErrorBoundary` → React Query → `RouterProvider`, com `UiProvider` dentro da árvore de rotas porque usa `useNavigate`/`useLocation`) e define as **rotas**. É um roteador "de dados" (`createBrowserRouter`), exigido pelo `useBlocker` de `PaginaFormulario.jsx`. Cada página é carregada sob demanda (`React.lazy`).
-3. **Não há login nem guarda de rota por enquanto**: todas as rotas são abertas, `/` vai direto para `/dashboard` e `*` mostra a página 404. A autenticação será implementada depois (veja `docs/TODO.md`).
+3. **Não há login nem guarda de rota por enquanto**: todas as rotas são abertas, `/` vai direto para `/dashboard` e `*` mostra a página 404. A autenticação será implementada depois.
 4. Uma **página** (`src/pages/`) pede dados com um **hook** de `src/hooks/useDados.js` (React Query), que chama `src/api/servicos.js`, que usa o `src/api/client.js` para falar com o backend (ou com `src/api/mock` se `VITE_USE_MOCKS=true`).
 5. A página trata os três estados: carregando / erro (com "Tentar novamente") / vazio, usando `src/components/Estados.jsx`.
 6. Botões "+" e "✎" chamam `useUi().openForm(...)`, que **navega** para a tela do formulário: `/{recurso}/novo` ou `/{recurso}/:id/editar` (`src/pages/PaginaFormulario.jsx`, montada a partir de `src/forms/formSpecs.js`). A tela de edição carrega o registro por `GET /recurso/{id}` e tem **Excluir** (`DELETE`) com confirmação. Ao salvar ou excluir, o cache do React Query é invalidado e a pessoa volta à tela de origem.
@@ -50,7 +49,7 @@ SIGPRO-Frontend/
 
 | Arquivo | Para que serve |
 |---|---|
-| `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">` e a fonte IBM Plex Mono (Google Fonts); as fontes de texto e t�tulo s�o locais (`src/assets/fonts/`). |
+| `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">` e a fonte IBM Plex Mono (Google Fonts); as fontes de texto e título são locais (`src/assets/fonts/`). |
 | `package.json` | Dependências (React, React Router, TanStack Query, Tailwind, Recharts, frappe-gantt) e comandos: `npm run dev`, `build`, `lint`, `preview`, `test`, `test:watch`, `contrato` e `validar-backend`. Dev: Vitest, Testing Library e jsdom. |
 | `vite.config.js` | Configuração do Vite: plugins do React e do Tailwind, um `resolve.alias` para o CSS da `frappe-gantt` (que não o declara em `exports`) e a seção `test` do Vitest (ambiente jsdom, arquivo de setup, backend falso sem latência e ambiente fixado para não depender do `.env` de quem roda). |
 | `vercel.json` | Redirect de rotas para o `index.html` na Vercel (ver seção Deploy do `README.md`). |
@@ -60,15 +59,13 @@ SIGPRO-Frontend/
 | `scripts/gerar-contrato.mjs` | `npm run contrato`: lê `src/forms/formSpecs.js` e gera `docs/CONTRATO_API.md`, o contrato de envio dos formulários para o backend. Nunca edite o `.md` à mão. |
 | `scripts/validar-backend.mjs` | `npm run validar-backend`: lê `enums.py`, `schemas/*.py` e `models/*.py` do repositório do backend (pasta vizinha `../SIGPRO---Backend` ou `BACKEND_PATH`, **somente leitura**) e confere enums, campos, obrigatoriedade e limites de cada formulário. Lista erros do front, avisos, inconsistências do próprio backend e o que o front **adiantou** (propostas que dependem do backend). |
 | `README.md` | Como rodar, variáveis de ambiente, como conectar ao backend, como fazer deploy (com os redirects por hospedagem) e como rodar os testes. |
-| `ESTRUTURA.md` | Este arquivo. |
 
 ## `docs/`
 
 | Arquivo | Para que serve |
 |---|---|
 | `CONTRATO_API.md` | **Gerado** por `npm run contrato`. O que cada formulário envia ao backend: rotas, campos em snake_case, tipos, obrigatoriedade, o que fica travado na edição e valores de enum. É o documento para entregar à equipe do backend. Não edite à mão. |
-| `DIAGNOSTICO.md` | Diagnóstico do que ainda falta para o front ser funcional (sem contar a lógica de negócios do backend), com o estado de cada item. Serve de lista de pendências. |
-| `TODO.md` | Lista viva de funcionalidades a adicionar ou modificar, com IDs, prioridade, dependências (do backend e entre itens) e decisões pendentes. Inclui o plano para reimplementar a autenticação, que foi retirada por enquanto. |
+| `ESTRUTURA.md` | Este arquivo. |
 
 ## `public/`
 
@@ -107,7 +104,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Os íc
 | `dashboard.js` | Números do Dashboard: usa `GET /dashboard` se existir; senão (404) **calcula**, por instituição, orçado, executado, saldo, distribuição por financiador, deduções por mês e por categoria da rubrica — visão geral e uma por projeto (`deducoesPorMes.{dados,categorias,porProjeto}`, gráfico Deduções ocorridas por mês) — valor orçado das rubricas por projeto e natureza da despesa (`rubricasPorNatureza`, gráfico de barras empilhadas) e saldo (orçado − gasto anterior − executado) por projeto e natureza, agrupado por categoria (`saldoPorCategoria`, toggle do gráfico Saldo Restante por Projeto), com as listas. "Executado" (KPI, `execucaoPorProjeto` e `saldoPorCategoria`) lê `rubrica.valorExecutado`, já calculado pelo backend (soma só deduções pagas e ativas — RubricaService) — só `deducoesPorMes` ainda soma a lista crua de `/deducoes`, porque precisa da quebra por mês/natureza. |
 | `mock/fixtures.js` | Dados fictícios no formato dos schemas do backend (`titulo` da meta, `data_fim` e `instituicao` do projeto, `projeto_id` do produto, `status_financeiro`...). Não têm consumo nem saldo, porque o backend não os expõe. |
 | `mock/fixturesDemo.js` | Base **de demonstração** (selecionada por `VITE_MOCK_DADOS=demo`, usada por `npm run dev:mock`): 9 projetos com nomes realistas baseados no seed do backend (etapas financeiras, repasses, Etapa Única, etapa vencida sem encerrar, projeto finalizado), 37 rubricas, ~226 deduções com itens, 46 limiares e 14 notificações. Gerada de forma determinística; `fixturesDemo.test.js` confere a integridade. Os testes continuam usando `fixtures.js`. |
-| `mock/handler.js` | Backend falso em memória que imita os routers e services do backend lidos em `SIGPRO---Backend`: só aceita os campos conhecidos (o Pydantic descarta o resto), valida (422, inclusive a regra da senha), devolve **400** para duplicados e **404** para pai inexistente, listas em array por `skip`/`limit`, datas `DD/MM/AAAA`, `Decimal` como texto, `GET /projetos/{id}` detalhado (financiador e os 4 limiares padrão criados com o projeto), edição por `PUT`, **exclusão que inativa** (projetos, financiadores, rubricas, deduções, produtos, usuários) ou apaga (metas e etapas) e as travas `409`. Como no backend real, **não há** `GET /dashboard` (cai no 404 e o front calcula). Rubrica e projeto ganham `valorExecutado`/`saldoDisponivel` computados na leitura (`ler()`, soma das deduções ativas e `PAGO` daquela rubrica/projeto — mesma regra do `DeducaoService._debitar_execucao` real), pra `SaldoDaRubrica.jsx`, `ExecucaoFinanceira.jsx`, `PainelDeRisco.jsx` e `api/dashboard.js` funcionarem igual com mock ou backend real. A latência simulada é 300 ms (`VITE_MOCK_LATENCIA_MS`) e `reiniciarMock()` volta ao estado das fixtures (usado pelos testes). Só entra no bundle quando os mocks estão ligados (import dinâmico). |
+| `mock/handler.js` | Backend falso em memória que imita os routers e services do backend lidos em `SIGPRO---Backend`: só aceita os campos conhecidos (o Pydantic descarta o resto), valida (422, inclusive a regra da senha), devolve **400** para duplicados e **404** para pai inexistente, listas em array por `skip`/`limit`, datas `DD/MM/AAAA`, `Decimal` como texto, `GET /projetos/{id}` detalhado (financiador e conta), edição por `PUT`, **exclusão que inativa** (projetos, financiadores, rubricas, deduções, produtos, metas, etapas e usuários) e as travas `409`. Como no backend real, **não há** `GET /dashboard` (cai no 404 e o front calcula). Rubrica e projeto ganham `valorExecutado`/`saldoDisponivel` computados na leitura (`ler()`, soma das deduções ativas e `PAGO` daquela rubrica/projeto — mesma regra do `DeducaoService._debitar_execucao` real), pra `SaldoDaRubrica.jsx`, `ExecucaoFinanceira.jsx`, `PainelDeRisco.jsx` e `api/dashboard.js` funcionarem igual com mock ou backend real. A latência simulada é 300 ms (`VITE_MOCK_LATENCIA_MS`) e `reiniciarMock()` volta ao estado das fixtures (usado pelos testes). Só entra no bundle quando os mocks estão ligados (import dinâmico). |
 
 ### `src/context/`
 
@@ -223,4 +220,3 @@ Vitest + Testing Library + jsdom (**150 testes em 14 arquivos**). Usam o backend
 - **Tela escondida do usuário**: não apague o código; ponha uma chave em `src/config/recursos.js` (lida da variável `VITE_RECURSO_*`) e faça o menu e a rota a consultarem. Assim ela volta sem mexer no código.
 - **Publicar**: as rotas são resolvidas no navegador; a hospedagem precisa do redirect para o `index.html` (`public/_redirects`, `public/.htaccess`, `vercel.json` ou `deploy/nginx.conf.example`).
 - **Testes**: mudou um comportamento? Rode `npm test` e atualize/adicione o teste ao lado do arquivo. Novo formulário ou tela: acrescente-o aos testes de `formSpecs` e de `src/a11y`. Tela nova com tabela ou busca: use `<table>` e `<form role="search">`.
-- **Pendências conhecidas**: veja `docs/TODO.md` (o que fazer, com dependências) e `docs/DIAGNOSTICO.md` (estado atual) antes de começar algo novo; ao concluir um item, atualize os dois.

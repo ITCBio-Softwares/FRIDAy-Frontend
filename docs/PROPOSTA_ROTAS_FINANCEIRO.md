@@ -7,8 +7,7 @@
 > continua sendo a referência do que o front espera.
 
 O front já trabalha com o modelo descrito em "Adaptação do Financeiro" (conta, etapas financeiras, rubrica por
-etapa, dedução com itens), mas **nenhuma destas rotas existe no backend**: tudo roda no backend falso
-(`src/api/mock/handler.js`). Este documento descreve exatamente o que o front chama e espera, para o backend
+etapa, dedução com itens); o backend falso (`src/api/mock/handler.js`) imita as mesmas rotas. Este documento descreve exatamente o que o front chama e espera, para o backend
 implementar sem adivinhar. Nomes em `snake_case` na API (o `src/api/client.js` converte de/para `camelCase`).
 
 ## Entidades

@@ -76,7 +76,7 @@ function limiaresExistentes(spec, id, limiares) {
 
 // O campo `novosLimiares` (ver CampoFormulario.jsx) mistura limiares existentes (têm `id`: viram PUT, só
 // nome/valor/cor podem ter mudado) com linhas novas do "+ Adicionar limiar" (sem `id`: viram POST, com
-// escopo/escopoId resolvidos aqui — PROJETO usa escopoId null, mesma convenção dos 4 limiares padrão).
+// escopo/escopoId resolvidos aqui — PROJETO usa escopoId null).
 // Linhas novas em branco (ninguém preencheu nada) são ignoradas.
 async function sincronizarLimiares(spec, dados, elementoId, listas) {
   if (!spec.escopoLimiar || !elementoId) return

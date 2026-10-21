@@ -81,7 +81,7 @@ export function useExcluirRegistro() {
   })
 }
 
-// Alteração parcial (PATCH): hoje só para ativar/inativar usuário.
+// Alteração parcial (PUT com corpo parcial, como toda edição): hoje só para ativar/inativar usuário.
 export function useAtualizarParcial(recurso) {
   const cliente = useQueryClient()
   return useMutation({
