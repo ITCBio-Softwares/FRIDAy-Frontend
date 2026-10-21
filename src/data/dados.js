@@ -4,15 +4,14 @@
 export const corPorcentagem = (n) =>
   n >= 90 ? 'var(--color-critical)' : n >= 75 ? 'var(--color-warn)' : 'var(--color-ok)'
 
+const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const MOEDA_COMPACTA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 })
+
 // A API devolve valores Decimal como texto ("1500000.00"); Number() cobre número e texto.
-export const formatarMoeda = (valor) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(valor))
+export const formatarMoeda = (valor) => MOEDA.format(Number(valor))
 
 // Eixos de gráfico: 1200000 -> "R$ 1,2 mi" (o número inteiro estoura o espaço do eixo).
-export const formatarMoedaCompacta = (valor) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 }).format(
-    Number(valor)
-  )
+export const formatarMoedaCompacta = (valor) => MOEDA_COMPACTA.format(Number(valor))
 
 // '2026-03-01' -> '01/03/2026' (sem passar por Date, para não deslocar o dia por fuso horário).
 // O src/api/client.js já converte as datas da API (DD/MM/AAAA) para AAAA-MM-DD.
