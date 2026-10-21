@@ -99,7 +99,7 @@ Não confundir **EtapaFinanceiro** (dinheiro) com **Etapa** (cronograma físico,
       inativando as fatias (409 com deduções) e auditoria de conta, etapa, fatia, encerrar e reabrir.
 - [ ] Migração dos dados antigos (Etapa Única por projeto, fatia por rubrica, deduções ligadas às fatias): as
       migrações só criam as estruturas.
-- [ ] `GET /dashboard` e o painel de risco prontos: ver `propostas/PROPOSTA_ROTAS_GRAFICOS.md`.
+- [ ] `GET /dashboard` e o painel de risco prontos: ver `PROPOSTA_ROTAS_GRAFICOS.md`.
 
 **No Front**
 - [ ] Cartão e detalhe da dedução mostrarem os itens ("3 beneficiários") com expansão (hoje só no formulário).
