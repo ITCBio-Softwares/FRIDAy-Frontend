@@ -45,7 +45,7 @@ export const servicos = {
 
   financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
-  // contas próprias). Ver docs/propostas/PROPOSTA_ROTAS_FINANCEIRO.md.
+  // contas próprias). Ver docs/FINANCEIRO.md.
   contas: { ...crud('/contas'), listar: listarContas, exportar: exportador('/contas', 'contas.xlsx') },
   projetos: {
     ...crud('/projetos'),
@@ -66,7 +66,7 @@ export const servicos = {
     dadosFinanceiros: (id) => api.get(`/rubricas/${id}/dados-financeiros`),
   },
   // Etapa FINANCEIRA (parcela liberada pelo financiador) — entidade nova e diferente de `etapas`
-  // (cronograma, mais abaixo). Ver docs/propostas/PROPOSTA_ROTAS_FINANCEIRO.md.
+  // (cronograma, mais abaixo). Ver docs/FINANCEIRO.md.
   etapasFinanceiro: {
     ...crud('/etapas-financeiro'),
     porProjeto: (projetoId) => listarTudo(`/etapas-financeiro?projeto_id=${projetoId}`),

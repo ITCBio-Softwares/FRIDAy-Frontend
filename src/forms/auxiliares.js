@@ -8,7 +8,7 @@ export function ordemDeDatas(d, inicio, fim, mensagem) {
 }
 
 // Restrição de integridade do modelo de etapas financeiras: a soma do que cada etapa recebe do financiador
-// tem que fechar com o valor orçado do projeto (docs/ADAPTACAO_FINANCEIRO.md, "Restrições de integridade") —
+// tem que fechar com o valor orçado do projeto (docs/FINANCEIRO.md, "Regras de negócio") —
 // diferente do "Saldo a alocar" das rubricas, que é só um aviso, não bloqueia. Sem nenhuma etapa
 // preenchida, não valida nada aqui: o projeto nasce com a Etapa Única automática.
 export function validarEtapasFinanceiro(d) {

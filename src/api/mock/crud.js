@@ -113,7 +113,7 @@ function listaVisivel(tabela, itens, params) {
 }
 
 // Soma das deduções de uma rubrica-etapa (fatia). As deduções hoje são ligadas à FATIA (`rubricaEtapaId`),
-// não mais direto à rubrica geral — ver docs/ADAPTACAO_FINANCEIRO.md. Conta TODAS as deduções, pagas ou "a
+// não mais direto à rubrica geral — ver docs/FINANCEIRO.md. Conta TODAS as deduções, pagas ou "a
 // pagar" (é o que os cartões da aba Orçamento mostram como "Deduzido" — diferente da regra de
 // `valorExecutado`, abaixo, que é só o que já foi efetivamente pago).
 export function deduzidoDaRubricaEtapa(rubricaEtapaId) {

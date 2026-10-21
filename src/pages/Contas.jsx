@@ -48,7 +48,7 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
 }
 
 // Contas bancárias (de quem é o dinheiro: um financiador externo, ou a própria ITCBio quando ela executa
-// diretamente): mesmo molde de Financiadores.jsx. Ver docs/propostas/PROPOSTA_ROTAS_FINANCEIRO.md.
+// diretamente): mesmo molde de Financiadores.jsx. Ver docs/FINANCEIRO.md.
 export default function Contas() {
   // A busca fica na URL (?q=...): sobrevive ao F5 e pode ser compartilhada.
   const { params, definir, definirPagina } = useFiltrosNaUrl()

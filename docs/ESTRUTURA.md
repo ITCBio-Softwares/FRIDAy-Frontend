@@ -13,7 +13,7 @@ SIGPRO-Frontend/
 ├── .env               (variáveis de ambiente, versionado)
 ├── README.md
 ├── vercel.json        (redirect de rotas para a Vercel)
-├── docs/              (contrato de envio, estrutura, especificação e propostas de rotas)
+├── docs/              (contrato de envio, estrutura, modelo financeiro e proposta de rotas dos gráficos)
 ├── scripts/           (contrato e validação contra o backend)
 ├── deploy/            (exemplo de configuração do Nginx)
 ├── public/            (ícones — ver tabela abaixo)

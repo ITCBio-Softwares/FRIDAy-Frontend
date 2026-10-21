@@ -108,5 +108,5 @@ export const rotuloProjeto = (p) => p?.apelido || p?.nome || p?.id
 export const rotuloMeta = (m) => (m?.numero != null ? `Meta ${m.numero} — ${m.titulo}` : m?.titulo)
 export const rotuloEtapa = (e) => (e?.numero != null ? `Etapa ${e.numero} — ${e.titulo}` : e?.titulo)
 
-// "Etapa 2" (etapa financeira — ver docs/propostas/PROPOSTA_ROTAS_FINANCEIRO.md), diferente da etapa de cronograma acima.
+// "Etapa 2" (etapa financeira — ver docs/FINANCEIRO.md), diferente da etapa de cronograma acima.
 export const rotuloEtapaFinanceiro = (ef) => (ef?.numero != null ? `Etapa ${ef.numero}` : '—')
