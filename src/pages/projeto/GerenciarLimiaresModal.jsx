@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../../api/servicos'
+import { invalidarRecurso } from '../../api/chaves'
 import { porId } from '../../api/colecoes'
 import { useLimiaresDoProjeto } from '../../hooks/useDados'
 import { useModalAcessivel } from '../../hooks/useModalAcessivel'
@@ -207,7 +208,7 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
         const { [limiar.id]: _removido, ...resto } = e
         return resto
       })
-      queryClient.invalidateQueries()
+      invalidarRecurso(queryClient, 'limiares')
     } catch (erro) {
       setErroPorId((e) => ({ ...e, [limiar.id]: erro.message }))
     } finally {
@@ -276,7 +277,7 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
           </div>
         )}
 
-        <NovoLimiarInline projeto={projeto} listas={listas} aoCriado={() => queryClient.invalidateQueries()} />
+        <NovoLimiarInline projeto={projeto} listas={listas} aoCriado={() => invalidarRecurso(queryClient, 'limiares')} />
       </div>
     </div>
   )

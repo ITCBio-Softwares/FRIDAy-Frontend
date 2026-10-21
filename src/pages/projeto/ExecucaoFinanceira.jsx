@@ -5,6 +5,7 @@ import { etapaAtual, situacaoDaEtapa, somarValores } from '../../data/financeiro
 import { useContas, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { servicos } from '../../api/servicos'
+import { invalidarRecurso } from '../../api/chaves'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
 import DetalheRubrica from '../../components/DetalheRubrica'
@@ -83,7 +84,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const encerrar = useMutation({
     mutationFn: ({ id, corpo }) => servicos.etapasFinanceiro.encerrar(id, corpo),
     onSuccess: () => {
-      queryClient.invalidateQueries()
+      invalidarRecurso(queryClient, 'etapasFinanceiro')
       setDialogoEtapa(null)
       ui.showToast('Etapa encerrada')
     },
@@ -91,7 +92,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const reabrir = useMutation({
     mutationFn: (id) => servicos.etapasFinanceiro.reabrir(id),
     onSuccess: () => {
-      queryClient.invalidateQueries()
+      invalidarRecurso(queryClient, 'etapasFinanceiro')
       setDialogoEtapa(null)
       ui.showToast('Etapa reaberta')
     },
@@ -99,7 +100,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const devolverSaldoNegativo = useMutation({
     mutationFn: (id) => servicos.rubricasEtapa.devolverSaldoNegativo(id),
     onSuccess: () => {
-      queryClient.invalidateQueries()
+      invalidarRecurso(queryClient, 'rubricasEtapa')
       ui.showToast('Saldo devolvido à etapa de origem')
     },
     onError: (erro) => ui.showToast(`Não foi possível devolver o saldo: ${erro.message}`),

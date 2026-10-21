@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
-import { CHAVES } from '../api/chaves'
+import { CHAVES, invalidarRecurso } from '../api/chaves'
 
 // Um hook por dado que as telas consomem. Cada um devolve o resultado do React Query:
 // { data, isPending, isError, error, refetch }. As telas tratam carregando/erro/vazio
@@ -58,15 +58,19 @@ export const useCronogramaDoProjeto = (id) =>
 export const useSaudeDaApi = () =>
   useQuery({ queryKey: [CHAVES.saude], queryFn: servicos.saude, retry: false, refetchInterval: 60000 })
 
-// Criar (sem id) ou atualizar (com id) um registro de qualquer recurso de servicos.js.
-// Depois de gravar, invalida o cache inteiro: várias telas mostram o mesmo dado
-// (ex.: um projeto aparece em Dashboard, Projetos, Cronograma e alertas).
-export function useSalvarRegistro() {
+// Criar (sem id) ou atualizar (com id) um registro de qualquer recurso de servicos.js. Depois de gravar,
+// invalida só o que esse recurso afeta (AFETA em api/chaves.js): várias telas mostram o mesmo dado (um projeto
+// aparece em Dashboard, Projetos, Cronograma e alertas), mas não todas dependem de todos os recursos.
+// `invalidar: false` deixa a invalidação para quem chama (o formulário invalida uma vez só, depois de
+// sincronizar limiares, etapas financeiras e fatias).
+export function useSalvarRegistro({ invalidar = true } = {}) {
   const cliente = useQueryClient()
   return useMutation({
     mutationFn: ({ recurso, id, dados }) =>
       id ? servicos[recurso].atualizar(id, dados) : servicos[recurso].criar(dados),
-    onSuccess: () => cliente.invalidateQueries(),
+    onSuccess: (_resposta, { recurso }) => {
+      if (invalidar) invalidarRecurso(cliente, recurso)
+    },
   })
 }
 
@@ -76,8 +80,8 @@ export function useExcluirRegistro() {
   return useMutation({
     mutationFn: ({ recurso, id }) => servicos[recurso].remover(id),
     onSuccess: (_resposta, { recurso, id }) => {
-      cliente.removeQueries({ queryKey: [recurso, id] })
-      cliente.invalidateQueries()
+      cliente.removeQueries({ queryKey: [CHAVES[recurso] ?? recurso, id] })
+      invalidarRecurso(cliente, recurso)
     },
   })
 }
@@ -87,7 +91,6 @@ export function useAtualizarParcial(recurso) {
   const cliente = useQueryClient()
   return useMutation({
     mutationFn: ({ id, dados }) => servicos[recurso].atualizar(id, dados),
-    onSuccess: () => cliente.invalidateQueries(),
+    onSuccess: () => invalidarRecurso(cliente, recurso),
   })
 }
-

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useBlocker, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { useQueries, useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
-import { CHAVES } from '../api/chaves'
+import { CHAVES, invalidarRecurso } from '../api/chaves'
 import {
   CAMPO_LIMIARES,
   limiaresExistentes,
@@ -66,7 +66,8 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const location = useLocation()
   const queryClient = useQueryClient()
   const ui = useUi()
-  const salvar = useSalvarRegistro()
+  // Só um invalidar, no fim (depois das sincronizações): ver confirmarSalvar.
+  const salvar = useSalvarRegistro({ invalidar: false })
   const excluir = useExcluirRegistro()
 
   const [dados, setDados] = useState(inicial)
@@ -179,9 +180,9 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
             // de rubrica) falhou — não vale travar a navegação por isso.
             ui.showToast(`${nomeDoRegistro(spec)} salvo, mas algo não pôde ser sincronizado: ${erro.message}`)
           }
-          // useSalvarRegistro já invalidou o cache, mas antes dos limiares novos existirem: invalida de
-          // novo pra quem os criou (ex. o Painel de Risco) não ficar com a lista desatualizada.
-          queryClient.invalidateQueries()
+          // Uma invalidação só, com as sincronizações já feitas (limiares, etapas financeiras, fatias): AFETA do
+          // recurso já inclui o que elas tocam. Roda mesmo se a sincronização falhou, pois pode ter gravado em parte.
+          invalidarRecurso(queryClient, spec.recurso)
           ir(destinoAoSalvar(resposta))
         },
         onError: (erro) => {
