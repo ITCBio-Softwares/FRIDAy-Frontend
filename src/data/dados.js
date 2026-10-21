@@ -168,7 +168,7 @@ export function corDoProjeto(projetos, projetoId) {
 export const statusUsuarioOpcoes = [op('ATIVO', 'Ativo'), op('INATIVO', 'Inativo')]
 
 // Caráter do limiar (CaracterLimiar do backend): qual métrica ele monitora.
-export const caracterLimiarOpcoes = [op('FINANCEIRO', 'Orçamento'), op('CRONOGRAMA', 'Cronograma')]
+export const caracterLimiarOpcoes = [op('FINANCEIRO', 'Orçamento'), op('CRONOGRAMA', 'Cronograma'), op('PAGAMENTO', 'Pagamento')]
 
 // Paleta fixa de cores do limiar (CorLimiar do backend): o `valor` já É o hex — é o que a API espera e devolve.
 export const corLimiarOpcoes = [

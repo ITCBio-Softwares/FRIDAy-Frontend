@@ -76,7 +76,7 @@ Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
-| `carater` | string (enum) | sim |  | editável | `FINANCEIRO`, `CRONOGRAMA` |
+| `carater` | string (enum) | sim |  | editável | `FINANCEIRO`, `CRONOGRAMA`, `PAGAMENTO` |
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
 | `meta_relacionada` | undefined | não (conforme o tipo) |  | editável |  |
 | `etapa_relacionada` | undefined | não (conforme o tipo) |  | editável |  |

@@ -32,7 +32,7 @@ describe('FORM_SPECS', () => {
     expect(valores('rubrica', 'categoria')).toContain('MATERIAL_CONSUMO')
     expect(valores('rubrica', 'naturezaDespesa')).toContain('CONSUMIVEIS_EXPEDIENTE')
     expect(valores('rubrica', 'naturezaDespesa')).toContain('REDISTRIBUICAO_BOLSAS')
-    expect(valores('limiar', 'carater')).toEqual(['FINANCEIRO', 'CRONOGRAMA'])
+    expect(valores('limiar', 'carater')).toEqual(['FINANCEIRO', 'CRONOGRAMA', 'PAGAMENTO'])
     expect(valores('limiar', 'cor')).toContain('#488399')
   })
 
