@@ -1,5 +1,5 @@
 import { api } from './client'
-import { crud, listarTudo } from './colecoes'
+import { crud, gravando, listarTudo } from './colecoes'
 import {
   listarComProjeto,
   listarContas,
@@ -9,6 +9,7 @@ import {
   listarMetas,
   listarProdutos,
   listarProjetos,
+  listarRubricasEtapa,
   obterProjeto,
   proximoNumero,
 } from './listagens'
@@ -28,23 +29,25 @@ import { buscarDashboard } from './dashboard'
 //   routers de usuários, financiadores, projetos, rubricas, deduções, metas, etapas, produtos, alertas e logs.
 //   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
-//   rubricas, deduções e produtos; em metas, etapas e alertas é exclusão física.
-// O que ainda NÃO existe no backend (ver docs/TODO.md, seção 2): /dashboard e /usuarios/exportar (e as
+//   rubricas, deduções, produtos, metas e etapas; em alertas é exclusão física.
+// O que ainda NÃO existe no backend: /dashboard e /usuarios/exportar (e as
 // exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e a planilha têm reserva
 // no próprio front.
 
 // XLSX gerado pelo backend e devolvido como anexo: GET {recurso}/exportar?formato=xlsx, mais a query string dos
 // filtros da tela (`consulta`). Só /usuarios/exportar foi desenhado; os demais seguem o mesmo padrão e, se o
 // backend não tiver a rota, a tela gera a planilha local (useExportarPlanilha).
-const exportador = (recurso, nomePadrao) => (consulta = '') =>
-  api.baixar(`${recurso}/exportar?formato=xlsx${consulta ? `&${consulta}` : ''}`, nomePadrao)
+const exportador =
+  (recurso, nomePadrao) =>
+  (consulta = '') =>
+    api.baixar(`${recurso}/exportar?formato=xlsx${consulta ? `&${consulta}` : ''}`, nomePadrao)
 
 export const servicos = {
   saude: () => api.get('/health'),
 
   financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
-  // contas próprias). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md — rota ainda não existe no backend real.
+  // contas próprias). Ver docs/FINANCEIRO.md.
   contas: { ...crud('/contas'), listar: listarContas, exportar: exportador('/contas', 'contas.xlsx') },
   projetos: {
     ...crud('/projetos'),
@@ -53,8 +56,8 @@ export const servicos = {
     obter: obterProjeto,
     // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/projetos/${id}/dados-financeiros`),
-    // Não há rota aninhada no backend (ainda): filtra as coleções no cliente.
-    rubricas: async (projetoId) => (await listarComProjeto('/rubricas')).filter((r) => r.projetoId === projetoId),
+    // Não há rota aninhada no backend: filtra no servidor por `?projeto_id=` (GET /rubricas).
+    rubricas: (projetoId) => listarComProjeto(`/rubricas?projeto_id=${projetoId}`),
     cronograma: cronogramaDoProjeto,
   },
   rubricas: {
@@ -65,19 +68,27 @@ export const servicos = {
     dadosFinanceiros: (id) => api.get(`/rubricas/${id}/dados-financeiros`),
   },
   // Etapa FINANCEIRA (parcela liberada pelo financiador) — entidade nova e diferente de `etapas`
-  // (cronograma, mais abaixo). Ver docs/PROPOSTA_ROTAS_FINANCEIRO.md.
+  // (cronograma, mais abaixo). Ver docs/FINANCEIRO.md.
   etapasFinanceiro: {
     ...crud('/etapas-financeiro'),
     porProjeto: (projetoId) => listarTudo(`/etapas-financeiro?projeto_id=${projetoId}`),
-    // `corpo` de encerrar: { repassar, distribuicao: [{ rubricaId, valor }] }; de reabrir: { cascata }.
-    encerrar: (id, corpo) => api.post(`/etapas-financeiro/${id}/encerrar`, corpo),
-    reabrir: (id, corpo) => api.post(`/etapas-financeiro/${id}/reabrir`, corpo),
+    // `corpo` de encerrar: { repassar, distribuicao: [{ rubricaId, valor }] }. Reabrir não recebe corpo: sempre
+    // reabre em cascata as etapas seguintes que já estiverem encerradas (decisão do backend, sem escolha).
+    // As duas mexem nas etapas e nas fatias (repasse de sobra): descartam as listas cruas dessas coleções.
+    encerrar: (id, corpo) => gravando(api.post(`/etapas-financeiro/${id}/encerrar`, corpo), '/etapas-financeiro', '/rubricas-etapa'),
+    reabrir: (id) => gravando(api.post(`/etapas-financeiro/${id}/reabrir`), '/etapas-financeiro', '/rubricas-etapa'),
   },
   // Fatia de uma rubrica geral numa etapa financeira — auto-gerada na maior parte do tempo (ver
   // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por
   // projeto na API (a fatia só tem rubricaId/etapaFinanceiroId): quem usa filtra no cliente pelas rubricas
   // do projeto já carregadas.
-  rubricasEtapa: crud('/rubricas-etapa'),
+  rubricasEtapa: {
+    ...crud('/rubricas-etapa'),
+    listar: listarRubricasEtapa,
+    // Devolve à etapa anterior o saldo negativo que esta fatia recebeu dela (ver devolverSaldoNegativo em
+    // api/mock/financeiro.js) — só existe para `sobraRecebida` negativa.
+    devolverSaldoNegativo: (id) => gravando(api.post(`/rubricas-etapa/${id}/devolver-saldo-negativo`), '/rubricas-etapa'),
+  },
   deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },
   metas: {
     ...crud('/metas'),
@@ -105,7 +116,16 @@ export const servicos = {
     ...crud('/notificacoes'),
     listar: () => listarTudo('/notificacoes?resolvido=false'),
     // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
-    listarEntregues: async () => (await listarTudo('/notificacoes')).filter((n) => n.ultimoEnvio),
+    // Filtros do backend (GET /notificacoes): projetoId, carater, dataInicio e dataFim (AAAA-MM-DD, comparados ao
+    // dia do último envio). Vazios não vão na consulta.
+    listarEntregues: async ({ projetoId, carater, dataInicio, dataFim } = {}) => {
+      const consulta = new URLSearchParams()
+      for (const [chave, valor] of Object.entries({ projeto_id: projetoId, carater, data_inicio: dataInicio, data_fim: dataFim })) {
+        if (valor) consulta.set(chave, valor)
+      }
+      const texto = consulta.toString()
+      return (await listarTudo(`/notificacoes${texto ? `?${texto}` : ''}`)).filter((n) => n.ultimoEnvio)
+    },
   },
   usuarios: {
     ...crud('/usuarios'),

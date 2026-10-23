@@ -38,9 +38,12 @@ Telas do front: `/contas/novo` e `/contas/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
+| `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
 | `financiador_id` | string (id) | sim |  | editável | id de `financiadores` |
-| `nome` | string | sim | ≥ 2 caracteres, ≤ 150 caracteres | editável |  |
-| `identificador` | string | não | ≤ 200 caracteres | editável |  |
+| `banco` | string | não | ≤ 100 caracteres | editável |  |
+| `conta` | string | não | ≤ 30 caracteres | editável |  |
+| `agencia` | string | não | ≤ 20 caracteres | editável |  |
+| `observacao` | string | não | ≤ 255 caracteres | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
 ## Projeto (`projeto`)
@@ -54,16 +57,16 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 | `apelido` | string | não | ≤ 50 caracteres | editável |  |
 | `coordenador` | string | não | ≤ 150 caracteres | editável |  |
 | `financiador_id` | string (id) | não |  | editável | id de `financiadores` |
-| `conta_id` | string (id) | sim (proposto) |  | editável | id de `contas` |
+| `conta_id` | string (id) | não |  | editável | id de `contas` |
 | `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFPE` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim` | string `AAAA-MM-DD` | não |  | editável |  |
-| `valor_orcado` | number | sim | ≥ 0 | editável |  |
+| `valor_orcado` | number | não | ≥ 0 | editável |  |
 | `status` | array de string (enum) | não |  | editável | `EM_PROCESSO`, `EM_EXECUCAO`, `APOSTILAMENTO`, `FINALIZADO`, `PRESTACAO_CONTAS_PARCIAL`, `PRESTACAO_CONTAS_FINAL`, `PENDENTE`, `EM_TERMO_ADITIVO` |
 | `link_pasta` | string (URL http/https) | não |  | editável |  |
 | `descricao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
-| `etapas_financeiro` | undefined | não (proposto) |  | editável |  |
+| `etapas_financeiro` | undefined | não |  | editável |  |
 | `novos_limiares` | undefined | não |  | editável |  |
 
 ## Limiar de Alerta (`limiar`)
@@ -75,7 +78,7 @@ Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
-| `carater` | string (enum) | sim |  | editável | `FINANCEIRO`, `CRONOGRAMA` |
+| `carater` | string (enum) | sim |  | editável | `FINANCEIRO`, `CRONOGRAMA`, `PAGAMENTO` |
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
 | `meta_relacionada` | undefined | não (conforme o tipo) |  | editável |  |
 | `etapa_relacionada` | undefined | não (conforme o tipo) |  | editável |  |
@@ -84,7 +87,7 @@ Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 | `valor_dias` | integer | sim (conforme o tipo) | ≥ 1 | editável |  |
 | `valor_percentual` | number | sim (conforme o tipo) | ≥ 0, ≤ 100 | editável |  |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
-| `cor` | undefined | sim |  | editável | `#488399`, `#8366C9`, `#E2735F`, `#D9A441`, `#4F7FBF`, `#7ED957`, `#C45B8A`, `#9ABAC6` |
+| `cor` | undefined | não |  | editável | `#488399`, `#8366C9`, `#E2735F`, `#D9A441`, `#4F7FBF`, `#7ED957`, `#C45B8A`, `#9ABAC6` |
 | `ativo` | boolean | não |  | editável |  |
 
 ## Rubrica (`rubrica`)
@@ -96,12 +99,12 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 |---|---|---|---|---|---|
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
-| `categoria` | string (enum) | sim |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `RECURSOS_HUMANOS`, `OUTROS` |
+| `categoria` | string (enum) | não |  | editável | `MATERIAL_PERMANENTE`, `MATERIAL_CONSUMO`, `SERVICO_TERCEIRO`, `RECURSOS_HUMANOS`, `OUTROS` |
 | `natureza_despesa` | string (enum) | não |  | editável | `EQUIPAMENTO`, `INSUMOS_LABORATORIAIS`, `CONSUMIVEIS_EXPEDIENTE`, `CONSUMIVEIS_EPI`, `CONSUMIVEIS_ALIMENTICIOS`, `CONSUMIVEIS_LIMPEZA`, `REDISTRIBUICAO_CONSUMIVEIS`, `LOCACAO_VEICULAR`, `DESIGNER`, `COMUNICACAO`, `DIARIAS`, `PASSAGENS_AEREAS`, `COMBUSTIVEIS`, `ANALISES`, `JURIDICO`, `MANUTENCAO`, `MATERIAIS_GRAFICOS`, `ALIMENTACAO_CAPACITACAO`, `OUTROS`, `PAGAMENTO_BOLSAS`, `REDISTRIBUICAO_BOLSAS` |
-| `conta_id` | string (id) | sim (proposto) |  | editável | id de `contas` |
+| `conta_id` | string (id) | não |  | editável | id de `contas` |
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_conclusao` | string `AAAA-MM-DD` | não |  | editável |  |
-| `valor_orcado` | number | sim | ≥ 0 | editável |  |
+| `valor_orcado` | number | não | ≥ 0 | editável |  |
 | `gasto_anterior` | number | não | ≥ 0 | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
@@ -116,7 +119,7 @@ Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.
 |---|---|---|---|---|---|
 | `rubrica_etapa_id` | string (id) | sim |  | travado | id de `fatias` |
 | `data_lancamento` | string `AAAA-MM-DD` | sim |  | editável |  |
-| `itens` | undefined | sim |  | editável |  |
+| `itens` | undefined | não |  | editável |  |
 | `situacao_financeira` | string (enum) | sim |  | editável | `A_PAGAR`, `PAGO` |
 | `situacao_envio` | string (enum) | não |  | editável | `A_RECEBER`, `RECEBIDO` |
 | `situacao_nota_fiscal` | string (enum) | não |  | editável | `AGUARDANDO_NOTA_FISCAL`, `NOTA_FISCAL_OK`, `AGUARDANDO_CC`, `CARTA_CORRECAO_OK` |
@@ -137,7 +140,7 @@ Telas do front: `/metas/novo` e `/metas/:id/editar`.
 | `numero` | integer | não | ≥ 1 | editável |  |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
 | `objetivo` | string | não |  | editável |  |
-| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA` |
+| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA`, `PENDENTE` |
 | `novos_limiares` | undefined | não |  | editável |  |
 
 ## Etapa (`etapa`)
@@ -150,7 +153,7 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 | `meta_id` | string (id) | sim |  | travado | id de `metas` |
 | `numero` | integer | não | ≥ 1 | editável |  |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
-| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA` |
+| `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA`, `PENDENTE` |
 | `data_inicio_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_fim_prevista` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_inicio_real` | string `AAAA-MM-DD` | não |  | editável |  |
@@ -196,7 +199,7 @@ Telas do front: `/usuarios/novo` e `/usuarios/:id/editar`. Sem exclusão (a cont
 
 Caminhos usados pelo front (todos em `src/api/servicos.js`), conferidos com os routers do backend:
 
-- Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`. Ver `docs/TODO.md`.
+- Autenticação (login e token) foi retirada do front por enquanto: nenhuma chamada envia `Authorization`.
 - Existem no backend: `GET/POST /x` e `GET/PUT/DELETE /x/{id}` para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos` e `usuarios` (em usuários, `DELETE` inativa); `GET /alertas`; `GET /logs`. `GET /projetos/{id}` devolve `financiador` e `limiares` (`ProjetoDetalhadoResponse`).
 - **Não existem ainda no backend:** `/limiares` (CRUD), `GET /dashboard` e `GET /usuarios/exportar`. O front calcula o dashboard com as listas (e aceita a rota quando ela existir, com `?instituicao=ITCBIO|UFPE`) e gera o CSV de usuários localmente.
 - As abas do Dashboard são a **instituição executora** do projeto (`instituicao`: `ITCBIO` ou `UFPE`).

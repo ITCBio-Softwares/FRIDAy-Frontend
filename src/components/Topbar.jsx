@@ -3,7 +3,7 @@ import Icon from './Icon'
 import { useUi } from '../context/useUi'
 import { useProjeto } from '../hooks/useDados'
 import { FORM_SPECS } from '../forms/formSpecs'
-import { rotuloProjeto } from '../data/dados'
+import { rotuloProjeto } from '../data/formatadores'
 import { RECURSOS } from '../config/recursos'
 
 const titulos = {
@@ -20,8 +20,7 @@ const titulos = {
   '/historico': 'Histórico de atividades',
 }
 
-// O menu do usuário (nome, e-mail e logout) foi retirado junto com a autenticação; volta com ela
-// (ver docs/TODO.md).
+// O menu do usuário (nome, e-mail e logout) foi retirado junto com a autenticação; volta com ela.
 export default function Topbar() {
   const location = useLocation()
   const navigate = useNavigate()
@@ -44,7 +43,7 @@ export default function Topbar() {
           : titulos[location.pathname] || 'FRIDAy'
 
   return (
-    <header className="flex h-[62px] shrink-0 items-center justify-between gap-4 border-b border-[var(--color-border)] bg-white px-6">
+    <header className="flex h-[62px] shrink-0 items-center justify-between gap-4 border-b border-border bg-white px-6">
       <div className="flex min-w-0 items-center gap-2.5">
         {/* Só aparece quando há de onde voltar nesta sessão (location.key muda a cada navegação; um F5 ou
             link aberto direto na URL zera pra "default"). Cobre quem chegou aqui por um link dentro da
@@ -58,9 +57,19 @@ export default function Topbar() {
             disabled={location.state?.viaMenu === true}
             title="Voltar"
             aria-label="Voltar"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:cursor-not-allowed disabled:text-[var(--color-muted-4)] disabled:hover:bg-transparent"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg disabled:cursor-not-allowed disabled:text-muted-4 disabled:hover:bg-transparent"
           >
-            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
               <line x1="19" y1="12" x2="5" y2="12" />
               <polyline points="12 19 5 12 12 5" />
             </svg>
@@ -75,7 +84,7 @@ export default function Topbar() {
             onClick={() => navigate('/historico')}
             title="Histórico de atividades"
             aria-label="Histórico de atividades"
-            className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
+            className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg"
           >
             <Icon name="historico" size={18} />
           </button>
@@ -84,7 +93,7 @@ export default function Topbar() {
           onClick={() => navigate('/novo')}
           title="Novo elemento"
           aria-label="Novo elemento"
-          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)]"
+          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-border-soft text-muted-1 hover:bg-app-bg"
         >
           <Icon name="novo" size={18} />
         </button>
@@ -92,7 +101,7 @@ export default function Topbar() {
           onClick={ui.openAlertas}
           title="Alertas"
           aria-label="Alertas"
-          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] hover:bg-[var(--color-app-bg)]"
+          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-border-soft hover:bg-app-bg"
         >
           <Icon name="sino" size={18} />
         </button>

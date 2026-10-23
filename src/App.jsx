@@ -1,23 +1,23 @@
-import { lazy, Suspense } from 'react'
+import { lazy } from 'react'
 import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route, RouterProvider, useLocation } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from './api/queryClient'
 import { UiProvider } from './context/UiContext'
 import AppLayout from './layouts/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
-import { Carregando } from './components/Estados'
 import NaoEncontrado from './pages/NaoEncontrado'
 import { FORM_SPECS } from './forms/formSpecs'
 import { RECURSOS } from './config/recursos'
 
 // Cada página vira um pedaço separado do bundle, baixado só quando a rota é aberta.
-const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'))
 const Projetos = lazy(() => import('./pages/Projetos'))
-const ProjetoDetalhe = lazy(() => import('./pages/ProjetoDetalhe'))
+const ProjetoDetalhe = lazy(() => import('./pages/projeto/ProjetoDetalhe'))
 const Financiadores = lazy(() => import('./pages/Financiadores'))
 const Contas = lazy(() => import('./pages/Contas'))
-const ConsultaFinanceira = lazy(() => import('./pages/ConsultaFinanceira'))
-const ConsultaDeducoes = lazy(() => import('./pages/ConsultaDeducoes'))
-const ConsultaRubricas = lazy(() => import('./pages/ConsultaRubricas'))
+const ConsultaFinanceira = lazy(() => import('./pages/consulta/ConsultaFinanceira'))
+const ConsultaDeducoes = lazy(() => import('./pages/consulta/ConsultaDeducoes'))
+const ConsultaRubricas = lazy(() => import('./pages/consulta/ConsultaRubricas'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Historico = lazy(() => import('./pages/Historico'))
@@ -30,26 +30,13 @@ function RedirecionaDeducoes() {
   return <Navigate to={`/consulta-financeira/deducoes${search}`} replace />
 }
 
-// Erros 4xx não melhoram tentando de novo; falhas de rede/5xx ganham uma segunda chance.
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      staleTime: 30_000,
-      refetchOnWindowFocus: false,
-      retry: (tentativas, erro) => !(erro?.status >= 400 && erro?.status < 500) && tentativas < 1,
-    },
-  },
-})
-
 // UiProvider usa useNavigate/useLocation: precisa estar dentro do roteador, não em volta dele.
 // Um "roteador de dados" (createBrowserRouter) é o que o useBlocker exige, para avisar antes de sair
 // de um formulário sujo também pela barra lateral ou pelo botão voltar (não só pelo Cancelar/fechar aba).
 function Raiz() {
   return (
     <UiProvider>
-      <Suspense fallback={<Carregando />}>
-        <Outlet />
-      </Suspense>
+      <Outlet />
     </UiProvider>
   )
 }
@@ -89,7 +76,7 @@ const router = createBrowserRouter(
   )
 )
 
-// Autenticação (login/token) foi retirada por enquanto e será implementada depois (ver docs/TODO.md):
+// Autenticação (login/token) foi retirada por enquanto e será implementada depois:
 // hoje todas as rotas são abertas.
 export default function App() {
   return (

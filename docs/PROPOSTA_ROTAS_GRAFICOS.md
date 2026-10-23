@@ -1,12 +1,24 @@
 # Proposta de rotas para os gráficos — cálculos hoje feitos no front
 
 Hoje o Dashboard Executivo e o Painel de Risco (aba Visão Geral de um projeto) são calculados no
-**front**, a partir das listas cruas (`GET /projetos`, `/rubricas`, `/deducoes`, `/limiares`...), porque
-as rotas abaixo não existem no backend. Este documento descreve exatamente essas contas, pra que o
-backend possa devolvê-las prontas e o front só precise exibir.
+**front**, a partir das listas cruas (`GET /projetos`, `/financiadores`, `/rubricas`, `/deducoes`,
+`/rubricas-etapa`, `/limiares`...), porque as rotas abaixo não existem no backend (conferido no commit
+`37e630b`, de 21/10/2026: não há `GET /dashboard`, `GET /projetos/{id}/painel-risco` nem os campos
+`elemento_titulo`/`elemento_progresso` em `LimiarProjetoResponse`). Este documento descreve exatamente essas
+contas, pra que o backend possa devolvê-las prontas e o front só precise exibir.
+
+**Custo de calcular no front:** abrir o Dashboard baixa 5 coleções inteiras (projetos, financiadores,
+rubricas, deduções e fatias), 7 requisições `GET` no total (inclui o `/dashboard`, que hoje dá 404, e o
+`/health` do aviso de conexão); a aba Visão Geral de um projeto faz 11 (limiares, metas, etapas, produtos,
+fatias, rubricas do projeto...). O front já
+reaproveita o que acabou de baixar (`colecaoCrua`, em `src/api/colecoes.js`), então o gasto é de volume, não de
+repetição. Quanto maior o banco, mais pesa: é o principal motivo para o backend assumir essas contas.
 
 - `src/api/dashboard.js` (função `dashboardLocal`) — todo o cálculo da seção 1.
 - `src/pages/projeto/PainelDeRisco.jsx` (função `infoDoElemento`) — todo o cálculo da seção 2.
+- Como a **dedução** se liga à rubrica: ela aponta para uma **fatia** (`rubrica_etapa_id`, a rubrica numa etapa
+  financeira), e a fatia aponta para a rubrica geral. `dashboardLocal` resolve `deducao → fatia → rubrica`
+  antes de agrupar; o backend pode usar direto o `rubrica_id` que já devolve na dedução.
 
 **O front já está pronto pra isso**: `buscarDashboard()` já chama `GET /dashboard` primeiro e só cai no
 cálculo local se a resposta vier `404`, `405` ou `501`. Implementando a rota com o formato da seção 1, o
@@ -88,21 +100,18 @@ fora de `kpis`), mas o formato acima (aninhado) é o preferido.
 ### 1.1 KPIs (cartões "Saldo global" e "Total executado")
 
 - **`totalOrcado`** = soma de `projeto.valor_orcado` de todos os projetos do recorte.
-- **`totalExecutado`** = soma, por rubrica do recorte, de `rubrica.gasto_anterior + rubrica.valor_executado`.
-  > ⚠️ **Atenção**: o campo novo `Projeto.valor_executado` (commit `85e1adf`) **não inclui** `gasto_anterior`
-  > — ele só acumula o valor das deduções pagas, sincronizado pelo `DeducaoService`. Pra bater com o que o
-  > front mostra hoje, é preciso somar `gasto_anterior` de cada rubrica por fora (equivalente a
-  > `Σ projeto.valor_executado + Σ rubrica.gasto_anterior` de todas as rubricas do recorte).
+- **`totalExecutado`** = soma de `rubrica.valor_executado` de todas as rubricas do recorte (rubricas dos
+  projetos do recorte).
+  > **Definição de "executado" (já adotada no front):** só contam as deduções **ativas e pagas**
+  > (`situacao_financeira = PAGO`), que é o que o backend acumula em `rubrica.valor_executado` e
+  > `projeto.valor_executado` (via `DeducaoService._debitar_execucao`). Uma dedução `A_PAGAR` não entra. O
+  > `gasto_anterior` (gasto de antes do sistema) **não** entra em `valor_executado` nem em nenhum número do
+  > Dashboard ou do Painel de Risco; ele só aparece como informação no detalhe da rubrica. Antes disto o front
+  > somava `gasto_anterior + valor_executado` e a lista crua de deduções; essa conta foi abandonada.
   >
-  > **Decisão já tomada no front** (13/10/2026): existiam duas definições possíveis de "executado" — soma de
-  > **todas** as deduções do recorte (o que `dashboardLocal` fazia antes, sem filtrar `ativo`/
-  > `situacao_financeira`) ou só as **pagas e ativas** (o que `rubrica.valor_executado`/
-  > `projeto.valor_executado` contam, via `DeducaoService._debitar_execucao`). O front já trocou pra usar
-  > os campos do backend — `totalExecutado`, `execucaoPorProjeto` e `saldoPorCategoria` (seções 1.3 e 1.1)
-  > leem `rubrica.valorExecutado` em vez de somar a lista de deduções. Uma dedução "A_PAGAR" não entra mais
-  > no executado. Só `deducoesPorMes` (seção 1.4) continua somando a lista crua, porque precisa da quebra
-  > por mês/natureza que os campos agregados não têm — se o backend implementar `GET /dashboard`, o ideal é
-  > seguir a mesma convenção (só PAGO) em todos os blocos, pra não voltar a ter duas definições diferentes
+  > Só `deducoesPorMes` (seção 1.4) ainda soma a lista crua de deduções, porque precisa da quebra por mês e
+  > por natureza que os campos agregados não têm. Se o backend implementar `GET /dashboard`, o ideal é seguir
+  > a mesma convenção (só `PAGO` e ativas) em todos os blocos, pra não haver duas definições de "executado"
   > dentro da mesma tela.
 - **`saldoGlobal`** = `totalOrcado - totalExecutado`.
 
@@ -121,7 +130,7 @@ Sem filtro de categoria, o gráfico usa `execucaoPorProjeto` direto (`saldo = or
   - `projetoId`: id do projeto.
   - `projeto`: `apelido` do projeto, ou `nome` se não tiver apelido.
   - `orcado`: `projeto.valor_orcado`.
-  - `executado`: soma, das rubricas desse projeto, de `gasto_anterior + valor_executado` (mesma fórmula do
+  - `executado`: soma de `rubrica.valor_executado` das rubricas desse projeto (mesma fórmula do
     `totalExecutado` acima, só que por projeto em vez de somado).
 
 Com filtro de categoria (toggle "Todas as categorias" / uma categoria), o gráfico troca pra
@@ -137,7 +146,7 @@ Com filtro de categoria (toggle "Todas as categorias" / uma categoria), o gráfi
     aparecer vazia, e o front trata isso como "visualização errada".
     - `projetoId`, `projeto` (mesmo formato de `execucaoPorProjeto`).
     - uma chave por natureza em `naturezas`, com o saldo daquela natureza nesse projeto:
-      `Σ rubrica.valor_orcado − rubrica.gasto_anterior − rubrica.valor_executado`, somado entre as
+      `Σ rubrica.saldo_disponivel` (que o backend já calcula: `valor_orcado − valor_executado`), somado entre as
       rubricas dessa natureza/projeto/categoria.
 
 ### 1.4 Deduções ocorridas por mês (linhas)
@@ -153,8 +162,9 @@ mouse). Quebra temporal por **competência** (mês, formato `AAAA-MM`).
     tiver `competencia` preenchida).
   - uma chave por categoria em `categorias`, com a soma de `deducao.valor` daquele mês/categoria — **soma
     todas as deduções do recorte, de qualquer `situacao_financeira` e `ativo`** (diferente do resto do
-    Dashboard, que já foi trocado pra só contar PAGO; ver a nota na seção 1.1 — este bloco continua
-    precisando da lista crua, então ainda não foi alinhado).
+    Dashboard, que só conta `PAGO`; ver a nota na seção 1.1 — este bloco continua precisando da lista crua
+    de deduções, então ainda não foi alinhado). A categoria e a natureza vêm da rubrica da dedução (via a
+    fatia, ver acima).
   - `porNatureza`: mesma quebra, mas por natureza em vez de categoria — só usada pro tooltip ao passar o
     mouse num ponto da linha. Uma chave por categoria (mesmas de `categorias`), cada uma com uma lista
     `[{ natureza, valor }]` das naturezas que tiveram movimento naquele mês/categoria.
@@ -184,7 +194,14 @@ Hoje não existe rota nenhuma pra isso: o front busca `GET /limiares?projeto_id=
 **limiar** ativo vira uma barra de progresso; vários limiares do mesmo elemento+caráter (ex.: "Atenção" e
 "Crítico" do mesmo orçamento) viram linhas na mesma barra. O progresso FINANCEIRO (projeto e rubrica) já
 usa `valor_executado` (campo do backend, não mais `/deducoes` somado no front — ver seção 1.1); só o
-CRONOGRAMA (datas) e o título de cada barra continuam montados inteiramente no front.
+CRONOGRAMA (datas) e o título de cada barra continuam montados inteiramente no front. Para as consultas, o
+painel usa `GET /limiares?projeto_id=`, `GET /projetos/{id}/dados-financeiros` e as listas de metas, etapas e
+produtos; as rubricas do projeto vêm de `GET /rubricas?projeto_id=`.
+
+> **Pendente de definição — caráter `PAGAMENTO`:** o enum `CaracterLimiar` ganhou `PAGAMENTO` no commit
+> `37e630b`, mas o backend ainda não usa esse caráter em nenhum monitoramento e o painel não tem regra para
+> ele (hoje cai na conta de período, como se fosse cronograma). Antes de implementar `elementoProgresso`, é
+> preciso decidir o que `PAGAMENTO` mede (por exemplo, dias até o vencimento de uma dedução `A_PAGAR`).
 
 ### Opção recomendada: dois campos novos em `LimiarProjetoResponse`
 
@@ -235,20 +252,23 @@ Se preferirem não misturar isso no schema de `LimiarProjeto`, um
 
 | Escopo | Título |
 |---|---|
-| `PROJETO` (ou `escopoId` nulo) | nome do projeto (`apelido` ou `nome`) |
-| `RUBRICA` | `rubrica.nome` |
-| `META` | `"Meta {numero} — {titulo}"` (sem número: só `titulo`) |
-| `ETAPA` | `"Etapa {numero} — {titulo}"` (sem número: só `titulo`) |
-| `PRODUTO` | `produto.titulo` |
+| `PROJETO` (ou `escopoId` nulo) | `"Orçamento do projeto"` se o caráter é `FINANCEIRO`; `"Cronograma do projeto"` nos demais |
+| `RUBRICA` | `rubrica.nome` (rubrica removida: `"Rubrica"`) |
+| `META` | `meta.titulo` (sem a meta: `"Meta"`) |
+| `ETAPA` | `etapa.titulo` (sem a etapa: `"Etapa"`) |
+| `PRODUTO` | `produto.titulo` (sem o produto: `"Produto"`) |
 | `DEDUCAO` | hoje sempre `"Dedução"` fixo (o front nem busca o valor/NF da dedução pra isso — vale perguntar se é assim mesmo que deveria ficar) |
+
+(Os títulos de meta e etapa **não** levam o número no painel, diferente das telas de Planejamento Físico e dos
+alertas, que mostram `"Meta 2 — Título"`. Se o backend devolver o título pronto, vale decidir qual dos dois.)
 
 ### Fórmula de `elementoProgresso` / `progresso` (0–100, ou `null` sem dado suficiente)
 
 | Escopo | Caráter | Fórmula |
 |---|---|---|
-| `PROJETO` | `FINANCEIRO` | `(Σ rubrica.gasto_anterior + projeto.valor_executado) / projeto.valor_orcado × 100`, limitado a [0,100]. `null` se `valor_orcado` for 0/nulo. |
+| `PROJETO` | `FINANCEIRO` | `projeto.valor_executado / projeto.valor_orcado × 100`, limitado a [0,100] (o front usa `totalExecutado` de `GET /projetos/{id}/dados-financeiros`). `null` se `valor_orcado` for 0/nulo. |
 | `PROJETO` | `CRONOGRAMA` | % de `[projeto.data_inicio, projeto.data_fim]` já decorrido hoje. `null` sem as duas datas ou com `data_fim ≤ data_inicio`. |
-| `RUBRICA` | `FINANCEIRO` | `rubrica.valor_executado / rubrica.valor_orcado × 100`, limitado a [0,100]. **Note**: diferente do projeto, aqui o front **não soma** `gasto_anterior` — só as deduções ativas lançadas no sistema. `null` se `valor_orcado` for 0/nulo. |
+| `RUBRICA` | `FINANCEIRO` | `rubrica.valor_executado / rubrica.valor_orcado × 100`, limitado a [0,100]. Só entram as deduções ativas e pagas (o `gasto_anterior` não entra, igual ao projeto). `null` se `valor_orcado` for 0/nulo. |
 | `RUBRICA` | `CRONOGRAMA` | % de `[rubrica.data_inicio, rubrica.data_conclusao]` decorrido. |
 | `META` | qualquer | sempre `null` (meta não tem prazo próprio no schema atual). |
 | `ETAPA` | `CRONOGRAMA` | % de `[etapa.data_inicio_prevista, etapa.data_fim_prevista]` decorrido (sem checar status — mesmo uma etapa já concluída mostra o progresso pelas datas). |
@@ -263,13 +283,13 @@ Se preferirem não misturar isso no schema de `LimiarProjeto`, um
 
 ## 3. O que já NÃO precisa de rota nova
 
-O card de "saldo restante" que aparece ao lado do campo Rubrica no formulário de Nova Dedução
-(o antigo `src/data/saldo.js`, `saldoDaRubrica()`, já removido) fazia a mesma conta — `valor_orcado − gasto_anterior − Σ
-deduções ativas` — mas isso **já está resolvido** pelos campos `valor_executado` e `saldo_disponivel` que
-o backend passou a devolver em `GET /rubricas` desde o commit `85e1adf` (`feat(orcamento): padronizar
-valor_orcado, adicionar valor_executado e travas de teto e piso`). Não precisa de rota nova aqui.
+- **Saldo restante da rubrica** (o card ao lado do campo "Rubrica e etapa" no formulário de Nova Dedução, o
+  saldo das telas de consulta e o `saldoPorCategoria` da seção 1.3): já está resolvido pelos campos
+  `valor_executado` e `saldo_disponivel` que o backend devolve em `GET /rubricas` desde o commit `85e1adf`.
+- **Conciliação do projeto e da rubrica:** `GET /projetos/{id}/dados-financeiros` e
+  `GET /rubricas/{id}/dados-financeiros` já devolvem `valor_orcado`, `total_executado`, `saldo` e
+  `porcentagem_executada`. O front as usa na Visão Geral, no Painel de Risco e no detalhe da rubrica.
+- **Valor orçado:** a renomeação `valor_previsto → valor_orcado` já foi sincronizada em todo o front.
 
-A renomeação `valor_previsto → valor_orcado` já foi sincronizada no front (campo, rótulo, mocks e todo
-lugar que lia esse valor). O `saldoDaRubrica()` local foi removido: a Consulta de Rubricas, o Dashboard e os
-cartões usam o `saldo_disponivel` que o backend já calcula. O `PainelDeRisco.jsx` e o restante de
-`api/dashboard.js` (ver seções 1 e 2 acima) continuam calculando no front até essas rotas existirem.
+O `PainelDeRisco.jsx` e o restante de `api/dashboard.js` (seções 1 e 2 acima) continuam calculando no front até
+essas rotas existirem.

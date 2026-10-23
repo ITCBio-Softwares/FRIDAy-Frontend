@@ -10,11 +10,11 @@ export default function Paginacao({ pagina, totalPaginas, aoMudar }) {
         onClick={() => aoMudar(pagina - 1)}
         disabled={pagina <= 1}
         aria-label="Página anterior"
-        className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+        className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-1 hover:bg-app-bg disabled:opacity-40"
       >
         ‹
       </button>
-      <span className="text-sm text-[var(--color-muted-2)]">
+      <span className="text-sm text-muted-2">
         Página {pagina} de {totalPaginas}
       </span>
       <button
@@ -22,7 +22,7 @@ export default function Paginacao({ pagina, totalPaginas, aoMudar }) {
         onClick={() => aoMudar(pagina + 1)}
         disabled={pagina >= totalPaginas}
         aria-label="Próxima página"
-        className="flex h-8 w-8 items-center justify-center rounded-md border border-[var(--color-border)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+        className="flex h-8 w-8 items-center justify-center rounded-md border border-border text-muted-1 hover:bg-app-bg disabled:opacity-40"
       >
         ›
       </button>

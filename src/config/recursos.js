@@ -3,7 +3,12 @@
 
 // Uma chave está ligada com 'true' ou '1', em qualquer caixa e com espaços em volta ('True', ' 1 '). Qualquer
 // outra coisa, ou a variável ausente, deixa desligada.
-export const ligado = (valor) => ['true', '1'].includes(String(valor ?? '').trim().toLowerCase())
+export const ligado = (valor) =>
+  ['true', '1'].includes(
+    String(valor ?? '')
+      .trim()
+      .toLowerCase()
+  )
 
 export const RECURSOS = Object.freeze({
   // Página "Cronograma Gantt" (/cronograma): some do menu e a URL redireciona para /dashboard. A aba

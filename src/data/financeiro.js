@@ -1,5 +1,12 @@
 // Cálculos compartilhados do modelo financeiro novo (conta, etapas financeiras, rubrica-etapa) — ver
-// "Adaptação do Financeiro.md" e docs/PROPOSTA_ROTAS_FINANCEIRO.md.
+// docs/FINANCEIRO.md.
+import { hojeLocal } from './formatadores'
+
+// Dinheiro sempre com 2 casas: evita o resíduo de ponto flutuante (0,1 + 0,2) nas somas e divisões.
+export const arredondarCentavos = (v) => Math.round(v * 100) / 100
+
+// Soma `campo` de cada item da lista (ausente ou nulo conta como 0).
+export const somarValores = (lista, campo) => lista.reduce((soma, item) => soma + Number(item[campo] ?? 0), 0)
 
 // Divide `valorTotal` (de uma rubrica geral) proporcionalmente entre as etapas financeiras do projeto, pela
 // fatia que cada etapa tem na soma de todas (`valorDistribuido`), arredondado pra 2 casas — a diferença de
@@ -8,15 +15,15 @@
 // (PaginaFormulario.jsx, criarOuAtualizarRubricasEtapa).
 export function dividirPorEtapas(valorTotal, etapasFinanceiro) {
   const etapas = [...(etapasFinanceiro ?? [])].sort((a, b) => a.numero - b.numero)
-  const somaDistribuida = etapas.reduce((s, e) => s + Number(e.valorDistribuido ?? 0), 0)
+  const somaDistribuida = somarValores(etapas, 'valorDistribuido')
   if (etapas.length === 0 || somaDistribuida <= 0) return []
 
   const fatias = etapas.map((e) => {
     const proporcao = Number(e.valorDistribuido ?? 0) / somaDistribuida
-    return { etapaFinanceiroId: e.id, valorBase: Math.round(valorTotal * proporcao * 100) / 100 }
+    return { etapaFinanceiroId: e.id, valorBase: arredondarCentavos(valorTotal * proporcao) }
   })
   const somaFatias = fatias.reduce((s, f) => s + f.valorBase, 0)
-  const diferenca = Math.round((valorTotal - somaFatias) * 100) / 100
+  const diferenca = arredondarCentavos(valorTotal - somaFatias)
   if (diferenca !== 0 && fatias.length > 0) fatias[fatias.length - 1].valorBase += diferenca
   return fatias
 }
@@ -33,7 +40,7 @@ export function saldoDaRubricaEtapa(rubricaEtapa) {
 // dela — ou antes, se alguém a encerrou manualmente (botão "Encerrar etapa"). `pendenteRepasse` marca a etapa
 // que já passou da data mas ainda não foi formalmente encerrada (é o encerramento que repassa o saldo).
 // `hoje` em AAAA-MM-DD. Etapa sem data de fim só encerra manualmente.
-export function statusDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10)) {
+export function statusDaEtapa(etapa, hoje = hojeLocal()) {
   if (etapa.status === 'encerrada') return { valor: 'encerrada', manual: true, pendenteRepasse: false }
   const venceu = Boolean(etapa.dataFim) && etapa.dataFim < hoje
   return { valor: venceu ? 'encerrada' : 'aberta', manual: false, pendenteRepasse: venceu }
@@ -41,7 +48,7 @@ export function statusDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10
 
 // Situação para exibição: `encerrada` (encerrada manualmente ou com a vigência vencida), `atual` (hoje está dentro da
 // vigência) ou `aberta` (ainda não começou). Sem datas, a etapa não encerrada conta como `atual`.
-export function situacaoDaEtapa(etapa, hoje = new Date().toISOString().slice(0, 10)) {
+export function situacaoDaEtapa(etapa, hoje = hojeLocal()) {
   if (statusDaEtapa(etapa, hoje).valor === 'encerrada') return 'encerrada'
   return etapa.dataInicio && etapa.dataInicio > hoje ? 'aberta' : 'atual'
 }
@@ -59,7 +66,7 @@ export function distribuirIgualmente(total, n) {
 
 // A etapa em que "estamos": a que contém a data de hoje na vigência; senão a primeira ainda aberta (por número);
 // senão a última. `null` sem etapas. É a sugestão ao lançar uma dedução a partir de uma rubrica geral.
-export function etapaAtual(etapas, hoje = new Date().toISOString().slice(0, 10)) {
+export function etapaAtual(etapas, hoje = hojeLocal()) {
   const ordenadas = [...(etapas ?? [])].sort((a, b) => a.numero - b.numero)
   return (
     ordenadas.find((e) => e.status !== 'encerrada' && (!e.dataInicio || hoje >= e.dataInicio) && (!e.dataFim || hoje <= e.dataFim)) ??
@@ -93,6 +100,9 @@ export function montarFatias({ rubricas = [], etapasFinanceiro = [], rubricasEta
         rotulo: rubrica.projeto ? `${nome} (${rubrica.projeto})` : nome,
         saldo: saldoDaRubricaEtapa(re),
         nomeRubrica: rubrica.nome,
+        // Etapa encerrada (ação manual "Encerrar etapa", não só vencida): não dá pra lançar dedução nela —
+        // ver o filtro em PaginaFormulario.jsx e a trava equivalente no mock (handler.js).
+        etapaEncerrada: etapa.status === 'encerrada',
       }
     })
     .filter(Boolean)

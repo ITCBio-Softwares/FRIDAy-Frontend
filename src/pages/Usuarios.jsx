@@ -1,5 +1,6 @@
-import { useSearchParams } from 'react-router-dom'
-import { rotuloDe, statusUsuarioOpcoes } from '../data/dados'
+import { statusUsuarioOpcoes } from '../data/enums'
+import { rotuloDe } from '../data/formatadores'
+import { linhasExportacaoUsuarios } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useUsuarios } from '../hooks/useDados'
@@ -7,11 +8,8 @@ import { useUi } from '../context/useUi'
 import Icon from '../components/Icon'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
-
-const linhasExportacao = (usuarios) => [
-  ['Nome', 'E-mail', 'Status'],
-  ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo']),
-]
+import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
+import { BotaoIcone } from '../components/Botoes'
 
 export default function Usuarios() {
   const ui = useUi()
@@ -20,16 +18,14 @@ export default function Usuarios() {
   // Ordenado por nome (não pela ordem que a API devolve, que muda quando o backend reordena por
   // atualização): sem isso, ativar/inativar um usuário fazia a lista inteira pular de posição.
   const usuarios = [...(consulta.data ?? [])].sort((a, b) => a.nome.localeCompare(b.nome))
-  const [params, setParams] = useSearchParams()
+  const { params, definirPagina } = useFiltrosNaUrl()
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
-  const definirPagina = (valor) => {
-    const proximo = new URLSearchParams(params)
-    if (valor > 1) proximo.set('pagina', String(valor))
-    else proximo.delete('pagina')
-    setParams(proximo, { replace: true })
-  }
 
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'usuarios', nome: 'usuarios.xlsx', linhas: () => linhasExportacao(usuarios) })
+  const { exportar, exportando } = useExportarPlanilha({
+    recurso: 'usuarios',
+    nome: 'usuarios.xlsx',
+    linhas: () => linhasExportacaoUsuarios(usuarios),
+  })
 
   const alternarStatus = (u) => {
     const estavaAtivo = u.status === 'ATIVO'
@@ -45,35 +41,24 @@ export default function Usuarios() {
   return (
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-3.5 flex justify-end gap-2.5">
-        <button
-          onClick={() => ui.openForm('usuario')}
-          title="Novo usuário"
-          aria-label="Novo usuário"
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-full hover:bg-[var(--color-accent-soft)]"
-        >
-          <Icon name="adicionar" size={28} />
-        </button>
-        <button
+        <BotaoIcone icone="adicionar" rotulo="Novo usuário" onClick={() => ui.openForm('usuario')} />
+        <BotaoIcone
+          contorno
+          icone="download"
+          rotulo="Exportar relação de usuários"
           onClick={() => exportar()}
           disabled={usuarios.length === 0 || exportando}
-          title="Exportar relação de usuários"
-          aria-label="Exportar relação de usuários"
-          className="flex h-[34px] w-[34px] items-center justify-center rounded-[9px] border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
-        >
-          <Icon name="download" size={17} />
-        </button>
+        />
       </div>
 
       {consulta.isPending && <Carregando texto="Carregando usuários…" />}
       {consulta.isError && <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />}
       {consulta.isSuccess && usuarios.length === 0 && (
-        <p className="rounded-xl border border-[var(--color-border)] bg-white px-3.5 py-6 text-sm text-[var(--color-muted-4)]">
-          Nenhum usuário cadastrado ainda.
-        </p>
+        <p className="rounded-xl border border-border bg-white px-3.5 py-6 text-sm text-muted-4">Nenhum usuário cadastrado ainda.</p>
       )}
 
       {usuarios.length > 0 && (
-        <div className="overflow-hidden rounded-xl border border-[var(--color-border)] bg-white">
+        <div className="overflow-hidden rounded-xl border border-border bg-white">
           <table className="w-full table-fixed border-collapse text-left">
             <caption className="sr-only">Usuários cadastrados</caption>
             <colgroup>
@@ -83,10 +68,16 @@ export default function Usuarios() {
               <col className="w-24" />
             </colgroup>
             <thead>
-              <tr className="border-b border-[var(--color-border)] bg-[var(--color-app-bg)] font-semibold">
-                <th scope="col" className="px-3.5 py-3 font-semibold">Nome</th>
-                <th scope="col" className="px-3.5 py-3 font-semibold">E-mail</th>
-                <th scope="col" className="px-3.5 py-3 font-semibold">Status</th>
+              <tr className="border-b border-border bg-app-bg font-semibold">
+                <th scope="col" className="px-3.5 py-3 font-semibold">
+                  Nome
+                </th>
+                <th scope="col" className="px-3.5 py-3 font-semibold">
+                  E-mail
+                </th>
+                <th scope="col" className="px-3.5 py-3 font-semibold">
+                  Status
+                </th>
                 <th scope="col" className="px-3.5 py-3">
                   <span className="sr-only">Ações</span>
                 </th>
@@ -96,13 +87,13 @@ export default function Usuarios() {
               {visiveis.map((u, i) => (
                 <tr
                   key={u.id}
-                  className="border-b border-[var(--color-border-faint)]"
+                  className="border-b border-border-faint"
                   style={{ background: i % 2 === 1 ? 'var(--color-app-bg)' : '#fff' }}
                 >
                   <th scope="row" className="truncate px-3.5 py-2.5 font-normal">
                     {u.nome}
                   </th>
-                  <td className="truncate px-3.5 py-2.5 text-[var(--color-muted-1)]">{u.email}</td>
+                  <td className="truncate px-3.5 py-2.5 text-muted-1">{u.email}</td>
                   <td className="px-3.5 py-2.5">
                     <span
                       className="inline-block min-w-[66px] rounded-full px-2.5 py-0.5 text-center text-xs font-semibold"
@@ -115,7 +106,7 @@ export default function Usuarios() {
                     </span>
                   </td>
                   <td className="px-3.5 py-2.5">
-                    <div className="flex gap-2.5 text-[var(--color-muted-3)]">
+                    <div className="flex gap-2.5 text-muted-3">
                       <button
                         onClick={() => ui.openForm('usuario', u)}
                         title="Editar"

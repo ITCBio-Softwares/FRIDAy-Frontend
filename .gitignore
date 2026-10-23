@@ -15,6 +15,9 @@ dist-ssr
 # O .env é versionado (só tem valores que não são segredo). Ajustes só da sua máquina vão em .env.local
 # (já ignorado pelo *.local acima). Nunca ponha segredos em variáveis VITE_*: elas vão para o navegador.
 
+# Ajustes de CLAUDE.md específicos desta máquina (caminhos locais, etc.) — ver CLAUDE.local.md.
+CLAUDE.local.md
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

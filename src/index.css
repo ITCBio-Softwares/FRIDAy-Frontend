@@ -3,31 +3,31 @@
 /* Texto: Manrope (SIL OFL; licença em assets/fonts/Manrope-OFL.txt). */
 @font-face {
   font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Light.ttf") format("truetype");
+  src: url("./assets/fonts/Manrope-Light.woff2") format("woff2");
   font-weight: 300;
   font-display: swap;
 }
 @font-face {
   font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Regular.ttf") format("truetype");
+  src: url("./assets/fonts/Manrope-Regular.woff2") format("woff2");
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Medium.ttf") format("truetype");
+  src: url("./assets/fonts/Manrope-Medium.woff2") format("woff2");
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-SemiBold.ttf") format("truetype");
+  src: url("./assets/fonts/Manrope-SemiBold.woff2") format("woff2");
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
   font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Bold.ttf") format("truetype");
+  src: url("./assets/fonts/Manrope-Bold.woff2") format("woff2");
   font-weight: 700 900;
   font-display: swap;
 }
@@ -35,16 +35,32 @@
 /* Títulos: Nunito Sans, fonte variável (SIL OFL; licença em assets/fonts/NunitoSans-OFL.txt). */
 @font-face {
   font-family: "Nunito Sans";
-  src: url("./assets/fonts/NunitoSans-Variable.ttf") format("truetype-variations");
+  src: url("./assets/fonts/NunitoSans-Variable.woff2") format("woff2-variations");
   font-weight: 200 1000;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Nunito Sans";
-  src: url("./assets/fonts/NunitoSans-Italic-Variable.ttf") format("truetype-variations");
+  src: url("./assets/fonts/NunitoSans-Italic-Variable.woff2") format("woff2-variations");
   font-weight: 200 1000;
   font-style: italic;
+  font-display: swap;
+}
+
+/* Valores e códigos em monoespaçada: IBM Plex Mono, só os pesos usados (SIL OFL; licença em assets/fonts/IBMPlexMono-OFL.txt). */
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./assets/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./assets/fonts/IBMPlexMono-Medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
   font-display: swap;
 }
 
@@ -106,4 +122,14 @@ h1,
 h2,
 h3 {
   font-family: var(--font-titulo);
+}
+
+/* O Preflight do Tailwind 4 não força mais cursor: pointer em botões (era cursor: default do navegador) —
+   sem isso, <button> e cartões com role="button" ficam com o cursor de seta normal mesmo sendo clicáveis.
+   Em @layer base, então qualquer utilitário cursor-* (ex.: disabled:cursor-not-allowed) continua ganhando. */
+@layer base {
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']) {
+    cursor: pointer;
+  }
 }

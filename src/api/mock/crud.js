@@ -1,0 +1,308 @@
+import { ApiError } from '../client'
+import * as fixturesTeste from './fixtures'
+import * as fixturesDemo from './fixturesDemo'
+import { BR, CAMPOS, CHAVES_DECIMAL, FILTROS, OBRIGATORIOS, PADROES, PAIS, UNICOS } from './esquemas'
+
+// Tabelas em memória do backend falso e o CRUD genérico: validação dos campos, listar/filtrar/paginar, ler no
+// formato de saída do backend e as regras de exclusão. Encerrar/reabrir etapa financeira fica em financeiro.js.
+// Qual conjunto de dados fictícios usar: o enxuto dos testes (padrão) ou o completo de demonstração
+// (VITE_MOCK_DADOS=demo, ligado em .env.mock por `npm run dev:mock`) — ver src/api/mock/fixturesDemo.js.
+const fx = import.meta.env.VITE_MOCK_DADOS === 'demo' ? fixturesDemo : fixturesTeste
+
+const criarTabelas = () => Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome] ?? [])]))
+
+export const tabelas = criarTabelas()
+let sequencia = 1000
+
+// Volta as tabelas às fixtures (usado entre os testes automatizados). Muda o objeto no lugar: quem importou
+// `tabelas` continua vendo o mesmo objeto.
+export function reiniciarTabelas() {
+  Object.assign(tabelas, criarTabelas())
+  sequencia = 1000
+}
+
+export const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
+export const agora = () => new Date().toISOString().slice(0, 19)
+
+export function comoBackend(valor, chave = '') {
+  if (Array.isArray(valor)) return valor.map((v) => comoBackend(v, chave))
+  if (valor && typeof valor === 'object') {
+    return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, comoBackend(v, k)]))
+  }
+  if (
+    typeof valor === 'string' &&
+    /^\d{4}-\d{2}-\d{2}/.test(valor) &&
+    (chave.startsWith('data') || ['criadoEm', 'atualizadoEm', 'ultimoEnvio', 'resolvidoEm'].includes(chave))
+  ) {
+    return valor.length > 10 ? `${BR(valor.slice(0, 10))} ${valor.slice(11, 19)}` : BR(valor)
+  }
+  if (CHAVES_DECIMAL.has(chave) && valor !== null && valor !== undefined) return Number(valor).toFixed(2)
+  return valor
+}
+
+// As listas do backend são arrays paginados por skip/limit (limit máximo 500).
+export function fatiar(itens, params, limitePadrao = 100) {
+  const skip = Number(params.get('skip')) || 0
+  const limit = Math.min(Number(params.get('limit')) || limitePadrao, 500)
+  return itens.slice(skip, skip + limit)
+}
+
+// --- Regras -----------------------------------------------------------------------------------
+export const naoEncontrado = () => new ApiError(404, 'Registro não encontrado.')
+
+function filtrarCampos(tabela, corpo = {}) {
+  return Object.fromEntries(Object.entries(corpo).filter(([k]) => CAMPOS[tabela].includes(k)))
+}
+
+function validar(tabela, dados, { criando, idAtual }) {
+  const campos = {}
+  const exigidos = OBRIGATORIOS[tabela]
+  for (const [chave, minimo] of Object.entries(exigidos)) {
+    const v = dados[chave]
+    const ausente = v === undefined || v === null || v === ''
+    if ((criando && ausente) || (!criando && chave in dados && ausente)) campos[chave] = 'Field required'
+    else if (!ausente && typeof v === 'string' && v.trim().length < minimo)
+      campos[chave] = `String should have at least ${minimo} characters`
+  }
+  if (tabela === 'notificacoes' && dados.intervaloNotificacao != null && !(Number(dados.intervaloNotificacao) > 0))
+    campos.intervaloNotificacao = 'Input should be greater than 0'
+  if (tabela === 'deducoes' && dados.valor != null && Number(dados.valor) <= 0) campos.valor = 'Input should be greater than 0'
+  if (tabela === 'usuarios' && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email))
+    campos.email = 'value is not a valid email address'
+  if (tabela === 'usuarios' && dados.senha && !campos.senha) {
+    // validar_formato_senha do backend: 8+ caracteres, 1 maiúscula, 1 minúscula e 1 número.
+    const faltas = []
+    if (!/[A-Z]/.test(dados.senha)) faltas.push('ao menos 1 letra maiúscula')
+    if (!/[a-z]/.test(dados.senha)) faltas.push('ao menos 1 letra minúscula')
+    if (!/\d/.test(dados.senha)) faltas.push('ao menos 1 número')
+    if (faltas.length > 0) campos.senha = `Value error, Formato de senha inválido: deve conter ${faltas.join(', ')}.`
+  }
+  if (Object.keys(campos).length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', campos)
+
+  // Nome/apelido/e-mail repetidos: os services do backend respondem 400 com a mensagem no `detail`.
+  for (const chave of UNICOS[tabela] ?? []) {
+    const valor = dados[chave]
+    if (valor && tabelas[tabela].some((i) => i.id !== idAtual && String(i[chave]).toLowerCase() === String(valor).toLowerCase())) {
+      throw new ApiError(400, `Já existe um registro com este valor em "${chave}".`)
+    }
+  }
+}
+
+function checarPais(tabela, dados) {
+  for (const [chave, [tabelaPai, rotulo]] of Object.entries(PAIS[tabela] ?? {})) {
+    if (dados[chave] && !achar(tabelaPai, dados[chave])) {
+      throw new ApiError(404, `${rotulo} com ID '${dados[chave]}' não encontrado(a).`)
+    }
+  }
+}
+
+function listaVisivel(tabela, itens, params) {
+  let lista = itens
+  if ((tabela === 'rubricas' || tabela === 'deducoes') && params.get('apenas_ativas') !== 'false')
+    lista = lista.filter((i) => i.ativo !== false)
+  if (params.get('apenas_ativos') === 'true') lista = lista.filter((i) => (i.ativo ?? i.status === 'ATIVO') !== false)
+  if (tabela === 'notificacoes') {
+    if (params.get('resolvido')) lista = lista.filter((i) => String(i.resolvido) === params.get('resolvido'))
+    if (params.get('limiar_id')) lista = lista.filter((i) => i.limiarId === params.get('limiar_id'))
+    // Como o backend: projeto e caráter vêm do limiar; a data é a do último envio (ou a de criação, se nunca disparou).
+    const limiarDe = (n) => tabelas.limiares.find((l) => l.id === n.limiarId)
+    if (params.get('projeto_id')) lista = lista.filter((i) => limiarDe(i)?.projetoId === params.get('projeto_id'))
+    if (params.get('carater')) lista = lista.filter((i) => limiarDe(i)?.carater === params.get('carater'))
+    const diaDe = (n) => String(n.ultimoEnvio ?? ler('notificacoes', n).criadoEm).slice(0, 10)
+    if (params.get('data_inicio')) lista = lista.filter((i) => diaDe(i) >= params.get('data_inicio'))
+    if (params.get('data_fim')) lista = lista.filter((i) => diaDe(i) <= params.get('data_fim'))
+  }
+  for (const [param, campo] of Object.entries(FILTROS)) {
+    if (tabela === 'notificacoes' && param === 'projeto_id') continue
+    if (params.get(param)) lista = lista.filter((i) => i[campo] === params.get(param))
+  }
+  return lista
+}
+
+// Soma das deduções de uma rubrica-etapa (fatia). As deduções hoje são ligadas à FATIA (`rubricaEtapaId`),
+// não mais direto à rubrica geral — ver docs/FINANCEIRO.md. Conta TODAS as deduções, pagas ou "a
+// pagar" (é o que os cartões da aba Orçamento mostram como "Deduzido" — diferente da regra de
+// `valorExecutado`, abaixo, que é só o que já foi efetivamente pago).
+export function deduzidoDaRubricaEtapa(rubricaEtapaId) {
+  return tabelas.deducoes
+    .filter((d) => d.rubricaEtapaId === rubricaEtapaId && d.ativo !== false)
+    .reduce((s, d) => s + Number(d.valor ?? 0), 0)
+}
+
+const rubricasEtapaDaRubrica = (rubricaId) => tabelas.rubricasEtapa.filter((re) => re.rubricaId === rubricaId)
+
+// Soma das deduções ativas e PAGAS de uma rubrica, entre todas as suas fatias (rubricasEtapa) — mesma regra
+// do DeducaoService real (_debitar_execucao/_estornar_execucao só mexem em valorExecutado quando
+// ativo=true e PAGO). É o que Dashboard, Painel de Risco e o saldo do formulário de dedução usam.
+function executadoDaRubrica(rubricaId) {
+  const idsEtapa = new Set(rubricasEtapaDaRubrica(rubricaId).map((re) => re.id))
+  return tabelas.deducoes
+    .filter((d) => idsEtapa.has(d.rubricaEtapaId) && d.ativo !== false && d.situacaoFinanceira === 'PAGO')
+    .reduce((s, d) => s + Number(d.valor ?? 0), 0)
+}
+
+// Devolve o registro como o backend: sem senha, com carimbos de data. Rubrica e projeto ganham
+// `valorExecutado`/`saldoDisponivel` computados na hora (campos do backend real, RubricaService —
+// ProjetoResponse só tem o id do financiador; ProjetoDetalhadoResponse (GET /projetos/{id}) acrescenta o
+// objeto. `rubricasEtapa`, e a rubrica geral com `gastoTodasEtapas`/`saldoGeral`, são específicos da aba
+// Orçamento nova (contam toda dedução lançada, não só paga — ver deduzidoDaRubricaEtapa acima).
+export function ler(tabela, item) {
+  const { senha: _senha, ...resto } = item
+  const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
+  if (tabela === 'rubricasEtapa') {
+    const deduzido = deduzidoDaRubricaEtapa(item.id)
+    const orcado = Number(item.valorBase ?? 0) + Number(item.sobraRecebida ?? 0)
+    return { ...base, orcado, deduzido, saldo: orcado - deduzido }
+  }
+  if (tabela === 'rubricas') {
+    const valorExecutado = executadoDaRubrica(item.id)
+    const gastoTodasEtapas = rubricasEtapaDaRubrica(item.id).reduce((s, re) => s + deduzidoDaRubricaEtapa(re.id), 0)
+    return {
+      ...base,
+      valorExecutado,
+      saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado,
+      gastoTodasEtapas,
+      saldoGeral: Number(item.valorOrcado ?? 0) - gastoTodasEtapas,
+    }
+  }
+  if (tabela === 'projetos') {
+    const valorExecutado = tabelas.rubricas.filter((r) => r.projetoId === item.id).reduce((s, r) => s + executadoDaRubrica(r.id), 0)
+    return { ...base, valorExecutado, saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado }
+  }
+  return base
+}
+
+function detalharProjeto(projeto) {
+  return {
+    ...ler('projetos', projeto),
+    financiador: projeto.financiadorId ? ler('financiadores', achar('financiadores', projeto.financiadorId)) : null,
+    conta: projeto.contaId ? ler('contas', achar('contas', projeto.contaId)) : null,
+    limiares: tabelas.limiares.filter((l) => l.projetoId === projeto.id).map((l) => ler('limiares', l)),
+  }
+}
+
+// Não dá pra lançar (nem mudar uma dedução pra) uma fatia de etapa já encerrada — só reabrindo a etapa
+// primeiro. Editar uma dedução que já pertencia a uma etapa encerrada SEM trocar a fatia continua permitido
+// (corrigir um lançamento antigo não é "lançar uma dedução nela"); por isso só entra em ação quando o
+// `rubricaEtapaId` é novo ou está mudando. `itemAtual`: o registro de antes, null ao criar.
+function checarEtapaAberta(tabela, dados, itemAtual) {
+  if (tabela !== 'deducoes' || !dados.rubricaEtapaId) return
+  if (itemAtual && dados.rubricaEtapaId === itemAtual.rubricaEtapaId) return
+  const fatia = achar('rubricasEtapa', dados.rubricaEtapaId)
+  const etapa = fatia ? achar('etapasFinanceiro', fatia.etapaFinanceiroId) : null
+  if (etapa?.status === 'encerrada') {
+    throw new ApiError(409, `A Etapa ${etapa.numero} já foi encerrada — não é possível lançar uma dedução nela. Reabra a etapa primeiro.`)
+  }
+}
+
+export function crud(metodo, tabela, id, corpo, params) {
+  const itens = tabelas[tabela]
+
+  if (!id) {
+    if (metodo === 'GET')
+      return fatiar(
+        listaVisivel(tabela, itens, params).map((i) => ler(tabela, i)),
+        params
+      )
+    if (metodo === 'POST') {
+      const dados = { ...PADROES[tabela], ...filtrarCampos(tabela, corpo) }
+      validar(tabela, dados, { criando: true })
+      checarPais(tabela, dados)
+      checarEtapaAberta(tabela, dados, null)
+      const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
+      itens.push(novo)
+      return ler(tabela, novo)
+    }
+  }
+
+  const item = achar(tabela, id)
+  if (!item) throw naoEncontrado()
+  if (metodo === 'GET') return tabela === 'projetos' ? detalharProjeto(item) : ler(tabela, item)
+  if (metodo === 'PATCH' || metodo === 'PUT') {
+    const dados = filtrarCampos(tabela, corpo)
+    validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
+    checarPais(tabela, dados)
+    if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
+    checarEtapaAberta(tabela, dados, item)
+    // Como o RubricaEtapaService real: mudar o valor-base sem dizer `ajustadoManualmente` marca a fatia como ajustada à mão.
+    if (tabela === 'rubricasEtapa' && 'valorBase' in dados && !('ajustadoManualmente' in dados)) dados.ajustadoManualmente = true
+    Object.assign(item, dados, { atualizadoEm: agora() })
+    return ler(tabela, item)
+  }
+  if (metodo === 'DELETE') {
+    excluir(tabela, item)
+    return null
+  }
+  throw new ApiError(405, 'Método não permitido.')
+}
+
+const remover = (tabela, predicado) => {
+  tabelas[tabela] = tabelas[tabela].filter((i) => !predicado(i))
+}
+
+// Regras de exclusão dos services do backend: projetos, financiadores, rubricas, deduções e produtos são
+// INATIVADOS (ativo=false); metas e etapas são excluídas de verdade; usuários passam a INATIVO.
+function excluir(tabela, item) {
+  if (tabela === 'usuarios') {
+    item.status = 'INATIVO'
+    return
+  }
+  if (tabela === 'financiadores') {
+    const vinculados = tabelas.projetos.filter((p) => p.financiadorId === item.id).length
+    if (vinculados > 0) {
+      throw new ApiError(
+        409,
+        `Não é possível excluir o financiador ${item.sigla ?? item.nome}: existem ${vinculados} projeto(s) vinculado(s) a ele.`
+      )
+    }
+  }
+  if (tabela === 'projetos') {
+    const rubricasDoProjeto = tabelas.rubricas.filter((r) => r.projetoId === item.id).map((r) => r.id)
+    const idsEtapaDoProjeto = new Set(tabelas.rubricasEtapa.filter((re) => rubricasDoProjeto.includes(re.rubricaId)).map((re) => re.id))
+    if (tabelas.deducoes.some((d) => d.ativo !== false && idsEtapaDoProjeto.has(d.rubricaEtapaId))) {
+      throw new ApiError(409, 'Não é permitido excluir um projeto com histórico de execução financeira. Altere o status para CANCELADO.')
+    }
+  }
+  if (tabela === 'rubricas') {
+    const idsEtapaDaRubrica = new Set(rubricasEtapaDaRubrica(item.id).map((re) => re.id))
+    if (tabelas.deducoes.some((d) => d.ativo !== false && idsEtapaDaRubrica.has(d.rubricaEtapaId))) {
+      throw new ApiError(
+        409,
+        'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.'
+      )
+    }
+  }
+  if (tabela === 'etapasFinanceiro') {
+    if (temDeducoes(item.id)) throw new ApiError(409, 'Não é possível excluir uma etapa que já tem deduções lançadas.')
+    remover('rubricasEtapa', (re) => re.etapaFinanceiroId === item.id) // as fatias das rubricas nessa etapa vão junto
+  }
+  // Meta e etapa agora são inativadas (ativo=false, como todo o resto), não mais apagadas de verdade — o
+  // backend move pra uma "lixeira" com cascata (inativa metas/etapas/produtos/limiares dependentes e
+  // renumera o que sobrou); o mock fica só com o essencial: a mesma trava de negócio e as etapas da meta
+  // indo junto, mas sem a lixeira nem a renumeração automática.
+  if (tabela === 'metas') {
+    const entregues = tabelas.produtos.filter((p) => p.metaId === item.id && ['ENTREGUE', 'CONCLUIDO'].includes(p.status)).length
+    if (entregues > 0) {
+      throw new ApiError(409, `Não é permitido excluir esta meta pois ela possui ${entregues} produto(s) já entregue(s) ou concluído(s).`)
+    }
+    for (const e of tabelas.etapas) if (e.metaId === item.id) e.ativo = false
+    for (const p of tabelas.produtos) if (p.metaId === item.id) p.ativo = false
+  }
+  if (tabela === 'etapas') {
+    const produtosAtivos = tabelas.produtos.filter((p) => p.etapaId === item.id && p.ativo !== false).length
+    if (produtosAtivos > 0) {
+      throw new ApiError(409, `Não é permitido excluir esta etapa pois ela possui ${produtosAtivos} produto(s) vinculado(s).`)
+    }
+  }
+  if (['projetos', 'financiadores', 'contas', 'rubricas', 'deducoes', 'produtos', 'metas', 'etapas'].includes(tabela)) {
+    item.ativo = false // soft delete
+    return
+  }
+  remover(tabela, (i) => i.id === item.id)
+}
+
+export const fatiasDaEtapa = (etapaId) => tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === etapaId)
+const temDeducoes = (etapaId) => {
+  const ids = new Set(fatiasDaEtapa(etapaId).map((re) => re.id))
+  return tabelas.deducoes.some((d) => d.ativo !== false && ids.has(d.rubricaEtapaId))
+}
