@@ -47,5 +47,4 @@ export const FORM_SPECS = {
   usuario,
 }
 
-export { linhasDasEtapas } from './auxiliares'
 export { listasNecessarias, montarOpcoesDoCampo, resolverOpcoes, valorPadrao } from './opcoes'

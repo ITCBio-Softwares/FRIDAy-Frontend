@@ -1,7 +1,7 @@
 // Paleta do gráfico "Natureza das Rubricas de cada Projeto" (11 cores escolhidas, 13/10/2026) — em
 // hexadecimal: o recharts desenha em SVG puro e nem todo navegador resolve var(--...) num atributo fill de
 // biblioteca externa.
-export const PALETA = ['#AACC96', '#25533F', '#F4BEAE', '#52A5CE', '#FF7BAC', '#876029', '#6D1F42', '#D3B6D3', '#EFCE7B', '#B8CEE8', '#EF6F3C']
+const PALETA = ['#AACC96', '#25533F', '#F4BEAE', '#52A5CE', '#FF7BAC', '#876029', '#6D1F42', '#D3B6D3', '#EFCE7B', '#B8CEE8', '#EF6F3C']
 
 // Uma cor pra cada um dos `quantidade` itens (na ordem deles), repetindo as cores da paleta quando há mais
 // itens do que cores (há 21 naturezas de despesa pra 11 cores — ver GraficoNaturezaRubricas.jsx): a cada

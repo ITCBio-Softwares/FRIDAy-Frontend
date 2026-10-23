@@ -3,7 +3,6 @@ import { formatarMoeda, rotuloEtapa, rotuloMeta, rotuloProjeto } from './formata
 // Notificações de limiar (backend: /notificacoes). O backend guarda só a configuração de disparo
 // (intervalo em dias, último envio, resolvida) e NÃO guarda quem já viu: a ciência de cada pessoa fica no
 // navegador (`integrabio_notificacoes_vistas`: { [id da notificação]: ISO de quando deu OK }).
-export const INTERVALO_PADRAO_DIAS = 7
 const CHAVE_VISTAS = 'integrabio_notificacoes_vistas'
 const MS_DIA = 24 * 60 * 60 * 1000
 

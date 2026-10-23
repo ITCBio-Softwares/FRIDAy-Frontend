@@ -49,6 +49,6 @@ const SVG = { cronograma, limiar, menu, sino, usuario }
 export const ICONES = { ...PNG, ...SVG }
 
 // Nomes que servem de máscara para o IconeColorido: só os PNG.
-export const MASCARAS = new Set(Object.keys(PNG))
+const MASCARAS = new Set(Object.keys(PNG))
 
 export const temMascara = (name) => MASCARAS.has(name)

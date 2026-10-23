@@ -51,7 +51,7 @@ export const coresModulo = {
 
 // Rotação de cores "neutras" (sem significado fixo), para dar variedade a listas de cartões
 // onde cada item não tem uma cor própria no domínio (ex.: financiadores).
-export const rotacaoCores = [
+const rotacaoCores = [
   { cor: 'var(--color-accent)', fundo: 'var(--color-accent-soft)' },
   { cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
   { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
