@@ -71,7 +71,7 @@ function lerSchema(arquivo) {
     }
   }
 }
-for (const a of ['usuario', 'financiador', 'projeto', 'limiar_projeto', 'rubrica', 'deducao', 'meta', 'etapa', 'produto']) {
+for (const a of ['usuario', 'financiador', 'projeto', 'limiar_projeto', 'rubrica', 'deducao', 'meta', 'etapa', 'produto', 'conta']) {
   lerSchema(`${a}_schema.py`)
 }
 function camposDe(nome, visitados = new Set()) {
@@ -97,7 +97,7 @@ const colunasDoModelo = (arquivo, classe) => {
 // --- front -----------------------------------------------------------------------------------------
 const vite = await createServer({ root: raiz, server: { middlewareMode: true }, appType: 'custom', logLevel: 'error' })
 const { FORM_SPECS } = await vite.ssrLoadModule('/src/forms/formSpecs.js')
-const dados = await vite.ssrLoadModule('/src/data/dados.js')
+const dados = await vite.ssrLoadModule('/src/data/enums.js')
 await vite.close()
 
 const erros = []
@@ -113,7 +113,7 @@ const ENUMS_DO_FRONT = {
   situacaoNotaFiscalOpcoes: ['SituacaoNotaFiscal'],
   categoriaRubricaOpcoes: ['CategoriaRubrica'],
   naturezaDespesaOpcoes: ['NaturezaDespesa'],
-  statusMetaOuEtapaOpcoes: ['StatusMeta', 'StatusEtapa'],
+  statusMetaOuEtapaOpcoes: ['StatusCronograma'],
   statusProdutoOpcoes: ['StatusProduto'],
   statusUsuarioOpcoes: ['StatusUsuario'],
   caracterLimiarOpcoes: ['CaracterLimiar'],
@@ -141,6 +141,7 @@ const SCHEMAS = {
   etapa: ['EtapaCreate', 'EtapaUpdate', 'Etapa', 'etapa.py'],
   produto: ['ProdutoCreate', 'ProdutoUpdate', 'Produto', 'produto.py'],
   usuario: ['UsuarioCreate', 'UsuarioUpdate', 'Usuario', 'usuario.py'],
+  conta: ['ContaCreate', 'ContaUpdate', 'Conta', 'conta.py'],
 }
 // Campos que o backend preenche sozinho ou que não vêm de formulário.
 const AUTOMATICOS = new Set(['senha'])
@@ -155,21 +156,29 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
   for (const [nome, campo] of Object.entries(doFront)) {
     const c = create[nome]
     if (!c) {
-      if (campo.pendenteBackend) adiantados.push(`${onde}: o campo proposto "${nome}" ainda não existe no schema (o front só o mostra quando a API tiver os dados)`)
+      if (campo.pendenteBackend)
+        adiantados.push(`${onde}: o campo proposto "${nome}" ainda não existe no schema (o front só o mostra quando a API tiver os dados)`)
       // `virtual`: campo só do front, montado em UI (ex.: os níveis de cascata do limiar) que o
       // `paraPayload` do spec traduz pros campos de verdade antes de enviar — não existe no schema
       // por definição, não é uma divergência.
       else if (!campo.virtual) erros.push(`${onde}: o campo "${nome}" não existe no schema; o backend o ignora ou rejeita`)
       continue
     }
-    if (campo.obrigatorio === true && !c.obrigatorio && campo.padrao === undefined && !campo.mostrarSe) avisos.push(`${onde}: "${nome}" é obrigatório no front e opcional no backend`)
+    if (campo.obrigatorio === true && !c.obrigatorio && campo.padrao === undefined && !campo.mostrarSe && !campo.obrigatorioNoServico)
+      avisos.push(`${onde}: "${nome}" é obrigatório no front e opcional no backend`)
     if (c.obrigatorio && !campo.obrigatorio && campo.padrao === undefined && !campo.mostrarSe) {
-      avisos.push(`${onde}: "${nome}" é obrigatório no backend e opcional no front (o front calcula o próximo número ao criar; sem isso o backend responde 422)`)
+      avisos.push(
+        `${onde}: "${nome}" é obrigatório no backend e opcional no front (o front calcula o próximo número ao criar; sem isso o backend responde 422)`
+      )
     }
-    if (c.maxLen !== undefined && campo.maxLen !== c.maxLen) avisos.push(`${onde}: "${nome}" aceita até ${c.maxLen} caracteres no backend (front: ${campo.maxLen ?? 'sem limite'})`)
-    if (c.minLen !== undefined && campo.minLen !== c.minLen) avisos.push(`${onde}: "${nome}" exige ${c.minLen}+ caracteres no backend (front: ${campo.minLen ?? 'sem mínimo'})`)
-    if (c.le !== undefined && campo.max !== c.le) avisos.push(`${onde}: "${nome}" tem máximo ${c.le} no backend (front: ${campo.max ?? 'sem máximo'})`)
-    if (c.ge !== undefined && campo.min !== c.ge) avisos.push(`${onde}: "${nome}" tem mínimo ${c.ge} no backend (front: ${campo.min ?? 'sem mínimo'})`)
+    if (c.maxLen !== undefined && campo.maxLen !== c.maxLen)
+      avisos.push(`${onde}: "${nome}" aceita até ${c.maxLen} caracteres no backend (front: ${campo.maxLen ?? 'sem limite'})`)
+    if (c.minLen !== undefined && campo.minLen !== c.minLen)
+      avisos.push(`${onde}: "${nome}" exige ${c.minLen}+ caracteres no backend (front: ${campo.minLen ?? 'sem mínimo'})`)
+    if (c.le !== undefined && campo.max !== c.le)
+      avisos.push(`${onde}: "${nome}" tem máximo ${c.le} no backend (front: ${campo.max ?? 'sem máximo'})`)
+    if (c.ge !== undefined && campo.min !== c.ge)
+      avisos.push(`${onde}: "${nome}" tem mínimo ${c.ge} no backend (front: ${campo.min ?? 'sem mínimo'})`)
     if (c.gt !== undefined && !campo.positivo) avisos.push(`${onde}: "${nome}" deve ser maior que ${c.gt} no backend`)
     if (c.enum && Array.isArray(campo.opcoes)) {
       const doBackend = new Set(enums[c.enum])
@@ -179,7 +188,8 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
       }
     }
     const travado = campo.editavelEmEdicao === false
-    if (!travado && !update[nome] && campo.mostrarSe === undefined) avisos.push(`${onde}: "${nome}" é editável no front, mas não existe em ${atualizar}`)
+    if (!travado && !update[nome] && campo.mostrarSe === undefined)
+      avisos.push(`${onde}: "${nome}" é editável no front, mas não existe em ${atualizar}`)
   }
   const colunas = colunasDoModelo(arquivoModelo, modelo)
   for (const [nome, c] of Object.entries(create)) {
@@ -193,7 +203,9 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
   // 3) Inconsistências dentro do próprio backend (schema x modelo)
   for (const nome of Object.keys(create)) {
     if (!colunas.has(nome) && !AUTOMATICOS.has(nome)) {
-      problemasDoBackend.push(`${criar}.${nome} não existe no modelo ${modelo}: ${create[nome].obrigatorio ? 'campo OBRIGATÓRIO no schema que o modelo não tem, então criar pela API não vai funcionar' : 'o valor enviado seria ignorado ou causaria erro ao gravar'}`)
+      problemasDoBackend.push(
+        `${criar}.${nome} não existe no modelo ${modelo}: ${create[nome].obrigatorio ? 'campo OBRIGATÓRIO no schema que o modelo não tem, então criar pela API não vai funcionar' : 'o valor enviado seria ignorado ou causaria erro ao gravar'}`
+      )
     }
   }
 }
@@ -201,14 +213,17 @@ for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(
 // Formulários que não têm schema no backend: só são aceitos se declarados como propostos.
 for (const [chave, spec] of Object.entries(FORM_SPECS)) {
   if (SCHEMAS[chave]) continue
-  if (spec.proposto) adiantados.push(`formulário "${chave}" (recurso /${spec.recurso}): proposto pelo front; não existe tabela nem schema no backend`)
+  if (spec.proposto)
+    adiantados.push(`formulário "${chave}" (recurso /${spec.recurso}): proposto pelo front; não existe tabela nem schema no backend`)
   else erros.push(`formulário "${chave}" não tem schema no backend e não está marcado como \`proposto\``)
 }
 
 // Outras observações do backend úteis ao front
 const meta = camposDe('MetaCreate')
 if (meta.numero?.obrigatorio) {
-  problemasDoBackend.push('MetaCreate.numero é obrigatório, mas docs/files/ESPECIFICACAO_REGRAS_DE_SERVICO.md diz que o serviço numera sozinho quando vem vazio. Deveria ser opcional.')
+  problemasDoBackend.push(
+    'MetaCreate.numero é obrigatório, mas a especificação das regras de serviço diz que o serviço numera sozinho quando vem vazio. Deveria ser opcional.'
+  )
 }
 const etapa = camposDe('EtapaCreate')
 if (etapa.numero?.obrigatorio) {

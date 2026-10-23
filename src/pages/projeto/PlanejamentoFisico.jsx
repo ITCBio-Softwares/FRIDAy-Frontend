@@ -1,53 +1,14 @@
 import { useState } from 'react'
-import { corStatusMetaOuEtapa, formatarData, rotuloDe, statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../../data/dados'
+import { statusMetaOuEtapaOpcoes } from '../../data/enums'
+import { rotuloDe } from '../../data/formatadores'
+import { corStatusMetaOuEtapa } from '../../data/cores'
 import { gerarPlanilhaComAbas, salvarArquivo } from '../../data/planilha'
+import { linhasExportacaoEtapas, linhasExportacaoMetas, linhasExportacaoProdutos } from '../../data/exportacao'
 import { useCronogramaDoProjeto, useEtapas, useMetas, useProdutos } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon, { IconeColorido } from '../../components/Icon'
-import { DetalheEtapa, DetalheMeta } from '../../components/DetalhePlanejamento'
-
-// Linhas de cada planilha do arquivo de cronograma (uma aba por tipo: metas, etapas, produtos).
-function linhasExportacaoMetas(metas) {
-  return [
-    ['Número', 'Título', 'Objetivo', 'Status'],
-    ...metas.map((m) => [m.numero ?? '', m.titulo, m.objetivo ?? '', rotuloDe(statusMetaOuEtapaOpcoes, m.status)]),
-  ]
-}
-
-function linhasExportacaoEtapas(etapas, metasPorId) {
-  return [
-    ['Número', 'Meta', 'Título', 'Status', 'Início previsto', 'Término previsto', 'Início real', 'Término real'],
-    ...etapas.map((e) => [
-      e.numero ?? '',
-      metasPorId.get(e.metaId)?.titulo ?? '',
-      e.titulo,
-      rotuloDe(statusMetaOuEtapaOpcoes, e.status),
-      formatarData(e.dataInicioPrevista),
-      formatarData(e.dataFimPrevista),
-      formatarData(e.dataInicioReal),
-      formatarData(e.dataFimReal),
-    ]),
-  ]
-}
-
-// Título, meta, etapa, status e as quatro datas (o módulo Produtos, com acompanhamento
-// planejado e real, foi incorporado a esta aba).
-function linhasExportacaoProdutos(produtos, metasPorId, etapasPorId) {
-  return [
-    ['Título', 'Meta', 'Etapa', 'Status', 'Início previsto', 'Entrega prevista', 'Início real', 'Entrega real'],
-    ...produtos.map((p) => [
-      p.titulo,
-      metasPorId.get(p.metaId)?.titulo ?? '',
-      etapasPorId.get(p.etapaId)?.titulo ?? '',
-      rotuloDe(statusProdutoOpcoes, p.status),
-      formatarData(p.dataInicioPrevista),
-      formatarData(p.dataEntregaPrevista),
-      formatarData(p.dataInicioReal),
-      formatarData(p.dataEntregaReal),
-    ]),
-  ]
-}
+import { DetalheEtapa, DetalheMeta } from './DetalhePlanejamento'
 
 // Aba "Cronograma" (planejamento físico): árvore de metas e etapas, cada linha com status, edição e uma visão detalhada
 // que abre ao clicar (objetivo, prazos, ações, produtos). Os três atalhos de criar e o de exportar o cronograma
@@ -90,7 +51,7 @@ export default function PlanejamentoFisico({ projeto }) {
   }
 
   return (
-    <section className="min-h-[360px] rounded-xl border border-[var(--color-border)] bg-white p-6">
+    <section className="min-h-[360px] rounded-xl border border-border bg-white p-6">
       {/* Criar meta, etapa ou produto, e exportar o cronograma do projeto: os atalhos ficam no canto, em vez de
           repetidos em cada linha. Cada "+" usa o símbolo do próprio elemento (o mesmo da árvore), em cinza
           (não é uma ação de destaque). */}
@@ -106,7 +67,7 @@ export default function PlanejamentoFisico({ projeto }) {
             onClick={() => ui.openForm(form, prefill)}
             title={rotulo}
             aria-label={rotulo}
-            className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-[var(--color-app-bg)]"
+            className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full hover:bg-app-bg"
           >
             <IconeColorido name={form} cor="var(--color-muted-1)" size={22} />
           </button>
@@ -117,7 +78,7 @@ export default function PlanejamentoFisico({ projeto }) {
           disabled={nadaParaExportar || exportando}
           title="Exportar cronograma do projeto"
           aria-label="Exportar cronograma do projeto"
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-[var(--color-border-soft)] text-[var(--color-muted-1)] hover:bg-[var(--color-app-bg)] disabled:opacity-40"
+          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border border-border-soft text-muted-1 hover:bg-app-bg disabled:opacity-40"
         >
           <Icon name="download" size={16} />
         </button>
@@ -125,9 +86,7 @@ export default function PlanejamentoFisico({ projeto }) {
       <div className="flex flex-col gap-0.5">
         {cronogramaQ.isPending && <Carregando />}
         {cronogramaQ.isError && <ErroCarga erro={cronogramaQ.error} aoTentarNovamente={cronogramaQ.refetch} />}
-        {cronogramaQ.isSuccess && cronograma.length === 0 && (
-          <p className="mb-2 text-sm text-[var(--color-muted-4)]">Nenhuma meta cadastrada ainda.</p>
-        )}
+        {cronogramaQ.isSuccess && cronograma.length === 0 && <p className="mb-2 text-sm text-muted-4">Nenhuma meta cadastrada ainda.</p>}
         {cronograma.map((n) => {
           const meta = n.tipo === 'meta'
           const aberto = expandidos.includes(n.id)
@@ -136,7 +95,7 @@ export default function PlanejamentoFisico({ projeto }) {
 
           return (
             <div key={n.id} style={{ paddingLeft: n.nivel * 26 }}>
-              <div className="flex flex-wrap items-center gap-2 rounded-md p-1.5 hover:bg-[var(--color-app-bg)]">
+              <div className="flex flex-wrap items-center gap-2 rounded-md p-1.5 hover:bg-app-bg">
                 <button
                   type="button"
                   onClick={() => alternarDetalhe(n.id)}
@@ -146,7 +105,7 @@ export default function PlanejamentoFisico({ projeto }) {
                   className="flex min-w-0 flex-1 items-center gap-2.5 rounded-md p-1.5 text-left"
                   style={{ fontWeight: meta ? 600 : 400 }}
                 >
-                  <span aria-hidden="true" className="w-3 shrink-0 text-xs text-[var(--color-muted-3)]">
+                  <span aria-hidden="true" className="w-3 shrink-0 text-xs text-muted-3">
                     {aberto ? '▾' : '▸'}
                   </span>
                   <Icon name={meta ? 'meta' : 'etapa'} size={meta ? 20 : 18} className="shrink-0" />
@@ -166,7 +125,7 @@ export default function PlanejamentoFisico({ projeto }) {
                   onClick={() => ui.openForm(meta ? 'meta' : 'etapa', { id: n.id })}
                   title="Editar"
                   aria-label={`Editar ${n.rotulo}`}
-                  className="shrink-0 rounded-md px-2 py-1 text-[var(--color-accent)] hover:bg-[var(--color-accent-soft)]"
+                  className="shrink-0 rounded-md px-2 py-1 text-accent hover:bg-accent-soft"
                 >
                   <Icon name="editar" size={16} />
                 </button>

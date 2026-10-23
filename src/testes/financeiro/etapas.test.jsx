@@ -1,0 +1,197 @@
+import { describe, expect, it } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import { Route } from 'react-router-dom'
+import ProjetoDetalhe from '../../pages/projeto/ProjetoDetalhe'
+import { servicos } from '../../api/servicos'
+import { renderizarNaRota } from '../suporte/utilitarios'
+
+const rotas = [
+  <Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />,
+  <Route key="l" path="/projetos" element={<div>Lista</div>} />,
+]
+const abrirOrcamento = () => renderizarNaRota(rotas, '/projetos/prj-exemplo?aba=financeiro')
+const abaEtapa = (n) => screen.findByRole('tab', { name: new RegExp(`^Etapa ${n}`) })
+// decimais voltam como texto ("42937.50"), como no backend
+const sobraDaFatia = async (id) => Number((await servicos.rubricasEtapa.listar()).find((re) => re.id === id).sobraRecebida)
+const etapaDe = async (id) => {
+  const e = (await servicos.etapasFinanceiro.listar()).find((x) => x.id === id)
+  return { ...e, sobraRepassada: Number(e.sobraRepassada) }
+}
+
+describe('Aba Orçamento: etapas financeiras', () => {
+  it('os KPIs da etapa separam o que foi distribuído do que foi recebido da etapa anterior', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    // soma dos valorBase (325.000) e da sobraRecebida (18.750, líquido: a etapa 1 repassou mais do que tirou)
+    // das 4 rubricas da etapa 2 — ver fixtures.js.
+    expect((await screen.findByText('Distribuído inicialmente')).previousElementSibling).toHaveTextContent('325.000,00')
+    expect(screen.getByText('Recebido da etapa anterior').previousElementSibling).toHaveTextContent('18.750,00')
+  })
+
+  it('cada etapa mostra o status pela data: encerrada depois do fim da vigência, atual dentro dela, aberta antes', async () => {
+    abrirOrcamento()
+    expect(await abaEtapa(1)).toHaveTextContent('encerrada')
+    expect(await abaEtapa(2)).toHaveTextContent(/atual|aberta/)
+    expect(await abaEtapa(3)).toHaveTextContent('aberta')
+  })
+
+  it('só a primeira etapa ainda aberta pode ser encerrada (em ordem)', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(3))
+    expect(await screen.findByText('Saldo da etapa')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Encerrar etapa 3/i })).not.toBeInTheDocument()
+    await usuario.click(await abaEtapa(2))
+    expect(await screen.findByRole('button', { name: /Encerrar etapa 2/i })).toBeInTheDocument()
+  })
+
+  it('encerrar mostra o saldo restante e repassa igualmente entre as rubricas', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: /Encerrar etapa 2/i }))
+
+    const modal = await screen.findByRole('alertdialog', { name: /Encerrar etapa 2/i })
+    expect(modal).toHaveTextContent(/171\.750,00/) // saldo restante da etapa
+    expect(within(modal).getByRole('radio', { name: /Sim, repassar/ })).toBeChecked()
+    expect(within(modal).getByRole('radio', { name: /Igualmente/ })).toBeChecked()
+    // 171.750 / 4 rubricas = 42.937,50 cada
+    expect(within(modal).getAllByText(/42\.937,50/).length).toBeGreaterThanOrEqual(4)
+
+    await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(42937.5)
+    expect(await sobraDaFatia('rub-mat-e3')).toBe(42937.5)
+    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'encerrada', sobraRepassada: 171750 })
+  })
+
+  it('distribuição manual: a soma precisa fechar com o saldo, senão não deixa encerrar', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: /Encerrar etapa 2/i }))
+    const modal = await screen.findByRole('alertdialog')
+
+    await usuario.click(within(modal).getByRole('radio', { name: /manualmente/ }))
+    const equip = within(modal).getByRole('textbox', { name: 'Repasse para Equipamentos' })
+    await usuario.clear(equip)
+    await usuario.type(equip, '50000') // 7.062,50 a mais que os 42.937,50 de antes
+    expect(within(modal).getByRole('alert')).toHaveTextContent(/passou .*7\.062,50/)
+    expect(within(modal).getByRole('button', { name: 'Encerrar etapa' })).toBeDisabled()
+
+    const bolsas = within(modal).getByRole('textbox', { name: 'Repasse para Bolsas de Pesquisa' })
+    await usuario.clear(bolsas)
+    await usuario.type(bolsas, '35875') // 42.937,50 − 7.062,50
+    expect(within(modal).queryByRole('alert')).not.toBeInTheDocument()
+    await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(50000)
+    expect(await sobraDaFatia('rub-bolsas-e3')).toBe(35875)
+  })
+
+  it('"Não repassar" encerra sem mexer na etapa seguinte', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: /Encerrar etapa 2/i }))
+    const modal = await screen.findByRole('alertdialog')
+    await usuario.click(within(modal).getByRole('radio', { name: /Não repassar/ }))
+    expect(within(modal).queryByRole('radio', { name: /Igualmente/ })).not.toBeInTheDocument()
+    await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
+    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'encerrada', sobraRepassada: 0 })
+  })
+
+  it('última etapa: não há para onde repassar, encerrar só marca como concluída', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', { repassar: false })
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(3))
+    await usuario.click(await screen.findByRole('button', { name: /Encerrar etapa 3/i }))
+    const modal = await screen.findByRole('alertdialog')
+    expect(modal).toHaveTextContent(/última etapa/)
+    expect(within(modal).queryByRole('radio')).not.toBeInTheDocument()
+    await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(await etapaDe('prj-exemplo-e3')).toMatchObject({ status: 'encerrada', sobraRepassada: 0 })
+  })
+})
+
+describe('Reabrir etapa', () => {
+  it('desfaz o repasse feito à etapa seguinte', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(30625)
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e2')
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
+    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'aberta', sobraRepassada: 0 })
+  })
+
+  // Sem escolha de cascata (o backend real não aceita corpo nem bloqueia por isso): reabrir funciona mesmo
+  // que a etapa seguinte já tenha deduções lançadas em cima do repasse — o desfazimento só zera a sobra
+  // recebida dela (nunca fica negativo), sem travar.
+  it('reabre mesmo com a etapa seguinte já em uso (com deduções lançadas)', async () => {
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')
+    expect((await etapaDe('prj-exemplo-e1')).status).toBe('aberta')
+    expect(await sobraDaFatia('rub-equip-e2')).toBe(0)
+    expect(await sobraDaFatia('rub-bolsas-e2')).toBe(0)
+  })
+
+  it('se a etapa seguinte também estiver encerrada, reabre ela em cascata automaticamente', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', { repassar: false })
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e1')
+    expect((await etapaDe('prj-exemplo-e1')).status).toBe('aberta')
+    expect((await etapaDe('prj-exemplo-e2')).status).toBe('aberta')
+  })
+
+  it('cascateia por várias etapas encerradas seguidas e desfaz os repasses de todas', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e3', {})
+    await servicos.etapasFinanceiro.reabrir('prj-exemplo-e2')
+    expect((await etapaDe('prj-exemplo-e2')).status).toBe('aberta')
+    expect((await etapaDe('prj-exemplo-e3')).status).toBe('aberta')
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
+  })
+
+  it('pela tela: o diálogo avisa quais etapas seguintes também serão reabertas', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: 'Reabrir etapa' }))
+    const dialogo = await screen.findByRole('alertdialog')
+    // a etapa 3 está aberta e sem deduções: reabrir a 2 não arrasta mais nada
+    expect(dialogo).not.toHaveTextContent(/também serão reabertas/)
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Reabrir etapa' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
+  })
+})
+
+describe('Devolver saldo negativo herdado de outra etapa', () => {
+  // Bolsas de Pesquisa, na Etapa 2, recebeu -5.000 da Etapa 1 (que encerrou com estouro nessa rubrica).
+  it('o detalhe da rubrica avisa do saldo negativo e devolvê-lo zera o recebido', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Bolsas de Pesquisa' }))
+    const aviso = await screen.findByText(/Saldo negativo/)
+    expect(aviso).toHaveTextContent('5.000,00')
+    expect(aviso).toHaveTextContent('Etapa 2')
+    expect(aviso).toHaveTextContent('Etapa 1')
+
+    await usuario.click(screen.getByRole('button', { name: 'Devolver à Etapa 1' }))
+    await waitFor(() => expect(screen.queryByText(/Saldo negativo/)).not.toBeInTheDocument())
+    expect(await sobraDaFatia('rub-bolsas-e2')).toBe(0)
+  })
+
+  it('não avisa numa rubrica sem saldo negativo herdado', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Serviços de Terceiros' }))
+    await screen.findByRole('dialog', { name: 'Serviços de Terceiros' })
+    expect(screen.queryByText(/Saldo negativo/)).not.toBeInTheDocument()
+  })
+
+  it('o mock rejeita devolver quando a fatia não tem saldo negativo recebido', async () => {
+    await expect(servicos.rubricasEtapa.devolverSaldoNegativo('rub-equip-e2')).rejects.toThrow(/não tem saldo negativo/)
+  })
+
+  it('o mock rejeita devolver depois que a etapa que recebeu foi encerrada', async () => {
+    await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})
+    await expect(servicos.rubricasEtapa.devolverSaldoNegativo('rub-bolsas-e2')).rejects.toThrow(/já foi encerrada/)
+  })
+})

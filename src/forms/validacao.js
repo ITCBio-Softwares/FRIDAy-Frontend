@@ -54,7 +54,8 @@ function validarCampo(campo, valor, emEdicao) {
     if (linhas.length === 0) return exigido ? 'Adicione pelo menos um item' : null
     if (linhas.some((l) => !l.tipo)) return 'Escolha o tipo de todos os itens adicionados'
     if (linhas.some((l) => !l.descricao?.trim())) return 'Informe a descrição de todos os itens adicionados'
-    if (linhas.some((l) => l.valor === '' || l.valor == null || Number(l.valor) <= 0)) return 'Informe um valor maior que zero em todos os itens'
+    if (linhas.some((l) => l.valor === '' || l.valor == null || Number(l.valor) <= 0))
+      return 'Informe um valor maior que zero em todos os itens'
     return null
   }
   if (campo.tipo === 'etapasFinanceiroProjeto') {

@@ -10,7 +10,7 @@ import ExigeLogin from '../components/ExigeLogin'
 export default function AppLayout() {
   return (
     <ExigeLogin>
-      <div className="flex h-screen bg-[var(--color-app-bg)]">
+      <div className="flex h-screen bg-app-bg">
         <Sidebar />
         <div className="flex flex-1 flex-col overflow-hidden">
           <Topbar />

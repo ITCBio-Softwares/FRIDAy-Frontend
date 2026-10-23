@@ -1,6 +1,7 @@
 import { api } from './client'
-import { rotuloEtapa, rotuloMeta, rotuloProjeto } from '../data/dados'
-import { listarTudo, porId, soAtivos } from './colecoes'
+import { rotuloEtapa, rotuloMeta, rotuloProjeto } from '../data/formatadores'
+import { colecaoCrua, listarTudo, porId, soAtivos } from './colecoes'
+import { arredondarCentavos } from '../data/financeiro'
 
 // Listagens que o backend devolve só com ids e que as telas mostram com nomes: cada função junta o que
 // precisa (financiador, projeto, meta) e esconde o que foi inativado.
@@ -19,43 +20,45 @@ const comProjeto = (itens, projetos) => {
 }
 
 export async function listarProjetos() {
-  const [projetos, financiadores] = await Promise.all([listarTudo('/projetos'), listarTudo('/financiadores')])
+  const [projetos, financiadores] = await Promise.all([colecaoCrua('/projetos'), colecaoCrua('/financiadores')])
   return comFinanciador(soAtivos(projetos), financiadores)
 }
 
 export async function listarFinanciadores() {
-  return soAtivos(await listarTudo('/financiadores'))
+  return soAtivos(await colecaoCrua('/financiadores'))
 }
 
 export async function listarContas() {
-  const [contas, financiadores] = await Promise.all([listarTudo('/contas'), listarTudo('/financiadores')])
+  const [contas, financiadores] = await Promise.all([colecaoCrua('/contas'), colecaoCrua('/financiadores')])
   const mapa = porId(financiadores)
   return soAtivos(contas).map((c) => ({ ...c, financiador: mapa.get(c.financiadorId)?.sigla ?? mapa.get(c.financiadorId)?.nome ?? null }))
 }
 
+// `base` pode trazer filtro do servidor (`/rubricas?projeto_id=…`): aí a lista vem filtrada e não passa pelo
+// cache das coleções cruas; os projetos (para o rótulo) continuam vindo dele.
 export async function listarComProjeto(base) {
-  const [itens, projetos] = await Promise.all([listarTudo(base), listarTudo('/projetos')])
+  const buscar = base.includes('?') ? listarTudo(base) : colecaoCrua(base)
+  const [itens, projetos] = await Promise.all([buscar, colecaoCrua('/projetos')])
   return comProjeto(itens, projetos)
 }
 
+// Meta e etapa agora são excluídas por inativação (ativo=false), não mais apagadas de verdade: o
+// backend devolve as inativas também, por isso esconde com soAtivos (mesma convenção de projeto/
+// financiador/produto).
 export async function listarMetas() {
   const metas = await listarComProjeto('/metas')
-  return metas.map((m) => ({ ...m, rotulo: rotuloMeta(m) }))
+  return soAtivos(metas).map((m) => ({ ...m, rotulo: rotuloMeta(m) }))
 }
 
 export async function listarEtapas() {
-  const [etapas, metas] = await Promise.all([listarTudo('/etapas'), listarTudo('/metas')])
+  const [etapas, metas] = await Promise.all([colecaoCrua('/etapas'), colecaoCrua('/metas')])
   const mapa = porId(metas)
-  return etapas.map((e) => ({ ...e, meta: rotuloMeta(mapa.get(e.metaId)) ?? null, rotulo: rotuloEtapa(e) }))
+  return soAtivos(etapas).map((e) => ({ ...e, meta: rotuloMeta(mapa.get(e.metaId)) ?? null, rotulo: rotuloEtapa(e) }))
 }
 
 // Produto pertence a um projeto (projeto_id obrigatório) e, opcionalmente, a uma meta e a uma etapa.
 export async function listarProdutos() {
-  const [produtos, metas, projetos] = await Promise.all([
-    listarTudo('/produtos'),
-    listarTudo('/metas'),
-    listarTudo('/projetos'),
-  ])
+  const [produtos, metas, projetos] = await Promise.all([colecaoCrua('/produtos'), colecaoCrua('/metas'), colecaoCrua('/projetos')])
   const metaPorId = porId(metas)
   const projetoPorId = porId(projetos)
   return soAtivos(produtos).map((p) => ({
@@ -65,19 +68,38 @@ export async function listarProdutos() {
   }))
 }
 
+// Recalcula `deduzido`/`saldo` de cada fatia a partir das deduções de verdade: o backend real tem um bug
+// (o model RubricaEtapa só calcula `orcado`, não tem as propriedades `deduzido`/`saldo` — o schema sempre
+// devolve o default 0.00 pra elas, não importa quantas deduções a fatia tenha). `orcado`
+// continua vindo do backend (esse está certo). Mesma regra do mock (handler.js, deduzidoDaRubricaEtapa):
+// soma as deduções ativas da fatia, pagas ou "a pagar". Remover esta função quando o backend corrigir.
+export async function listarRubricasEtapa() {
+  const [fatias, deducoes] = await Promise.all([colecaoCrua('/rubricas-etapa'), colecaoCrua('/deducoes')])
+  const deduzidoPorFatia = new Map()
+  for (const d of deducoes) {
+    if (d.ativo === false) continue
+    deduzidoPorFatia.set(d.rubricaEtapaId, (deduzidoPorFatia.get(d.rubricaEtapaId) ?? 0) + Number(d.valor ?? 0))
+  }
+  return fatias.map((f) => {
+    const orcado = Number(f.orcado ?? 0)
+    const deduzido = arredondarCentavos(deduzidoPorFatia.get(f.id) ?? 0)
+    return { ...f, deduzido, saldo: arredondarCentavos(orcado - deduzido) }
+  })
+}
+
 // Dedução pertence a uma rubrica-etapa (fatia), que pertence a uma rubrica geral, que pertence a um
-// projeto, que pertence a um financiador: junta a cadeia toda (sem esconder inativas — diferente de
-// projeto/financiador/produto, aqui o "ativo=false" só muda a opacidade). Conta efetiva = a da rubrica, ou
-// a do projeto se a rubrica não tiver uma própria.
+// projeto, que pertence a um financiador: junta a cadeia toda. As deduções inativas não chegam:
+// `GET /deducoes` usa `apenas_ativas=true` por padrão. Conta efetiva = a da rubrica, ou a do projeto se a
+// rubrica não tiver uma própria.
 export async function listarDeducoes() {
   const [deducoes, rubricasEtapa, rubricas, projetos, financiadores, contas, etapasFinanceiro] = await Promise.all([
-    listarTudo('/deducoes'),
-    listarTudo('/rubricas-etapa'),
-    listarTudo('/rubricas'),
-    listarTudo('/projetos'),
-    listarTudo('/financiadores'),
-    listarTudo('/contas'),
-    listarTudo('/etapas-financeiro'),
+    colecaoCrua('/deducoes'),
+    colecaoCrua('/rubricas-etapa'),
+    colecaoCrua('/rubricas'),
+    colecaoCrua('/projetos'),
+    colecaoCrua('/financiadores'),
+    colecaoCrua('/contas'),
+    colecaoCrua('/etapas-financeiro'),
   ])
   const rubricaEtapaPorId = porId(rubricasEtapa)
   const rubricaPorId = porId(rubricas)

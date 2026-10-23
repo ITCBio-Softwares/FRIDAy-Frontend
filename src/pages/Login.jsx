@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
-import { CLASSE_INPUT } from '../components/CampoFormulario'
+import { CLASSE_INPUT } from '../components/formulario/CampoFormulario'
 import { DialogoAviso } from '../components/Dialogos'
-import logoCompleto from '../assets/logo/friday-logo.png'
+import logoCompleto from '../assets/logo/friday-logo.webp'
 
 // Login: só e-mail e senha. Ainda não existe de verdade no backend (POST /login é proposto — ver
 // docs/PROPOSTA_ROTAS_AUTH.md); funciona contra o mock (VITE_USE_MOCKS=true), com as senhas de
