@@ -1,10 +1,31 @@
-import { hojeLocal } from '../data/formatadores'
+import { formatarData, hojeLocal } from '../data/formatadores'
 import { arredondarCentavos } from '../data/financeiro'
 
 export const hoje = hojeLocal
 
 export function ordemDeDatas(d, inicio, fim, mensagem) {
   return d[inicio] && d[fim] && d[fim] < d[inicio] ? { [fim]: mensagem } : {}
+}
+
+// Mesmas regras de datas que o backend aplica ao sincronizar as etapas (EtapaFinanceiroSincronizador): cada etapa
+// fica dentro da vigência do projeto e começa depois do término da anterior (ordenadas pelo número). Devolve a
+// mensagem do primeiro problema ou `null`.
+function validarVigenciaDasEtapas(projeto, linhas) {
+  const ordenadas = [...linhas].sort((a, b) => Number(a.numero) - Number(b.numero))
+  for (const [i, etapa] of ordenadas.entries()) {
+    const n = etapa.numero
+    if (etapa.dataInicio && projeto.dataInicio && etapa.dataInicio < projeto.dataInicio) {
+      return `O início da etapa ${n} (${formatarData(etapa.dataInicio)}) não pode ser anterior ao início da vigência do projeto (${formatarData(projeto.dataInicio)}).`
+    }
+    if (etapa.dataFim && projeto.dataFim && etapa.dataFim > projeto.dataFim) {
+      return `O término da etapa ${n} (${formatarData(etapa.dataFim)}) não pode ser posterior ao término da vigência do projeto (${formatarData(projeto.dataFim)}).`
+    }
+    const anterior = ordenadas[i - 1]
+    if (anterior?.dataFim && etapa.dataInicio && etapa.dataInicio < anterior.dataFim) {
+      return `O início da etapa ${n} (${formatarData(etapa.dataInicio)}) não pode ser anterior ao término da etapa anterior ${anterior.numero} (${formatarData(anterior.dataFim)}).`
+    }
+  }
+  return null
 }
 
 // Restrição de integridade do modelo de etapas financeiras: a soma do que cada etapa recebe do financiador
@@ -21,6 +42,8 @@ export function validarEtapasFinanceiro(d) {
   if (linhas.some((l) => l.dataInicio && l.dataFim && l.dataFim < l.dataInicio)) {
     return { etapasFinanceiro: 'O término de uma etapa não pode ser antes do início.' }
   }
+  const erroDeVigencia = validarVigenciaDasEtapas(d, linhas)
+  if (erroDeVigencia) return { etapasFinanceiro: erroDeVigencia }
   const soma = linhas.reduce((s, l) => s + (Number(l.valorDistribuido) || 0), 0)
   const diferenca = arredondarCentavos((Number(d.valorOrcado) || 0) - soma)
   return diferenca !== 0
