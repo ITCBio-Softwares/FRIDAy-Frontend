@@ -33,7 +33,7 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
-  // POST /login (proposto — ver docs/PROPOSTA_ROTAS_AUTH.md; o backend real tem os schemas UsuarioLogin/
+  // POST /login (proposto — ver docs/LOGIN.md; o backend real tem os schemas UsuarioLogin/
   // TokenResponse e as primitivas de hash/JWT em src/core/security.py, mas nenhum router os usa ainda).
   if (recurso === 'login' && metodo === 'POST') {
     const email = String(corpo?.email ?? '').trim().toLowerCase()

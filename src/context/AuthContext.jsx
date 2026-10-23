@@ -26,7 +26,7 @@ function gravarSessao(sessao) {
 }
 
 // Sessão de quem está logado: { token, usuario }, guardada no localStorage pra sobreviver a um F5. Login
-// ainda não existe no backend real (ver docs/PROPOSTA_ROTAS_AUTH.md) — só funciona de verdade contra o
+// ainda não existe no backend real (ver docs/LOGIN.md) — só funciona de verdade contra o
 // mock (VITE_USE_MOCKS=true). ExigeLogin.jsx (usado pelo AppLayout) exige `autenticado` pra mostrar qualquer tela do sistema.
 export function AuthProvider({ children }) {
   const cliente = useQueryClient()

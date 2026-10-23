@@ -6,7 +6,7 @@ import { DialogoAviso } from '../components/Dialogos'
 import logoCompleto from '../assets/logo/friday-logo.webp'
 
 // Login: só e-mail e senha. Ainda não existe de verdade no backend (POST /login é proposto — ver
-// docs/PROPOSTA_ROTAS_AUTH.md); funciona contra o mock (VITE_USE_MOCKS=true), com as senhas de
+// docs/LOGIN.md); funciona contra o mock (VITE_USE_MOCKS=true), com as senhas de
 // docs/SENHAS_MOCK.md. "Esqueci a senha" não tem regra de negócio definida ainda: só avisa isso.
 export default function Login() {
   const { autenticado, login } = useAuth()

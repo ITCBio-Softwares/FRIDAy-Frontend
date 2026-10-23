@@ -6,7 +6,7 @@ import { useAuth } from '../context/useAuth'
 // a ser montados sem sessão, então nenhuma tela do sistema dispara consulta antes do login.
 //
 // ATENÇÃO: isto só controla o que o front mostra. Enquanto o Backend não exigir token nas rotas, a API continua
-// aberta a quem a chamar direto (ver docs/PROPOSTA_ROTAS_AUTH.md).
+// aberta a quem a chamar direto (ver docs/LOGIN.md).
 export default function ExigeLogin({ children }) {
   const { autenticado } = useAuth()
   const location = useLocation()

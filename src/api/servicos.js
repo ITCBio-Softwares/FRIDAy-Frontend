@@ -136,7 +136,7 @@ export const servicos = {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
   },
-  // Login: proposto (ver docs/PROPOSTA_ROTAS_AUTH.md) — o backend real já tem os schemas UsuarioLogin/
+  // Login: proposto (ver docs/LOGIN.md) — o backend real já tem os schemas UsuarioLogin/
   // TokenResponse e os primitivos de hash/JWT em src/core/security.py, mas nenhuma rota os usa ainda.
   // Funciona de verdade só com VITE_USE_MOCKS=true; contra o backend real cai em 404.
   auth: {
