@@ -420,11 +420,3 @@ export const usuarios = [
   { id: 'u2', nome: 'Rafael Tavares', email: 'rafael@exemplo.org', status: 'ATIVO' },
   { id: 'u3', nome: 'Helena Costa', email: 'helena@exemplo.org', status: 'INATIVO' },
 ]
-
-export const curvaS = [
-  { competencia: '2026-01', previstoAcum: 200000, realAcum: 150000 },
-  { competencia: '2026-02', previstoAcum: 420000, realAcum: 340000 },
-  { competencia: '2026-03', previstoAcum: 650000, realAcum: 520000 },
-  { competencia: '2026-04', previstoAcum: 900000, realAcum: 710000 },
-  { competencia: '2026-05', previstoAcum: 1150000, realAcum: 890000 },
-]

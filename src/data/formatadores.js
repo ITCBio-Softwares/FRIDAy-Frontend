@@ -93,14 +93,6 @@ export const corStatusMetaOuEtapa = {
   CONCLUIDA: 'var(--color-ok)',
 }
 
-export const iconeStatusProduto = {
-  PLANEJADO: '□',
-  EM_ANDAMENTO: '⚡',
-  CONCLUIDO: '✓',
-  ENTREGUE: '✓',
-  CANCELADO: '✕',
-}
-
 // Nome de exibição de um projeto: o apelido é o "código" curto (ex.: PROJ-01).
 export const rotuloProjeto = (p) => p?.apelido || p?.nome || p?.id
 

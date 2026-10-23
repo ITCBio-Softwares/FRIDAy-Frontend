@@ -537,6 +537,3 @@ export const notificacoes = [
   N(13, 'robo-vants', 7, null),
   N(14, 'smart-critico', 7, null),
 ]
-
-// Mantido só por compatibilidade com quem importa os dois arquivos de fixtures do mesmo jeito.
-export const curvaS = []
