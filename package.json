@@ -3,11 +3,16 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.22.2"
+  },
   "scripts": {
     "dev": "vite",
     "dev:mock": "vite --mode mock",
     "build": "vite build",
     "lint": "oxlint",
+    "format": "prettier --write \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"*.config.js\"",
+    "format:check": "prettier --check \"src/**/*.{js,jsx}\" \"scripts/**/*.mjs\" \"*.config.js\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:integracao": "vitest run --config vitest.integracao.config.js",
@@ -34,6 +39,7 @@
     "@vitejs/plugin-react": "^6.1.1",
     "jsdom": "^30.1.1",
     "oxlint": "^1.81.0",
+    "prettier": "^3.9.10",
     "read-excel-file": "^9.3.10",
     "tailwindcss": "^4.3.3",
     "vite": "^8.3.0",

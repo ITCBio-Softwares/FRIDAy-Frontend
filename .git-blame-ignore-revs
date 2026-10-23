@@ -1,0 +1,5 @@
+# Commits puramente de formatação, ignorados por `git blame --ignore-revs-file .git-blame-ignore-revs`
+# (ou configurando `git config blame.ignoreRevsFile .git-blame-ignore-revs`).
+
+# style: apply Prettier formatting
+dd7e37a3cd13d7b1d4622d4c2a3e207a6fe7b508

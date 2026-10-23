@@ -5,7 +5,7 @@ Contexto para uma nova sessão. Detalhes por pasta em `docs/ESTRUTURA.md`; campo
 ## O que é
 Front-end do FRIDAy: gestão física e financeira de convênios/TEDs de pesquisa. React 19 + Vite 8 + React Router 7 + Tailwind 4 + TanStack Query 5 + Recharts; testes com Vitest + Testing Library + jsdom; lint com oxlint. Idioma do código, dos textos e da documentação: **português** (identificadores de domínio em português, como no backend).
 
-Repositório irmão (**somente leitura, nunca alterar**): `C:\Users\Gabriela Leite\Documents\GitHub\SIGPRO---Backend` (FastAPI + SQLAlchemy + Pydantic v2). O front segue os schemas e o `docs/diagrams/schema.dbml` dele.
+Repositório irmão (**somente leitura, nunca alterar**): `SIGPRO---Backend` (FastAPI + SQLAlchemy + Pydantic v2; caminho local em `CLAUDE.local.md`). O front segue os schemas e o `docs/diagrams/schema.dbml` dele.
 
 ## Comandos
 ```
@@ -49,7 +49,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - Documentação em português; o que mudou de contrato vai para `docs/ESTRUTURA.md`.
 
 ## Armadilhas do ambiente (Windows + PowerShell 5.1)
-- Git não está no PATH: `$env:Path = "C:\Users\Gabriela Leite\AppData\Local\GitHubDesktop\app-3.6.6\resources\app\git\cmd;" + $env:Path` (ajuste a versão do GitHub Desktop se mudar). Avisos de CRLF são normais.
+- Git pode não estar no PATH (comum em instalação só via GitHub Desktop): o comando para colocá-lo no `$env:Path` nesta sessão está em `CLAUDE.local.md` (caminho e versão do GitHub Desktop variam por máquina). Avisos de CRLF são normais.
 - Em strings do PowerShell, **crases e `${...}` são interpretados** (`` `v `` e `` `f `` viram caracteres de controle; `${x}` some). Para editar código com template literals, prefira a ferramenta Edit ou here-strings **entre aspas simples**, e leia/grave arquivos com `UTF8Encoding($false)`. Não use a função/alias `R` (colide com `Invoke-History`).
 - `Get-Content` sem `-Encoding UTF8` mostra acentos quebrados mesmo com o arquivo correto.
 - Servidor de dev iniciado em segundo plano precisa ser encerrado (porta 3000 fixa).
