@@ -1,6 +1,7 @@
 import { ApiError } from '../client'
 import { arredondarCentavos, somarValores } from '../../data/financeiro'
-import { achar, agora, deduzidoDaRubricaEtapa, fatiasDaEtapa, ler, naoEncontrado, tabelas } from './crud'
+import { formatarData } from '../../data/formatadores'
+import { achar, agora, crud, deduzidoDaRubricaEtapa, excluir, fatiasDaEtapa, ler, naoEncontrado, tabelas, temDeducoes } from './crud'
 
 // Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico (ver proposta em
 // docs/FINANCEIRO.md). Repassa o saldo ATUAL de cada rubrica (orçado da etapa − deduzido,
@@ -96,4 +97,87 @@ export function devolverSaldoNegativo(rubricaEtapaId) {
   if (anterior?.repasse) anterior.repasse = anterior.repasse.map((r) => (r.rubricaId === fatia.rubricaId ? { ...r, valor: 0 } : r))
   fatia.sobraRecebida = 0
   return ler('rubricasEtapa', fatia)
+}
+
+// POST /etapas-financeiro/sincronizar (EtapaFinanceiroSincronizador do backend): grava de uma vez o conjunto de
+// etapas de um projeto. É a única rota de escrita das etapas (criar, editar e excluir uma a uma não existem mais).
+// Valida o lote inteiro antes de gravar (nada é gravado se alguma regra falhar), apaga as etapas omitidas
+// (409 se tiverem deduções) e cria ou atualiza as demais, casando por `id` e, na falta dele, por `numero`.
+const centavos = (v) => Math.round(Number(v ?? 0) * 100)
+const textoDecimal = (c) => (c / 100).toFixed(2)
+
+function validarLoteDeEtapas(projeto, etapas) {
+  if (etapas.length > 0) {
+    const soma = etapas.reduce((s, e) => s + centavos(e.valorDistribuido), 0)
+    if (soma !== centavos(projeto.valorOrcado)) {
+      throw new ApiError(
+        400,
+        `A soma das etapas (${textoDecimal(soma)}) precisa ser igual ao valor orçado do projeto (${textoDecimal(centavos(projeto.valorOrcado))}).`
+      )
+    }
+  }
+  const numeros = etapas.map((e) => e.numero)
+  if (new Set(numeros).size !== numeros.length) {
+    throw new ApiError(400, 'Existem etapas com números duplicados. Cada etapa deve ter um número único.')
+  }
+  etapas.forEach((e, i) => {
+    const { numero: n, dataInicio: inicio, dataFim: fim } = e
+    if (inicio && fim && fim < inicio) throw new ApiError(400, `O término da etapa ${n} não pode ser antes do início dela.`)
+    if (inicio && projeto.dataInicio && inicio < projeto.dataInicio) {
+      throw new ApiError(
+        400,
+        `O início da etapa ${n} (${formatarData(inicio)}) não pode ser anterior ao início da vigência do projeto (${formatarData(projeto.dataInicio)}).`
+      )
+    }
+    if (fim && projeto.dataFim && fim > projeto.dataFim) {
+      throw new ApiError(
+        400,
+        `O término da etapa ${n} (${formatarData(fim)}) não pode ser posterior ao término da vigência do projeto (${formatarData(projeto.dataFim)}).`
+      )
+    }
+    const anterior = etapas[i - 1]
+    if (anterior?.dataFim && inicio && inicio < anterior.dataFim) {
+      throw new ApiError(
+        400,
+        `O início da etapa ${n} (${formatarData(inicio)}) não pode ser anterior ao término da etapa anterior ${anterior.numero} (${formatarData(anterior.dataFim)}).`
+      )
+    }
+  })
+}
+
+export function sincronizarEtapasFinanceiro(corpo = {}) {
+  const projeto = achar('projetos', corpo.projetoId)
+  if (!projeto) throw new ApiError(404, `Projeto com ID '${corpo.projetoId}' não encontrado.`)
+
+  const campos = {}
+  ;(corpo.etapas ?? []).forEach((e, i) => {
+    if (e.valorDistribuido == null) campos[`etapas.${i}.valorDistribuido`] = 'Field required'
+    else if (Number(e.valorDistribuido) < 0) campos[`etapas.${i}.valorDistribuido`] = 'Input should be greater than or equal to 0'
+    if (e.numero != null && !(Number(e.numero) >= 1)) campos[`etapas.${i}.numero`] = 'Input should be greater than or equal to 1'
+    if (e.dataInicio && e.dataFim && e.dataFim < e.dataInicio)
+      campos[`etapas.${i}.dataFim`] = 'O término de uma etapa não pode ser antes do início dela.'
+  })
+  if (Object.keys(campos).length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', campos)
+
+  const lote = (corpo.etapas ?? []).map((e, i) => ({ ...e, numero: e.numero ?? i + 1 })).sort((a, b) => a.numero - b.numero)
+  validarLoteDeEtapas(projeto, lote)
+
+  const existentes = tabelas.etapasFinanceiro.filter((e) => e.projetoId === projeto.id)
+  const idsDoLote = new Set(lote.map((e) => e.id).filter(Boolean))
+  const numerosDoLote = new Set(lote.map((e) => e.numero))
+  for (const etapa of existentes) {
+    if (idsDoLote.has(etapa.id) || numerosDoLote.has(etapa.numero)) continue
+    if (temDeducoes(etapa.id)) {
+      throw new ApiError(409, `Não é possível remover a etapa ${etapa.numero} pois ela já possui lançamentos ou deduções vinculadas.`)
+    }
+    excluir('etapasFinanceiro', etapa)
+  }
+
+  return lote.map((e) => {
+    const dados = { numero: e.numero, dataInicio: e.dataInicio ?? null, dataFim: e.dataFim ?? null, valorDistribuido: e.valorDistribuido }
+    const atual = existentes.find((x) => x.id === e.id) ?? existentes.find((x) => x.numero === e.numero)
+    return atual
+      ? crud('PUT', 'etapasFinanceiro', atual.id, dados)
+      : crud('POST', 'etapasFinanceiro', undefined, { projetoId: projeto.id, ...dados })
+  })
 }
