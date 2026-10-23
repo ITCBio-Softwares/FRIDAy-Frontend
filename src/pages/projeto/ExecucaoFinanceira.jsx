@@ -4,7 +4,6 @@ import { etapaAtual, situacaoDaEtapa, somarValores } from '../../data/financeiro
 import {
   useContas,
   useDeducoes,
-  useDevolverSaldoNegativo,
   useEncerrarEtapa,
   useEtapasFinanceiro,
   useReabrirEtapa,
@@ -59,21 +58,6 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const rubricasEtapaDoProjeto = (rubricasEtapaQ.data ?? []).filter((re) => idsRubricas.has(re.rubricaId))
   const deducoesDaRubricaDetalhada = deducoes.filter((d) => d.rubricaId === detalheId)
   const rubricaDetalhada = rubricas.find((r) => r.id === detalheId)
-  // Fatias da rubrica aberta no detalhe que receberam saldo negativo de outra etapa (ver CartaoFatiaRubrica,
-  // "recebido da etapa anterior" em vermelho) — mostra ali a opção de devolver esse saldo à etapa que o causou.
-  const saldosNegativosHerdados = rubricasEtapaDoProjeto
-    .filter((re) => re.rubricaId === detalheId && Number(re.sobraRecebida ?? 0) < 0)
-    .map((re) => {
-      const etapaDaFatia = etapas.find((e) => e.id === re.etapaFinanceiroId)
-      const etapaOrigem = etapaDaFatia ? etapas.find((e) => e.numero === etapaDaFatia.numero - 1) : null
-      return {
-        id: re.id,
-        valor: Number(re.sobraRecebida),
-        rotuloEtapa: rotuloEtapaFinanceiro(etapaDaFatia),
-        rotuloOrigem: rotuloEtapaFinanceiro(etapaOrigem),
-      }
-    })
-
   // Ao lançar uma dedução a partir de uma rubrica geral, sugere a fatia da etapa em que estamos hoje.
   const fatiaSugerida = (rubricaId) => {
     const alvo = etapaAtual(etapas, hoje())
@@ -93,7 +77,6 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 
   const encerrar = useEncerrarEtapa()
   const reabrir = useReabrirEtapa()
-  const devolverSaldoNegativo = useDevolverSaldoNegativo()
 
   const encerrarEtapa = (variaveis) =>
     encerrar.mutate(variaveis, {
@@ -108,11 +91,6 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
         setDialogoEtapa(null)
         ui.showToast('Etapa reaberta')
       },
-    })
-  const devolverSaldo = (id) =>
-    devolverSaldoNegativo.mutate(id, {
-      onSuccess: () => ui.showToast('Saldo devolvido à etapa de origem'),
-      onError: (erro) => ui.showToast(`Não foi possível devolver o saldo: ${erro.message}`),
     })
 
   // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas.
@@ -237,8 +215,6 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
         <DetalheRubrica
           rubrica={rubricaDetalhada}
           deducoes={deducoesDaRubricaDetalhada}
-          saldosNegativosHerdados={saldosNegativosHerdados}
-          aoDevolverSaldoNegativo={devolverSaldo}
           aoFechar={() => setDetalheId(null)}
           aoEditarRubrica={() => {
             setDetalheId(null)

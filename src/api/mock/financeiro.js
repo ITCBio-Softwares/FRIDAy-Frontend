@@ -78,27 +78,6 @@ export function reabrirEtapaFinanceiro(id) {
   return ler('etapasFinanceiro', etapa)
 }
 
-// Devolve à etapa anterior (a que encerrou e repassou) o saldo negativo que uma fatia recebeu dela — pra quando
-// a pessoa decide que o estouro de orçamento fica registrado na etapa que o causou, em vez de reduzir a etapa
-// seguinte. Só vale para `sobraRecebida` negativa (devolver uma sobra positiva poderia deixar a fatia sem
-// orçamento pro que já foi deduzido nela, então essa ação não existe). Zera a `sobraRecebida` aqui e também o
-// valor correspondente no `repasse` guardado na etapa anterior, pra reabri-la depois não descontar de novo.
-export function devolverSaldoNegativo(rubricaEtapaId) {
-  const fatia = achar('rubricasEtapa', rubricaEtapaId)
-  if (!fatia) throw naoEncontrado()
-  if (Number(fatia.sobraRecebida ?? 0) >= 0) {
-    throw new ApiError(400, 'Esta fatia não tem saldo negativo herdado de outra etapa para devolver.')
-  }
-  const etapa = achar('etapasFinanceiro', fatia.etapaFinanceiroId)
-  if (etapa.status === 'encerrada') {
-    throw new ApiError(409, `A Etapa ${etapa.numero} já foi encerrada — reabra-a antes de devolver o saldo recebido.`)
-  }
-  const anterior = tabelas.etapasFinanceiro.find((ef) => ef.projetoId === etapa.projetoId && ef.numero === etapa.numero - 1)
-  if (anterior?.repasse) anterior.repasse = anterior.repasse.map((r) => (r.rubricaId === fatia.rubricaId ? { ...r, valor: 0 } : r))
-  fatia.sobraRecebida = 0
-  return ler('rubricasEtapa', fatia)
-}
-
 // POST /etapas-financeiro/sincronizar (EtapaFinanceiroSincronizador do backend): grava de uma vez o conjunto de
 // etapas de um projeto. É a única rota de escrita das etapas (criar, editar e excluir uma a uma não existem mais).
 // Valida o lote inteiro antes de gravar (nada é gravado se alguma regra falhar), apaga as etapas omitidas
