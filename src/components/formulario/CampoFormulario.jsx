@@ -4,6 +4,7 @@ import { ItensDeducao } from './campos/ItensDeducao'
 import { EtapasFinanceiroProjeto } from './campos/EtapasFinanceiroProjeto'
 import { ListaLimiares } from './campos/ListaLimiares'
 import { ListaResponsaveis } from './campos/ListaResponsaveis'
+import { SelecaoResponsavel } from './campos/SelecaoResponsavel'
 import { ListaSuspensaMultipla } from './campos/ListaSuspensaMultipla'
 
 const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', senha: 'password', data: 'date', mes: 'month' }
@@ -72,6 +73,8 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
         ))}
       </div>
     )
+  } else if (campo.tipo === 'responsavel') {
+    controle = <SelecaoResponsavel props={props} valor={valor} aoMudar={aoMudar} />
   } else if (campo.tipo === 'listaResponsaveis') {
     controle = <ListaResponsaveis campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
   } else if (campo.tipo === 'limiares') {

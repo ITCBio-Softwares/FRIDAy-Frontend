@@ -30,7 +30,11 @@ export function lerResponsaveis() {
     if (!Array.isArray(bruto)) return []
     return bruto
       .filter((r) => r && typeof r.nome === 'string' && r.nome.trim())
-      .map((r) => ({ id: r.id ?? novoId(), nome: r.nome.trim(), email: typeof r.email === 'string' && r.email.trim() ? r.email.trim() : '' }))
+      .map((r) => ({
+        id: r.id ?? novoId(),
+        nome: r.nome.trim(),
+        email: typeof r.email === 'string' && r.email.trim() ? r.email.trim() : '',
+      }))
   } catch {
     return []
   }
@@ -61,7 +65,8 @@ export function validarResponsavel({ nome, email }, lista, idIgnorado = null) {
   if (Object.keys(erros).length === 0) {
     const chave = chaveDoResponsavel({ nome: nomeLimpo, email: emailLimpo })
     const repetido = lista.some((r) => r.id !== idIgnorado && chaveDoResponsavel(r) === chave)
-    if (repetido) erros[emailLimpo ? 'email' : 'nome'] = emailLimpo ? 'Este e-mail já está cadastrado' : 'Já existe um responsável com este nome'
+    if (repetido)
+      erros[emailLimpo ? 'email' : 'nome'] = emailLimpo ? 'Este e-mail já está cadastrado' : 'Já existe um responsável com este nome'
   }
   return erros
 }

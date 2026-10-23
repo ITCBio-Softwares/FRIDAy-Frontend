@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { CHAVE_RESPONSAVEIS, chaveDoResponsavel, gravarResponsaveis, lerResponsaveis, ordenarResponsaveis, validarResponsavel } from './responsaveis'
+import {
+  CHAVE_RESPONSAVEIS,
+  chaveDoResponsavel,
+  gravarResponsaveis,
+  lerResponsaveis,
+  ordenarResponsaveis,
+  validarResponsavel,
+} from './responsaveis'
 
 describe('chaveDoResponsavel', () => {
   it('usa o e-mail (sem caixa) quando existe', () => {
@@ -39,7 +46,10 @@ describe('persistência', () => {
     expect(lerResponsaveis()).toEqual([])
   })
   it('grava e lê de volta, descartando registros sem nome', () => {
-    gravarResponsaveis([{ id: 'x', nome: 'Ana', email: 'a@b.co' }, { id: 'y', nome: ' ', email: '' }])
+    gravarResponsaveis([
+      { id: 'x', nome: 'Ana', email: 'a@b.co' },
+      { id: 'y', nome: ' ', email: '' },
+    ])
     expect(lerResponsaveis()).toEqual([{ id: 'x', nome: 'Ana', email: 'a@b.co' }])
   })
   it('ordena por nome', () => {

@@ -19,9 +19,28 @@ describe('Topbar', () => {
   })
 })
 
+describe('Topbar: configurações', () => {
+  it('o botão de configurações (tema e token) leva para /configuracoes', async () => {
+    const { usuario } = renderizarNaRota(
+      [<Route key="t" path="/" element={<Topbar />} />, <Route key="c" path="/configuracoes" element={<div>Tela de configurações</div>} />],
+      '/'
+    )
+    await usuario.click(screen.getByRole('button', { name: 'Configurações' }))
+    expect(await screen.findByText('Tela de configurações')).toBeInTheDocument()
+  })
+})
+
 describe('Sidebar', () => {
   const rotas = [<Route key="s" path="*" element={<Sidebar />} />]
-  const LINKS = ['Dashboard Executivo', 'Usuários e Auditoria', 'Financiadores', 'Contas', 'Listagem de Projetos', 'Consulta Financeira']
+  const LINKS = [
+    'Dashboard Executivo',
+    'Usuários e Auditoria',
+    'Financiadores',
+    'Contas',
+    'Listagem de Projetos',
+    'Consulta Financeira',
+    'Responsáveis',
+  ]
 
   it('mostra todos os links do menu com o nome acessível certo', () => {
     renderizarNaRota(rotas, '/qualquer-lugar')

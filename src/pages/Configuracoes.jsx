@@ -2,18 +2,19 @@ import { useState } from 'react'
 import { usePreferencias } from '../context/usePreferencias'
 import { useUi } from '../context/useUi'
 import { HORAS_TOKEN_MAX, HORAS_TOKEN_MIN, TEMAS, validarHorasToken } from '../data/preferencias'
-import { CLASSE_INPUT } from '../components/CampoFormulario'
+import { CLASSE_INPUT } from '../components/formulario/campos/estilos'
 
-const CARTAO = 'mb-5 rounded-xl border border-[var(--color-border)] bg-white p-5'
-const BOTAO_PRIMARIO =
-  'rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-50'
+const CARTAO = 'mb-5 rounded-xl border border-border bg-white p-5'
+const BOTAO_PRIMARIO = 'rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-50'
 
 function Aparencia() {
   const { tema, definirTema } = usePreferencias()
   return (
     <section aria-labelledby="titulo-aparencia" className={CARTAO}>
-      <h3 id="titulo-aparencia" className="mb-1 text-lg font-semibold">Aparência</h3>
-      <p className="mb-3 text-sm text-[var(--color-muted-3)]">Tema de cores do sistema. A escolha fica salva neste navegador.</p>
+      <h3 id="titulo-aparencia" className="mb-1 text-lg font-semibold">
+        Aparência
+      </h3>
+      <p className="mb-3 text-sm text-muted-3">Tema de cores do sistema. A escolha fica salva neste navegador.</p>
       <div role="radiogroup" aria-label="Tema do sistema" className="flex gap-2">
         {TEMAS.map((t) => (
           <button
@@ -23,9 +24,7 @@ function Aparencia() {
             aria-checked={tema === t.valor}
             onClick={() => definirTema(t.valor)}
             className={`rounded-md border px-5 py-2 text-sm font-medium ${
-              tema === t.valor
-                ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                : 'border-[var(--color-border)] hover:bg-[var(--color-app-bg)]'
+              tema === t.valor ? 'border-accent bg-accent-soft text-accent' : 'border-border hover:bg-app-bg'
             }`}
           >
             {t.rotulo}
@@ -53,14 +52,18 @@ function SessaoToken() {
 
   return (
     <section aria-labelledby="titulo-sessao" className={CARTAO}>
-      <h3 id="titulo-sessao" className="mb-1 text-lg font-semibold">Sessão</h3>
-      <p className="mb-3 text-sm text-[var(--color-muted-3)]">
-        Por quantas horas o token JWT de acesso fica válido. O sistema ainda não tem login; o valor fica guardado e
-        será usado quando a autenticação for ativada.
+      <h3 id="titulo-sessao" className="mb-1 text-lg font-semibold">
+        Sessão
+      </h3>
+      <p className="mb-3 text-sm text-muted-3">
+        Por quantas horas o token JWT de acesso fica válido. O sistema ainda não tem login; o valor fica guardado e será usado quando a
+        autenticação for ativada.
       </p>
       <form onSubmit={salvar} noValidate className="flex flex-wrap items-start gap-3">
         <div>
-          <label htmlFor="horas-token" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">Validade do token (horas)</label>
+          <label htmlFor="horas-token" className="mb-1.5 block text-sm text-muted-1">
+            Validade do token (horas)
+          </label>
           <input
             id="horas-token"
             type="number"
@@ -75,10 +78,14 @@ function SessaoToken() {
             className={`${CLASSE_INPUT} !w-40`}
           />
           {erro && (
-            <p id="horas-token-erro" className="mt-1 text-xs text-[var(--color-critical)]">{erro}</p>
+            <p id="horas-token-erro" className="mt-1 text-xs text-critical">
+              {erro}
+            </p>
           )}
         </div>
-        <button type="submit" className={`${BOTAO_PRIMARIO} mt-[26px]`}>Salvar</button>
+        <button type="submit" className={`${BOTAO_PRIMARIO} mt-[26px]`}>
+          Salvar
+        </button>
       </form>
     </section>
   )

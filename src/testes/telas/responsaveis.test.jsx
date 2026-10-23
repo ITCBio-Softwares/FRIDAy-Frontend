@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Responsaveis from './Responsaveis'
-import { CHAVE_RESPONSAVEIS, lerResponsaveis } from '../data/responsaveis'
-import { renderizarNaRota } from '../suporte-testes/utilitarios'
+import Responsaveis from '../../pages/Responsaveis'
+import { CHAVE_RESPONSAVEIS, lerResponsaveis } from '../../data/responsaveis'
+import { renderizarNaRota } from '../suporte/utilitarios'
 
 const rotas = [<Route key="r" path="/responsaveis" element={<Responsaveis />} />]
 
@@ -36,7 +36,9 @@ describe('Responsáveis: tabela editável', () => {
     await screen.findByText('Nenhum responsável cadastrado ainda.')
     await adicionar(usuario, 'Zélia Prado')
     await adicionar(usuario, 'Ana Souza', 'ana@itcbio.org')
-    const nomes = within(await screen.findByRole('table')).getAllByRole('rowheader').map((c) => c.textContent)
+    const nomes = within(await screen.findByRole('table'))
+      .getAllByRole('rowheader')
+      .map((c) => c.textContent)
     expect(nomes).toEqual(['Ana Souza', 'Zélia Prado'])
     expect(screen.getByText('—')).toBeInTheDocument()
   })

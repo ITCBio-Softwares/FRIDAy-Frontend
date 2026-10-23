@@ -53,7 +53,16 @@ export function PreferenciasProvider({ children }) {
   const removerResponsavel = useCallback((id) => mudarResponsaveis((lista) => lista.filter((r) => r.id !== id)), [mudarResponsaveis])
 
   const valor = useMemo(
-    () => ({ tema, definirTema, horasToken, definirHorasToken, responsaveis, adicionarResponsavel, atualizarResponsavel, removerResponsavel }),
+    () => ({
+      tema,
+      definirTema,
+      horasToken,
+      definirHorasToken,
+      responsaveis,
+      adicionarResponsavel,
+      atualizarResponsavel,
+      removerResponsavel,
+    }),
     [tema, definirTema, horasToken, definirHorasToken, responsaveis, adicionarResponsavel, atualizarResponsavel, removerResponsavel]
   )
 

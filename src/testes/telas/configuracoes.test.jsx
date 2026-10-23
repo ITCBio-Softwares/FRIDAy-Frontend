@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Configuracoes from './Configuracoes'
-import { CHAVE_HORAS_TOKEN, CHAVE_TEMA } from '../data/preferencias'
-import { renderizarNaRota } from '../suporte-testes/utilitarios'
+import Configuracoes from '../../pages/Configuracoes'
+import { CHAVE_HORAS_TOKEN, CHAVE_TEMA } from '../../data/preferencias'
+import { renderizarNaRota } from '../suporte/utilitarios'
 
 const rotas = [<Route key="c" path="/configuracoes" element={<Configuracoes />} />]
 

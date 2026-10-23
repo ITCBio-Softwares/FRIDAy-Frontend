@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { screen } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Sidebar from './Sidebar'
-import { CHAVE_TEMA } from '../data/preferencias'
-import { renderizarNaRota } from '../suporte-testes/utilitarios'
+import Sidebar from '../../components/Sidebar'
+import { CHAVE_TEMA } from '../../data/preferencias'
+import { renderizarNaRota } from '../suporte/utilitarios'
 
 const rotas = [<Route key="s" path="/dashboard" element={<Sidebar />} />]
 

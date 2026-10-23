@@ -12,7 +12,7 @@ export const projeto = {
   campos: [
     { chave: 'nome', rotulo: 'Nome oficial', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
     { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
-    { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'texto', maxLen: 150 },
+    { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'responsavel', maxLen: 150 },
     { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
     { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas' },
     // Instituição executora (ITCBIO ou UFPE): também são as abas do Dashboard.

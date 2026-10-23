@@ -20,7 +20,8 @@ export const etapa = {
     { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     { chave: 'acoes', rotulo: 'Ações previstas', tipo: 'area' },
     { chave: 'justificativaAtraso', rotulo: 'Justificativa de atraso', tipo: 'area' },
-    // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa).
+    // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa),
+    // escolhidos entre as pessoas de Responsáveis.
     // O PUT substitui a lista inteira pela enviada; por isso o campo manda sempre todos, não só os novos.
     { chave: 'responsaveis', rotulo: 'Responsáveis', tipo: 'listaResponsaveis' },
     { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },

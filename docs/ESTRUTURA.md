@@ -109,6 +109,8 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 | Arquivo | Para que serve |
 |---|---|
 | `UiContext.jsx` | Estado de interface: `openForm` (navega para a tela do formulário: `openForm(chave)` → `/x/novo`; `openForm(chave, registro)` → `/x/{id}/editar` se o registro tiver `id`; `openForm(chave, { projetoId })`, sem `id`, → `/x/novo?projetoId=...` já preenchido; a tela de origem vai em `state.voltar`), o peek de alertas (`openAlertas`), o toast (`showToast`) e guarda quais alertas foram lidos (no `localStorage`, o backend não guarda isso). |
+| `PreferenciasContext.jsx` | Preferências guardadas no navegador (`localStorage`): tema (`claro`/`escuro`, aplicado como `data-tema` na raiz do documento), horas de validade do token JWT e o cadastro de **responsáveis** (nome + e-mail). Provedor em volta do roteador (`App.jsx`) e dentro de `testes/suporte/Raiz.jsx`. |
+| `usePreferencias.js` | O contexto de preferências e o hook `usePreferencias()`, separados do provedor pelo mesmo motivo de `useUi.js`. |
 | `useUi.js` | O contexto de interface e o hook `useUi()` que o lê. Fica fora de `UiContext.jsx` para esse arquivo exportar só o provedor (`UiProvider`). As telas importam `useUi` daqui. |
 
 ### `src/forms/`
@@ -154,6 +156,12 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 | `Estados.jsx` | `Carregando` e `ErroCarga` (com "Tentar novamente"). |
 | `ErrorBoundary.jsx` | Evita a tela em branco quando algo lança erro ao renderizar. |
 
+### Responsáveis, tema e token (só no navegador)
+
+- `/responsaveis` (`pages/Responsaveis.jsx`, item **Responsáveis** do menu lateral): tabela editável de pessoas (nome e e-mail): adicionar, editar na linha, remover com confirmação. O backend não tem cadastro global (a tabela `responsaveis` dele é por etapa), então a lista fica no `localStorage`.
+- `/configuracoes` (`pages/Configuracoes.jsx`, botão de controles deslizantes da **barra superior**): tema claro/escuro e horas de validade do token JWT (1 a 168). O backend ainda não tem login nem onde guardar a validade.
+- As pessoas de `/responsaveis` são as opções do campo **Coordenador** do projeto (`tipo: 'responsavel'`, grava só o nome em `coordenador`) e do campo **Responsáveis** da etapa (`tipo: 'listaResponsaveis'`, continua mandando a lista `{ nome, email }` do `PUT`). Mudar ou remover alguém no cadastro não altera o que já foi gravado em projetos e etapas.
+
 ### `src/data/`
 
 | Arquivo | Para que serve |
@@ -161,6 +169,8 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 | `enums.js` | Os enums do backend como `{ valor, rotulo }` (`statusProjetoOpcoes`, `situacaoFinanceiraOpcoes`, `categoriaRubricaOpcoes`, `caracterLimiarOpcoes`...). O `valor` é **exatamente** o do `enums.py` do backend (escrito à mão, não derivado); `npm run validar-backend` lê este arquivo e detecta qualquer divergência. Nenhum registro do sistema mora aqui. |
 | `formatadores.js` | Formatação (`formatarMoeda`, que aceita o `Decimal` em texto, `formatarMoedaCompacta`, `formatarData`, `hojeLocal`), rótulos (`rotuloDe`, `rotuloProjeto`, `rotuloMeta`, `rotuloEtapa`...) e cores de status, módulo, instituição, financiador e nível de alerta. |
 | `filtros.js` | `normalizar` (minúsculas, sem acentos), `filtrarProjetos` (texto + financiador), `FILTRO_SEM_FINANCIADOR`, `filtrarFinanciadores` (nome, sigla, site e descrição; cada palavra digitada precisa aparecer), `filtrarDeducoes`/`ordenarDeducoes`/`ordenacaoDeducoesOpcoes` (Consulta de Deduções: busca, projeto, financiador, status financeiro, período, faixa de valor e ordenação) e `periodoDoMes` (primeiro/último dia de um mês "AAAA-MM"; usado pelo clique num ponto do gráfico Deduções ocorridas por mês). |
+| `preferencias.js` | Tema e horas do token no `localStorage`: leitura/gravação com valor padrão (claro; 9 h = `ACCESS_TOKEN_EXPIRE_MINUTES` do backend) e `validarHorasToken` (inteiro de 1 a 168). |
+| `responsaveis.js` | Cadastro de responsáveis no `localStorage`: ler/gravar, `chaveDoResponsavel` (mesmo e-mail, ou mesmo nome sem e-mail, é a mesma pessoa) e `validarResponsavel` (nome 2–150, e-mail válido e único). |
 | `planilha.js` | `gerarPlanilha` (linhas → `Blob` XLSX, via `write-excel-file`) e `salvarArquivo` (dispara o download). Usado pelos botões de exportar de Usuários, Financiadores, Projetos e Consulta de Deduções — sempre com a lista já filtrada/ordenada da tela, nunca a lista inteira. |
 | `paginacao.js` | `paginar(lista, pagina)`: corta em páginas de 50 (`TAMANHO_PAGINA`), sem nunca passar do total (clampa pra última página válida se um filtro reduzir a lista). Usado por `Financiadores.jsx`, `Projetos.jsx`, `Usuarios.jsx` e `ConsultaDeducoes.jsx`, com `?pagina=` na URL (some quando `pagina=1`). A exportação usa sempre a lista inteira filtrada, não só a página visível. |
 
