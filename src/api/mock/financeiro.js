@@ -3,9 +3,8 @@ import { arredondarCentavos, somarValores } from '../../data/financeiro'
 import { formatarData } from '../../data/formatadores'
 import { achar, agora, crud, deduzidoDaRubricaEtapa, excluir, fatiasDaEtapa, ler, naoEncontrado, tabelas, temDeducoes } from './crud'
 
-// Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico (ver proposta em
-// docs/ROTAS.md). Repassa o saldo ATUAL de cada rubrica (orçado da etapa − deduzido,
-// pode ser negativo — reduz a etapa seguinte, mesma convenção do documento) pra `sobraRecebida` da fatia
+// Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico. Repassa o saldo ATUAL de cada rubrica (orçado da etapa − deduzido,
+// pode ser negativo — reduz a etapa seguinte, estouro de uma rubrica reduz a mesma rubrica) pra `sobraRecebida` da fatia
 // correspondente na próxima etapa (mesma rubrica), pulando as marcadas `ajustadoManualmente`.
 function proximaEtapa(etapaFinanceiroId) {
   const atual = achar('etapasFinanceiro', etapaFinanceiroId)

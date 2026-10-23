@@ -62,7 +62,7 @@ async function dashboardLocal(instituicao) {
   const rubricasDoRecorte = soAtivos(rubricas).filter((r) => idsProjetos.has(r.projetoId))
   const idsRubricas = new Set(rubricasDoRecorte.map((r) => r.id))
   // Uma dedução se liga à fatia da rubrica numa etapa financeira (rubricaEtapaId), não à rubrica geral
-  // direto — ver docs/ROTAS.md. Resolve pra rubrica geral antes de agrupar por mês/categoria.
+  // direto. Resolve pra rubrica geral antes de agrupar por mês/categoria.
   const rubricaIdPorEtapa = new Map(rubricasEtapa.map((re) => [re.id, re.rubricaId]))
   const rubricaIdDaDeducao = (d) => rubricaIdPorEtapa.get(d.rubricaEtapaId)
   const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(rubricaIdDaDeducao(d)))

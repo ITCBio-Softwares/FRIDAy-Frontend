@@ -35,7 +35,6 @@ function etapasSeguintesEncerradas(etapas, etapa) {
 // Aba "Orçamento": com uma única etapa financeira (a "Etapa Única" automática — todo projeto tem pelo
 // menos uma), a tela é exatamente a de sempre (saldo a alocar, busca, cartões de rubrica). Só quando o
 // projeto tem mais de uma etapa financeira é que aparece a tira de abas "Total | Etapa 1 | Etapa 2 | ..."
-// — ver docs/ROTAS.md.
 // `rubricaDestaque` (vem da Visão Geral, pela URL) rola até o cartão da rubrica e o destaca.
 // Clicar num cartão (fora dos botões internos) abre o detalhe completo em center peek (`DetalheRubrica`).
 export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
