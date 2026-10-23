@@ -83,10 +83,10 @@ export const corStatusProduto = {
   CANCELADO: 'var(--color-critical)',
 }
 
-// Status de meta e etapa (A_INICIAR, EM_ANDAMENTO, CONCLUIDA), mesmas cores do status de produto.
 // Semáforo da rubrica (o backend ainda não o calcula: BACK-04).
 export const corSemaforo = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
 
+// Status de meta e etapa (A_INICIAR, EM_ANDAMENTO, CONCLUIDA), mesmas cores do status de produto.
 export const corStatusMetaOuEtapa = {
   A_INICIAR: 'var(--color-muted-2)',
   EM_ANDAMENTO: 'var(--color-warn)',

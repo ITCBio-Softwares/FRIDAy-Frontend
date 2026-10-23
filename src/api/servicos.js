@@ -84,7 +84,7 @@ export const servicos = {
     ...crud('/rubricas-etapa'),
     listar: listarRubricasEtapa,
     // Devolve à etapa anterior o saldo negativo que esta fatia recebeu dela (ver devolverSaldoNegativo em
-    // api/mock/handler.js) — só existe para `sobraRecebida` negativa.
+    // api/mock/financeiro.js) — só existe para `sobraRecebida` negativa.
     devolverSaldoNegativo: (id) => gravando(api.post(`/rubricas-etapa/${id}/devolver-saldo-negativo`), '/rubricas-etapa'),
   },
   deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },

@@ -4,7 +4,8 @@ const SELETOR_FOCAVEL = 'button, [href], input, select, textarea, [tabindex]:not
 
 // Ao abrir: manda o foco pro modal. Enquanto aberto: prende o Tab dentro dele
 // (não deixa vazar pro conteúdo por trás). Ao fechar: devolve o foco pra quem
-// tinha antes de abrir. Usado pelos dois modais em UiContext.jsx.
+// tinha antes de abrir. Usado pelos modais do app (AlertasModal, DetalheRubrica,
+// Dialogos, NotificacoesAoEntrar, GerenciarLimiaresModal, ModalEncerrarEtapa).
 export function useModalAcessivel(aberto) {
   const containerRef = useRef(null)
   const elementoAnterior = useRef(null)

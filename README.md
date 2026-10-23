@@ -21,6 +21,7 @@ Abre em `http://localhost:3000`. O `.env` é versionado (sem segredos); ajustes 
 |---|---|
 | `VITE_API_URL` | URL base da API. Em dev, sem ela, usa `http://localhost:8080`. **Em produção é obrigatória** (definida no momento do `npm run build`). |
 | `VITE_USE_MOCKS` | `true` usa os dados fictícios de `src/api/mock`; `false` (ou ausente) fala com a API de verdade. |
+| `VITE_MOCK_DADOS` | Só com `VITE_USE_MOCKS=true`: `demo` troca a base de testes pela base de demonstração (`src/api/mock/fixturesDemo.js`, mais rica); qualquer outro valor (ou ausente) usa `fixtures.js`. Ligada por padrão em `.env.mock` (`npm run dev:mock`). |
 | `VITE_API_CASE` | `snake` (padrão) ou `camel`: formato das chaves JSON da API. O front usa camelCase e converte sozinho. |
 | `VITE_RECURSO_LIMIARES` | `true` mostra o atalho "Novo limiar de alerta" no hub de cadastro (`/novo`), escondido por padrão. O "+" do Painel de Risco do projeto não depende dela. Precisa de novo build. |
 | `VITE_RECURSO_GANTT` | `true` reativa a página Cronograma Gantt, que está **escondida por enquanto** (some do menu e `/cronograma` redireciona para o início). Precisa de novo build. |
