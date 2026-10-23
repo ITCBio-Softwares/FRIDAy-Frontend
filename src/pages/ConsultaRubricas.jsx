@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { categoriaRubricaOpcoes } from '../data/enums'
-import { corDoProjeto, formatarMoeda, rotuloDe } from '../data/formatadores'
+import { corPorPosicao, formatarMoeda, rotuloDe } from '../data/formatadores'
 import { enriquecerRubricas, filtrarRubricas, ordenacaoRubricasOpcoes, ordenarRubricas } from '../data/consultaRubricas'
 import { paginar } from '../data/paginacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
@@ -122,7 +122,7 @@ export default function ConsultaRubricas() {
       {rubricasQ.isSuccess && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {visiveis.map((r) => (
-            <CartaoRubrica key={r.id} r={r} cor={corDoProjeto(projetos, r.projetoId)} aoEditar={() => ui.openForm('rubrica', r)} />
+            <CartaoRubrica key={r.id} r={r} cor={corPorPosicao(projetos, r.projetoId)} aoEditar={() => ui.openForm('rubrica', r)} />
           ))}
         </div>
       )}
@@ -150,7 +150,7 @@ function Seletor({ rotulo, valor, aoMudar, opcoes, todas }) {
   )
 }
 
-// `cor`: a mesma cor do projeto dela (corDoProjeto), pra ficar fácil ver de relance quais rubricas são do
+// `cor`: a mesma cor do projeto dela (corPorPosicao), pra ficar fácil ver de relance quais rubricas são do
 // mesmo projeto numa lista com vários — mesma convenção visual de Contas.jsx/Financiadores.jsx.
 function CartaoRubrica({ r, cor, aoEditar }) {
   return (

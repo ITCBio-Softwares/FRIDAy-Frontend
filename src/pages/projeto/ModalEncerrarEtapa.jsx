@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { formatarMoeda, rotuloEtapaFinanceiro } from '../../data/formatadores'
 import { arredondarCentavos, distribuirIgualmente, somarValores } from '../../data/financeiro'
-import { useModalAcessivel } from '../../hooks/useModalAcessivel'
+import Modal from '../../components/Modal'
+import { BotaoPrimario, BotaoSecundario } from '../../components/Botoes'
 import { InputNumerico } from '../../components/campos/InputNumerico'
 
 const CLASSE_INPUT = 'w-32 rounded-md border border-border px-2 py-1 text-right font-mono text-sm'
@@ -12,7 +13,6 @@ const CLASSE_INPUT = 'w-32 rounded-md border border-border px-2 py-1 text-right 
 // marca a etapa como concluída. `aoConfirmar({ repassar, distribuicao })` recebe o que o backend espera.
 // `linhas`: [{ rubricaId, nome, saldo }], uma por rubrica da etapa.
 export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupado, erro, aoConfirmar, aoCancelar }) {
-  const ref = useModalAcessivel(true)
   const [repassar, setRepassar] = useState(true)
   const [modo, setModo] = useState('igual') // 'igual' | 'manual'
   const total = arredondarCentavos(somarValores(linhas, 'saldo'))
@@ -36,23 +36,7 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
   const rotuloProxima = proximaEtapa ? rotuloEtapaFinanceiro(proximaEtapa) : null
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && !ocupado && aoCancelar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && !ocupado) {
-          e.stopPropagation()
-          aoCancelar()
-        }
-      }}
-    >
-      <div
-        ref={ref}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="titulo-encerrar-etapa"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
-      >
+    <Modal aoFechar={ocupado ? undefined : aoCancelar} role="alertdialog" ariaLabelledBy="titulo-encerrar-etapa" className="max-h-[90vh] w-full max-w-xl overflow-y-auto p-6">
         <h2 id="titulo-encerrar-etapa" className="mb-2 text-lg font-semibold">
           Encerrar {rotuloEtapaFinanceiro(etapa).toLowerCase()}?
         </h2>
@@ -168,24 +152,13 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
         )}
 
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={aoCancelar}
-            disabled={ocupado}
-            className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg disabled:opacity-50"
-          >
+          <BotaoSecundario onClick={aoCancelar} disabled={ocupado}>
             Cancelar
-          </button>
-          <button
-            type="button"
-            onClick={confirmar}
-            disabled={!podeConfirmar}
-            className="rounded-md bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
-          >
+          </BotaoSecundario>
+          <BotaoPrimario onClick={confirmar} disabled={!podeConfirmar}>
             {ocupado ? 'Aguarde…' : 'Encerrar etapa'}
-          </button>
+          </BotaoPrimario>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

@@ -1,8 +1,9 @@
 import { categoriaRubricaOpcoes } from '../../../data/enums'
-import { formatarMoeda, rotuloDe } from '../../../data/formatadores'
+import { rotuloDe } from '../../../data/formatadores'
 import { useDadosFinanceirosRubrica } from '../../../hooks/useDados'
 import { useUi } from '../../../context/useUi'
 import Icon from '../../../components/Icon'
+import { ResumoFinanceiro } from '../../../components/ResumoFinanceiro'
 
 // Cartão da rubrica geral (aba Total): só o nome, a categoria, a conta e os dados financeiros, no mesmo formato
 // do cartão da Consulta de Rubricas. As deduções e o "Nova dedução" ficam no center peek (DetalheRubrica), que
@@ -53,16 +54,7 @@ export function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
       </div>
       <div className="mb-2 text-xs font-semibold text-accent">{rotuloDe(categoriaRubricaOpcoes, r.categoria)}</div>
       <div className="mb-2 text-sm text-muted-3">{conta ?? 'Sem conta'}</div>
-      <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
-        <dt className="text-muted-3">Orçado</dt>
-        <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
-        <dt className="text-muted-3">Gasto</dt>
-        <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
-        <dt className="text-muted-3">Saldo</dt>
-        <dd className="text-right font-mono font-semibold" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
-          {saldo != null ? formatarMoeda(saldo) : '—'}
-        </dd>
-      </dl>
+      <ResumoFinanceiro orcado={orcado} gasto={gasto} saldo={saldo} className="mt-auto" />
     </div>
   )
 }

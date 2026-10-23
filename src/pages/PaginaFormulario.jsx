@@ -21,6 +21,7 @@ import CampoFormulario from '../components/CampoFormulario'
 import { DivisaoPorEtapa, SaldoDaRubrica } from '../components/PreviasDoFormulario'
 import { DialogoAviso, DialogoConfirmacao } from '../components/Dialogos'
 import { Carregando, ErroCarga } from '../components/Estados'
+import { BotaoPrimario, BotaoSecundario } from '../components/Botoes'
 import { montarFatias } from '../data/financeiro'
 
 // Nomes iguais às strings usadas em `opcoes`/`requerListas` de formSpecs.js. A chave de cache de cada lista vem
@@ -289,21 +290,12 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
             )}
           </div>
           <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={cancelar}
-              disabled={enviando}
-              className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg disabled:opacity-50"
-            >
+            <BotaoSecundario onClick={cancelar} disabled={enviando}>
               Cancelar
-            </button>
-            <button
-              type="submit"
-              disabled={enviando}
-              className="rounded-md bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
-            >
+            </BotaoSecundario>
+            <BotaoPrimario type="submit" disabled={enviando}>
               {enviando ? 'Salvando…' : 'Salvar'}
-            </button>
+            </BotaoPrimario>
           </div>
         </div>
       </form>

@@ -1,7 +1,8 @@
 import { categoriaRubricaOpcoes, naturezaDespesaOpcoes, situacaoFinanceiraOpcoes } from '../data/enums'
 import { corSemaforo, formatarData, formatarMoeda, rotuloDe } from '../data/formatadores'
-import { useModalAcessivel } from '../hooks/useModalAcessivel'
 import Icon, { IconeColorido } from './Icon'
+import Modal from './Modal'
+import { BotaoSecundario } from './Botoes'
 
 function Item({ rotulo, children }) {
   return (
@@ -19,26 +20,8 @@ const periodo = (inicio, fim) => (inicio || fim ? `${formatarData(inicio)} a ${f
 // `saldosNegativosHerdados`: [{ id (rubricaEtapaId), valor, rotuloEtapa, rotuloOrigem }], uma por fatia desta
 // rubrica que recebeu saldo negativo de uma etapa anterior já encerrada — cada uma oferece devolvê-lo.
 export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHerdados = [], aoDevolverSaldoNegativo, aoEditarRubrica, aoEditarDeducao, aoNovaDeducao, aoFechar }) {
-  const ref = useModalAcessivel(true)
-
   return (
-    <div
-      className="fixed inset-0 z-[55] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && aoFechar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation()
-          aoFechar()
-        }
-      }}
-    >
-      <div
-        ref={ref}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-detalhe-rubrica"
-        className="flex max-h-[85vh] w-full max-w-lg flex-col rounded-2xl bg-white p-6 shadow-xl"
-      >
+    <Modal aoFechar={aoFechar} z={55} ariaLabelledBy="titulo-detalhe-rubrica" className="flex max-h-[85vh] w-full max-w-lg flex-col p-6">
         <div className="mb-1 flex items-start justify-between gap-3">
           <h2 id="titulo-detalhe-rubrica" className="font-serif text-xl font-semibold">
             {r.nome}
@@ -132,13 +115,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
         </div>
 
         <div className="mt-5 flex justify-end gap-2 border-t border-border-faint pt-4">
-          <button
-            type="button"
-            onClick={aoFechar}
-            className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg"
-          >
-            Fechar
-          </button>
+          <BotaoSecundario onClick={aoFechar}>Fechar</BotaoSecundario>
           <button
             type="button"
             onClick={aoEditarRubrica}
@@ -147,7 +124,6 @@ export default function DetalheRubrica({ rubrica: r, deducoes, saldosNegativosHe
             <Icon name="editar" size={16} /> Editar rubrica
           </button>
         </div>
-      </div>
-    </div>
+    </Modal>
   )
 }

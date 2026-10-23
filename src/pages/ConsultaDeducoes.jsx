@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { situacaoFinanceiraOpcoes } from '../data/enums'
-import { corDoProjeto } from '../data/formatadores'
+import { corPorPosicao } from '../data/formatadores'
 import { filtrarDeducoes, ordenacaoDeducoesOpcoes, ordenarDeducoes } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -12,6 +12,7 @@ import { InputNumerico } from '../components/campos/InputNumerico'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoIcone } from '../components/Botoes'
 import { CampoDeBusca } from '../components/CaixaDeBusca'
+import { CampoDeFiltro, CLASSE_FILTRO, SelectDeFiltro } from '../components/CampoDeFiltro'
 import { CartaoDeducao } from './consulta/CartaoDeducao'
 import { linhasExportacaoDeducoes } from './consulta/linhasExportacaoDeducoes'
 
@@ -83,143 +84,97 @@ export default function ConsultaDeducoes() {
           className="min-w-[320px]"
         />
 
-          <Campo rotulo="Projeto">
-            <select
-              value={filtro.projetoId}
-              onChange={(e) => definir('projeto', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            >
+          <CampoDeFiltro rotulo="Projeto">
+            <SelectDeFiltro value={filtro.projetoId} onChange={(e) => definir('projeto', e.target.value)}>
               <option value="">Todos</option>
               {projetos.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.apelido || p.nome}
                 </option>
               ))}
-            </select>
-          </Campo>
+            </SelectDeFiltro>
+          </CampoDeFiltro>
 
-          <Campo rotulo="Financiador">
-            <select
-              value={filtro.financiadorId}
-              onChange={(e) => definir('financiador', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            >
+          <CampoDeFiltro rotulo="Financiador">
+            <SelectDeFiltro value={filtro.financiadorId} onChange={(e) => definir('financiador', e.target.value)}>
               <option value="">Todos</option>
               {financiadores.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.sigla || f.nome}
                 </option>
               ))}
-            </select>
-          </Campo>
+            </SelectDeFiltro>
+          </CampoDeFiltro>
 
-          <Campo rotulo="Conta">
-            <select
-              value={filtro.contaId}
-              onChange={(e) => definir('conta', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            >
+          <CampoDeFiltro rotulo="Conta">
+            <SelectDeFiltro value={filtro.contaId} onChange={(e) => definir('conta', e.target.value)}>
               <option value="">Todas</option>
               {contas.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.nome}
                 </option>
               ))}
-            </select>
-          </Campo>
+            </SelectDeFiltro>
+          </CampoDeFiltro>
 
-          <Campo rotulo="Etapa">
-            <select
-              value={filtro.etapa}
-              onChange={(e) => definir('etapa', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            >
+          <CampoDeFiltro rotulo="Etapa">
+            <SelectDeFiltro value={filtro.etapa} onChange={(e) => definir('etapa', e.target.value)}>
               <option value="">Todas</option>
               {numerosDeEtapa.map((n) => (
                 <option key={n} value={n}>
                   Etapa {n}
                 </option>
               ))}
-            </select>
-          </Campo>
+            </SelectDeFiltro>
+          </CampoDeFiltro>
         </div>
 
         <div className="flex flex-wrap items-end gap-3">
-          <Campo rotulo="Rubrica">
-            <select
-              value={filtro.rubricaId}
-              onChange={(e) => definir('rubrica', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            >
+          <CampoDeFiltro rotulo="Rubrica">
+            <SelectDeFiltro value={filtro.rubricaId} onChange={(e) => definir('rubrica', e.target.value)}>
               <option value="">Todas</option>
               {rubricas.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.projeto ? `${r.nome} (${r.projeto})` : r.nome}
                 </option>
               ))}
-            </select>
-          </Campo>
+            </SelectDeFiltro>
+          </CampoDeFiltro>
 
-          <Campo rotulo="Status">
-            <select
-              value={filtro.status}
-              onChange={(e) => definir('status', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            >
+          <CampoDeFiltro rotulo="Status">
+            <SelectDeFiltro value={filtro.status} onChange={(e) => definir('status', e.target.value)}>
               <option value="">Todos</option>
               {situacaoFinanceiraOpcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>
                   {o.rotulo}
                 </option>
               ))}
-            </select>
-          </Campo>
+            </SelectDeFiltro>
+          </CampoDeFiltro>
 
-          <Campo rotulo="Data de">
-            <input
-              type="date"
-              value={filtro.dataDe}
-              onChange={(e) => definir('de', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            />
-          </Campo>
-          <Campo rotulo="Data até">
-            <input
-              type="date"
-              value={filtro.dataAte}
-              onChange={(e) => definir('ate', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            />
-          </Campo>
+          <CampoDeFiltro rotulo="Data de">
+            <input type="date" value={filtro.dataDe} onChange={(e) => definir('de', e.target.value)} className={CLASSE_FILTRO} />
+          </CampoDeFiltro>
+          <CampoDeFiltro rotulo="Data até">
+            <input type="date" value={filtro.dataAte} onChange={(e) => definir('ate', e.target.value)} className={CLASSE_FILTRO} />
+          </CampoDeFiltro>
 
-          <Campo rotulo="Valor de (R$)">
-            <InputNumerico
-              valor={filtro.valorMin}
-              aoMudar={(v) => definir('valorMin', v)}
-              className="w-28 rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            />
-          </Campo>
-          <Campo rotulo="Valor até (R$)">
-            <InputNumerico
-              valor={filtro.valorMax}
-              aoMudar={(v) => definir('valorMax', v)}
-              className="w-28 rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            />
-          </Campo>
+          <CampoDeFiltro rotulo="Valor de (R$)">
+            <InputNumerico valor={filtro.valorMin} aoMudar={(v) => definir('valorMin', v)} className={`w-28 ${CLASSE_FILTRO}`} />
+          </CampoDeFiltro>
+          <CampoDeFiltro rotulo="Valor até (R$)">
+            <InputNumerico valor={filtro.valorMax} aoMudar={(v) => definir('valorMax', v)} className={`w-28 ${CLASSE_FILTRO}`} />
+          </CampoDeFiltro>
 
-          <Campo rotulo="Ordenar por">
-            <select
-              value={ordenacao}
-              onChange={(e) => definir('ordenar', e.target.value)}
-              className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            >
+          <CampoDeFiltro rotulo="Ordenar por">
+            <SelectDeFiltro value={ordenacao} onChange={(e) => definir('ordenar', e.target.value)}>
               {ordenacaoDeducoesOpcoes.map((o) => (
                 <option key={o.valor} value={o.valor}>
                   {o.rotulo}
                 </option>
               ))}
-            </select>
-          </Campo>
+            </SelectDeFiltro>
+          </CampoDeFiltro>
         </div>
       </form>
 
@@ -245,7 +200,7 @@ export default function ConsultaDeducoes() {
       {deducoesQ.isSuccess && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {visiveis.map((d) => (
-            <CartaoDeducao key={d.id} d={d} cor={corDoProjeto(projetos, d.projetoId)} aoEditar={() => ui.openForm('deducao', d)} />
+            <CartaoDeducao key={d.id} d={d} cor={corPorPosicao(projetos, d.projetoId)} aoEditar={() => ui.openForm('deducao', d)} />
           ))}
         </div>
       )}
@@ -259,11 +214,3 @@ export default function ConsultaDeducoes() {
   )
 }
 
-function Campo({ rotulo, children }) {
-  return (
-    <label className="flex flex-col gap-1 text-xs text-muted-2">
-      {rotulo}
-      {children}
-    </label>
-  )
-}

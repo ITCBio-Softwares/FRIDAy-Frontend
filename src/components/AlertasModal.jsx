@@ -4,22 +4,13 @@ import { formatarData, rotuloDe } from '../data/formatadores'
 import { montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
 import { useNotificacoesEntregues, useProjetos } from '../hooks/useDados'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
-import { useModalAcessivel } from '../hooks/useModalAcessivel'
 import { Carregando, ErroCarga } from './Estados'
+import Modal from './Modal'
+import { CampoDeFiltro, CLASSE_FILTRO, SelectDeFiltro } from './CampoDeFiltro'
 
 const COR_PADRAO = '#488399'
 const POR_PAGINA = 10 // cards mostrados de início e a cada "Ver mais"
 const SEM_FILTRO = { projetoId: '', carater: '', dataInicio: '', dataFim: '' }
-const CLASSE_CAMPO = 'rounded-full border border-border bg-white px-3.5 py-2 text-sm'
-
-function Campo({ rotulo, children }) {
-  return (
-    <label className="flex flex-col gap-1 text-xs font-medium text-muted-3">
-      {rotulo}
-      {children}
-    </label>
-  )
-}
 
 // Os três filtros (projeto, caráter e período) são do backend: cada mudança refaz GET /notificacoes.
 function FiltrosDeAlertas({ filtro, aoMudar, projetos }) {
@@ -27,32 +18,32 @@ function FiltrosDeAlertas({ filtro, aoMudar, projetos }) {
   const ativo = Object.values(filtro).some(Boolean)
   return (
     <form role="search" aria-label="Filtrar alertas" onSubmit={(e) => e.preventDefault()} className="flex flex-wrap items-end gap-3">
-      <Campo rotulo="Projeto">
-        <select value={filtro.projetoId} onChange={definir('projetoId')} className={CLASSE_CAMPO}>
+      <CampoDeFiltro rotulo="Projeto">
+        <SelectDeFiltro value={filtro.projetoId} onChange={definir('projetoId')}>
           <option value="">Todos</option>
           {projetos.map((p) => (
             <option key={p.id} value={p.id}>
               {p.apelido || p.nome}
             </option>
           ))}
-        </select>
-      </Campo>
-      <Campo rotulo="Caráter">
-        <select value={filtro.carater} onChange={definir('carater')} className={CLASSE_CAMPO}>
+        </SelectDeFiltro>
+      </CampoDeFiltro>
+      <CampoDeFiltro rotulo="Caráter">
+        <SelectDeFiltro value={filtro.carater} onChange={definir('carater')}>
           <option value="">Todos</option>
           {caracterLimiarOpcoes.map((o) => (
             <option key={o.valor} value={o.valor}>
               {o.rotulo}
             </option>
           ))}
-        </select>
-      </Campo>
-      <Campo rotulo="De">
-        <input type="date" value={filtro.dataInicio} max={filtro.dataFim || undefined} onChange={definir('dataInicio')} className={CLASSE_CAMPO} />
-      </Campo>
-      <Campo rotulo="Até">
-        <input type="date" value={filtro.dataFim} min={filtro.dataInicio || undefined} onChange={definir('dataFim')} className={CLASSE_CAMPO} />
-      </Campo>
+        </SelectDeFiltro>
+      </CampoDeFiltro>
+      <CampoDeFiltro rotulo="De">
+        <input type="date" value={filtro.dataInicio} max={filtro.dataFim || undefined} onChange={definir('dataInicio')} className={CLASSE_FILTRO} />
+      </CampoDeFiltro>
+      <CampoDeFiltro rotulo="Até">
+        <input type="date" value={filtro.dataFim} min={filtro.dataInicio || undefined} onChange={definir('dataFim')} className={CLASSE_FILTRO} />
+      </CampoDeFiltro>
       {ativo && (
         <button type="button" onClick={() => aoMudar(SEM_FILTRO)} className="rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-accent-soft">
           Limpar filtros
@@ -146,41 +137,22 @@ export function AlertasPeek() {
 
 // Janela (center peek) do sino do menu superior, aberta pelo UiProvider. Esc, clique fora ou ✕ fecham.
 export default function AlertasModal({ aoFechar }) {
-  const refModal = useModalAcessivel(true)
-
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && aoFechar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation()
-          aoFechar()
-        }
-      }}
-    >
-      <div
-        ref={refModal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-peek-alertas"
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
-      >
-        <div className="mb-5 flex items-center justify-between">
-          <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
-            Alertas
-          </h2>
-          <button
-            type="button"
-            onClick={aoFechar}
-            aria-label="Fechar"
-            className="text-lg text-muted-3 hover:text-ink"
-          >
-            ✕
-          </button>
-        </div>
-        <AlertasPeek />
+    <Modal aoFechar={aoFechar} z={50} ariaLabelledBy="titulo-peek-alertas" className="max-h-[90vh] w-full max-w-3xl overflow-y-auto p-6">
+      <div className="mb-5 flex items-center justify-between">
+        <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
+          Alertas
+        </h2>
+        <button
+          type="button"
+          onClick={aoFechar}
+          aria-label="Fechar"
+          className="text-lg text-muted-3 hover:text-ink"
+        >
+          ✕
+        </button>
       </div>
-    </div>
+      <AlertasPeek />
+    </Modal>
   )
 }

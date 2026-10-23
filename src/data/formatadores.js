@@ -60,18 +60,12 @@ const rotacaoCores = [
   { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
 ]
 
-// Cor de um financiador: a da rotação pela posição dele na lista completa (sem busca nem página), pra ser a
-// mesma na tela de Financiadores e nos cartões de Contas. `null` sem financiador.
-export function corDoFinanciador(financiadores, financiadorId) {
-  const posicao = (financiadores ?? []).findIndex((f) => f.id === financiadorId)
-  return posicao < 0 ? null : rotacaoCores[posicao % rotacaoCores.length]
-}
-
-// Cor de um projeto: mesma ideia de corDoFinanciador — a posição dele na lista completa (sem busca nem
-// página), pra a cor ser sempre a mesma em Projetos e em qualquer outro lugar que mostre algo ligado a um
-// projeto (Consulta Financeira). `null` sem projeto.
-export function corDoProjeto(projetos, projetoId) {
-  const posicao = (projetos ?? []).findIndex((p) => p.id === projetoId)
+// Cor de um item (financiador ou projeto) pela posição dele numa lista completa (sem busca nem página), pra
+// ser sempre a mesma em toda tela que mostrar algo ligado àquele item (ex.: financiador na tela de
+// Financiadores e nos cartões de Contas; projeto em Projetos e na Consulta Financeira). `null` se o id não
+// estiver na lista.
+export function corPorPosicao(lista, id) {
+  const posicao = (lista ?? []).findIndex((item) => item.id === id)
   return posicao < 0 ? null : rotacaoCores[posicao % rotacaoCores.length]
 }
 

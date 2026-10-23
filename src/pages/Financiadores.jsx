@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { corDoFinanciador, formatarMoeda } from '../data/formatadores'
+import { corPorPosicao, formatarMoeda } from '../data/formatadores'
 import { somarValores } from '../data/financeiro'
 import { filtrarFinanciadores } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
@@ -167,7 +167,7 @@ export default function Financiadores() {
                     financiador={f}
                     projetos={projetos.filter((p) => p.financiadorId === f.id)}
                     aoEditar={() => ui.openForm('financiador', f)}
-                    cor={corDoFinanciador(financiadores, f.id)}
+                    cor={corPorPosicao(financiadores, f.id)}
                   />
                 ))}
               </div>

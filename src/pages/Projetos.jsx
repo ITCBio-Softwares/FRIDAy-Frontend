@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom'
 import { instituicaoOpcoes, statusProjetoOpcoes } from '../data/enums'
-import { corDoProjeto, formatarData, formatarMoeda, rotuloDe, rotuloProjeto } from '../data/formatadores'
+import { corPorPosicao, formatarData, formatarMoeda, rotuloDe, rotuloProjeto } from '../data/formatadores'
 import { useDadosFinanceirosProjeto, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
@@ -11,6 +11,7 @@ import Paginacao from '../components/Paginacao'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
 import { CampoDeBusca } from '../components/CaixaDeBusca'
+import { ResumoFinanceiro } from '../components/ResumoFinanceiro'
 
 // Linhas da planilha da lista filtrada (busca + financiador aplicados).
 function linhasExportacao(projetos) {
@@ -38,18 +39,7 @@ function DadosFinanceirosDoProjeto({ projeto: p }) {
   const orcado = dados ? Number(dados.valorOrcado) : p.valorOrcado != null ? Number(p.valorOrcado) : null
   const gasto = dados ? Number(dados.totalExecutado) : Number(p.valorExecutado ?? 0)
   const saldo = dados ? Number(dados.saldo) : p.saldoDisponivel != null ? Number(p.saldoDisponivel) : null
-  return (
-    <dl className="mb-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
-      <dt className="text-muted-3">Orçado</dt>
-      <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
-      <dt className="text-muted-3">Gasto</dt>
-      <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
-      <dt className="text-muted-3">Saldo</dt>
-      <dd className="text-right font-mono font-semibold" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
-        {saldo != null ? formatarMoeda(saldo) : '—'}
-      </dd>
-    </dl>
-  )
+  return <ResumoFinanceiro orcado={orcado} gasto={gasto} saldo={saldo} className="mb-3" />
 }
 
 export default function Projetos() {
@@ -151,8 +141,8 @@ export default function Projetos() {
             tabIndex={0}
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
             className="cursor-pointer rounded-xl border border-border p-[18px] hover:border-accent focus:outline-2 focus:outline-accent"
-            // O card todo ganha a cor do projeto (a mesma usada na Consulta Financeira, por corDoProjeto), bem diluída em branco.
-            style={{ background: `color-mix(in srgb, ${corDoProjeto(projetos, p.id).cor} 14%, white)` }}
+            // O card todo ganha a cor do projeto (a mesma usada na Consulta Financeira, por corPorPosicao), bem diluída em branco.
+            style={{ background: `color-mix(in srgb, ${corPorPosicao(projetos, p.id).cor} 14%, white)` }}
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2">

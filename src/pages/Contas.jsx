@@ -1,4 +1,4 @@
-import { corDoFinanciador } from '../data/formatadores'
+import { corPorPosicao } from '../data/formatadores'
 import { filtrarContas } from '../data/filtros'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
@@ -108,7 +108,7 @@ export default function Contas() {
             <>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
                 {visiveis.map((c) => (
-                  <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} cor={corDoFinanciador(financiadores, c.financiadorId)} />
+                  <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} cor={corPorPosicao(financiadores, c.financiadorId)} />
                 ))}
               </div>
               <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />

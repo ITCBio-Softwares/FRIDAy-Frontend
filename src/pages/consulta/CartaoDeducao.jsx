@@ -2,7 +2,7 @@ import { situacaoFinanceiraOpcoes } from '../../data/enums'
 import { formatarData, formatarMoeda, rotuloDe } from '../../data/formatadores'
 import { BotaoEditar } from '../../components/Botoes'
 
-// `cor`: a mesma cor do projeto dela (corDoProjeto), pra ficar fácil ver de relance quais lançamentos são
+// `cor`: a mesma cor do projeto dela (corPorPosicao), pra ficar fácil ver de relance quais lançamentos são
 // do mesmo projeto numa lista com vários — mesma convenção visual de Contas.jsx/Financiadores.jsx.
 export function CartaoDeducao({ d, cor, aoEditar }) {
   return (

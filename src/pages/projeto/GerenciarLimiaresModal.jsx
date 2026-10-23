@@ -4,11 +4,11 @@ import { servicos } from '../../api/servicos'
 import { invalidarRecurso } from '../../api/chaves'
 import { porId } from '../../api/colecoes'
 import { useLimiaresDoProjeto } from '../../hooks/useDados'
-import { useModalAcessivel } from '../../hooks/useModalAcessivel'
 import { FORM_SPECS, montarOpcoesDoCampo, valorPadrao } from '../../forms/formSpecs'
 import { campoVisivel, montarPayload, validarFormulario } from '../../forms/validacao'
 import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/enums'
 import CampoFormulario from '../../components/CampoFormulario'
+import Modal from '../../components/Modal'
 import { CLASSE_INPUT } from '../../components/campos/estilos'
 import { InputNumerico } from '../../components/campos/InputNumerico'
 
@@ -171,7 +171,6 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
 // elemento, cada um editável em nome/valor/cor (caráter e escopo não mudam depois de criado); "Novo limiar"
 // embutido abaixo, pros que ainda não existem.
 export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
-  const refModal = useModalAcessivel(true)
   const queryClient = useQueryClient()
   const limiaresQ = useLimiaresDoProjeto(projeto.id)
   const [edicoes, setEdicoes] = useState({}) // { [limiarId]: { nome, valor, cor } }
@@ -219,23 +218,7 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && aoFechar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation()
-          aoFechar()
-        }
-      }}
-    >
-      <div
-        ref={refModal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-limiares-modal"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
-      >
+    <Modal aoFechar={aoFechar} z={50} ariaLabelledBy="titulo-limiares-modal" className="max-h-[90vh] w-full max-w-xl overflow-y-auto p-6">
         <div className="mb-5 flex items-center justify-between">
           <h2 id="titulo-limiares-modal" className="font-serif text-lg font-semibold">
             Limiares de alerta
@@ -280,7 +263,6 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
         )}
 
         <NovoLimiarInline projeto={projeto} listas={listas} aoCriado={() => invalidarRecurso(queryClient, 'limiares')} />
-      </div>
-    </div>
+    </Modal>
   )
 }

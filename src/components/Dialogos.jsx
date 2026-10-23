@@ -1,7 +1,8 @@
-// Diálogos modais simples do app, os dois com role="alertdialog", foco preso (useModalAcessivel) e Esc para sair:
+// Diálogos modais simples do app, os dois com role="alertdialog" (ver Modal.jsx):
 //   - DialogoConfirmacao: pergunta com dois botões (confirmar/cancelar), para excluir, descartar alterações etc.
 //   - DialogoAviso: informa com um botão só, para dizer que o servidor recusou uma ação e por quê.
-import { useModalAcessivel } from '../hooks/useModalAcessivel'
+import Modal from './Modal'
+import { BotaoPerigo, BotaoPrimario, BotaoSecundario } from './Botoes'
 
 // Confirmação em diálogo (no lugar do window.confirm): usada para excluir e para descartar alterações.
 export function DialogoConfirmacao({
@@ -15,106 +16,58 @@ export function DialogoConfirmacao({
   aoConfirmar,
   aoCancelar,
 }) {
-  const ref = useModalAcessivel(true)
-
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && !ocupado && aoCancelar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape' && !ocupado) {
-          e.stopPropagation()
-          aoCancelar()
-        }
-      }}
+    <Modal
+      aoFechar={ocupado ? undefined : aoCancelar}
+      role="alertdialog"
+      ariaLabelledBy="titulo-confirmacao"
+      ariaDescribedBy="mensagem-confirmacao"
+      className="w-full max-w-md p-6"
     >
-      <div
-        ref={ref}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="titulo-confirmacao"
-        aria-describedby="mensagem-confirmacao"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
-      >
-        <h2 id="titulo-confirmacao" className="mb-2 text-lg font-semibold">
-          {titulo}
-        </h2>
-        <p id="mensagem-confirmacao" className="text-sm text-muted-2">
-          {mensagem}
+      <h2 id="titulo-confirmacao" className="mb-2 text-lg font-semibold">
+        {titulo}
+      </h2>
+      <p id="mensagem-confirmacao" className="text-sm text-muted-2">
+        {mensagem}
+      </p>
+      {erro && (
+        <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
+          {erro}
         </p>
-        {erro && (
-          <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
-            {erro}
-          </p>
-        )}
-        <div className="mt-6 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={aoCancelar}
-            disabled={ocupado}
-            className="rounded-md border border-border px-4 py-2 text-sm hover:bg-app-bg disabled:opacity-50"
-          >
-            {rotuloCancelar}
-          </button>
-          <button
-            type="button"
-            onClick={aoConfirmar}
-            disabled={ocupado}
-            className={`rounded-md px-5 py-2 text-sm font-medium text-white disabled:opacity-60 ${
-              perigo
-                ? 'bg-critical hover:opacity-90'
-                : 'bg-accent hover:bg-accent-hover'
-            }`}
-          >
+      )}
+      <div className="mt-6 flex justify-end gap-2">
+        <BotaoSecundario onClick={aoCancelar} disabled={ocupado}>
+          {rotuloCancelar}
+        </BotaoSecundario>
+        {perigo ? (
+          <BotaoPerigo onClick={aoConfirmar} disabled={ocupado}>
             {ocupado ? 'Aguarde…' : rotuloConfirmar}
-          </button>
-        </div>
+          </BotaoPerigo>
+        ) : (
+          <BotaoPrimario onClick={aoConfirmar} disabled={ocupado}>
+            {ocupado ? 'Aguarde…' : rotuloConfirmar}
+          </BotaoPrimario>
+        )}
       </div>
-    </div>
+    </Modal>
   )
 }
 
 // Aviso em diálogo (alert) com um botão só: para dizer que o servidor recusou uma ação e por quê
 // (ex.: "não é possível excluir o financiador: existem projetos vinculados"). Esc, clique fora ou o botão fecham.
 export function DialogoAviso({ titulo, mensagem, rotuloFechar = 'Entendi', aoFechar }) {
-  const ref = useModalAcessivel(true)
-
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && aoFechar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation()
-          aoFechar()
-        }
-      }}
-    >
-      <div
-        ref={ref}
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="titulo-aviso"
-        aria-describedby="mensagem-aviso"
-        className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
-      >
-        <h2 id="titulo-aviso" className="mb-2 flex items-center gap-2 text-lg font-semibold text-critical">
-          <span aria-hidden="true">⚠</span>
-          {titulo}
-        </h2>
-        <p id="mensagem-aviso" className="text-sm text-ink">
-          {mensagem}
-        </p>
-        <div className="mt-6 flex justify-end">
-          <button
-            type="button"
-            onClick={aoFechar}
-            className="rounded-md bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover"
-          >
-            {rotuloFechar}
-          </button>
-        </div>
+    <Modal aoFechar={aoFechar} role="alertdialog" ariaLabelledBy="titulo-aviso" ariaDescribedBy="mensagem-aviso" className="w-full max-w-md p-6">
+      <h2 id="titulo-aviso" className="mb-2 flex items-center gap-2 text-lg font-semibold text-critical">
+        <span aria-hidden="true">⚠</span>
+        {titulo}
+      </h2>
+      <p id="mensagem-aviso" className="text-sm text-ink">
+        {mensagem}
+      </p>
+      <div className="mt-6 flex justify-end">
+        <BotaoPrimario onClick={aoFechar}>{rotuloFechar}</BotaoPrimario>
       </div>
-    </div>
+    </Modal>
   )
 }
