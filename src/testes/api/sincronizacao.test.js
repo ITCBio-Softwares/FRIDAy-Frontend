@@ -1,6 +1,7 @@
 // @vitest-environment node
 // Regras que gravam na API depois que o formulário salva, contra o backend falso (como servicos.test.js).
 import { describe, expect, it } from 'vitest'
+import { api } from '../../api/client'
 import { servicos } from '../../api/servicos'
 import {
   CAMPO_LIMIARES,
@@ -87,6 +88,8 @@ describe('etapas financeiras do projeto', () => {
   })
 
   it('campo vazio: a Etapa Única aberta acompanha o valor orçado e a vigência do projeto', async () => {
+    // O projeto já foi salvo com os valores novos quando as etapas são sincronizadas (o servidor confere a soma e as datas).
+    await servicos.projetos.atualizar('p1', { dataInicio: '2025-04-01', dataFim: '2027-03-31', valorOrcado: 1500000 })
     const mexeu = await sincronizarEtapasFinanceiro(
       { recurso: 'projetos' },
       { etapasFinanceiro: [], dataInicio: '2025-04-01', dataFim: '2027-03-31', valorOrcado: '1500000' },
@@ -99,13 +102,17 @@ describe('etapas financeiras do projeto', () => {
   })
 
   it('etapas informadas: atualiza a de mesmo número, cria as novas e remove as que saíram da lista', async () => {
-    const linha = (numero, valorDistribuido) => ({ numero, dataInicio: '2025-03-01', dataFim: '2027-02-28', valorDistribuido })
-    await sincronizarEtapasFinanceiro({ recurso: 'projetos' }, { etapasFinanceiro: [linha(1, 700000), linha(2, 500000)] }, 'p1')
+    const linha = (numero, valorDistribuido, dataInicio, dataFim) => ({ numero, dataInicio, dataFim, valorDistribuido })
+    await sincronizarEtapasFinanceiro(
+      { recurso: 'projetos' },
+      { etapasFinanceiro: [linha(1, 700000, '2025-03-01', '2025-12-31'), linha(2, 500000, '2026-01-01', '2027-02-28')] },
+      'p1'
+    )
     let etapas = (await servicos.etapasFinanceiro.porProjeto('p1')).sort((a, b) => a.numero - b.numero)
     expect(etapas.map((e) => num(e.valorDistribuido))).toEqual([700000, 500000])
     expect(etapas[0].id).toBe('efu-p1')
 
-    await sincronizarEtapasFinanceiro({ recurso: 'projetos' }, { etapasFinanceiro: [linha(1, 1200000)] }, 'p1')
+    await sincronizarEtapasFinanceiro({ recurso: 'projetos' }, { etapasFinanceiro: [linha(1, 1200000, '2025-03-01', '2027-02-28')] }, 'p1')
     etapas = await servicos.etapasFinanceiro.porProjeto('p1')
     expect(etapas.map((e) => e.numero)).toEqual([1])
   })
@@ -147,10 +154,77 @@ describe('fatias das rubricas', () => {
   })
 
   it('redistribuirRubricasDoProjeto recalcula todas as rubricas do projeto pelos valores novos das etapas', async () => {
-    await servicos.etapasFinanceiro.atualizar('efu-p1', { valorDistribuido: 1200000 })
+    await servicos.etapasFinanceiro.sincronizar('p1', [
+      { id: 'efu-p1', numero: 1, dataInicio: '2025-03-01', dataFim: '2027-02-28', valorDistribuido: 1200000 },
+    ])
     await redistribuirRubricasDoProjeto('p1')
     const fatias = (await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === 'r1')
     expect(fatias).toHaveLength(1)
     expect(num(fatias[0].valorBase)).toBe(400000)
+  })
+})
+
+describe('POST /etapas-financeiro/sincronizar (como o backend)', () => {
+  const e = (numero, valorDistribuido, dataInicio, dataFim, extra = {}) => ({ numero, dataInicio, dataFim, valorDistribuido, ...extra })
+  const erroDe = (promessa) =>
+    promessa.then(
+      () => null,
+      (erro) => erro
+    )
+
+  it('criar, editar e excluir uma etapa só não existem: 405', async () => {
+    for (const chamada of [
+      () => api.post('/etapas-financeiro', { projetoId: 'p1', numero: 2, valorDistribuido: 1 }),
+      () => api.put('/etapas-financeiro/efu-p1', { valorDistribuido: 1 }),
+      () => api.del('/etapas-financeiro/efu-p1'),
+    ]) {
+      expect((await erroDe(chamada())).status).toBe(405)
+    }
+  })
+
+  it('a soma das etapas tem que fechar com o valor orçado do projeto (400)', async () => {
+    const erro = await erroDe(servicos.etapasFinanceiro.sincronizar('p1', [e(1, 700000, '2025-03-01', '2027-02-28')]))
+    expect(erro.status).toBe(400)
+    expect(erro.message).toMatch(/A soma das etapas \(700000\.00\) precisa ser igual ao valor orçado do projeto \(1200000\.00\)/)
+  })
+
+  it('datas: dentro da vigência do projeto e em sequência, sem sobreposição (400)', async () => {
+    const fora = await erroDe(servicos.etapasFinanceiro.sincronizar('p1', [e(1, 1200000, '2025-02-01', '2027-02-28')]))
+    expect(fora.message).toMatch(/O início da etapa 1 \(01\/02\/2025\) não pode ser anterior ao início da vigência do projeto/)
+    const depois = await erroDe(servicos.etapasFinanceiro.sincronizar('p1', [e(1, 1200000, '2025-03-01', '2027-03-31')]))
+    expect(depois.message).toMatch(/O término da etapa 1 \(31\/03\/2027\) não pode ser posterior ao término da vigência do projeto/)
+    const sobreposta = await erroDe(
+      servicos.etapasFinanceiro.sincronizar('p1', [e(1, 600000, '2025-03-01', '2026-06-30'), e(2, 600000, '2026-06-01', '2027-02-28')])
+    )
+    expect(sobreposta.message).toMatch(
+      /O início da etapa 2 \(01\/06\/2026\) não pode ser anterior ao término da etapa anterior 1 \(30\/06\/2026\)/
+    )
+  })
+
+  it('números repetidos são recusados e nada é gravado quando o lote falha', async () => {
+    const erro = await erroDe(
+      servicos.etapasFinanceiro.sincronizar('p1', [e(1, 600000, '2025-03-01', '2025-12-31'), e(1, 600000, '2026-01-01', '2027-02-28')])
+    )
+    expect(erro.message).toMatch(/números duplicados/)
+    expect((await servicos.etapasFinanceiro.porProjeto('p1')).map((x) => x.id)).toEqual(['efu-p1'])
+  })
+
+  it('casa pelo id (e deixa renumerar), cria as novas, numera as sem número e apaga as omitidas', async () => {
+    const [primeira, segunda] = await servicos.etapasFinanceiro.sincronizar('p1', [
+      e(1, 700000, '2025-03-01', '2025-12-31', { id: 'efu-p1' }),
+      { dataInicio: '2026-01-01', dataFim: '2027-02-28', valorDistribuido: 500000 },
+    ])
+    expect(primeira.id).toBe('efu-p1')
+    expect(segunda.numero).toBe(2)
+
+    const renumeradas = await servicos.etapasFinanceiro.sincronizar('p1', [e(5, 1200000, '2025-03-01', '2027-02-28', { id: 'efu-p1' })])
+    expect(renumeradas.map((x) => [x.id, x.numero])).toEqual([['efu-p1', 5]])
+    expect((await servicos.etapasFinanceiro.porProjeto('p1')).map((x) => x.id)).toEqual(['efu-p1'])
+  })
+
+  it('não apaga etapa que já tem dedução (409)', async () => {
+    const erro = await erroDe(servicos.etapasFinanceiro.sincronizar('prj-exemplo', []))
+    expect(erro.status).toBe(409)
+    expect(erro.message).toMatch(/Não é possível remover a etapa/)
   })
 })

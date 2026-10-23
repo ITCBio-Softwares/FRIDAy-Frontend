@@ -2,6 +2,7 @@
 // Serviços usando o backend falso, que imita os routers e services do backend: formatos (datas DD/MM/AAAA,
 // Decimal em texto, listas em array por skip/limit), edição por PUT, exclusão que inativa, travas (409).
 import { describe, expect, it } from 'vitest'
+import { api } from '../../api/client'
 import { servicos } from '../../api/servicos'
 
 const erroDe = (promessa) =>
@@ -337,5 +338,34 @@ describe('contas: campos do backend', () => {
     expect(criada.identificador).toBeUndefined()
     const editada = await servicos.contas.atualizar(criada.id, { agencia: '9999' })
     expect(editada).toMatchObject({ agencia: '9999', conta: '56789-0' })
+  })
+})
+
+describe('rubricas inativas', () => {
+  it('GET /rubricas sem projeto_id devolve as inativas (como o backend); a lista do front e a do projeto as escondem', async () => {
+    const r = await servicos.rubricas.criar({
+      projetoId: 'p1',
+      nome: 'Rubrica a inativar',
+      categoria: 'MATERIAL_CONSUMO',
+      valorOrcado: 100,
+    })
+    await servicos.rubricas.remover(r.id)
+    const crua = await api.get('/rubricas?skip=0&limit=500')
+    expect(crua.find((x) => x.id === r.id)?.ativo).toBe(false)
+    expect((await servicos.rubricas.listar()).some((x) => x.id === r.id)).toBe(false)
+    expect((await servicos.projetos.rubricas('p1')).some((x) => x.id === r.id)).toBe(false)
+  })
+
+  it('o dashboard calculado no front não conta rubrica inativa', async () => {
+    const antes = (await servicos.dashboard()).rubricasPorNatureza
+    const r = await servicos.rubricas.criar({
+      projetoId: 'p1',
+      nome: 'Rubrica inativa',
+      categoria: 'SERVICO_TERCEIRO',
+      naturezaDespesa: 'OUTROS',
+      valorOrcado: 40000,
+    })
+    await servicos.rubricas.remover(r.id)
+    expect((await servicos.dashboard()).rubricasPorNatureza).toEqual(antes)
   })
 })

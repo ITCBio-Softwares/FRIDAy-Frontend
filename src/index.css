@@ -1,48 +1,48 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* Texto: Manrope (SIL OFL; licença em assets/fonts/Manrope-OFL.txt). */
 @font-face {
-  font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Light.woff2") format("woff2");
+  font-family: 'Manrope';
+  src: url('./assets/fonts/Manrope-Light.woff2') format('woff2');
   font-weight: 300;
   font-display: swap;
 }
 @font-face {
-  font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Regular.woff2") format("woff2");
+  font-family: 'Manrope';
+  src: url('./assets/fonts/Manrope-Regular.woff2') format('woff2');
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
-  font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Medium.woff2") format("woff2");
+  font-family: 'Manrope';
+  src: url('./assets/fonts/Manrope-Medium.woff2') format('woff2');
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
-  font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-SemiBold.woff2") format("woff2");
+  font-family: 'Manrope';
+  src: url('./assets/fonts/Manrope-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-display: swap;
 }
 @font-face {
-  font-family: "Manrope";
-  src: url("./assets/fonts/Manrope-Bold.woff2") format("woff2");
+  font-family: 'Manrope';
+  src: url('./assets/fonts/Manrope-Bold.woff2') format('woff2');
   font-weight: 700 900;
   font-display: swap;
 }
 
 /* Títulos: Nunito Sans, fonte variável (SIL OFL; licença em assets/fonts/NunitoSans-OFL.txt). */
 @font-face {
-  font-family: "Nunito Sans";
-  src: url("./assets/fonts/NunitoSans-Variable.woff2") format("woff2-variations");
+  font-family: 'Nunito Sans';
+  src: url('./assets/fonts/NunitoSans-Variable.woff2') format('woff2-variations');
   font-weight: 200 1000;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "Nunito Sans";
-  src: url("./assets/fonts/NunitoSans-Italic-Variable.woff2") format("woff2-variations");
+  font-family: 'Nunito Sans';
+  src: url('./assets/fonts/NunitoSans-Italic-Variable.woff2') format('woff2-variations');
   font-weight: 200 1000;
   font-style: italic;
   font-display: swap;
@@ -50,26 +50,26 @@
 
 /* Valores e códigos em monoespaçada: IBM Plex Mono, só os pesos usados (SIL OFL; licença em assets/fonts/IBMPlexMono-OFL.txt). */
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url("./assets/fonts/IBMPlexMono-Regular.woff2") format("woff2");
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/IBMPlexMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
-  font-family: "IBM Plex Mono";
-  src: url("./assets/fonts/IBMPlexMono-Medium.woff2") format("woff2");
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/IBMPlexMono-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
 }
 
 @theme {
-  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-sans: 'Manrope', system-ui, sans-serif;
   /* `font-serif` é a classe que as telas já usam nos títulos. */
-  --font-serif: "Nunito Sans", "Manrope", system-ui, sans-serif;
-  --font-titulo: "Nunito Sans", "Manrope", system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --font-serif: 'Nunito Sans', 'Manrope', system-ui, sans-serif;
+  --font-titulo: 'Nunito Sans', 'Manrope', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --color-app-bg: #f5f4f2;
   /* Fundo de cartões, tabelas, menus e diálogos (a classe bg-white usa esta cor no tema escuro). */
