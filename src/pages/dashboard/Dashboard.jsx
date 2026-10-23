@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { instituicaoOpcoes } from '../data/enums'
-import { useDashboard, useProjetos } from '../hooks/useDados'
-import { ErroCarga } from '../components/Estados'
-import StatusBackend from './dashboard/StatusBackend'
-import CartaoValor from './dashboard/CartaoValor'
-import GraficoFinanciadores from './dashboard/GraficoFinanciadores'
-import GraficoSaldoRestante from './dashboard/GraficoSaldoRestante'
-import GraficoEvolucao from './dashboard/GraficoEvolucao'
-import GraficoNaturezaRubricas from './dashboard/GraficoNaturezaRubricas'
+import { instituicaoOpcoes } from '../../data/enums'
+import { useDashboard, useProjetos } from '../../hooks/useDados'
+import { ErroCarga } from '../../components/Estados'
+import StatusBackend from './StatusBackend'
+import CartaoValor from './CartaoValor'
+import GraficoFinanciadores from './GraficoFinanciadores'
+import GraficoSaldoRestante from './GraficoSaldoRestante'
+import GraficoEvolucao from './GraficoEvolucao'
+import GraficoNaturezaRubricas from './GraficoNaturezaRubricas'
 
 const TODOS = 'todos' // aba "Todos" (todas as instituições)
 

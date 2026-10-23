@@ -31,7 +31,7 @@ export function projetoIdParaLimiares(spec, id, registro, listas) {
 }
 
 // Os limiares já existentes do elemento sendo editado (escopo + escopoId batendo com ele), no formato que
-// ListaLimiares espera — cada um com `id`, pra components/campos/ListaLimiares.jsx saber que é existente (editável só em
+// ListaLimiares espera — cada um com `id`, pra components/formulario/campos/ListaLimiares.jsx saber que é existente (editável só em
 // nome/valor/cor, sem botão de remover) e sincronizarLimiares saber que é PUT, não POST.
 export function limiaresExistentes(spec, id, limiares) {
   if (!spec.escopoLimiar) return []
@@ -41,7 +41,7 @@ export function limiaresExistentes(spec, id, limiares) {
     .map((l) => ({ id: l.id, carater: l.carater, valor: String(l.valor), nome: l.nome, cor: l.cor }))
 }
 
-// O campo `novosLimiares` (ver components/campos/ListaLimiares.jsx) mistura limiares existentes (têm `id`: viram PUT, só
+// O campo `novosLimiares` (ver components/formulario/campos/ListaLimiares.jsx) mistura limiares existentes (têm `id`: viram PUT, só
 // nome/valor/cor podem ter mudado) com linhas novas do "+ Adicionar limiar" (sem `id`: viram POST, com
 // escopo/escopoId resolvidos aqui — PROJETO usa escopoId null).
 // Linhas novas em branco (ninguém preencheu nada) são ignoradas.

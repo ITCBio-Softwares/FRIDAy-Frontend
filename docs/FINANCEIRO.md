@@ -46,7 +46,7 @@ Não confundir **EtapaFinanceiro** (dinheiro) com **Etapa** (cronograma físico,
 |---|---|
 | Cálculos (divisão, situação, saldo, distribuição igual, fatias) | `src/data/financeiro.js` (especificação executável das contas) |
 | Gravação ao salvar projeto ou rubrica (etapas, redistribuição das fatias) | `src/api/sincronizacao.js` (consultas filtradas por `rubrica_id`/`etapa_financeiro_id`) |
-| Formulários: Conta, Projeto (etapas), Rubrica (preview `DivisaoPorEtapa`), Dedução (fatia, saldo, itens) | `src/forms/specs/`, `src/components/campos/`, `src/components/PreviasDoFormulario.jsx` |
+| Formulários: Conta, Projeto (etapas), Rubrica (preview `DivisaoPorEtapa`), Dedução (fatia, saldo, itens) | `src/forms/specs/`, `src/components/formulario/campos/`, `src/components/formulario/PreviasDoFormulario.jsx` |
 | Aba Orçamento: Total e Etapa 1…n, projeção do repasse, encerrar e reabrir | `src/pages/projeto/ExecucaoFinanceira.jsx`, `execucao/`, `ModalEncerrarEtapa.jsx` |
 | Visão Geral do projeto: conta e etapas financeiras | `src/pages/projeto/VisaoGeral.jsx` |
 | Contas | `src/pages/Contas.jsx` |

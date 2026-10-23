@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Projetos from '../../pages/Projetos'
-import ProjetoDetalhe from '../../pages/ProjetoDetalhe'
+import ProjetoDetalhe from '../../pages/projeto/ProjetoDetalhe'
 import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 
 const rotas = [

@@ -1,5 +1,6 @@
-import { corPorPosicao } from '../data/formatadores'
+import { corPorPosicao } from '../data/cores'
 import { filtrarContas } from '../data/filtros'
+import { linhasExportacaoContas } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useContas, useFinanciadores } from '../hooks/useDados'
@@ -9,14 +10,6 @@ import Paginacao from '../components/Paginacao'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
 import { CaixaDeBusca } from '../components/CaixaDeBusca'
-
-// Linhas da planilha da lista filtrada: nome, financiador, dados bancários, observação e status.
-function linhasExportacao(contas) {
-  return [
-    ['Nome', 'Financiador', 'Banco', 'Agência', 'Conta', 'Observação', 'Status'],
-    ...contas.map((c) => [c.nome, c.financiador ?? '', c.banco ?? '', c.agencia ?? '', c.conta ?? '', c.observacao ?? '', c.ativo === false ? 'Inativa' : 'Ativa']),
-  ]
-}
 
 // Cartão retangular e compacto, sem ícone nem imagem: financiador no alto, o nome e os dados da conta (banco,
 // agência, número e observação) logo abaixo, sem espaços vazios entre eles.
@@ -61,7 +54,7 @@ export default function Contas() {
   const { exportar, exportando } = useExportarPlanilha({
     recurso: 'contas',
     nome: 'contas.xlsx',
-    linhas: () => linhasExportacao(filtradas),
+    linhas: () => linhasExportacaoContas(filtradas),
   })
   const { pagina, totalPaginas, visiveis } = paginar(filtradas, Number(params.get('pagina')) || 1)
 

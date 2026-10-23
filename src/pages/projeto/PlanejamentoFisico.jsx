@@ -1,54 +1,14 @@
 import { useState } from 'react'
-import { statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../../data/enums'
-import { corStatusMetaOuEtapa, formatarData, rotuloDe } from '../../data/formatadores'
+import { statusMetaOuEtapaOpcoes } from '../../data/enums'
+import { rotuloDe } from '../../data/formatadores'
+import { corStatusMetaOuEtapa } from '../../data/cores'
 import { gerarPlanilhaComAbas, salvarArquivo } from '../../data/planilha'
+import { linhasExportacaoEtapas, linhasExportacaoMetas, linhasExportacaoProdutos } from '../../data/exportacao'
 import { useCronogramaDoProjeto, useEtapas, useMetas, useProdutos } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon, { IconeColorido } from '../../components/Icon'
-import { DetalheEtapa, DetalheMeta } from '../../components/DetalhePlanejamento'
-
-// Linhas de cada planilha do arquivo de cronograma (uma aba por tipo: metas, etapas, produtos).
-function linhasExportacaoMetas(metas) {
-  return [
-    ['Número', 'Título', 'Objetivo', 'Status'],
-    ...metas.map((m) => [m.numero ?? '', m.titulo, m.objetivo ?? '', rotuloDe(statusMetaOuEtapaOpcoes, m.status)]),
-  ]
-}
-
-function linhasExportacaoEtapas(etapas, metasPorId) {
-  return [
-    ['Número', 'Meta', 'Título', 'Status', 'Início previsto', 'Término previsto', 'Início real', 'Término real'],
-    ...etapas.map((e) => [
-      e.numero ?? '',
-      metasPorId.get(e.metaId)?.titulo ?? '',
-      e.titulo,
-      rotuloDe(statusMetaOuEtapaOpcoes, e.status),
-      formatarData(e.dataInicioPrevista),
-      formatarData(e.dataFimPrevista),
-      formatarData(e.dataInicioReal),
-      formatarData(e.dataFimReal),
-    ]),
-  ]
-}
-
-// Título, meta, etapa, status e as quatro datas (o módulo Produtos, com acompanhamento
-// planejado e real, foi incorporado a esta aba).
-function linhasExportacaoProdutos(produtos, metasPorId, etapasPorId) {
-  return [
-    ['Título', 'Meta', 'Etapa', 'Status', 'Início previsto', 'Entrega prevista', 'Início real', 'Entrega real'],
-    ...produtos.map((p) => [
-      p.titulo,
-      metasPorId.get(p.metaId)?.titulo ?? '',
-      etapasPorId.get(p.etapaId)?.titulo ?? '',
-      rotuloDe(statusProdutoOpcoes, p.status),
-      formatarData(p.dataInicioPrevista),
-      formatarData(p.dataEntregaPrevista),
-      formatarData(p.dataInicioReal),
-      formatarData(p.dataEntregaReal),
-    ]),
-  ]
-}
+import { DetalheEtapa, DetalheMeta } from './DetalhePlanejamento'
 
 // Aba "Cronograma" (planejamento físico): árvore de metas e etapas, cada linha com status, edição e uma visão detalhada
 // que abre ao clicar (objetivo, prazos, ações, produtos). Os três atalhos de criar e o de exportar o cronograma

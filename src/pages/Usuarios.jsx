@@ -1,5 +1,6 @@
 import { statusUsuarioOpcoes } from '../data/enums'
 import { rotuloDe } from '../data/formatadores'
+import { linhasExportacaoUsuarios } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useUsuarios } from '../hooks/useDados'
@@ -9,11 +10,6 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoIcone } from '../components/Botoes'
-
-const linhasExportacao = (usuarios) => [
-  ['Nome', 'E-mail', 'Status'],
-  ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo']),
-]
 
 export default function Usuarios() {
   const ui = useUi()
@@ -25,7 +21,7 @@ export default function Usuarios() {
   const { params, definirPagina } = useFiltrosNaUrl()
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
 
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'usuarios', nome: 'usuarios.xlsx', linhas: () => linhasExportacao(usuarios) })
+  const { exportar, exportando } = useExportarPlanilha({ recurso: 'usuarios', nome: 'usuarios.xlsx', linhas: () => linhasExportacaoUsuarios(usuarios) })
 
   const alternarStatus = (u) => {
     const estavaAtivo = u.status === 'ATIVO'

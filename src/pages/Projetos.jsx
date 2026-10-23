@@ -1,10 +1,11 @@
 import { useNavigate } from 'react-router-dom'
-import { instituicaoOpcoes, statusProjetoOpcoes } from '../data/enums'
-import { corPorPosicao, formatarData, formatarMoeda, rotuloDe, rotuloProjeto } from '../data/formatadores'
+import { formatarData, rotuloProjeto } from '../data/formatadores'
+import { corPorPosicao } from '../data/cores'
 import { useDadosFinanceirosProjeto, useFinanciadores, useProjetos } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
+import { linhasExportacaoProjetos } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import Paginacao from '../components/Paginacao'
@@ -12,23 +13,6 @@ import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
 import { CampoDeBusca } from '../components/CaixaDeBusca'
 import { ResumoFinanceiro } from '../components/ResumoFinanceiro'
-
-// Linhas da planilha da lista filtrada (busca + financiador aplicados).
-function linhasExportacao(projetos) {
-  return [
-    ['Nome', 'Apelido', 'Financiador', 'Instituição', 'Data início', 'Data fim', 'Valor orçado', 'Status'],
-    ...projetos.map((p) => [
-      p.nome ?? '',
-      p.apelido ?? '',
-      p.financiador ?? 'Sem financiador',
-      p.instituicao ? rotuloDe(instituicaoOpcoes, p.instituicao) : '',
-      formatarData(p.dataInicio),
-      formatarData(p.dataFim),
-      p.valorOrcado != null ? formatarMoeda(p.valorOrcado) : '',
-      (p.status ?? []).map((s) => rotuloDe(statusProjetoOpcoes, s)).join(', '),
-    ]),
-  ]
-}
 
 // Orçado, gasto e saldo do projeto, no mesmo formato do cartão de rubrica da Consulta Financeira. Vêm de
 // GET /projetos/{id}/dados-financeiros; enquanto carrega, ou se a rota falhar, saem da mesma conta com os
@@ -57,7 +41,7 @@ export default function Projetos() {
 
 
   const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'projetos', nome: 'projetos.xlsx', linhas: () => linhasExportacao(filtrados) })
+  const { exportar, exportando } = useExportarPlanilha({ recurso: 'projetos', nome: 'projetos.xlsx', linhas: () => linhasExportacaoProjetos(filtrados) })
   const contagem = (id) => projetos.filter((p) => (id === FILTRO_SEM_FINANCIADOR ? !p.financiadorId : p.financiadorId === id)).length
   const semFinanciador = contagem(FILTRO_SEM_FINANCIADOR)
   const filtroAtivo = !!(busca || filtroFinanciador)

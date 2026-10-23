@@ -1,5 +1,5 @@
-import { tipoItemDeducaoOpcoes } from '../../data/enums'
-import { formatarMoeda } from '../../data/formatadores'
+import { tipoItemDeducaoOpcoes } from '../../../data/enums'
+import { formatarMoeda } from '../../../data/formatadores'
 import { CLASSE_INPUT } from './estilos'
 import { InputNumerico } from './InputNumerico'
 

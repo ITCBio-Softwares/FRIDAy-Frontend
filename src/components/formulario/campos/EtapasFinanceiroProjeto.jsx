@@ -1,4 +1,4 @@
-import { formatarMoeda } from '../../data/formatadores'
+import { formatarMoeda } from '../../../data/formatadores'
 import { CLASSE_INPUT } from './estilos'
 import { InputNumerico } from './InputNumerico'
 

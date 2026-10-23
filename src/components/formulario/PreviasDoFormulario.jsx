@@ -1,8 +1,8 @@
 // Prévias somente leitura que o PaginaFormulario mostra ao lado de um campo, para a pessoa ver o efeito do que digita:
 //   - SaldoDaRubrica: saldo restante da fatia escolhida, no formulário de dedução;
 //   - DivisaoPorEtapa: como o valor total da rubrica será dividido entre as etapas, no formulário de rubrica.
-import { formatarMoeda } from '../data/formatadores'
-import { dividirPorEtapas } from '../data/financeiro'
+import { formatarMoeda } from '../../data/formatadores'
+import { dividirPorEtapas } from '../../data/financeiro'
 
 // Saldo restante da fatia (rubrica na etapa) escolhida, ao lado do select do formulário de dedução; sem fatia
 // escolhida, mostra "—". O saldo vem de `montarFatias` (data/financeiro.js): orçado da etapa − deduzido.

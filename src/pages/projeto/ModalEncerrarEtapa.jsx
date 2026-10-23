@@ -3,7 +3,7 @@ import { formatarMoeda, rotuloEtapaFinanceiro } from '../../data/formatadores'
 import { arredondarCentavos, distribuirIgualmente, somarValores } from '../../data/financeiro'
 import Modal from '../../components/Modal'
 import { BotaoPrimario, BotaoSecundario } from '../../components/Botoes'
-import { InputNumerico } from '../../components/campos/InputNumerico'
+import { InputNumerico } from '../../components/formulario/campos/InputNumerico'
 
 const CLASSE_INPUT = 'w-32 rounded-md border border-border px-2 py-1 text-right font-mono text-sm'
 

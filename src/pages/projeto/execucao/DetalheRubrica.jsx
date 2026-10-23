@@ -1,8 +1,9 @@
-import { categoriaRubricaOpcoes, naturezaDespesaOpcoes, situacaoFinanceiraOpcoes } from '../data/enums'
-import { corSemaforo, formatarData, formatarMoeda, rotuloDe } from '../data/formatadores'
-import Icon, { IconeColorido } from './Icon'
-import Modal from './Modal'
-import { BotaoSecundario } from './Botoes'
+import { categoriaRubricaOpcoes, naturezaDespesaOpcoes, situacaoFinanceiraOpcoes } from '../../../data/enums'
+import { formatarData, formatarMoeda, rotuloDe } from '../../../data/formatadores'
+import { corSemaforo } from '../../../data/cores'
+import Icon, { IconeColorido } from '../../../components/Icon'
+import Modal from '../../../components/Modal'
+import { BotaoSecundario } from '../../../components/Botoes'
 
 function Item({ rotulo, children }) {
   return (

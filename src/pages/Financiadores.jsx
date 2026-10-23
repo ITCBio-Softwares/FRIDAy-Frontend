@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { corPorPosicao, formatarMoeda } from '../data/formatadores'
+import { formatarMoeda } from '../data/formatadores'
+import { corPorPosicao } from '../data/cores'
 import { somarValores } from '../data/financeiro'
 import { filtrarFinanciadores } from '../data/filtros'
+import { linhasExportacaoFinanciadores } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useFinanciadores, useProjetos } from '../hooks/useDados'
@@ -12,18 +14,6 @@ import Paginacao from '../components/Paginacao'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
 import { CaixaDeBusca } from '../components/CaixaDeBusca'
-
-// Linhas da planilha da lista filtrada (busca aplicada): nome, sigla, site, projetos vinculados, total orçado e status.
-function linhasExportacao(financiadores, projetos) {
-  return [
-    ['Nome', 'Sigla', 'Site', 'Projetos', 'Total orçado', 'Status'],
-    ...financiadores.map((f) => {
-      const doFinanciador = projetos.filter((p) => p.financiadorId === f.id)
-      const orcado = somarValores(doFinanciador, 'valorOrcado')
-      return [f.nome, f.sigla ?? '', f.site ?? '', doFinanciador.length, formatarMoeda(orcado), f.ativo === false ? 'Inativo' : 'Ativo']
-    }),
-  ]
-}
 
 function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
   const orcado = somarValores(projetos, 'valorOrcado')
@@ -115,7 +105,7 @@ export default function Financiadores() {
   const { exportar, exportando } = useExportarPlanilha({
     recurso: 'financiadores',
     nome: 'financiadores.xlsx',
-    linhas: () => linhasExportacao(filtrados, projetos),
+    linhas: () => linhasExportacaoFinanciadores(filtrados, projetos),
   })
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 

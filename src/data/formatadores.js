@@ -1,8 +1,5 @@
-// Formatadores, rótulos e cores de apresentação. Nenhum registro do sistema mora aqui: os dados vêm da API
-// (src/api/servicos.js) através dos hooks de src/hooks/useDados.js.
-
-export const corPorcentagem = (n) =>
-  n >= 90 ? 'var(--color-critical)' : n >= 75 ? 'var(--color-warn)' : 'var(--color-ok)'
+// Formatadores e rótulos de apresentação (cores moram em data/cores.js). Nenhum registro do sistema mora
+// aqui: os dados vêm da API (src/api/servicos.js) através dos hooks de src/hooks/useDados.js.
 
 const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const MOEDA_COMPACTA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', notation: 'compact', maximumFractionDigits: 1 })
@@ -31,61 +28,6 @@ export const hojeLocal = () => {
 }
 
 export const rotuloDe = (lista, valor) => lista.find((o) => o.valor === valor)?.rotulo ?? valor ?? '—'
-
-// Cor por instituição, para dar uma pista visual rápida nos cartões de projeto.
-export const corInstituicao = { ITCBIO: 'var(--color-accent-blue)', UFPE: 'var(--color-accent-violet)' }
-export const corInstituicaoSoft = { ITCBIO: 'var(--color-accent-blue-soft)', UFPE: 'var(--color-accent-violet-soft)' }
-
-// Cor por módulo do menu/tela inicial — mesmo "name" usado em components/Icon.jsx.
-// 'cronograma' é SVG (só os PNG servem de máscara): quem for colorir precisa tratar à parte.
-export const coresModulo = {
-  dashboard: { cor: 'var(--color-accent)', fundo: 'var(--color-accent-soft)' },
-  usuarios: { cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
-  financiadores: { cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
-  contas: { cor: 'var(--color-ok)', fundo: 'var(--color-ok-soft)' },
-  projetos: { cor: 'var(--color-accent-blue)', fundo: 'var(--color-accent-blue-soft)' },
-  produtos: { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
-  filtro: { cor: 'var(--color-accent-rose)', fundo: 'var(--color-accent-rose-soft)' },
-  cronograma: { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
-}
-
-// Rotação de cores "neutras" (sem significado fixo), para dar variedade a listas de cartões
-// onde cada item não tem uma cor própria no domínio (ex.: financiadores).
-const rotacaoCores = [
-  { cor: 'var(--color-accent)', fundo: 'var(--color-accent-soft)' },
-  { cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
-  { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
-  { cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
-  { cor: 'var(--color-accent-blue)', fundo: 'var(--color-accent-blue-soft)' },
-  { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
-]
-
-// Cor de um item (financiador ou projeto) pela posição dele numa lista completa (sem busca nem página), pra
-// ser sempre a mesma em toda tela que mostrar algo ligado àquele item (ex.: financiador na tela de
-// Financiadores e nos cartões de Contas; projeto em Projetos e na Consulta Financeira). `null` se o id não
-// estiver na lista.
-export function corPorPosicao(lista, id) {
-  const posicao = (lista ?? []).findIndex((item) => item.id === id)
-  return posicao < 0 ? null : rotacaoCores[posicao % rotacaoCores.length]
-}
-
-export const corStatusProduto = {
-  PLANEJADO: 'var(--color-muted-2)',
-  EM_ANDAMENTO: 'var(--color-warn)',
-  CONCLUIDO: 'var(--color-ok)',
-  ENTREGUE: 'var(--color-accent)',
-  CANCELADO: 'var(--color-critical)',
-}
-
-// Semáforo da rubrica (o backend ainda não o calcula: BACK-04).
-export const corSemaforo = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
-
-// Status de meta e etapa (A_INICIAR, EM_ANDAMENTO, CONCLUIDA), mesmas cores do status de produto.
-export const corStatusMetaOuEtapa = {
-  A_INICIAR: 'var(--color-muted-2)',
-  EM_ANDAMENTO: 'var(--color-warn)',
-  CONCLUIDA: 'var(--color-ok)',
-}
 
 // Nome de exibição de um projeto: o apelido é o "código" curto (ex.: PROJ-01).
 export const rotuloProjeto = (p) => p?.apelido || p?.nome || p?.id

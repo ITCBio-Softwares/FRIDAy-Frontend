@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { InputNumerico } from '../../components/campos/InputNumerico'
+import { InputNumerico } from '../../components/formulario/campos/InputNumerico'
 
 // `InputNumerico` é controlado (recebe `valor`/`aoMudar`): o wrapper guarda o estado, igual um formulário de
 // verdade faria, pra testar o ciclo completo (digitar → aoMudar → nova formatação exibida).

@@ -7,9 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import * as handler from '../api/mock/handler'
-import Dashboard from '../pages/Dashboard'
-import ProjetoDetalhe from '../pages/ProjetoDetalhe'
-import ConsultaDeducoes from '../pages/ConsultaDeducoes'
+import Dashboard from '../pages/dashboard/Dashboard'
+import ProjetoDetalhe from '../pages/projeto/ProjetoDetalhe'
+import ConsultaDeducoes from '../pages/consulta/ConsultaDeducoes'
 import { renderizarNaRota } from './suporte/utilitarios'
 
 const rotas = [

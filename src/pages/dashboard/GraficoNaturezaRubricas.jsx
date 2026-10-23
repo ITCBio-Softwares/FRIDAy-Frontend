@@ -3,7 +3,7 @@ import { ResponsiveContainer, BarChart, Bar, CartesianGrid, XAxis, YAxis, Toolti
 import { naturezaDespesaOpcoes } from '../../data/enums'
 import { formatarMoeda, formatarMoedaCompacta, rotuloDe } from '../../data/formatadores'
 import { propsTooltip } from './tooltip'
-import { distribuirCores } from './cores'
+import { distribuirCores } from '../../data/cores'
 import FiltroDeProjetos from './FiltroDeProjetos'
 
 // Cor de cada natureza pela posição FIXA dela em naturezaDespesaOpcoes (não pela posição entre as

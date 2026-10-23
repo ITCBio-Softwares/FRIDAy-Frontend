@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { formatarMoeda, hojeLocal, rotuloEtapaFinanceiro } from '../../data/formatadores'
 import { etapaAtual, situacaoDaEtapa, somarValores } from '../../data/financeiro'
-import { useContas, useDeducoes, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
+import {
+  useContas,
+  useDeducoes,
+  useDevolverSaldoNegativo,
+  useEncerrarEtapa,
+  useEtapasFinanceiro,
+  useReabrirEtapa,
+  useRubricasDoProjeto,
+  useRubricasEtapa,
+} from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
-import { servicos } from '../../api/servicos'
-import { invalidarRecurso } from '../../api/chaves'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
-import DetalheRubrica from '../../components/DetalheRubrica'
+import DetalheRubrica from './execucao/DetalheRubrica'
 import { DialogoConfirmacao } from '../../components/Dialogos'
 import ModalEncerrarEtapa from './ModalEncerrarEtapa'
 import { AbaEtapa } from './execucao/AbaEtapa'
@@ -35,7 +41,6 @@ function etapasSeguintesEncerradas(etapas, etapa) {
 // Clicar num cartão (fora dos botões internos) abre o detalhe completo em center peek (`DetalheRubrica`).
 export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const ui = useUi()
-  const queryClient = useQueryClient()
   const [busca, setBusca] = useState('')
   const [detalheId, setDetalheId] = useState(null)
   const [aba, setAba] = useState('total')
@@ -81,30 +86,29 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
     document.getElementById(`rubrica-${rubricaDestaque}`)?.scrollIntoView?.({ block: 'center', behavior: 'smooth' })
   }, [rubricaDestaque, rubricasQ.isSuccess])
 
-  const encerrar = useMutation({
-    mutationFn: ({ id, corpo }) => servicos.etapasFinanceiro.encerrar(id, corpo),
-    onSuccess: () => {
-      invalidarRecurso(queryClient, 'etapasFinanceiro')
-      setDialogoEtapa(null)
-      ui.showToast('Etapa encerrada')
-    },
-  })
-  const reabrir = useMutation({
-    mutationFn: (id) => servicos.etapasFinanceiro.reabrir(id),
-    onSuccess: () => {
-      invalidarRecurso(queryClient, 'etapasFinanceiro')
-      setDialogoEtapa(null)
-      ui.showToast('Etapa reaberta')
-    },
-  })
-  const devolverSaldoNegativo = useMutation({
-    mutationFn: (id) => servicos.rubricasEtapa.devolverSaldoNegativo(id),
-    onSuccess: () => {
-      invalidarRecurso(queryClient, 'rubricasEtapa')
-      ui.showToast('Saldo devolvido à etapa de origem')
-    },
-    onError: (erro) => ui.showToast(`Não foi possível devolver o saldo: ${erro.message}`),
-  })
+  const encerrar = useEncerrarEtapa()
+  const reabrir = useReabrirEtapa()
+  const devolverSaldoNegativo = useDevolverSaldoNegativo()
+
+  const encerrarEtapa = (variaveis) =>
+    encerrar.mutate(variaveis, {
+      onSuccess: () => {
+        setDialogoEtapa(null)
+        ui.showToast('Etapa encerrada')
+      },
+    })
+  const reabrirEtapa = (id) =>
+    reabrir.mutate(id, {
+      onSuccess: () => {
+        setDialogoEtapa(null)
+        ui.showToast('Etapa reaberta')
+      },
+    })
+  const devolverSaldo = (id) =>
+    devolverSaldoNegativo.mutate(id, {
+      onSuccess: () => ui.showToast('Saldo devolvido à etapa de origem'),
+      onError: (erro) => ui.showToast(`Não foi possível devolver o saldo: ${erro.message}`),
+    })
 
   // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas.
   const saldoAAlocar =
@@ -232,7 +236,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           rubrica={rubricaDetalhada}
           deducoes={deducoesDaRubricaDetalhada}
           saldosNegativosHerdados={saldosNegativosHerdados}
-          aoDevolverSaldoNegativo={(id) => devolverSaldoNegativo.mutate(id)}
+          aoDevolverSaldoNegativo={devolverSaldo}
           aoFechar={() => setDetalheId(null)}
           aoEditarRubrica={() => {
             setDetalheId(null)
@@ -258,7 +262,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
             .map((re) => ({ rubricaId: re.rubricaId, nome: rubricas.find((r) => r.id === re.rubricaId)?.nome ?? '—', saldo: Number(re.saldo ?? 0) }))}
           ocupado={encerrar.isPending}
           erro={encerrar.error?.message}
-          aoConfirmar={(corpo) => encerrar.mutate({ id: abaAtual.id, corpo })}
+          aoConfirmar={(corpo) => encerrarEtapa({ id: abaAtual.id, corpo })}
           aoCancelar={() => {
             encerrar.reset()
             setDialogoEtapa(null)
@@ -278,7 +282,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           rotuloConfirmar="Reabrir etapa"
           ocupado={reabrir.isPending}
           erro={reabrir.error?.message}
-          aoConfirmar={() => reabrir.mutate(abaAtual.id)}
+          aoConfirmar={() => reabrirEtapa(abaAtual.id)}
           aoCancelar={() => {
             reabrir.reset()
             setDialogoEtapa(null)

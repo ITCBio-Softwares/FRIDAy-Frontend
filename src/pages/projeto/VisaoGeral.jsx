@@ -1,5 +1,6 @@
 import { instituicaoOpcoes, statusProjetoOpcoes } from '../../data/enums'
-import { corInstituicao, corInstituicaoSoft, corSemaforo, formatarData, formatarMoeda, hojeLocal, rotuloDe, rotuloEtapaFinanceiro, rotuloProjeto } from '../../data/formatadores'
+import { formatarData, formatarMoeda, hojeLocal, rotuloDe, rotuloEtapaFinanceiro, rotuloProjeto } from '../../data/formatadores'
+import { corInstituicao, corInstituicaoSoft, corSemaforo } from '../../data/cores'
 import { useDadosFinanceirosProjeto, useEtapasFinanceiro, useRubricasDoProjeto, useRubricasEtapa } from '../../hooks/useDados'
 import { situacaoDaEtapa, somarValores } from '../../data/financeiro'
 import { useUi } from '../../context/useUi'

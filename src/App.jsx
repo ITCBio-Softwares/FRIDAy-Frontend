@@ -10,14 +10,14 @@ import { FORM_SPECS } from './forms/formSpecs'
 import { RECURSOS } from './config/recursos'
 
 // Cada página vira um pedaço separado do bundle, baixado só quando a rota é aberta.
-const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Dashboard = lazy(() => import('./pages/dashboard/Dashboard'))
 const Projetos = lazy(() => import('./pages/Projetos'))
-const ProjetoDetalhe = lazy(() => import('./pages/ProjetoDetalhe'))
+const ProjetoDetalhe = lazy(() => import('./pages/projeto/ProjetoDetalhe'))
 const Financiadores = lazy(() => import('./pages/Financiadores'))
 const Contas = lazy(() => import('./pages/Contas'))
-const ConsultaFinanceira = lazy(() => import('./pages/ConsultaFinanceira'))
-const ConsultaDeducoes = lazy(() => import('./pages/ConsultaDeducoes'))
-const ConsultaRubricas = lazy(() => import('./pages/ConsultaRubricas'))
+const ConsultaFinanceira = lazy(() => import('./pages/consulta/ConsultaFinanceira'))
+const ConsultaDeducoes = lazy(() => import('./pages/consulta/ConsultaDeducoes'))
+const ConsultaRubricas = lazy(() => import('./pages/consulta/ConsultaRubricas'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))

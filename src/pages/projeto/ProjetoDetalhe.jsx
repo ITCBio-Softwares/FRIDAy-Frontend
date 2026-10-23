@@ -1,9 +1,9 @@
 import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { useProjeto } from '../hooks/useDados'
-import { Carregando, ErroCarga } from '../components/Estados'
-import VisaoGeral from './projeto/VisaoGeral'
-import ExecucaoFinanceira from './projeto/ExecucaoFinanceira'
-import PlanejamentoFisico from './projeto/PlanejamentoFisico'
+import { useProjeto } from '../../hooks/useDados'
+import { Carregando, ErroCarga } from '../../components/Estados'
+import VisaoGeral from './VisaoGeral'
+import ExecucaoFinanceira from './ExecucaoFinanceira'
+import PlanejamentoFisico from './PlanejamentoFisico'
 
 const ABAS = [
   ['geral', 'Visão Geral'],

@@ -1,16 +1,13 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { servicos } from '../../api/servicos'
-import { invalidarRecurso } from '../../api/chaves'
 import { porId } from '../../api/colecoes'
-import { useLimiaresDoProjeto } from '../../hooks/useDados'
+import { useLimiaresDoProjeto, useSalvarRegistro } from '../../hooks/useDados'
 import { FORM_SPECS, montarOpcoesDoCampo, valorPadrao } from '../../forms/formSpecs'
 import { campoVisivel, montarPayload, validarFormulario } from '../../forms/validacao'
 import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/enums'
-import CampoFormulario from '../../components/CampoFormulario'
+import CampoFormulario from '../../components/formulario/CampoFormulario'
 import Modal from '../../components/Modal'
-import { CLASSE_INPUT } from '../../components/campos/estilos'
-import { InputNumerico } from '../../components/campos/InputNumerico'
+import { CLASSE_INPUT } from '../../components/formulario/campos/estilos'
+import { InputNumerico } from '../../components/formulario/campos/InputNumerico'
 
 function tituloDoElemento(escopo, escopoId, { rubricasPorId, metasPorId, etapasPorId, produtosPorId }) {
   if (escopo === 'PROJETO' || !escopoId) return 'Projeto inteiro'
@@ -96,13 +93,13 @@ const dadosIniciais = (spec, projeto) => ({
   projetoId: projeto.id,
 })
 
-function NovoLimiarInline({ projeto, listas, aoCriado }) {
+function NovoLimiarInline({ projeto, listas }) {
   const spec = FORM_SPECS.limiar
   const camposVisiveis = spec.campos.filter((c) => c.chave !== 'projetoId' && c.chave !== 'ativo')
   const [dados, setDados] = useState(() => dadosIniciais(spec, projeto))
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
-  const [enviando, setEnviando] = useState(false)
+  const salvar = useSalvarRegistro()
 
   const alterar = (chave) => (valor) => {
     setDados((d) => ({ ...d, [chave]: valor }))
@@ -115,17 +112,13 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
       setErros(invalidos)
       return
     }
-    setEnviando(true)
     setErroGeral('')
     try {
-      await servicos.limiares.criar(montarPayload(spec, dados, false, listas))
+      await salvar.mutateAsync({ recurso: 'limiares', dados: montarPayload(spec, dados, false, listas) })
       setDados(dadosIniciais(spec, projeto))
       setErros({})
-      await aoCriado()
     } catch (erro) {
       setErroGeral(erro.message)
-    } finally {
-      setEnviando(false)
     }
   }
 
@@ -158,10 +151,10 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
       <button
         type="button"
         onClick={adicionar}
-        disabled={enviando}
+        disabled={salvar.isPending}
         className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
       >
-        {enviando ? 'Adicionando…' : '+ Adicionar limiar'}
+        {salvar.isPending ? 'Adicionando…' : '+ Adicionar limiar'}
       </button>
     </div>
   )
@@ -171,8 +164,8 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
 // elemento, cada um editável em nome/valor/cor (caráter e escopo não mudam depois de criado); "Novo limiar"
 // embutido abaixo, pros que ainda não existem.
 export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
-  const queryClient = useQueryClient()
   const limiaresQ = useLimiaresDoProjeto(projeto.id)
+  const salvarRegistro = useSalvarRegistro()
   const [edicoes, setEdicoes] = useState({}) // { [limiarId]: { nome, valor, cor } }
   const [salvandoId, setSalvandoId] = useState(null)
   const [erroPorId, setErroPorId] = useState({})
@@ -204,12 +197,11 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
     setSalvandoId(limiar.id)
     setErroPorId((e) => ({ ...e, [limiar.id]: undefined }))
     try {
-      await servicos.limiares.atualizar(limiar.id, { nome: v.nome.trim(), valor: Number(v.valor), cor: v.cor })
+      await salvarRegistro.mutateAsync({ recurso: 'limiares', id: limiar.id, dados: { nome: v.nome.trim(), valor: Number(v.valor), cor: v.cor } })
       setEdicoes((e) => {
         const { [limiar.id]: _removido, ...resto } = e
         return resto
       })
-      invalidarRecurso(queryClient, 'limiares')
     } catch (erro) {
       setErroPorId((e) => ({ ...e, [limiar.id]: erro.message }))
     } finally {
@@ -262,7 +254,7 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
           </div>
         )}
 
-        <NovoLimiarInline projeto={projeto} listas={listas} aoCriado={() => invalidarRecurso(queryClient, 'limiares')} />
+        <NovoLimiarInline projeto={projeto} listas={listas} />
     </Modal>
   )
 }

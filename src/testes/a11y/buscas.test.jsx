@@ -14,8 +14,8 @@ import { Route } from 'react-router-dom'
 import Projetos from '../../pages/Projetos'
 import Financiadores from '../../pages/Financiadores'
 import Contas from '../../pages/Contas'
-import ConsultaRubricas from '../../pages/ConsultaRubricas'
-import ConsultaDeducoes from '../../pages/ConsultaDeducoes'
+import ConsultaRubricas from '../../pages/consulta/ConsultaRubricas'
+import ConsultaDeducoes from '../../pages/consulta/ConsultaDeducoes'
 import { renderizarNaRota } from '../suporte/utilitarios'
 
 describe('formulários de busca (role search)', () => {

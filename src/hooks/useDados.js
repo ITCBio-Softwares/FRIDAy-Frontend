@@ -94,3 +94,30 @@ export function useAtualizarParcial(recurso) {
     onSuccess: () => invalidarRecurso(cliente, recurso),
   })
 }
+
+// Encerrar uma etapa financeira: grava o repasse de saldo na etapa seguinte (ver ExecucaoFinanceira.jsx).
+export function useEncerrarEtapa() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, corpo }) => servicos.etapasFinanceiro.encerrar(id, corpo),
+    onSuccess: () => invalidarRecurso(cliente, 'etapasFinanceiro'),
+  })
+}
+
+// Reabrir uma etapa financeira encerrada: desfaz o repasse que o encerramento tinha gravado.
+export function useReabrirEtapa() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => servicos.etapasFinanceiro.reabrir(id),
+    onSuccess: () => invalidarRecurso(cliente, 'etapasFinanceiro'),
+  })
+}
+
+// Devolver à etapa de origem um saldo negativo que uma fatia (rubrica-etapa) recebeu por repasse.
+export function useDevolverSaldoNegativo() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: (id) => servicos.rubricasEtapa.devolverSaldoNegativo(id),
+    onSuccess: () => invalidarRecurso(cliente, 'rubricasEtapa'),
+  })
+}

@@ -1,6 +1,7 @@
-import { statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../data/enums'
-import { corStatusProduto, formatarData, rotuloDe } from '../data/formatadores'
-import Icon from './Icon'
+import { statusMetaOuEtapaOpcoes, statusProdutoOpcoes } from '../../data/enums'
+import { formatarData, rotuloDe } from '../../data/formatadores'
+import { corStatusProduto } from '../../data/cores'
+import Icon from '../../components/Icon'
 
 function Item({ rotulo, children }) {
   return (

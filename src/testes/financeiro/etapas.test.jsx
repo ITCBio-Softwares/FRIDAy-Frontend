@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import ProjetoDetalhe from '../../pages/ProjetoDetalhe'
+import ProjetoDetalhe from '../../pages/projeto/ProjetoDetalhe'
 import { servicos } from '../../api/servicos'
 import { renderizarNaRota } from '../suporte/utilitarios'
 

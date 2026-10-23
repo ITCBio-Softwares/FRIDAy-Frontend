@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { screen, within, fireEvent, waitFor } from '@testing-library/react'
 import { Navigate, Route, useLocation } from 'react-router-dom'
-import ConsultaFinanceira from '../../pages/ConsultaFinanceira'
-import ConsultaDeducoes from '../../pages/ConsultaDeducoes'
-import ConsultaRubricas from '../../pages/ConsultaRubricas'
+import ConsultaFinanceira from '../../pages/consulta/ConsultaFinanceira'
+import ConsultaDeducoes from '../../pages/consulta/ConsultaDeducoes'
+import ConsultaRubricas from '../../pages/consulta/ConsultaRubricas'
 import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte/utilitarios'
 
 describe('ConsultaFinanceira', () => {

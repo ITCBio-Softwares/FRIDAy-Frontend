@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
-import { coresModulo } from '../data/formatadores'
-import Icon from '../components/Icon'
+import { coresModulo } from '../../data/cores'
+import Icon from '../../components/Icon'
 
 const opcoes = [
   {

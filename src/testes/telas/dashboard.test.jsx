@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
-import Dashboard from '../../pages/Dashboard'
+import Dashboard from '../../pages/dashboard/Dashboard'
 import { servicos } from '../../api/servicos'
 import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 

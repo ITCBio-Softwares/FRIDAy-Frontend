@@ -1,33 +1,18 @@
 import { Link } from 'react-router-dom'
-import { categoriaRubricaOpcoes } from '../data/enums'
-import { corPorPosicao, formatarMoeda, rotuloDe } from '../data/formatadores'
-import { enriquecerRubricas, filtrarRubricas, ordenacaoRubricasOpcoes, ordenarRubricas } from '../data/consultaRubricas'
-import { paginar } from '../data/paginacao'
-import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
-import { useContas, useFinanciadores, useProjetos, useRubricas } from '../hooks/useDados'
-import { useUi } from '../context/useUi'
-import { Carregando, ErroCarga } from '../components/Estados'
-import Paginacao from '../components/Paginacao'
-import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
-import { BotaoEditar, BotaoIcone } from '../components/Botoes'
-import { CampoDeBusca } from '../components/CaixaDeBusca'
-
-// Linhas da planilha da lista filtrada e ordenada.
-function linhasExportacao(rubricas) {
-  return [
-    ['Rubrica', 'Projeto', 'Financiador', 'Conta', 'Categoria', 'Valor orçado', 'Gasto', 'Saldo'],
-    ...rubricas.map((r) => [
-      r.nome,
-      r.projeto ?? '',
-      r.financiador ?? '',
-      r.conta ?? '',
-      rotuloDe(categoriaRubricaOpcoes, r.categoria),
-      formatarMoeda(r.valorOrcado),
-      formatarMoeda(r.gasto),
-      r.saldo != null ? formatarMoeda(r.saldo) : '',
-    ]),
-  ]
-}
+import { categoriaRubricaOpcoes } from '../../data/enums'
+import { formatarMoeda, rotuloDe } from '../../data/formatadores'
+import { corPorPosicao } from '../../data/cores'
+import { enriquecerRubricas, filtrarRubricas, ordenacaoRubricasOpcoes, ordenarRubricas } from '../../data/consultaRubricas'
+import { paginar } from '../../data/paginacao'
+import { useExportarPlanilha } from '../../hooks/useExportarPlanilha'
+import { useContas, useFinanciadores, useProjetos, useRubricas } from '../../hooks/useDados'
+import { useUi } from '../../context/useUi'
+import { Carregando, ErroCarga } from '../../components/Estados'
+import Paginacao from '../../components/Paginacao'
+import { useFiltrosNaUrl } from '../../hooks/useFiltrosNaUrl'
+import { BotaoEditar, BotaoIcone } from '../../components/Botoes'
+import { CampoDeBusca } from '../../components/CaixaDeBusca'
+import { linhasExportacaoRubricas } from '../../data/exportacao'
 
 // Consulta de Rubricas (Consulta Financeira): todas as rubricas do sistema, com busca, filtros (projeto,
 // financiador, conta, categoria) e ordenação, tudo na URL. A conta é a efetiva: a da rubrica ou, sem ela, a do projeto.
@@ -54,7 +39,7 @@ export default function ConsultaRubricas() {
 
 
   const filtradas = ordenarRubricas(filtrarRubricas(rubricas, filtro), ordenacao)
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'rubricas', nome: 'rubricas.xlsx', linhas: () => linhasExportacao(filtradas) })
+  const { exportar, exportando } = useExportarPlanilha({ recurso: 'rubricas', nome: 'rubricas.xlsx', linhas: () => linhasExportacaoRubricas(filtradas) })
   const filtroAtivo = Object.values(filtro).some(Boolean)
   const { pagina, totalPaginas, visiveis } = paginar(filtradas, Number(params.get('pagina')) || 1)
 
