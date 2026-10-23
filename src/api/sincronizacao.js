@@ -72,15 +72,15 @@ export async function sincronizarLimiares(spec, dados, elementoId, listas) {
 }
 
 // O campo `etapasFinanceiro` do projeto (ver EtapasFinanceiroProjeto em components/campos) lista as etapas
-// financeiras (parcelas do financiador) e é a fonte da verdade ao salvar: etapas pelo mesmo número são
-// atualizadas, as novas são criadas e as que saíram da lista são excluídas (o servidor recusa se já têm
-// deduções). Campo vazio = só a "Etapa Única" automática (100%, vigência do projeto): é criada se o projeto
-// ainda não tem etapa e, se for a única e ainda estiver aberta, acompanha o valor orçado e a vigência do
-// projeto. Devolve `true` quando mexeu nas etapas — aí as rubricas do projeto precisam ser redistribuídas.
+// financeiras (parcelas do financiador) e é a fonte da verdade ao salvar: o conjunto inteiro vai numa única chamada
+// atômica (`POST /etapas-financeiro/sincronizar`), que atualiza as etapas com o mesmo `id` (ou número), cria as novas e
+// apaga as que saíram da lista (o servidor recusa se já têm deduções). Campo vazio = só a "Etapa Única" automática
+// (100%, vigência do projeto): é criada se o projeto ainda não tem etapa e, se for a única e ainda estiver aberta,
+// acompanha o valor orçado e a vigência do projeto. Devolve `true` quando mexeu nas etapas — aí as rubricas do projeto
+// precisam ser redistribuídas.
 export async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
   if (spec.recurso !== 'projetos' || !projetoId) return false
   const linhas = (dados.etapasFinanceiro ?? []).filter((l) => l.numero || l.dataInicio || l.dataFim || l.valorDistribuido)
-  const existentes = await servicos.etapasFinanceiro.porProjeto(projetoId)
 
   if (linhas.length === 0) {
     const unica = {
@@ -89,37 +89,28 @@ export async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
       dataFim: dados.dataFim || null,
       valorDistribuido: Number(dados.valorOrcado) || 0,
     }
+    const existentes = await servicos.etapasFinanceiro.porProjeto(projetoId)
     if (existentes.length === 0) {
-      await servicos.etapasFinanceiro.criar({ projetoId, ...unica, status: 'aberta' })
+      await servicos.etapasFinanceiro.sincronizar(projetoId, [unica])
       return true
     }
     if (existentes.length === 1 && existentes[0].status !== 'encerrada') {
-      await servicos.etapasFinanceiro.atualizar(existentes[0].id, {
-        dataInicio: unica.dataInicio,
-        dataFim: unica.dataFim,
-        valorDistribuido: unica.valorDistribuido,
-      })
+      await servicos.etapasFinanceiro.sincronizar(projetoId, [{ ...unica, id: existentes[0].id }])
       return true
     }
     return false
   }
 
-  const porNumero = new Map(existentes.map((e) => [Number(e.numero), e]))
-  const numeros = new Set(linhas.map((l) => Number(l.numero)))
-  const operacoes = linhas.map((l) => {
-    const corpo = {
+  await servicos.etapasFinanceiro.sincronizar(
+    projetoId,
+    linhas.map((l) => ({
+      ...(l.id ? { id: l.id } : {}),
       numero: Number(l.numero),
       dataInicio: l.dataInicio || null,
       dataFim: l.dataFim || null,
       valorDistribuido: Number(l.valorDistribuido),
-    }
-    const atual = porNumero.get(corpo.numero)
-    return atual
-      ? servicos.etapasFinanceiro.atualizar(atual.id, corpo)
-      : servicos.etapasFinanceiro.criar({ projetoId, ...corpo, status: 'aberta' })
-  })
-  for (const e of existentes) if (!numeros.has(Number(e.numero))) operacoes.push(servicos.etapasFinanceiro.remover(e.id))
-  await Promise.all(operacoes)
+    }))
+  )
   return true
 }
 

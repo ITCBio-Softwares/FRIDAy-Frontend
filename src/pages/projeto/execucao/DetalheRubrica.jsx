@@ -18,18 +18,7 @@ const periodo = (inicio, fim) => (inicio || fim ? `${formatarData(inicio)} a ${f
 
 // Center peek com o detalhe de uma rubrica: especificações (categoria, natureza, vigência, valores) e a
 // lista completa de deduções. Abre ao clicar no cartão em ExecucaoFinanceira.jsx (fora dos botões internos).
-// `saldosNegativosHerdados`: [{ id (rubricaEtapaId), valor, rotuloEtapa, rotuloOrigem }], uma por fatia desta
-// rubrica que recebeu saldo negativo de uma etapa anterior já encerrada — cada uma oferece devolvê-lo.
-export default function DetalheRubrica({
-  rubrica: r,
-  deducoes,
-  saldosNegativosHerdados = [],
-  aoDevolverSaldoNegativo,
-  aoEditarRubrica,
-  aoEditarDeducao,
-  aoNovaDeducao,
-  aoFechar,
-}) {
+export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, aoEditarDeducao, aoNovaDeducao, aoFechar }) {
   return (
     <Modal aoFechar={aoFechar} z={55} ariaLabelledBy="titulo-detalhe-rubrica" className="flex max-h-[85vh] w-full max-w-lg flex-col p-6">
       <div className="mb-1 flex items-start justify-between gap-3">
@@ -58,30 +47,6 @@ export default function DetalheRubrica({
             </div>
           )}
         </dl>
-
-        {saldosNegativosHerdados.length > 0 && (
-          <div className="mt-4 flex flex-col gap-2">
-            {saldosNegativosHerdados.map((s) => (
-              <div
-                key={s.id}
-                role="note"
-                className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-critical bg-red-50 px-3 py-2 text-sm"
-              >
-                <span>
-                  Saldo negativo de <strong className="font-mono">{formatarMoeda(Math.abs(s.valor))}</strong> na {s.rotuloEtapa}, recebido
-                  da {s.rotuloOrigem}.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => aoDevolverSaldoNegativo(s.id)}
-                  className="shrink-0 rounded-md border border-critical px-2.5 py-1 text-xs font-medium text-critical hover:bg-red-100"
-                >
-                  Devolver à {s.rotuloOrigem}
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
 
         <div className="mt-4">
           <div className="mb-1.5 flex items-center justify-between">
