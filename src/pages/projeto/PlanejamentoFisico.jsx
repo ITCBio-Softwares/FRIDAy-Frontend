@@ -86,9 +86,7 @@ export default function PlanejamentoFisico({ projeto }) {
       <div className="flex flex-col gap-0.5">
         {cronogramaQ.isPending && <Carregando />}
         {cronogramaQ.isError && <ErroCarga erro={cronogramaQ.error} aoTentarNovamente={cronogramaQ.refetch} />}
-        {cronogramaQ.isSuccess && cronograma.length === 0 && (
-          <p className="mb-2 text-sm text-muted-4">Nenhuma meta cadastrada ainda.</p>
-        )}
+        {cronogramaQ.isSuccess && cronograma.length === 0 && <p className="mb-2 text-sm text-muted-4">Nenhuma meta cadastrada ainda.</p>}
         {cronograma.map((n) => {
           const meta = n.tipo === 'meta'
           const aberto = expandidos.includes(n.id)

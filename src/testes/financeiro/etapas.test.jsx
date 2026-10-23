@@ -5,7 +5,10 @@ import ProjetoDetalhe from '../../pages/projeto/ProjetoDetalhe'
 import { servicos } from '../../api/servicos'
 import { renderizarNaRota } from '../suporte/utilitarios'
 
-const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
+const rotas = [
+  <Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />,
+  <Route key="l" path="/projetos" element={<div>Lista</div>} />,
+]
 const abrirOrcamento = () => renderizarNaRota(rotas, '/projetos/prj-exemplo?aba=financeiro')
 const abaEtapa = (n) => screen.findByRole('tab', { name: new RegExp(`^Etapa ${n}`) })
 // decimais voltam como texto ("42937.50"), como no backend
@@ -57,7 +60,7 @@ describe('Aba Orçamento: etapas financeiras', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(await sobraDaFatia('rub-equip-e3')).toBe(42937.5)
     expect(await sobraDaFatia('rub-mat-e3')).toBe(42937.5)
-    expect((await etapaDe('prj-exemplo-e2'))).toMatchObject({ status: 'encerrada', sobraRepassada: 171750 })
+    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'encerrada', sobraRepassada: 171750 })
   })
 
   it('distribuição manual: a soma precisa fechar com o saldo, senão não deixa encerrar', async () => {
@@ -93,7 +96,7 @@ describe('Aba Orçamento: etapas financeiras', () => {
     await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
-    expect((await etapaDe('prj-exemplo-e2'))).toMatchObject({ status: 'encerrada', sobraRepassada: 0 })
+    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'encerrada', sobraRepassada: 0 })
   })
 
   it('última etapa: não há para onde repassar, encerrar só marca como concluída', async () => {
@@ -106,7 +109,7 @@ describe('Aba Orçamento: etapas financeiras', () => {
     expect(within(modal).queryByRole('radio')).not.toBeInTheDocument()
     await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect((await etapaDe('prj-exemplo-e3'))).toMatchObject({ status: 'encerrada', sobraRepassada: 0 })
+    expect(await etapaDe('prj-exemplo-e3')).toMatchObject({ status: 'encerrada', sobraRepassada: 0 })
   })
 })
 
@@ -116,7 +119,7 @@ describe('Reabrir etapa', () => {
     expect(await sobraDaFatia('rub-equip-e3')).toBe(30625)
     await servicos.etapasFinanceiro.reabrir('prj-exemplo-e2')
     expect(await sobraDaFatia('rub-equip-e3')).toBe(0)
-    expect((await etapaDe('prj-exemplo-e2'))).toMatchObject({ status: 'aberta', sobraRepassada: 0 })
+    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'aberta', sobraRepassada: 0 })
   })
 
   // Sem escolha de cascata (o backend real não aceita corpo nem bloqueia por isso): reabrir funciona mesmo

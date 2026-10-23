@@ -43,7 +43,11 @@ export function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoA
         <dt className="text-muted-3">Deduzido</dt>
         <dd className="text-right font-mono">{formatarMoeda(re.deduzido)}</dd>
         <dt className="text-muted-3">Saldo</dt>
-        <dd className="text-right font-mono font-semibold" style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }} title={saldo < 0 ? 'Acima do orçado' : undefined}>
+        <dd
+          className="text-right font-mono font-semibold"
+          style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }}
+          title={saldo < 0 ? 'Acima do orçado' : undefined}
+        >
           {saldo < 0 && <span aria-hidden="true">⚠ </span>}
           {saldo < 0 && <span className="sr-only">Acima do orçado: </span>}
           {formatarMoeda(saldo)}
@@ -60,10 +64,7 @@ export function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoA
       </div>
       <div className="h-[115px] overflow-y-auto pr-0.5 [scrollbar-width:thin]">
         {deducoes.map((d) => (
-          <div
-            key={d.id}
-            className="mt-2 flex items-center gap-2 border-t border-border-faint pt-2 text-sm"
-          >
+          <div key={d.id} className="mt-2 flex items-center gap-2 border-t border-border-faint pt-2 text-sm">
             <span className="font-mono text-xs text-muted-3">{d.competencia ?? formatarData(d.dataLancamento)}</span>
             <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
               {d.notaFiscal || rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}

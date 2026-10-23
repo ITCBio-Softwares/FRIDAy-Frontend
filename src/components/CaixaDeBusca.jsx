@@ -3,7 +3,9 @@ const CLASSE_PILULA = 'flex flex-1 items-center gap-2 rounded-full border border
 function Interior({ valor, aoMudar, rotuloInput, placeholder, apagavel }) {
   return (
     <>
-      <span aria-hidden="true" className="text-muted-4">⌕</span>
+      <span aria-hidden="true" className="text-muted-4">
+        ⌕
+      </span>
       <input
         type="search"
         value={valor}

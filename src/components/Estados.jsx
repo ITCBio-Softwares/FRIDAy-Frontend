@@ -4,10 +4,7 @@
 export function Carregando({ texto = 'Carregando…' }) {
   return (
     <div role="status" aria-live="polite" className="flex items-center gap-2.5 p-4 text-sm text-muted-3">
-      <span
-        aria-hidden="true"
-        className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent"
-      />
+      <span aria-hidden="true" className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent" />
       {texto}
     </div>
   )
@@ -16,9 +13,7 @@ export function Carregando({ texto = 'Carregando…' }) {
 export function ErroCarga({ erro, aoTentarNovamente }) {
   return (
     <div role="alert" className="flex flex-col items-start gap-2.5 rounded-xl border border-border bg-white p-4">
-      <p className="text-sm text-critical">
-        {erro?.message || 'Não foi possível carregar os dados.'}
-      </p>
+      <p className="text-sm text-critical">{erro?.message || 'Não foi possível carregar os dados.'}</p>
       {aoTentarNovamente && (
         <button
           type="button"

@@ -17,7 +17,15 @@ import { somarValores } from './financeiro'
 export function linhasExportacaoContas(contas) {
   return [
     ['Nome', 'Financiador', 'Banco', 'Agência', 'Conta', 'Observação', 'Status'],
-    ...contas.map((c) => [c.nome, c.financiador ?? '', c.banco ?? '', c.agencia ?? '', c.conta ?? '', c.observacao ?? '', c.ativo === false ? 'Inativa' : 'Ativa']),
+    ...contas.map((c) => [
+      c.nome,
+      c.financiador ?? '',
+      c.banco ?? '',
+      c.agencia ?? '',
+      c.conta ?? '',
+      c.observacao ?? '',
+      c.ativo === false ? 'Inativa' : 'Ativa',
+    ]),
   ]
 }
 
@@ -100,10 +108,7 @@ export function linhasExportacaoDeducoes(deducoes) {
 }
 
 export function linhasExportacaoUsuarios(usuarios) {
-  return [
-    ['Nome', 'E-mail', 'Status'],
-    ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo']),
-  ]
+  return [['Nome', 'E-mail', 'Status'], ...usuarios.map((u) => [u.nome, u.email, u.status === 'ATIVO' ? 'Ativo' : 'Inativo'])]
 }
 
 export function linhasExportacaoMetas(metas) {

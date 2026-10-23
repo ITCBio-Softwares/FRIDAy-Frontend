@@ -55,7 +55,9 @@ beforeEach(() => {
   rotas = new Map()
 })
 
-const json = (corpo, status = 200) => () => ({ status, corpo })
+const json =
+  (corpo, status = 200) =>
+  () => ({ status, corpo })
 
 describe('normalizarDatas', () => {
   it('converte data e data+hora do backend para ISO, sem tocar em outros textos', () => {
@@ -95,7 +97,15 @@ describe('cliente HTTP', () => {
   it('traduz o 422 do FastAPI em campos por chave camelCase', async () => {
     rotas.set(
       'POST /x',
-      json({ detail: [{ loc: ['body', 'valor_orcado'], msg: 'valor inválido' }, { loc: ['body', 'nome'], msg: 'obrigatório' }] }, 422)
+      json(
+        {
+          detail: [
+            { loc: ['body', 'valor_orcado'], msg: 'valor inválido' },
+            { loc: ['body', 'nome'], msg: 'obrigatório' },
+          ],
+        },
+        422
+      )
     )
     const erro = await api.post('/x', {}).catch((e) => e)
     expect(erro).toBeInstanceOf(ApiError)
@@ -144,7 +154,10 @@ describe('serviços', () => {
     rotas.set('GET /financiadores', (_r, url) => {
       const skip = Number(url.searchParams.get('skip'))
       const limit = Number(url.searchParams.get('limit'))
-      const lote = Array.from({ length: Math.max(0, Math.min(limit, total - skip)) }, (_, i) => ({ id: `f${skip + i}`, nome: `F${skip + i}` }))
+      const lote = Array.from({ length: Math.max(0, Math.min(limit, total - skip)) }, (_, i) => ({
+        id: `f${skip + i}`,
+        nome: `F${skip + i}`,
+      }))
       return { status: 200, corpo: lote }
     })
     const financiadores = await servicos.financiadores.listar()
@@ -183,7 +196,13 @@ describe('serviços', () => {
   })
 
   it('produtos trazem projeto_id e meta_id opcional (sem meta, o rótulo da meta é nulo)', async () => {
-    rotas.set('GET /produtos', json([{ id: 'p1', projeto_id: 'a', meta_id: null, titulo: 'T', ativo: true }, { id: 'p2', projeto_id: 'a', meta_id: null, titulo: 'X', ativo: false }]))
+    rotas.set(
+      'GET /produtos',
+      json([
+        { id: 'p1', projeto_id: 'a', meta_id: null, titulo: 'T', ativo: true },
+        { id: 'p2', projeto_id: 'a', meta_id: null, titulo: 'X', ativo: false },
+      ])
+    )
     rotas.set('GET /metas', json([]))
     rotas.set('GET /projetos', json([{ id: 'a', nome: 'A', apelido: 'PROJ-A' }]))
     const produtos = await servicos.produtos.listar()
@@ -208,7 +227,13 @@ describe('serviços', () => {
   })
 
   it('meta e etapa sem número recebem o próximo (o schema do backend ainda exige o campo)', async () => {
-    rotas.set('GET /metas', json([{ id: 'm1', numero: 1 }, { id: 'm2', numero: 3 }]))
+    rotas.set(
+      'GET /metas',
+      json([
+        { id: 'm1', numero: 1 },
+        { id: 'm2', numero: 3 },
+      ])
+    )
     rotas.set('POST /metas', (r) => ({ status: 201, corpo: { id: 'm3', ...r.corpo } }))
     await servicos.metas.criar({ projetoId: 'a', titulo: 'Nova' })
     const post = pedidos.find((p) => p.metodo === 'POST')
@@ -242,8 +267,22 @@ describe('serviços', () => {
     rotas.set(
       'GET /rubricas',
       json([
-        { id: 'r1', projeto_id: 'a', gasto_anterior: '100.00', valor_executado: '50.00', categoria: 'MATERIAL_PERMANENTE', natureza_despesa: 'EQUIPAMENTO' },
-        { id: 'r2', projeto_id: 'b', gasto_anterior: '0.00', valor_executado: '30.00', categoria: 'SERVICO_TERCEIRO', natureza_despesa: 'DIARIAS' },
+        {
+          id: 'r1',
+          projeto_id: 'a',
+          gasto_anterior: '100.00',
+          valor_executado: '50.00',
+          categoria: 'MATERIAL_PERMANENTE',
+          natureza_despesa: 'EQUIPAMENTO',
+        },
+        {
+          id: 'r2',
+          projeto_id: 'b',
+          gasto_anterior: '0.00',
+          valor_executado: '30.00',
+          categoria: 'SERVICO_TERCEIRO',
+          natureza_despesa: 'DIARIAS',
+        },
       ])
     )
     // Uma dedução se liga à fatia da rubrica numa etapa financeira (rubrica_etapa_id), não à rubrica direto.
@@ -254,22 +293,39 @@ describe('serviços', () => {
         { id: 're2', rubrica_id: 'r2', etapa_financeiro_id: 'ef2' },
       ])
     )
-    rotas.set('GET /deducoes', json([{ id: 'd1', rubrica_etapa_id: 're1', valor: '50.00', competencia: '2026-03' }, { id: 'd2', rubrica_etapa_id: 're2', valor: '30.00', competencia: '2026-03' }]))
+    rotas.set(
+      'GET /deducoes',
+      json([
+        { id: 'd1', rubrica_etapa_id: 're1', valor: '50.00', competencia: '2026-03' },
+        { id: 'd2', rubrica_etapa_id: 're2', valor: '30.00', competencia: '2026-03' },
+      ])
+    )
 
     const geral = await servicos.dashboard()
     expect(geral).toMatchObject({ totalOrcado: 1500, totalExecutado: 80, saldoGlobal: 1420 })
-    expect(geral.distribuicaoFinanciadores).toEqual([{ nome: 'BNB', valor: 1000 }, { nome: 'Sem financiador', valor: 500 }])
+    expect(geral.distribuicaoFinanciadores).toEqual([
+      { nome: 'BNB', valor: 1000 },
+      { nome: 'Sem financiador', valor: 500 },
+    ])
 
     const ufrpe = await servicos.dashboard('UFPE')
     expect(ufrpe).toMatchObject({ totalOrcado: 1000, totalExecutado: 50, saldoGlobal: 950 })
     // só a rubrica do projeto 'a' (UFPE) entra: r2 é do projeto 'b' (ITCBIO)
     expect(ufrpe.deducoesPorMes).toEqual({
       categorias: ['MATERIAL_PERMANENTE'],
-      dados: [{ competencia: '2026-03', MATERIAL_PERMANENTE: 50, porNatureza: { MATERIAL_PERMANENTE: [{ natureza: 'EQUIPAMENTO', valor: 50 }] } }],
+      dados: [
+        { competencia: '2026-03', MATERIAL_PERMANENTE: 50, porNatureza: { MATERIAL_PERMANENTE: [{ natureza: 'EQUIPAMENTO', valor: 50 }] } },
+      ],
       porProjeto: {
         a: {
           categorias: ['MATERIAL_PERMANENTE'],
-          dados: [{ competencia: '2026-03', MATERIAL_PERMANENTE: 50, porNatureza: { MATERIAL_PERMANENTE: [{ natureza: 'EQUIPAMENTO', valor: 50 }] } }],
+          dados: [
+            {
+              competencia: '2026-03',
+              MATERIAL_PERMANENTE: 50,
+              porNatureza: { MATERIAL_PERMANENTE: [{ natureza: 'EQUIPAMENTO', valor: 50 }] },
+            },
+          ],
         },
       },
     })

@@ -5,7 +5,8 @@ export const limiar = {
   titulo: 'Novo Limiar de Alerta',
   recurso: 'limiares',
   lista: '/projetos',
-  ajuda: 'Regra que monitora o orçamento ou o cronograma — do projeto inteiro, ou de uma rubrica, meta, etapa ou produto específico dele — e dispara um alerta ao passar do valor definido.',
+  ajuda:
+    'Regra que monitora o orçamento ou o cronograma — do projeto inteiro, ou de uma rubrica, meta, etapa ou produto específico dele — e dispara um alerta ao passar do valor definido.',
   voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}` : '/projetos'),
   campos: [
     { chave: 'carater', rotulo: 'Caráter', tipo: 'select', opcoes: caracterLimiarOpcoes, obrigatorio: true },
@@ -40,7 +41,11 @@ export const limiar = {
         if (meta?.tipo !== 'META') return []
         return [
           { rotulo: 'Etapas', tipo: 'ETAPA', itens: (listas.etapas ?? []).filter((e) => e.metaId === meta.id) },
-          { rotulo: 'Produtos desta meta sem etapa', tipo: 'PRODUTO', itens: (listas.produtos ?? []).filter((p) => p.metaId === meta.id && !p.etapaId) },
+          {
+            rotulo: 'Produtos desta meta sem etapa',
+            tipo: 'PRODUTO',
+            itens: (listas.produtos ?? []).filter((p) => p.metaId === meta.id && !p.etapaId),
+          },
         ]
       },
       mostrarSe: (d) => d.carater === 'CRONOGRAMA' && desmarcarElemento(d.metaRelacionada)?.tipo === 'META',
@@ -133,7 +138,11 @@ export const limiar = {
     }
     if (registro.escopo === 'ETAPA') {
       const etapa = (listas.etapas ?? []).find((e) => e.id === registro.escopoId)
-      return { ...base, metaRelacionada: etapa ? marcarElemento('META', etapa.metaId) : undefined, etapaRelacionada: marcarElemento('ETAPA', registro.escopoId) }
+      return {
+        ...base,
+        metaRelacionada: etapa ? marcarElemento('META', etapa.metaId) : undefined,
+        etapaRelacionada: marcarElemento('ETAPA', registro.escopoId),
+      }
     }
     if (registro.escopo === 'META') return { ...base, metaRelacionada: marcarElemento('META', registro.escopoId) }
     return base

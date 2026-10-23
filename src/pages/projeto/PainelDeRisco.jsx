@@ -41,7 +41,9 @@ function infoDoElemento(escopo, escopoId, carater, ctx) {
       titulo: carater === 'FINANCEIRO' ? 'Orçamento do projeto' : 'Cronograma do projeto',
       progresso:
         carater === 'FINANCEIRO'
-          ? projeto.valorOrcado ? clamp((totalExecutadoProjeto / Number(projeto.valorOrcado)) * 100) : null
+          ? projeto.valorOrcado
+            ? clamp((totalExecutadoProjeto / Number(projeto.valorOrcado)) * 100)
+            : null
           : progressoPorPeriodo(projeto.dataInicio, projeto.dataFim),
     }
   }
@@ -51,7 +53,9 @@ function infoDoElemento(escopo, escopoId, carater, ctx) {
       titulo: r?.nome ?? 'Rubrica',
       progresso:
         carater === 'FINANCEIRO'
-          ? r?.valorOrcado ? clamp((Number(r.valorExecutado ?? 0) / Number(r.valorOrcado)) * 100) : null
+          ? r?.valorOrcado
+            ? clamp((Number(r.valorExecutado ?? 0) / Number(r.valorOrcado)) * 100)
+            : null
           : progressoPorPeriodo(r?.dataInicio, r?.dataConclusao),
     }
   }
@@ -60,7 +64,10 @@ function infoDoElemento(escopo, escopoId, carater, ctx) {
   }
   if (escopo === 'ETAPA') {
     const e = etapasPorId.get(escopoId)
-    return { titulo: e?.titulo ?? 'Etapa', progresso: carater === 'CRONOGRAMA' ? progressoPorPeriodo(e?.dataInicioPrevista, e?.dataFimPrevista) : null }
+    return {
+      titulo: e?.titulo ?? 'Etapa',
+      progresso: carater === 'CRONOGRAMA' ? progressoPorPeriodo(e?.dataInicioPrevista, e?.dataFimPrevista) : null,
+    }
   }
   if (escopo === 'PRODUTO') {
     const p = produtosPorId.get(escopoId)
@@ -135,10 +142,7 @@ export default function PainelDeRisco({ projeto, rubricas }) {
               {/* Barra cinza de propósito: a cor é o que chama atenção nos limiares, não no progresso. */}
               <div className="relative h-6 w-full overflow-visible rounded-md bg-border-soft">
                 {b.progresso != null && (
-                  <div
-                    className="h-full rounded-md bg-muted-3 transition-[width]"
-                    style={{ width: `${b.progresso}%` }}
-                  />
+                  <div className="h-full rounded-md bg-muted-3 transition-[width]" style={{ width: `${b.progresso}%` }} />
                 )}
                 {b.limiares.map((l, i) => {
                   const emCima = i % 2 === 0 // alterna acima/abaixo da barra pra não sobrepor nomes próximos

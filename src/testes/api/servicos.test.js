@@ -4,7 +4,11 @@
 import { describe, expect, it } from 'vitest'
 import { servicos } from '../../api/servicos'
 
-const erroDe = (promessa) => promessa.then(() => null, (e) => e)
+const erroDe = (promessa) =>
+  promessa.then(
+    () => null,
+    (e) => e
+  )
 const SENHA = 'SenhaForte1'
 
 describe('leitura e adaptadores', () => {
@@ -45,7 +49,11 @@ describe('leitura e adaptadores', () => {
     expect(p.projeto).toBe('PROJ-01')
     expect(p.meta).toMatch(/^Meta 2/)
     const semMeta = await servicos.produtos.criar({ projetoId: 'p1', titulo: 'Produto do projeto' })
-    expect((await servicos.produtos.listar()).find((x) => x.id === semMeta.id)).toMatchObject({ projeto: 'PROJ-01', meta: null, metaId: null })
+    expect((await servicos.produtos.listar()).find((x) => x.id === semMeta.id)).toMatchObject({
+      projeto: 'PROJ-01',
+      meta: null,
+      metaId: null,
+    })
   })
 
   it('cronograma e Gantt vêm de metas e etapas; a meta herda o período das etapas', async () => {
@@ -331,4 +339,3 @@ describe('contas: campos do backend', () => {
     expect(editada).toMatchObject({ agencia: '9999', conta: '56789-0' })
   })
 })
-

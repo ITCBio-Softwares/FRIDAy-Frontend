@@ -25,7 +25,14 @@ export const deducao = {
     },
     { chave: 'dataLancamento', rotulo: 'Data do lançamento', tipo: 'data', obrigatorio: true, padrao: hoje },
     { chave: 'itens', rotulo: 'Itens (produtos ou beneficiários)', tipo: 'itensDeducao' },
-    { chave: 'situacaoFinanceira', rotulo: 'Situação financeira', tipo: 'select', opcoes: situacaoFinanceiraOpcoes, obrigatorio: true, padrao: 'A_PAGAR' },
+    {
+      chave: 'situacaoFinanceira',
+      rotulo: 'Situação financeira',
+      tipo: 'select',
+      opcoes: situacaoFinanceiraOpcoes,
+      obrigatorio: true,
+      padrao: 'A_PAGAR',
+    },
     { chave: 'situacaoEnvio', rotulo: 'Situação de envio (opcional)', tipo: 'select', opcoes: situacaoEnvioOpcoes },
     { chave: 'situacaoNotaFiscal', rotulo: 'Situação da nota fiscal (opcional)', tipo: 'select', opcoes: situacaoNotaFiscalOpcoes },
     { chave: 'competencia', rotulo: 'Competência', tipo: 'mes', maxLen: 7 },
@@ -46,7 +53,8 @@ export const deducao = {
     const fatia = (listas.fatias ?? []).find((f) => f.id === dados.rubricaEtapaId)
     if (!fatia) return null
     const soma = (itens) => (itens ?? []).reduce((s, i) => s + (Number(i.valor) || 0), 0)
-    const anterior = emEdicao && inicial?.rubricaEtapaId === dados.rubricaEtapaId && inicial?.ativo !== false ? Number(inicial.valor) || 0 : 0
+    const anterior =
+      emEdicao && inicial?.rubricaEtapaId === dados.rubricaEtapaId && inicial?.ativo !== false ? Number(inicial.valor) || 0 : 0
     const novoSaldo = fatia.saldo + anterior - (dados.ativo === false ? 0 : soma(dados.itens))
     if (novoSaldo >= 0 || novoSaldo >= fatia.saldo) return null
     return `Isso deixará a rubrica "${fatia.rotulo}" em ${novoSaldo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}. Você pode salvar mesmo assim.`

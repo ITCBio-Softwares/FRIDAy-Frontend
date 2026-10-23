@@ -20,7 +20,8 @@ export function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, ao
       <legend className="mb-1.5 text-sm text-muted-1">{campo.rotulo}</legend>
       {linhas.length === 0 && (
         <p className="text-sm text-muted-4">
-          Nenhuma etapa adicionada: o projeto tem uma única "Etapa Única" (100% do orçado). Adicione etapas para dividir o valor em parcelas; as rubricas serão redistribuídas.
+          Nenhuma etapa adicionada: o projeto tem uma única "Etapa Única" (100% do orçado). Adicione etapas para dividir o valor em
+          parcelas; as rubricas serão redistribuídas.
         </p>
       )}
       <div className="flex flex-col gap-2">
@@ -29,7 +30,9 @@ export function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, ao
           return (
             <div key={i} className="rounded-md border border-border p-3">
               {linha.status === 'encerrada' && (
-                <p className="mb-1.5 text-xs text-muted-3">Etapa encerrada (o saldo dela já foi registrado): mudar os valores pede confirmação.</p>
+                <p className="mb-1.5 text-xs text-muted-3">
+                  Etapa encerrada (o saldo dela já foi registrado): mudar os valores pede confirmação.
+                </p>
               )}
               <div className="mb-2 flex items-start gap-2">
                 <InputNumerico

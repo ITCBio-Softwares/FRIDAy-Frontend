@@ -70,7 +70,12 @@ describe('limiares do elemento', () => {
   it('sem escopo de limiar ou sem id do elemento, não grava nada', async () => {
     const antes = (await servicos.limiares.listar()).length
     await sincronizarLimiares({}, { [CAMPO_LIMIARES]: [{ nome: 'x', valor: '1', carater: 'FINANCEIRO', cor: '#fff' }] }, 'p1', {})
-    await sincronizarLimiares({ escopoLimiar: 'PROJETO' }, { [CAMPO_LIMIARES]: [{ nome: 'x', valor: '1', carater: 'FINANCEIRO', cor: '#fff' }] }, null, {})
+    await sincronizarLimiares(
+      { escopoLimiar: 'PROJETO' },
+      { [CAMPO_LIMIARES]: [{ nome: 'x', valor: '1', carater: 'FINANCEIRO', cor: '#fff' }] },
+      null,
+      {}
+    )
     expect(await servicos.limiares.listar()).toHaveLength(antes)
   })
 })
@@ -111,7 +116,12 @@ describe('fatias das rubricas', () => {
     const etapas = await servicos.etapasFinanceiro.porProjeto('p1')
     await sincronizarEtapasFinanceiro(
       { recurso: 'projetos' },
-      { etapasFinanceiro: [{ numero: 1, dataInicio: '2025-03-01', dataFim: '2025-12-31', valorDistribuido: 600000 }, { numero: 2, dataInicio: '2026-01-01', dataFim: '2027-02-28', valorDistribuido: 600000 }] },
+      {
+        etapasFinanceiro: [
+          { numero: 1, dataInicio: '2025-03-01', dataFim: '2025-12-31', valorDistribuido: 600000 },
+          { numero: 2, dataInicio: '2026-01-01', dataFim: '2027-02-28', valorDistribuido: 600000 },
+        ],
+      },
       'p1'
     )
     const novas = await servicos.etapasFinanceiro.porProjeto('p1')

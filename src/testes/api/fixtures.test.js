@@ -23,20 +23,44 @@ describe('base de demonstração (fixturesDemo)', () => {
   })
 
   it('referências existem (projeto → financiador/conta, rubrica → projeto, fatia → rubrica/etapa, dedução → fatia, limiar → alvo)', () => {
-    const f = ids(fx.financiadores), c = ids(fx.contas), p = ids(fx.projetos), r = ids(fx.rubricas), e = ids(fx.etapasFinanceiro)
-    const re = ids(fx.rubricasEtapa), meta = ids(fx.metas), etp = ids(fx.etapas), prod = ids(fx.produtos), lim = ids(fx.limiares)
-    fx.projetos.forEach((x) => { expect(f.has(x.financiadorId)).toBe(true); expect(c.has(x.contaId)).toBe(true) })
+    const f = ids(fx.financiadores),
+      c = ids(fx.contas),
+      p = ids(fx.projetos),
+      r = ids(fx.rubricas),
+      e = ids(fx.etapasFinanceiro)
+    const re = ids(fx.rubricasEtapa),
+      meta = ids(fx.metas),
+      etp = ids(fx.etapas),
+      prod = ids(fx.produtos),
+      lim = ids(fx.limiares)
+    fx.projetos.forEach((x) => {
+      expect(f.has(x.financiadorId)).toBe(true)
+      expect(c.has(x.contaId)).toBe(true)
+    })
     fx.contas.forEach((x) => expect(f.has(x.financiadorId)).toBe(true))
-    fx.rubricas.forEach((x) => { expect(p.has(x.projetoId)).toBe(true); if (x.contaId) expect(c.has(x.contaId)).toBe(true) })
+    fx.rubricas.forEach((x) => {
+      expect(p.has(x.projetoId)).toBe(true)
+      if (x.contaId) expect(c.has(x.contaId)).toBe(true)
+    })
     fx.etapasFinanceiro.forEach((x) => expect(p.has(x.projetoId)).toBe(true))
-    fx.rubricasEtapa.forEach((x) => { expect(r.has(x.rubricaId)).toBe(true); expect(e.has(x.etapaFinanceiroId)).toBe(true) })
+    fx.rubricasEtapa.forEach((x) => {
+      expect(r.has(x.rubricaId)).toBe(true)
+      expect(e.has(x.etapaFinanceiroId)).toBe(true)
+    })
     fx.deducoes.forEach((x) => expect(re.has(x.rubricaEtapaId)).toBe(true))
     fx.metas.forEach((x) => expect(p.has(x.projetoId)).toBe(true))
     fx.etapas.forEach((x) => expect(meta.has(x.metaId)).toBe(true))
-    fx.produtos.forEach((x) => { expect(p.has(x.projetoId)).toBe(true); if (x.metaId) expect(meta.has(x.metaId)).toBe(true); if (x.etapaId) expect(etp.has(x.etapaId)).toBe(true) })
+    fx.produtos.forEach((x) => {
+      expect(p.has(x.projetoId)).toBe(true)
+      if (x.metaId) expect(meta.has(x.metaId)).toBe(true)
+      if (x.etapaId) expect(etp.has(x.etapaId)).toBe(true)
+    })
     fx.notificacoes.forEach((x) => expect(lim.has(x.limiarId)).toBe(true))
     const alvos = { RUBRICA: r, META: meta, ETAPA: etp, PRODUTO: prod }
-    fx.limiares.forEach((x) => { expect(p.has(x.projetoId)).toBe(true); if (x.escopo !== 'PROJETO') expect(alvos[x.escopo].has(x.escopoId)).toBe(true) })
+    fx.limiares.forEach((x) => {
+      expect(p.has(x.projetoId)).toBe(true)
+      if (x.escopo !== 'PROJETO') expect(alvos[x.escopo].has(x.escopoId)).toBe(true)
+    })
   })
 
   it('as etapas de cada projeto somam o valor orçado e as fatias de cada rubrica somam o valor total', () => {
@@ -70,12 +94,23 @@ describe('base de demonstração (fixturesDemo)', () => {
   })
 
   it('cobre os casos para analisar: saldo negativo, etapa vencida e não encerrada, Etapa Única, conta diferente da do projeto', () => {
-    const deduzido = (id) => soma(fx.deducoes.filter((d) => d.rubricaEtapaId === id), (d) => d.valor)
+    const deduzido = (id) =>
+      soma(
+        fx.deducoes.filter((d) => d.rubricaEtapaId === id),
+        (d) => d.valor
+      )
     expect(fx.rubricasEtapa.some((re) => re.valorBase + re.sobraRecebida - deduzido(re.id) < 0)).toBe(true)
     expect(fx.etapasFinanceiro.some((e) => e.status === 'aberta' && e.dataFim < '2026-10-15')).toBe(true)
     expect(fx.projetos.some((p) => fx.etapasFinanceiro.filter((e) => e.projetoId === p.id).length === 1)).toBe(true)
     expect(fx.rubricas.some((r) => r.contaId)).toBe(true)
     expect(fx.deducoes.some((d) => d.situacaoFinanceira === 'A_PAGAR')).toBe(true)
-    expect(fx.projetos.some((p) => fx.deducoes.every((d) => !fx.rubricasEtapa.some((re) => re.id === d.rubricaEtapaId && fx.rubricas.find((r) => r.id === re.rubricaId).projetoId === p.id)))).toBe(true) // projeto sem deduções
+    expect(
+      fx.projetos.some((p) =>
+        fx.deducoes.every(
+          (d) =>
+            !fx.rubricasEtapa.some((re) => re.id === d.rubricaEtapaId && fx.rubricas.find((r) => r.id === re.rubricaId).projetoId === p.id)
+        )
+      )
+    ).toBe(true) // projeto sem deduções
   })
 })

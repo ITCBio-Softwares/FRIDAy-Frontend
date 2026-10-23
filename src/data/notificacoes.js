@@ -60,12 +60,18 @@ function elementoDoLimiar(limiar, { projetos, rubricas, metas, etapas, produtos,
   if (limiar.escopo === 'PROJETO' || !limiar.escopoId) return { artigo: 'O', tipo: 'projeto', nome: rotuloProjeto(projeto) ?? 'projeto' }
   const id = limiar.escopoId
   const nome =
-    limiar.escopo === 'RUBRICA' ? achar(rubricas, id)?.nome
-    : limiar.escopo === 'META' ? rotuloMeta(achar(metas, id))
-    : limiar.escopo === 'ETAPA' ? rotuloEtapa(achar(etapas, id))
-    : limiar.escopo === 'PRODUTO' ? achar(produtos, id)?.titulo
-    : limiar.escopo === 'DEDUCAO' ? deducoes.find((d) => d.id === id) && `${formatarMoeda(achar(deducoes, id).valor)}${achar(deducoes, id).notaFiscal ? ` (${achar(deducoes, id).notaFiscal})` : ''}`
-    : undefined
+    limiar.escopo === 'RUBRICA'
+      ? achar(rubricas, id)?.nome
+      : limiar.escopo === 'META'
+        ? rotuloMeta(achar(metas, id))
+        : limiar.escopo === 'ETAPA'
+          ? rotuloEtapa(achar(etapas, id))
+          : limiar.escopo === 'PRODUTO'
+            ? achar(produtos, id)?.titulo
+            : limiar.escopo === 'DEDUCAO'
+              ? deducoes.find((d) => d.id === id) &&
+                `${formatarMoeda(achar(deducoes, id).valor)}${achar(deducoes, id).notaFiscal ? ` (${achar(deducoes, id).notaFiscal})` : ''}`
+              : undefined
   return { artigo, tipo, nome: nome ?? 'elemento removido' }
 }
 
@@ -95,7 +101,9 @@ export function montarAlerta(notificacao, limiares, dados) {
 
 // Valor do limiar como a pessoa lê: orçamento é porcentagem consumida, cronograma é antecedência em dias.
 export const rotuloValorLimiar = (carater, valor) =>
-  carater === 'CRONOGRAMA' ? rotuloIntervalo(valor) : `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
+  carater === 'CRONOGRAMA'
+    ? rotuloIntervalo(valor)
+    : `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
 
 export const rotuloIntervalo = (dias) => `${dias} ${dias === 1 ? 'dia' : 'dias'}`
 

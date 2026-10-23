@@ -46,7 +46,10 @@ describe('formulários de busca (role search)', () => {
   })
 
   it('consulta de rubricas: o search tem nome e todos os filtros são listas com nome', async () => {
-    renderizarNaRota([<Route key="r" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />], '/consulta-financeira/rubricas')
+    renderizarNaRota(
+      [<Route key="r" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />],
+      '/consulta-financeira/rubricas'
+    )
     const busca = await screen.findByRole('search', { name: 'Buscar e filtrar rubricas' })
     expect(within(busca).getByRole('searchbox', { name: 'Buscar rubrica' })).toBeInTheDocument()
     // o rótulo de cada filtro está ligado à lista (<label> em volta do <select>): sem ele a lista seria "combobox" sem nome
@@ -56,7 +59,10 @@ describe('formulários de busca (role search)', () => {
   })
 
   it('consulta de deduções: o search tem nome e os filtros são listas com nome', async () => {
-    renderizarNaRota([<Route key="d" path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />], '/consulta-financeira/deducoes')
+    renderizarNaRota(
+      [<Route key="d" path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />],
+      '/consulta-financeira/deducoes'
+    )
     const busca = await screen.findByRole('search', { name: 'Buscar e filtrar deduções' })
     expect(within(busca).getByRole('searchbox', { name: 'Buscar dedução' })).toBeInTheDocument()
     for (const combo of within(busca).getAllByRole('combobox')) expect(combo).toHaveAccessibleName()
@@ -75,7 +81,10 @@ describe('contagem de resultados (região ao vivo)', () => {
   })
 
   it('consulta de rubricas: a contagem também é uma região polite', async () => {
-    renderizarNaRota([<Route key="r" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />], '/consulta-financeira/rubricas')
+    renderizarNaRota(
+      [<Route key="r" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />],
+      '/consulta-financeira/rubricas'
+    )
     const contagem = (await screen.findByText(/\d+ de \d+ rubricas/)).closest('[aria-live]')
     expect(contagem).toHaveAttribute('aria-live', 'polite')
   })
@@ -91,7 +100,10 @@ describe('contagem de resultados (região ao vivo)', () => {
 
 describe('trilha de navegação (breadcrumb)', () => {
   it('as consultas têm um nav "Você está em" para voltar à Consulta Financeira', async () => {
-    renderizarNaRota([<Route key="r" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />], '/consulta-financeira/rubricas')
+    renderizarNaRota(
+      [<Route key="r" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />],
+      '/consulta-financeira/rubricas'
+    )
     const nav = await screen.findByRole('navigation', { name: 'Você está em' })
     expect(within(nav).getByRole('link', { name: 'Consulta Financeira' })).toBeInTheDocument()
   })

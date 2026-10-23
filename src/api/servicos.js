@@ -37,8 +37,10 @@ import { buscarDashboard } from './dashboard'
 // XLSX gerado pelo backend e devolvido como anexo: GET {recurso}/exportar?formato=xlsx, mais a query string dos
 // filtros da tela (`consulta`). Só /usuarios/exportar foi desenhado; os demais seguem o mesmo padrão e, se o
 // backend não tiver a rota, a tela gera a planilha local (useExportarPlanilha).
-const exportador = (recurso, nomePadrao) => (consulta = '') =>
-  api.baixar(`${recurso}/exportar?formato=xlsx${consulta ? `&${consulta}` : ''}`, nomePadrao)
+const exportador =
+  (recurso, nomePadrao) =>
+  (consulta = '') =>
+    api.baixar(`${recurso}/exportar?formato=xlsx${consulta ? `&${consulta}` : ''}`, nomePadrao)
 
 export const servicos = {
   saude: () => api.get('/health'),

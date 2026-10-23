@@ -7,7 +7,9 @@ const SEPARADOR_MILHAR = /\B(?=(\d{3})+(?!\d))/g
 function formatarParaExibir(bruto) {
   if (bruto === '' || bruto == null) return ''
   const negativo = String(bruto).startsWith('-')
-  const [inteira, decimal] = String(bruto).slice(negativo ? 1 : 0).split('.')
+  const [inteira, decimal] = String(bruto)
+    .slice(negativo ? 1 : 0)
+    .split('.')
   const inteiraComPontos = inteira.replace(SEPARADOR_MILHAR, '.')
   const semSinal = decimal !== undefined ? `${inteiraComPontos},${decimal}` : inteiraComPontos
   return negativo ? `-${semSinal}` : semSinal

@@ -7,8 +7,8 @@ const MAPEADORES = {
   projetos: (p) => ({ valor: p.id, rotulo: p.apelido || p.nome || p.id }),
   rubricas: (r) => ({ valor: r.id, rotulo: r.projeto ? `${r.nome} (${r.projeto})` : r.nome }),
   fatias: (f) => ({ valor: f.id, rotulo: f.rotulo }),
-  metas: (m) => ({ valor: m.id, rotulo: m.projeto ? `${m.rotulo ?? m.titulo} (${m.projeto})` : m.rotulo ?? m.titulo }),
-  etapas: (e) => ({ valor: e.id, rotulo: e.meta ? `${e.rotulo ?? e.titulo} — ${e.meta}` : e.rotulo ?? e.titulo }),
+  metas: (m) => ({ valor: m.id, rotulo: m.projeto ? `${m.rotulo ?? m.titulo} (${m.projeto})` : (m.rotulo ?? m.titulo) }),
+  etapas: (e) => ({ valor: e.id, rotulo: e.meta ? `${e.rotulo ?? e.titulo} — ${e.meta}` : (e.rotulo ?? e.titulo) }),
 }
 
 // `listas` = { financiadores: [...], projetos: [...], ... } já carregadas da API.
@@ -67,7 +67,9 @@ export function listasNecessarias(spec) {
   const deOpcoes = spec.campos.map((c) => c.opcoes).filter((o) => typeof o === 'string')
   const deRequerListas = spec.campos.flatMap((c) => c.requerListas ?? [])
   // `fatias` não vem da API: é derivada (montarFatias) a partir destas três listas.
-  const concretas = [...deOpcoes, ...deRequerListas].flatMap((nome) => (nome === 'fatias' ? ['rubricas', 'etapasFinanceiro', 'rubricasEtapa'] : [nome]))
+  const concretas = [...deOpcoes, ...deRequerListas].flatMap((nome) =>
+    nome === 'fatias' ? ['rubricas', 'etapasFinanceiro', 'rubricasEtapa'] : [nome]
+  )
   return [...new Set(concretas)]
 }
 

@@ -6,17 +6,12 @@ import { BotaoEditar } from '../../components/Botoes'
 // do mesmo projeto numa lista com vários — mesma convenção visual de Contas.jsx/Financiadores.jsx.
 export function CartaoDeducao({ d, cor, aoEditar }) {
   return (
-    <article
-      className="rounded-xl border border-border bg-white p-4"
-      style={{ borderTop: cor ? `3px solid ${cor.cor}` : undefined }}
-    >
+    <article className="rounded-xl border border-border bg-white p-4" style={{ borderTop: cor ? `3px solid ${cor.cor}` : undefined }}>
       <div className="mb-1 flex items-start justify-between gap-2">
         <span className="font-mono text-2xl font-semibold">{formatarMoeda(d.valor)}</span>
         <BotaoEditar rotulo={`Editar dedução de ${formatarMoeda(d.valor)}`} onClick={aoEditar} />
       </div>
-      <div className="mb-2 text-xs font-semibold text-accent">
-        {rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
-      </div>
+      <div className="mb-2 text-xs font-semibold text-accent">{rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}</div>
       <div className="text-muted-1">
         {d.rubrica ?? '—'}
         {d.projeto && <span className="text-muted-3"> — {d.projeto}</span>}

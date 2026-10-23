@@ -23,7 +23,9 @@ describe('tabela de usuários (role table)', () => {
   it('é uma tabela com legenda, cabeçalhos de coluna e cabeçalho de linha', async () => {
     renderizarNaRota(rotas, '/usuarios')
     const tabela = await screen.findByRole('table', { name: 'Usuários cadastrados' })
-    const cabecalhos = within(tabela).getAllByRole('columnheader').map((c) => c.textContent)
+    const cabecalhos = within(tabela)
+      .getAllByRole('columnheader')
+      .map((c) => c.textContent)
     expect(cabecalhos).toEqual(['Nome', 'E-mail', 'Status', 'Ações'])
     expect(within(tabela).getAllByRole('columnheader')[0]).toHaveAttribute('scope', 'col')
     expect(within(tabela).getByRole('rowheader', { name: 'Gabriela Lima' })).toBeInTheDocument()

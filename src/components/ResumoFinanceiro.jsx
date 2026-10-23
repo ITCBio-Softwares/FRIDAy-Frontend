@@ -11,7 +11,10 @@ export function ResumoFinanceiro({ orcado, gasto, saldo, className = '' }) {
       <dt className="text-muted-3">Gasto</dt>
       <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
       <dt className="text-muted-3">Saldo</dt>
-      <dd className="text-right font-mono font-semibold" style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}>
+      <dd
+        className="text-right font-mono font-semibold"
+        style={{ color: saldo != null && saldo < 0 ? 'var(--color-critical)' : undefined }}
+      >
         {saldo != null ? formatarMoeda(saldo) : '—'}
       </dd>
     </dl>

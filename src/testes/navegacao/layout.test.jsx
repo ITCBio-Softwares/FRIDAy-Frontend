@@ -94,8 +94,24 @@ describe('ErrorBoundary', () => {
 describe('Ícones', () => {
   it('todo nome usado no código existe em ICONES', () => {
     const usados = [
-      'dashboard', 'usuarios', 'financiadores', 'contas', 'projetos', 'filtro', 'cronograma', 'menu', 'sino',
-      'novo', 'adicionar', 'download', 'editar', 'produto', 'limiar', 'meta', 'etapa', 'exportar',
+      'dashboard',
+      'usuarios',
+      'financiadores',
+      'contas',
+      'projetos',
+      'filtro',
+      'cronograma',
+      'menu',
+      'sino',
+      'novo',
+      'adicionar',
+      'download',
+      'editar',
+      'produto',
+      'limiar',
+      'meta',
+      'etapa',
+      'exportar',
     ]
     for (const nome of usados) expect(ICONES[nome], nome).toBeTruthy()
   })

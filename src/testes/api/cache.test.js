@@ -11,7 +11,21 @@ const invalidada = (cliente, chave) => cliente.getQueryState(chave).isInvalidate
 describe('chaves de cache', () => {
   it('cada coleção tem uma chave só e todo recurso gravável declara o que afeta', () => {
     expect(new Set(Object.values(CHAVES)).size).toBe(Object.values(CHAVES).length)
-    for (const recurso of ['financiadores', 'contas', 'projetos', 'rubricas', 'deducoes', 'metas', 'etapas', 'produtos', 'limiares', 'usuarios', 'etapasFinanceiro', 'rubricasEtapa', 'notificacoes']) {
+    for (const recurso of [
+      'financiadores',
+      'contas',
+      'projetos',
+      'rubricas',
+      'deducoes',
+      'metas',
+      'etapas',
+      'produtos',
+      'limiares',
+      'usuarios',
+      'etapasFinanceiro',
+      'rubricasEtapa',
+      'notificacoes',
+    ]) {
       expect(AFETA[recurso], recurso).toContain(CHAVES[recurso])
     }
   })
@@ -48,7 +62,14 @@ describe('invalidação seletiva', () => {
   it('dedução invalida rubricas e projetos (com as chaves aninhadas e as cruas) e não mexe em usuários nem no cronograma da meta', () => {
     const { cliente } = semear()
     invalidarRecurso(cliente, 'deducoes')
-    for (const chave of [[CHAVES.deducoes], ['crua', '/deducoes'], [CHAVES.rubricas, 'r1', 'dados-financeiros'], [CHAVES.projetos, 'p1'], [CHAVES.projetos, 'p1', 'rubricas'], [CHAVES.notificacoes]]) {
+    for (const chave of [
+      [CHAVES.deducoes],
+      ['crua', '/deducoes'],
+      [CHAVES.rubricas, 'r1', 'dados-financeiros'],
+      [CHAVES.projetos, 'p1'],
+      [CHAVES.projetos, 'p1', 'rubricas'],
+      [CHAVES.notificacoes],
+    ]) {
       expect(invalidada(cliente, chave), chave.join('/')).toBe(true)
     }
     expect(invalidada(cliente, [CHAVES.usuarios])).toBe(false)

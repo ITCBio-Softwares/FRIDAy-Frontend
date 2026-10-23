@@ -48,7 +48,10 @@ function ResumoDasEtapas({ projetoId, rubricas }) {
                 </span>
               </div>
               <div className="my-2 h-1.5 overflow-hidden rounded-full bg-app-bg">
-                <div className="h-full rounded-full" style={{ width: `${pct}%`, background: saldo < 0 ? 'var(--color-critical)' : est.cor }} />
+                <div
+                  className="h-full rounded-full"
+                  style={{ width: `${pct}%`, background: saldo < 0 ? 'var(--color-critical)' : est.cor }}
+                />
               </div>
               <div className="flex justify-between text-xs text-muted-2">
                 <span>Orçado {formatarMoeda(orcado)}</span>
@@ -124,12 +127,16 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
               <div className="mb-1.5 text-muted-2">
                 Executado:{' '}
                 <span className="font-mono text-ink">
-                  {formatarMoeda(dados.totalExecutado)} ({Number(dados.porcentagemExecutada).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)
+                  {formatarMoeda(dados.totalExecutado)} (
+                  {Number(dados.porcentagemExecutada).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%)
                 </span>
               </div>
               <div className="mb-1.5 text-muted-2">
                 Saldo:{' '}
-                <span className="font-mono font-semibold" style={{ color: Number(dados.saldo) < 0 ? 'var(--color-critical)' : 'var(--color-ink)' }}>
+                <span
+                  className="font-mono font-semibold"
+                  style={{ color: Number(dados.saldo) < 0 ? 'var(--color-critical)' : 'var(--color-ink)' }}
+                >
                   {formatarMoeda(dados.saldo)}
                 </span>
               </div>
@@ -172,7 +179,9 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
                       {r.valorOrcado != null ? formatarMoeda(r.valorOrcado) : '—'}
                     </span>
                   )}
-                  <span aria-hidden="true" className="text-muted-4">›</span>
+                  <span aria-hidden="true" className="text-muted-4">
+                    ›
+                  </span>
                 </button>
               ))}
             </div>

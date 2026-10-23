@@ -117,10 +117,7 @@ async function enviar(method, path, body, accept = 'application/json') {
       body: body !== undefined ? JSON.stringify(CASE_DA_API === 'snake' ? converterChaves(body, paraSnake) : body) : undefined,
     })
   } catch (e) {
-    throw new ApiError(
-      0,
-      e.name === 'AbortError' ? 'O servidor demorou demais para responder.' : 'Não foi possível conectar ao servidor.'
-    )
+    throw new ApiError(0, e.name === 'AbortError' ? 'O servidor demorou demais para responder.' : 'Não foi possível conectar ao servidor.')
   } finally {
     clearTimeout(timer)
   }

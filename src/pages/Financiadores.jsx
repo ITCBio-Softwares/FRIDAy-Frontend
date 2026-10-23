@@ -43,9 +43,7 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
           </h3>
           <div className="flex flex-wrap items-center gap-2 text-xs text-muted-3">
             {f.sigla && <span className="font-mono">{f.sigla}</span>}
-            {f.ativo === false && (
-              <span className="rounded-full bg-app-bg px-2 py-0.5 font-semibold">Inativo</span>
-            )}
+            {f.ativo === false && <span className="rounded-full bg-app-bg px-2 py-0.5 font-semibold">Inativo</span>}
           </div>
         </div>
         <BotaoEditar rotulo={`Editar ${f.nome}`} onClick={aoEditar} />
@@ -109,8 +107,6 @@ export default function Financiadores() {
   })
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
-
-
   return (
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -124,7 +120,13 @@ export default function Financiadores() {
           className="min-w-[240px] sm:max-w-md"
         />
         <BotaoIcone icone="adicionar" rotulo="Novo financiador" onClick={() => ui.openForm('financiador')} />
-        <BotaoIcone contorno icone="download" rotulo="Exportar financiadores filtrados" onClick={() => exportar(params)} disabled={filtrados.length === 0 || exportando} />
+        <BotaoIcone
+          contorno
+          icone="download"
+          rotulo="Exportar financiadores filtrados"
+          onClick={() => exportar(params)}
+          disabled={filtrados.length === 0 || exportando}
+        />
       </div>
 
       {consulta.isPending ? (

@@ -8,6 +8,14 @@ export const usuario = {
   campos: [
     { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 150 },
     { chave: 'email', rotulo: 'E-mail', tipo: 'email', obrigatorio: true },
-    { chave: 'senha', rotulo: 'Senha', tipo: 'senha', obrigatorio: 'criacao', minLen: 8, maxLen: 100, mostrarSe: (_d, emEdicao) => !emEdicao },
+    {
+      chave: 'senha',
+      rotulo: 'Senha',
+      tipo: 'senha',
+      obrigatorio: 'criacao',
+      minLen: 8,
+      maxLen: 100,
+      mostrarSe: (_d, emEdicao) => !emEdicao,
+    },
   ],
 }

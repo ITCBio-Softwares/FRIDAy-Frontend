@@ -34,7 +34,15 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
       </h3>
 
       <ul className="min-w-0 space-y-0.5 border-t border-border-soft pt-2 text-sm text-muted-3">
-        {dados.length > 0 ? dados.map((d) => <li key={d} className="truncate" title={d}>{d}</li>) : <li>Sem dados bancários cadastrados.</li>}
+        {dados.length > 0 ? (
+          dados.map((d) => (
+            <li key={d} className="truncate" title={d}>
+              {d}
+            </li>
+          ))
+        ) : (
+          <li>Sem dados bancários cadastrados.</li>
+        )}
       </ul>
     </article>
   )
@@ -58,8 +66,6 @@ export default function Contas() {
   })
   const { pagina, totalPaginas, visiveis } = paginar(filtradas, Number(params.get('pagina')) || 1)
 
-
-
   return (
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -73,7 +79,13 @@ export default function Contas() {
           className="min-w-[240px] sm:max-w-md"
         />
         <BotaoIcone icone="adicionar" rotulo="Nova conta" onClick={() => ui.openForm('conta')} />
-        <BotaoIcone contorno icone="download" rotulo="Exportar contas filtradas" onClick={() => exportar(params)} disabled={filtradas.length === 0 || exportando} />
+        <BotaoIcone
+          contorno
+          icone="download"
+          rotulo="Exportar contas filtradas"
+          onClick={() => exportar(params)}
+          disabled={filtradas.length === 0 || exportando}
+        />
       </div>
 
       {consulta.isPending ? (
@@ -101,7 +113,12 @@ export default function Contas() {
             <>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4">
                 {visiveis.map((c) => (
-                  <CartaoConta key={c.id} conta={c} aoEditar={() => ui.openForm('conta', c)} cor={corPorPosicao(financiadores, c.financiadorId)} />
+                  <CartaoConta
+                    key={c.id}
+                    conta={c}
+                    aoEditar={() => ui.openForm('conta', c)}
+                    cor={corPorPosicao(financiadores, c.financiadorId)}
+                  />
                 ))}
               </div>
               <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />

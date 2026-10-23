@@ -38,10 +38,12 @@ export default function Projetos() {
   const projetos = projetosQ.data ?? []
   const financiadores = financiadoresQ.data ?? []
 
-
-
   const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'projetos', nome: 'projetos.xlsx', linhas: () => linhasExportacaoProjetos(filtrados) })
+  const { exportar, exportando } = useExportarPlanilha({
+    recurso: 'projetos',
+    nome: 'projetos.xlsx',
+    linhas: () => linhasExportacaoProjetos(filtrados),
+  })
   const contagem = (id) => projetos.filter((p) => (id === FILTRO_SEM_FINANCIADOR ? !p.financiadorId : p.financiadorId === id)).length
   const semFinanciador = contagem(FILTRO_SEM_FINANCIADOR)
   const filtroAtivo = !!(busca || filtroFinanciador)
@@ -56,38 +58,44 @@ export default function Projetos() {
           onSubmit={(e) => e.preventDefault()}
           className="flex min-w-[220px] flex-1 flex-wrap items-center gap-3"
         >
-        <CampoDeBusca
-          valor={busca}
-          aoMudar={(v) => definir('q', v)}
-          placeholder="buscar por nome ou código"
-          rotuloInput="Buscar projeto por nome ou código"
-          className="min-w-[220px]"
-        />
+          <CampoDeBusca
+            valor={busca}
+            aoMudar={(v) => definir('q', v)}
+            placeholder="buscar por nome ou código"
+            rotuloInput="Buscar projeto por nome ou código"
+            className="min-w-[220px]"
+          />
 
-        <div className="flex items-center gap-2">
-          <label htmlFor="filtro-financiador" className="text-sm text-muted-2">
-            Financiador
-          </label>
-          <select
-            id="filtro-financiador"
-            value={filtroFinanciador}
-            onChange={(e) => definir('financiador', e.target.value)}
-            className="max-w-[260px] rounded-full border border-border bg-white px-3.5 py-2 text-sm"
-            style={filtroFinanciador ? { borderColor: 'var(--color-accent)', background: 'var(--color-accent-soft)' } : undefined}
-          >
-            <option value="">Todos ({projetos.length})</option>
-            {financiadores.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.sigla || f.nome} ({contagem(f.id)})
-              </option>
-            ))}
-            {semFinanciador > 0 && <option value={FILTRO_SEM_FINANCIADOR}>Sem financiador ({semFinanciador})</option>}
-          </select>
-        </div>
+          <div className="flex items-center gap-2">
+            <label htmlFor="filtro-financiador" className="text-sm text-muted-2">
+              Financiador
+            </label>
+            <select
+              id="filtro-financiador"
+              value={filtroFinanciador}
+              onChange={(e) => definir('financiador', e.target.value)}
+              className="max-w-[260px] rounded-full border border-border bg-white px-3.5 py-2 text-sm"
+              style={filtroFinanciador ? { borderColor: 'var(--color-accent)', background: 'var(--color-accent-soft)' } : undefined}
+            >
+              <option value="">Todos ({projetos.length})</option>
+              {financiadores.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.sigla || f.nome} ({contagem(f.id)})
+                </option>
+              ))}
+              {semFinanciador > 0 && <option value={FILTRO_SEM_FINANCIADOR}>Sem financiador ({semFinanciador})</option>}
+            </select>
+          </div>
         </form>
 
         <BotaoIcone icone="adicionar" rotulo="Novo projeto" onClick={() => ui.openForm('projeto')} />
-        <BotaoIcone contorno icone="download" rotulo="Exportar projetos filtrados" onClick={() => exportar(params)} disabled={filtrados.length === 0 || exportando} />
+        <BotaoIcone
+          contorno
+          icone="download"
+          rotulo="Exportar projetos filtrados"
+          onClick={() => exportar(params)}
+          disabled={filtrados.length === 0 || exportando}
+        />
       </div>
 
       {projetosQ.isSuccess && (
@@ -96,10 +104,7 @@ export default function Projetos() {
             {filtrados.length} de {projetos.length} projetos
           </span>
           {filtroAtivo && (
-            <button
-              onClick={() => redefinir()}
-              className="font-medium text-accent hover:underline"
-            >
+            <button onClick={() => redefinir()} className="font-medium text-accent hover:underline">
               Limpar filtros
             </button>
           )}
@@ -132,9 +137,7 @@ export default function Projetos() {
               <div className="flex min-w-0 items-center gap-2">
                 <div className="min-w-0 truncate text-2xl font-semibold">{rotuloProjeto(p)}</div>
                 {p.instituicao && (
-                  <span
-                    className="shrink-0 rounded-full bg-app-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-3"
-                  >
+                  <span className="shrink-0 rounded-full bg-app-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-3">
                     {p.instituicao}
                   </span>
                 )}

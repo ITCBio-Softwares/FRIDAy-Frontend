@@ -50,10 +50,12 @@ export default function ConsultaDeducoes() {
   }
   const ordenacao = params.get('ordenar') || 'data_desc'
 
-
-
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'deducoes', nome: 'deducoes.xlsx', linhas: () => linhasExportacaoDeducoes(filtrados) })
+  const { exportar, exportando } = useExportarPlanilha({
+    recurso: 'deducoes',
+    nome: 'deducoes.xlsx',
+    linhas: () => linhasExportacaoDeducoes(filtrados),
+  })
   const filtroAtivo = Object.values(filtro).some(Boolean)
   const { pagina, totalPaginas, visiveis } = paginar(filtrados, Number(params.get('pagina')) || 1)
 
@@ -71,18 +73,24 @@ export default function ConsultaDeducoes() {
           <h2 className="font-serif text-[26px] font-semibold">Consulta de Deduções</h2>
         </div>
         <BotaoIcone icone="adicionar" rotulo="Nova dedução" onClick={() => ui.openForm('deducao')} />
-        <BotaoIcone contorno icone="download" rotulo="Exportar deduções filtradas" onClick={() => exportar(params)} disabled={filtrados.length === 0 || exportando} />
+        <BotaoIcone
+          contorno
+          icone="download"
+          rotulo="Exportar deduções filtradas"
+          onClick={() => exportar(params)}
+          disabled={filtrados.length === 0 || exportando}
+        />
       </div>
 
       <form role="search" aria-label="Buscar e filtrar deduções" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-col gap-3">
         <div className="flex flex-wrap items-end gap-3">
           <CampoDeBusca
-          valor={filtro.busca}
-          aoMudar={(v) => definir('q', v)}
-          placeholder="buscar por rubrica, nota fiscal ou observação"
-          rotuloInput="Buscar dedução"
-          className="min-w-[320px]"
-        />
+            valor={filtro.busca}
+            aoMudar={(v) => definir('q', v)}
+            placeholder="buscar por rubrica, nota fiscal ou observação"
+            rotuloInput="Buscar dedução"
+            className="min-w-[320px]"
+          />
 
           <CampoDeFiltro rotulo="Projeto">
             <SelectDeFiltro value={filtro.projetoId} onChange={(e) => definir('projeto', e.target.value)}>
@@ -184,10 +192,7 @@ export default function ConsultaDeducoes() {
             {filtrados.length} de {deducoes.length} deduções
           </span>
           {filtroAtivo && (
-            <button
-              onClick={() => redefinir({ ordenar: ordenacao })}
-              className="font-medium text-accent hover:underline"
-            >
+            <button onClick={() => redefinir({ ordenar: ordenacao })} className="font-medium text-accent hover:underline">
               Limpar filtros
             </button>
           )}
@@ -213,4 +218,3 @@ export default function ConsultaDeducoes() {
     </div>
   )
 }
-

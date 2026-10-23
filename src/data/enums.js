@@ -17,15 +17,9 @@ export const statusProjetoOpcoes = [
 
 // A antiga `statusFinanceiro` (um campo só) virou três dimensões ortogonais da dedução: situação de
 // pagamento, de envio/recebimento e da nota fiscal — cada uma com seu próprio enum no backend.
-export const situacaoFinanceiraOpcoes = [
-  op('A_PAGAR', 'A Pagar'),
-  op('PAGO', 'Pago'),
-]
+export const situacaoFinanceiraOpcoes = [op('A_PAGAR', 'A Pagar'), op('PAGO', 'Pago')]
 
-export const situacaoEnvioOpcoes = [
-  op('A_RECEBER', 'A Receber'),
-  op('RECEBIDO', 'Recebido'),
-]
+export const situacaoEnvioOpcoes = [op('A_RECEBER', 'A Receber'), op('RECEBIDO', 'Recebido')]
 
 export const situacaoNotaFiscalOpcoes = [
   op('AGUARDANDO_NOTA_FISCAL', 'Aguardando Nota Fiscal'),

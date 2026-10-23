@@ -46,7 +46,11 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
   const porCategoria = categoria ? saldoPorCategoria[categoria] : null
   const dados = categoria
     ? (porCategoria?.dados ?? [])
-    : execucaoPorProjeto.map((t) => ({ projetoId: t.projetoId, projeto: t.projeto, saldo: Number(t.orcado ?? 0) - Number(t.executado ?? 0) }))
+    : execucaoPorProjeto.map((t) => ({
+        projetoId: t.projetoId,
+        projeto: t.projeto,
+        saldo: Number(t.orcado ?? 0) - Number(t.executado ?? 0),
+      }))
   const naturezas = categoria ? (porCategoria?.naturezas ?? null) : null
   const muitosProjetos = dados.length > 5
 

@@ -85,7 +85,11 @@ export function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
                     disabled={desabilitado}
                     onClick={() => atualizarLinha(i, { cor: o.valor })}
                     className="flex h-6 w-6 items-center justify-center rounded-full disabled:opacity-50"
-                    style={{ background: o.valor, outline: linha.cor === o.valor ? '2px solid var(--color-ink)' : 'none', outlineOffset: '2px' }}
+                    style={{
+                      background: o.valor,
+                      outline: linha.cor === o.valor ? '2px solid var(--color-ink)' : 'none',
+                      outlineOffset: '2px',
+                    }}
                   />
                 ))}
               </div>
@@ -93,9 +97,7 @@ export function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
           )
         })}
       </div>
-      {existentes.length > 0 && (
-        <div className="mb-1 mt-3 text-sm font-medium text-muted-1">Novo limiar</div>
-      )}
+      {existentes.length > 0 && <div className="mb-1 mt-3 text-sm font-medium text-muted-1">Novo limiar</div>}
       <button
         type="button"
         onClick={() => aoMudar([...linhas, { carater: '', valor: '', nome: '', cor: '' }])}

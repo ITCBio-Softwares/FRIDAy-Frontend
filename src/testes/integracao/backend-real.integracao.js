@@ -27,7 +27,14 @@ describe('Backend real', () => {
     await servicos.financiadores.atualizar(f.id, { descricao: 'editado' })
     expect((await servicos.financiadores.obter(f.id)).descricao).toBe('editado')
 
-    const c = await servicos.contas.criar({ nome: `${P} Conta`, financiadorId: f.id, banco: 'Banco do Brasil', agencia: '1234-5', conta: '56789-0', observacao: 'teste' })
+    const c = await servicos.contas.criar({
+      nome: `${P} Conta`,
+      financiadorId: f.id,
+      banco: 'Banco do Brasil',
+      agencia: '1234-5',
+      conta: '56789-0',
+      observacao: 'teste',
+    })
     ids.conta = c.id
     limpar.push(() => servicos.contas.remover(c.id))
     const lida = (await servicos.contas.listar()).find((x) => x.id === c.id)
@@ -57,9 +64,24 @@ describe('Backend real', () => {
   })
 
   it('etapas financeiras, rubrica, fatias e dedução com itens', async () => {
-    const e1 = await servicos.etapasFinanceiro.criar({ projetoId: ids.proj, numero: 1, dataInicio: '2026-01-01', dataFim: '2026-06-30', valorDistribuido: 600 })
-    const e2 = await servicos.etapasFinanceiro.criar({ projetoId: ids.proj, numero: 2, dataInicio: '2026-07-01', dataFim: '2026-12-31', valorDistribuido: 400 })
-    limpar.push(() => servicos.etapasFinanceiro.remover(e2.id), () => servicos.etapasFinanceiro.remover(e1.id))
+    const e1 = await servicos.etapasFinanceiro.criar({
+      projetoId: ids.proj,
+      numero: 1,
+      dataInicio: '2026-01-01',
+      dataFim: '2026-06-30',
+      valorDistribuido: 600,
+    })
+    const e2 = await servicos.etapasFinanceiro.criar({
+      projetoId: ids.proj,
+      numero: 2,
+      dataInicio: '2026-07-01',
+      dataFim: '2026-12-31',
+      valorDistribuido: 400,
+    })
+    limpar.push(
+      () => servicos.etapasFinanceiro.remover(e2.id),
+      () => servicos.etapasFinanceiro.remover(e1.id)
+    )
 
     const r = await servicos.rubricas.criar({ projetoId: ids.proj, nome: `${P} Rub`, categoria: 'MATERIAL_CONSUMO', valorOrcado: 1000 })
     ids.rub = r.id
@@ -113,7 +135,11 @@ describe('Backend real', () => {
 describe('Backend real: filtros de alertas', () => {
   it('aceita projeto, caráter e período e devolve só entregues coerentes', async () => {
     const todas = await servicos.notificacoes.listarEntregues()
-    const filtradas = await servicos.notificacoes.listarEntregues({ carater: 'CRONOGRAMA', dataInicio: '2000-01-01', dataFim: '2100-01-01' })
+    const filtradas = await servicos.notificacoes.listarEntregues({
+      carater: 'CRONOGRAMA',
+      dataInicio: '2000-01-01',
+      dataFim: '2100-01-01',
+    })
     expect(filtradas.length).toBeLessThanOrEqual(todas.length)
     expect(await servicos.notificacoes.listarEntregues({ dataInicio: '2100-01-01' })).toEqual([])
     expect(await servicos.notificacoes.listarEntregues({ carater: 'PAGAMENTO', dataFim: '2000-01-01' })).toEqual([])

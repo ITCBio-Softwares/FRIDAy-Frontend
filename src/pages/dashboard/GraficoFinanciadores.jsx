@@ -33,7 +33,14 @@ export default function GraficoFinanciadores({ dados }) {
           <>
             <ResponsiveContainer width={130} height={130} className="shrink-0">
               <PieChart>
-                <Pie data={dados} dataKey="valor" nameKey="nome" innerRadius={38} outerRadius={62} onClick={(entry) => aoClicarNoFinanciador(entry.nome)}>
+                <Pie
+                  data={dados}
+                  dataKey="valor"
+                  nameKey="nome"
+                  innerRadius={38}
+                  outerRadius={62}
+                  onClick={(entry) => aoClicarNoFinanciador(entry.nome)}
+                >
                   {dados.map((f, i) => (
                     <Cell
                       key={i}

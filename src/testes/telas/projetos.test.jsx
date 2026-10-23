@@ -5,7 +5,10 @@ import Projetos from '../../pages/Projetos'
 import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte/utilitarios'
 
 const rotas = [<Route key="p" path="/projetos" element={<Projetos />} />]
-const titulos = () => screen.queryAllByRole('button', { name: /^Ver detalhes do projeto/ }).map((b) => b.getAttribute('aria-label').replace('Ver detalhes do projeto ', ''))
+const titulos = () =>
+  screen
+    .queryAllByRole('button', { name: /^Ver detalhes do projeto/ })
+    .map((b) => b.getAttribute('aria-label').replace('Ver detalhes do projeto ', ''))
 
 describe('Projetos: filtro por financiador', () => {
   // 8 projetos agora (3 originais + 5 do seed_financeiro_mock, ver src/api/mock/fixtures.js): BNB (f1)

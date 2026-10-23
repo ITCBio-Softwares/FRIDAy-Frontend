@@ -64,7 +64,9 @@ export function reabrirEtapaFinanceiro(id) {
   if (seguinte?.status === 'encerrada') reabrirEtapaFinanceiro(seguinte.id)
   // Desfaz o repasse: tira de volta, das fatias da etapa seguinte, o que ESTA etapa tinha somado — sem deixar
   // negativo (se a seguinte já tiver sido reduzida por outro ajuste, o desfazimento só zera, não inverte).
-  const repasse = etapa.repasse ?? fatiasDaEtapa(id).map((re) => ({ rubricaId: re.rubricaId, valor: Number(etapa.sobraRepassada) ? saldoAtualDaFatia(re) : 0 }))
+  const repasse =
+    etapa.repasse ??
+    fatiasDaEtapa(id).map((re) => ({ rubricaId: re.rubricaId, valor: Number(etapa.sobraRepassada) ? saldoAtualDaFatia(re) : 0 }))
   if (seguinte) {
     for (const r of repasse) {
       const alvo = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === r.rubricaId)

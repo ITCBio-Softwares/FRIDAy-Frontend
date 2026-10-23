@@ -31,9 +31,7 @@ export default defineConfig(({ mode }) => ({
     alias: {
       // frappe-gantt não lista o CSS no campo "exports" do seu package.json,
       // então o import direto do arquivo precisa desse atalho manual.
-      'frappe-gantt/dist/frappe-gantt.css': fileURLToPath(
-        new URL('./node_modules/frappe-gantt/dist/frappe-gantt.css', import.meta.url)
-      ),
+      'frappe-gantt/dist/frappe-gantt.css': fileURLToPath(new URL('./node_modules/frappe-gantt/dist/frappe-gantt.css', import.meta.url)),
     },
   },
   // Testes (npm test): jsdom para os componentes; os arquivos de API rodam em ambiente node

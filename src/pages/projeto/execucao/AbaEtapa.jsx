@@ -33,8 +33,20 @@ export function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoA
         <CartaoKpi rotulo="Deduzido" valor={deduzidoEtapa} />
         <CartaoKpi rotulo="Saldo da etapa" valor={saldoEtapa} negativoEmCritico />
         <div className="flex flex-col items-center justify-center gap-1 rounded-[9px] border border-border bg-white p-3 text-center">
-          <span className="flex items-center gap-1.5 text-sm font-semibold" style={{ color: situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-2)' }}>
-            <span aria-hidden="true" className="h-2 w-2 rounded-full" style={{ background: situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-3)' }} />
+          <span
+            className="flex items-center gap-1.5 text-sm font-semibold"
+            style={{
+              color: situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-2)',
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full"
+              style={{
+                background:
+                  situacao === 'atual' ? 'var(--color-ok)' : situacao === 'aberta' ? 'var(--color-accent)' : 'var(--color-muted-3)',
+              }}
+            />
             {situacao === 'atual' ? 'Atual' : situacao === 'aberta' ? 'Aberta' : 'Encerrada'}
           </span>
           <span className="font-mono text-xs text-muted-4">
@@ -45,7 +57,8 @@ export function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoA
 
       {status.pendenteRepasse && (
         <div role="note" className="mb-4 rounded-[9px] border border-warn bg-accent-amber-soft p-3 text-center text-sm">
-          A vigência desta etapa terminou em {formatarData(etapa.dataFim)}. Encerre a etapa para registrar o saldo final e, se quiser, repassá-lo à próxima.
+          A vigência desta etapa terminou em {formatarData(etapa.dataFim)}. Encerre a etapa para registrar o saldo final e, se quiser,
+          repassá-lo à próxima.
         </div>
       )}
 

@@ -95,4 +95,3 @@ describe('todos os formulários (percorre FORM_SPECS)', () => {
     expect(await within(form).findByRole('combobox', { name: /Financiador/ })).toBeRequired()
   })
 })
-

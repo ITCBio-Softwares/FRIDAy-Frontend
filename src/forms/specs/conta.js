@@ -2,7 +2,8 @@ export const conta = {
   titulo: 'Nova Conta',
   recurso: 'contas',
   lista: '/contas',
-  ajuda: 'Conta bancária de quem o dinheiro é — de um financiador, ou da própria ITCBio quando ela executa diretamente. O projeto tem uma conta padrão; a rubrica pode usar outra.',
+  ajuda:
+    'Conta bancária de quem o dinheiro é — de um financiador, ou da própria ITCBio quando ela executa diretamente. O projeto tem uma conta padrão; a rubrica pode usar outra.',
   campos: [
     { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
     { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores', obrigatorio: true },

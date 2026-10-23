@@ -23,7 +23,10 @@ function ListaDeProdutos({ produtos, titulo, aoEditar }) {
       ) : (
         <ul className="flex flex-col gap-1.5">
           {produtos.map((p) => (
-            <li key={p.id} className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border-soft bg-white px-2.5 py-1.5 text-sm">
+            <li
+              key={p.id}
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border-soft bg-white px-2.5 py-1.5 text-sm"
+            >
               <Icon name="produto" size={16} className="shrink-0" />
               <span className="min-w-0 flex-1 font-medium">{p.titulo}</span>
               <span className="text-xs font-bold" style={{ color: corStatusProduto[p.status] }}>
@@ -64,11 +67,7 @@ export function DetalheMeta({ id, meta, etapas, produtos, aoEditarProduto }) {
           <Item rotulo="Objetivo">{meta?.objetivo || '—'}</Item>
         </div>
       </dl>
-      <ListaDeProdutos
-        titulo="Produtos da meta (sem etapa)"
-        produtos={produtos.filter((p) => !p.etapaId)}
-        aoEditar={aoEditarProduto}
-      />
+      <ListaDeProdutos titulo="Produtos da meta (sem etapa)" produtos={produtos.filter((p) => !p.etapaId)} aoEditar={aoEditarProduto} />
     </div>
   )
 }

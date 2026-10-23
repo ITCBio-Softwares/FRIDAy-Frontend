@@ -41,7 +41,9 @@ describe('FORM_SPECS', () => {
   })
 
   it('só o usuário não tem exclusão', () => {
-    const semExclusao = Object.entries(FORM_SPECS).filter(([, s]) => s.excluir === false).map(([k]) => k)
+    const semExclusao = Object.entries(FORM_SPECS)
+      .filter(([, s]) => s.excluir === false)
+      .map(([k]) => k)
     expect(semExclusao).toEqual(['usuario'])
   })
 
@@ -78,8 +80,14 @@ describe('opções relacionais', () => {
 
   it('filtrarPor mostra só os itens ligados ao valor já escolhido (metas do projeto, etapas da meta)', () => {
     const listas = {
-      metas: [{ id: 'm1', projetoId: 'p1', titulo: 'M1' }, { id: 'm2', projetoId: 'p2', titulo: 'M2' }],
-      etapas: [{ id: 'e1', metaId: 'm1', titulo: 'E1' }, { id: 'e2', metaId: 'm2', titulo: 'E2' }],
+      metas: [
+        { id: 'm1', projetoId: 'p1', titulo: 'M1' },
+        { id: 'm2', projetoId: 'p2', titulo: 'M2' },
+      ],
+      etapas: [
+        { id: 'e1', metaId: 'm1', titulo: 'E1' },
+        { id: 'e2', metaId: 'm2', titulo: 'E2' },
+      ],
     }
     const meta = FORM_SPECS.produto.campos.find((c) => c.chave === 'metaId')
     const etapa = FORM_SPECS.produto.campos.find((c) => c.chave === 'etapaId')

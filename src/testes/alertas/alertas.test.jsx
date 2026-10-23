@@ -16,9 +16,13 @@ describe('AlertasModal', () => {
       const lista = await screen.findByRole('list', { name: 'Notificações entregues' })
       const cards = within(lista).getAllByRole('listitem')
       expect(cards).toHaveLength(3) // n1, n2 e a resolvida n3; a n4 nunca foi disparada
-      expect(cards[0]).toHaveTextContent('A meta Meta 2 — Caracterização dos compostos atingiu 70 dias de seu cronograma no dia 11/10/2026. Esse valor estava marcado como alerta Meta em risco de atraso.')
+      expect(cards[0]).toHaveTextContent(
+        'A meta Meta 2 — Caracterização dos compostos atingiu 70 dias de seu cronograma no dia 11/10/2026. Esse valor estava marcado como alerta Meta em risco de atraso.'
+      )
       expect(cards[0]).toHaveTextContent('até que essa meta seja marcada como concluída')
-      expect(cards[1]).toHaveTextContent('O projeto PROJ-01 atingiu 90,00% de seu orçamento no dia 10/10/2026. Essa porcentagem estava marcada como alerta Crítico Orçamentário.')
+      expect(cards[1]).toHaveTextContent(
+        'O projeto PROJ-01 atingiu 90,00% de seu orçamento no dia 10/10/2026. Essa porcentagem estava marcada como alerta Crítico Orçamentário.'
+      )
       expect(cards[2]).toHaveTextContent('no dia 01/09/2026')
     })
 
@@ -38,7 +42,11 @@ describe('AlertasModal', () => {
 
     it('mostra 10 cards de início e libera mais 10 a cada "Ver mais"', async () => {
       for (let i = 0; i < 22; i++) {
-        await servicos.notificacoes.criar({ limiarId: 'l2', intervaloNotificacao: 7, ultimoEnvio: `2026-10-${String(i + 1).padStart(2, '0')}T08:00:00` })
+        await servicos.notificacoes.criar({
+          limiarId: 'l2',
+          intervaloNotificacao: 7,
+          ultimoEnvio: `2026-10-${String(i + 1).padStart(2, '0')}T08:00:00`,
+        })
       }
       const { usuario } = renderizarNaRota(rotas, '/') // 22 novas + 3 das fixtures = 25
       const lista = await screen.findByRole('list', { name: 'Notificações entregues' })
@@ -94,7 +102,13 @@ describe('AlertasModal', () => {
 
       it('por projeto: só as notificações dos limiares do projeto escolhido', async () => {
         const projeto = await servicos.projetos.criar({ nome: 'Outro projeto', instituicao: 'UFPE' })
-        const limiar = await servicos.limiares.criar({ projetoId: projeto.id, nome: 'Outro', valor: 50, carater: 'FINANCEIRO', cor: '#E2735F' })
+        const limiar = await servicos.limiares.criar({
+          projetoId: projeto.id,
+          nome: 'Outro',
+          valor: 50,
+          carater: 'FINANCEIRO',
+          cor: '#E2735F',
+        })
         await servicos.notificacoes.criar({ limiarId: limiar.id, intervaloNotificacao: 7, ultimoEnvio: '2026-10-12T08:00:00' })
         const { usuario } = renderizarNaRota(rotas, '/')
         await waitFor(async () => expect(await itens()).toHaveLength(4))
@@ -128,7 +142,11 @@ describe('NotificacoesAoEntrar', () => {
       expect(primeiro).toHaveTextContent('O intervalo entre as notificações é de 7 dias')
 
       await usuario.click(screen.getByRole('button', { name: 'Ok' }))
-      await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('A meta Meta 2 — Caracterização dos compostos atingiu seu limiar Meta em risco de atraso de seu prazo'))
+      await waitFor(() =>
+        expect(screen.getByRole('alertdialog')).toHaveTextContent(
+          'A meta Meta 2 — Caracterização dos compostos atingiu seu limiar Meta em risco de atraso de seu prazo'
+        )
+      )
       expect(screen.getByRole('alertdialog')).toHaveTextContent('é de 3 dias')
 
       await usuario.click(screen.getByRole('button', { name: 'Ok' }))
@@ -205,11 +223,20 @@ describe('notificacoes', () => {
     const dados = {
       projetos: [{ id: 'p1', apelido: 'PROJ-01' }],
       rubricas: [{ id: 'r2', nome: 'Reagentes' }],
-      metas: [], etapas: [], produtos: [], deducoes: [],
+      metas: [],
+      etapas: [],
+      produtos: [],
+      deducoes: [],
     }
     it('sem escopoId, o elemento é o projeto; financeiro é "orçamento"', () => {
       const l = { id: 'l', projetoId: 'p1', nome: 'Crítico', carater: 'FINANCEIRO', escopo: 'PROJETO', cor: '#E2735F' }
-      expect(montarAlerta(base, [l], dados)).toMatchObject({ tipoElemento: 'projeto', elemento: 'PROJ-01', metrica: 'orçamento', cor: '#E2735F', intervalo: 7 })
+      expect(montarAlerta(base, [l], dados)).toMatchObject({
+        tipoElemento: 'projeto',
+        elemento: 'PROJ-01',
+        metrica: 'orçamento',
+        cor: '#E2735F',
+        intervalo: 7,
+      })
     })
     it('limiar de rubrica usa o nome da rubrica; cronograma é "prazo"', () => {
       const l = { id: 'l', projetoId: 'p1', nome: 'Quase', carater: 'CRONOGRAMA', escopo: 'RUBRICA', escopoId: 'r2' }

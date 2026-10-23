@@ -68,7 +68,7 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
   const [projetoId, setProjetoId] = useState('')
   const [categoriaAtiva, setCategoriaAtiva] = useState(null)
 
-  const { dados, categorias } = projetoId ? porProjeto[projetoId] ?? { dados: [], categorias: [] } : visaoGeral
+  const { dados, categorias } = projetoId ? (porProjeto[projetoId] ?? { dados: [], categorias: [] }) : visaoGeral
   // Dois pontos de categorias diferentes, no mesmo mês, com valores a até 2,5% do maior valor do gráfico um
   // do outro, ficam perto o bastante na tela pra parecerem um só ponto — o tooltip mostra as duas juntas.
   const valorMaximo = Math.max(1, ...dados.flatMap((d) => categorias.map((c) => Number(d[c] ?? 0))))
@@ -117,7 +117,9 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
               <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
               <Tooltip
                 {...propsTooltip}
-                content={<TooltipCategoria categoriaAtiva={categoriaAtiva} categorias={categorias} limiarSobreposicao={limiarSobreposicao} />}
+                content={
+                  <TooltipCategoria categoriaAtiva={categoriaAtiva} categorias={categorias} limiarSobreposicao={limiarSobreposicao} />
+                }
               />
               {categorias.map((c) => (
                 <Line
@@ -131,13 +133,19 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
                   // eixo X), que intercepta o hover antes de chegar no <path>. Os pontos (dot/activeDot) são
                   // a camada mais alta e de fato recebem o hover — por isso o gancho vai neles.
                   dot={{ r: 3, cursor: 'pointer', onMouseEnter: () => setCategoriaAtiva(c), onMouseLeave: () => setCategoriaAtiva(null) }}
-                  activeDot={{ r: 5, cursor: 'pointer', onMouseEnter: () => setCategoriaAtiva(c), onMouseLeave: () => setCategoriaAtiva(null) }}
+                  activeDot={{
+                    r: 5,
+                    cursor: 'pointer',
+                    onMouseEnter: () => setCategoriaAtiva(c),
+                    onMouseLeave: () => setCategoriaAtiva(null),
+                  }}
                 />
               ))}
             </LineChart>
           </ResponsiveContainer>
           <p className="mt-1 text-center text-xs text-muted-4">
-            Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver as deduções daquele período.
+            Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver as deduções daquele
+            período.
           </p>
           <div className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-muted-2">
             {categorias.map((c) => (

@@ -57,7 +57,13 @@ export function DialogoConfirmacao({
 // (ex.: "não é possível excluir o financiador: existem projetos vinculados"). Esc, clique fora ou o botão fecham.
 export function DialogoAviso({ titulo, mensagem, rotuloFechar = 'Entendi', aoFechar }) {
   return (
-    <Modal aoFechar={aoFechar} role="alertdialog" ariaLabelledBy="titulo-aviso" ariaDescribedBy="mensagem-aviso" className="w-full max-w-md p-6">
+    <Modal
+      aoFechar={aoFechar}
+      role="alertdialog"
+      ariaLabelledBy="titulo-aviso"
+      ariaDescribedBy="mensagem-aviso"
+      className="w-full max-w-md p-6"
+    >
       <h2 id="titulo-aviso" className="mb-2 flex items-center gap-2 text-lg font-semibold text-critical">
         <span aria-hidden="true">⚠</span>
         {titulo}

@@ -16,7 +16,10 @@ export function ItensDeducao({ campo, valor, desabilitado, aoMudar }) {
     <fieldset>
       <legend className="mb-1.5 text-sm text-muted-1">
         {campo.rotulo}
-        <span aria-hidden="true" className="text-critical"> *</span>
+        <span aria-hidden="true" className="text-critical">
+          {' '}
+          *
+        </span>
       </legend>
       {linhas.length === 0 && <p className="text-sm text-muted-4">Nenhum item adicionado.</p>}
       <div className="flex flex-col gap-2">

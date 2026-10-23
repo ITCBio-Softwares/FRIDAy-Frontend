@@ -39,13 +39,29 @@ function FiltrosDeAlertas({ filtro, aoMudar, projetos }) {
         </SelectDeFiltro>
       </CampoDeFiltro>
       <CampoDeFiltro rotulo="De">
-        <input type="date" value={filtro.dataInicio} max={filtro.dataFim || undefined} onChange={definir('dataInicio')} className={CLASSE_FILTRO} />
+        <input
+          type="date"
+          value={filtro.dataInicio}
+          max={filtro.dataFim || undefined}
+          onChange={definir('dataInicio')}
+          className={CLASSE_FILTRO}
+        />
       </CampoDeFiltro>
       <CampoDeFiltro rotulo="Até">
-        <input type="date" value={filtro.dataFim} min={filtro.dataInicio || undefined} onChange={definir('dataFim')} className={CLASSE_FILTRO} />
+        <input
+          type="date"
+          value={filtro.dataFim}
+          min={filtro.dataInicio || undefined}
+          onChange={definir('dataFim')}
+          className={CLASSE_FILTRO}
+        />
       </CampoDeFiltro>
       {ativo && (
-        <button type="button" onClick={() => aoMudar(SEM_FILTRO)} className="rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-accent-soft">
+        <button
+          type="button"
+          onClick={() => aoMudar(SEM_FILTRO)}
+          className="rounded-md px-3 py-2 text-sm font-medium text-accent hover:bg-accent-soft"
+        >
           Limpar filtros
         </button>
       )}
@@ -65,10 +81,12 @@ function CartaoAlerta({ a }) {
       className="rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed"
       style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 12%, white)` }}
     >
-      {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de seu {caraterRotulo} no dia{' '}
-      <strong>{formatarData(a.ultimoEnvio)}</strong>. {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
-      <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará notificações periódicas até que {esse} {a.tipoElemento}{' '}
-      seja {concluido}. O intervalo entre as notificações foi definido para <strong>{rotuloIntervalo(a.intervalo)}</strong>.
+      {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de
+      seu {caraterRotulo} no dia <strong>{formatarData(a.ultimoEnvio)}</strong>.{' '}
+      {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
+      <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará notificações periódicas até
+      que {esse} {a.tipoElemento} seja {concluido}. O intervalo entre as notificações foi definido para{' '}
+      <strong>{rotuloIntervalo(a.intervalo)}</strong>.
     </li>
   )
 }
@@ -143,12 +161,7 @@ export default function AlertasModal({ aoFechar }) {
         <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
           Alertas
         </h2>
-        <button
-          type="button"
-          onClick={aoFechar}
-          aria-label="Fechar"
-          className="text-lg text-muted-3 hover:text-ink"
-        >
+        <button type="button" onClick={aoFechar} aria-label="Fechar" className="text-lg text-muted-3 hover:text-ink">
           ✕
         </button>
       </div>

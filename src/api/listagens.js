@@ -58,11 +58,7 @@ export async function listarEtapas() {
 
 // Produto pertence a um projeto (projeto_id obrigatório) e, opcionalmente, a uma meta e a uma etapa.
 export async function listarProdutos() {
-  const [produtos, metas, projetos] = await Promise.all([
-    colecaoCrua('/produtos'),
-    colecaoCrua('/metas'),
-    colecaoCrua('/projetos'),
-  ])
+  const [produtos, metas, projetos] = await Promise.all([colecaoCrua('/produtos'), colecaoCrua('/metas'), colecaoCrua('/projetos')])
   const metaPorId = porId(metas)
   const projetoPorId = porId(projetos)
   return soAtivos(produtos).map((p) => ({

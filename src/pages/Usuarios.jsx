@@ -21,7 +21,11 @@ export default function Usuarios() {
   const { params, definirPagina } = useFiltrosNaUrl()
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
 
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'usuarios', nome: 'usuarios.xlsx', linhas: () => linhasExportacaoUsuarios(usuarios) })
+  const { exportar, exportando } = useExportarPlanilha({
+    recurso: 'usuarios',
+    nome: 'usuarios.xlsx',
+    linhas: () => linhasExportacaoUsuarios(usuarios),
+  })
 
   const alternarStatus = (u) => {
     const estavaAtivo = u.status === 'ATIVO'
@@ -38,15 +42,19 @@ export default function Usuarios() {
     <div className="mx-auto max-w-[1600px]">
       <div className="mb-3.5 flex justify-end gap-2.5">
         <BotaoIcone icone="adicionar" rotulo="Novo usuário" onClick={() => ui.openForm('usuario')} />
-        <BotaoIcone contorno icone="download" rotulo="Exportar relação de usuários" onClick={() => exportar()} disabled={usuarios.length === 0 || exportando} />
+        <BotaoIcone
+          contorno
+          icone="download"
+          rotulo="Exportar relação de usuários"
+          onClick={() => exportar()}
+          disabled={usuarios.length === 0 || exportando}
+        />
       </div>
 
       {consulta.isPending && <Carregando texto="Carregando usuários…" />}
       {consulta.isError && <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />}
       {consulta.isSuccess && usuarios.length === 0 && (
-        <p className="rounded-xl border border-border bg-white px-3.5 py-6 text-sm text-muted-4">
-          Nenhum usuário cadastrado ainda.
-        </p>
+        <p className="rounded-xl border border-border bg-white px-3.5 py-6 text-sm text-muted-4">Nenhum usuário cadastrado ainda.</p>
       )}
 
       {usuarios.length > 0 && (
@@ -61,9 +69,15 @@ export default function Usuarios() {
             </colgroup>
             <thead>
               <tr className="border-b border-border bg-app-bg font-semibold">
-                <th scope="col" className="px-3.5 py-3 font-semibold">Nome</th>
-                <th scope="col" className="px-3.5 py-3 font-semibold">E-mail</th>
-                <th scope="col" className="px-3.5 py-3 font-semibold">Status</th>
+                <th scope="col" className="px-3.5 py-3 font-semibold">
+                  Nome
+                </th>
+                <th scope="col" className="px-3.5 py-3 font-semibold">
+                  E-mail
+                </th>
+                <th scope="col" className="px-3.5 py-3 font-semibold">
+                  Status
+                </th>
                 <th scope="col" className="px-3.5 py-3">
                   <span className="sr-only">Ações</span>
                 </th>

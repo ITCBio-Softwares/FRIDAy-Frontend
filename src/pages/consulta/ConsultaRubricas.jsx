@@ -37,9 +37,12 @@ export default function ConsultaRubricas() {
   }
   const ordenacao = params.get('ordenar') || 'nome'
 
-
   const filtradas = ordenarRubricas(filtrarRubricas(rubricas, filtro), ordenacao)
-  const { exportar, exportando } = useExportarPlanilha({ recurso: 'rubricas', nome: 'rubricas.xlsx', linhas: () => linhasExportacaoRubricas(filtradas) })
+  const { exportar, exportando } = useExportarPlanilha({
+    recurso: 'rubricas',
+    nome: 'rubricas.xlsx',
+    linhas: () => linhasExportacaoRubricas(filtradas),
+  })
   const filtroAtivo = Object.values(filtro).some(Boolean)
   const { pagina, totalPaginas, visiveis } = paginar(filtradas, Number(params.get('pagina')) || 1)
 
@@ -57,10 +60,21 @@ export default function ConsultaRubricas() {
           <h2 className="font-serif text-[26px] font-semibold">Consulta de Rubricas</h2>
         </div>
         <BotaoIcone icone="adicionar" rotulo="Nova rubrica" onClick={() => ui.openForm('rubrica')} />
-        <BotaoIcone contorno icone="download" rotulo="Exportar rubricas filtradas" onClick={() => exportar(params)} disabled={filtradas.length === 0 || exportando} />
+        <BotaoIcone
+          contorno
+          icone="download"
+          rotulo="Exportar rubricas filtradas"
+          onClick={() => exportar(params)}
+          disabled={filtradas.length === 0 || exportando}
+        />
       </div>
 
-      <form role="search" aria-label="Buscar e filtrar rubricas" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-wrap items-end gap-3">
+      <form
+        role="search"
+        aria-label="Buscar e filtrar rubricas"
+        onSubmit={(e) => e.preventDefault()}
+        className="mb-4 flex flex-wrap items-end gap-3"
+      >
         <CampoDeBusca
           valor={filtro.busca}
           aoMudar={(v) => definir('q', v)}
@@ -68,10 +82,32 @@ export default function ConsultaRubricas() {
           rotuloInput="Buscar rubrica"
           className="min-w-[220px]"
         />
-        <Seletor rotulo="Projeto" valor={filtro.projetoId} aoMudar={(v) => definir('projeto', v)} opcoes={projetos.map((p) => ({ valor: p.id, rotulo: p.apelido || p.nome }))} />
-        <Seletor rotulo="Financiador" valor={filtro.financiadorId} aoMudar={(v) => definir('financiador', v)} opcoes={financiadores.map((f) => ({ valor: f.id, rotulo: f.sigla || f.nome }))} />
-        <Seletor rotulo="Conta" valor={filtro.contaId} aoMudar={(v) => definir('conta', v)} opcoes={contas.map((c) => ({ valor: c.id, rotulo: c.nome }))} todas />
-        <Seletor rotulo="Categoria" valor={filtro.categoria} aoMudar={(v) => definir('categoria', v)} opcoes={categoriaRubricaOpcoes} todas />
+        <Seletor
+          rotulo="Projeto"
+          valor={filtro.projetoId}
+          aoMudar={(v) => definir('projeto', v)}
+          opcoes={projetos.map((p) => ({ valor: p.id, rotulo: p.apelido || p.nome }))}
+        />
+        <Seletor
+          rotulo="Financiador"
+          valor={filtro.financiadorId}
+          aoMudar={(v) => definir('financiador', v)}
+          opcoes={financiadores.map((f) => ({ valor: f.id, rotulo: f.sigla || f.nome }))}
+        />
+        <Seletor
+          rotulo="Conta"
+          valor={filtro.contaId}
+          aoMudar={(v) => definir('conta', v)}
+          opcoes={contas.map((c) => ({ valor: c.id, rotulo: c.nome }))}
+          todas
+        />
+        <Seletor
+          rotulo="Categoria"
+          valor={filtro.categoria}
+          aoMudar={(v) => definir('categoria', v)}
+          opcoes={categoriaRubricaOpcoes}
+          todas
+        />
         <label className="flex flex-col gap-1 text-xs text-muted-2">
           Ordenar por
           <select
@@ -112,7 +148,9 @@ export default function ConsultaRubricas() {
         </div>
       )}
       {rubricasQ.isSuccess && filtradas.length === 0 && (
-        <p className="p-[18px] text-muted-3">{rubricas.length === 0 ? 'Nenhuma rubrica cadastrada ainda.' : 'Nenhuma rubrica corresponde ao filtro.'}</p>
+        <p className="p-[18px] text-muted-3">
+          {rubricas.length === 0 ? 'Nenhuma rubrica cadastrada ainda.' : 'Nenhuma rubrica corresponde ao filtro.'}
+        </p>
       )}
       <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />
     </div>
@@ -123,7 +161,11 @@ function Seletor({ rotulo, valor, aoMudar, opcoes, todas }) {
   return (
     <label className="flex flex-col gap-1 text-xs text-muted-2">
       {rotulo}
-      <select value={valor} onChange={(e) => aoMudar(e.target.value)} className="rounded-full border border-border bg-white px-3.5 py-2 text-sm">
+      <select
+        value={valor}
+        onChange={(e) => aoMudar(e.target.value)}
+        className="rounded-full border border-border bg-white px-3.5 py-2 text-sm"
+      >
         <option value="">{todas ? 'Todas' : 'Todos'}</option>
         {opcoes.map((o) => (
           <option key={o.valor} value={o.valor}>
@@ -156,16 +198,17 @@ function CartaoRubrica({ r, cor, aoEditar }) {
         {r.projeto ?? '—'}
         {r.financiador && <span className="text-muted-3"> — {r.financiador}</span>}
       </div>
-      <div className="mb-2 text-sm text-muted-3">
-        {r.conta ?? 'Sem conta'}
-      </div>
+      <div className="mb-2 text-sm text-muted-3">{r.conta ?? 'Sem conta'}</div>
       <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
         <dt className="text-muted-3">Orçado</dt>
         <dd className="text-right font-mono">{formatarMoeda(r.valorOrcado)}</dd>
         <dt className="text-muted-3">Gasto</dt>
         <dd className="text-right font-mono">{formatarMoeda(r.gasto)}</dd>
         <dt className="text-muted-3">Saldo</dt>
-        <dd className="text-right font-mono font-semibold" style={{ color: r.saldo != null && r.saldo < 0 ? 'var(--color-critical)' : undefined }}>
+        <dd
+          className="text-right font-mono font-semibold"
+          style={{ color: r.saldo != null && r.saldo < 0 ? 'var(--color-critical)' : undefined }}
+        >
           {r.saldo != null ? formatarMoeda(r.saldo) : '—'}
         </dd>
       </dl>

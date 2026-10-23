@@ -39,8 +39,19 @@ export const AFETA = {
   contas: [C.contas, C.projetos, C.deducoes],
   // Excluir um projeto inativa o que depende dele; criar um traz limiares e etapas financeiras.
   projetos: [
-    C.projetos, C.rubricas, C.metas, C.etapas, C.produtos, C.deducoes, C.dashboard, C.cronograma, C.limiares,
-    C.notificacoes, C.notificacoesEntregues, C.etapasFinanceiro, C.rubricasEtapa,
+    C.projetos,
+    C.rubricas,
+    C.metas,
+    C.etapas,
+    C.produtos,
+    C.deducoes,
+    C.dashboard,
+    C.cronograma,
+    C.limiares,
+    C.notificacoes,
+    C.notificacoesEntregues,
+    C.etapasFinanceiro,
+    C.rubricasEtapa,
   ],
   // Salvar a rubrica refaz as fatias por etapa; o orçado dela entra no saldo do projeto e no dashboard.
   rubricas: [C.rubricas, C.projetos, C.rubricasEtapa, C.deducoes, C.dashboard, C.limiares, C.notificacoes, C.notificacoesEntregues],

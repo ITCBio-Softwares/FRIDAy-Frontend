@@ -23,7 +23,11 @@ export function validarEtapasFinanceiro(d) {
   }
   const soma = linhas.reduce((s, l) => s + (Number(l.valorDistribuido) || 0), 0)
   const diferenca = arredondarCentavos((Number(d.valorOrcado) || 0) - soma)
-  return diferenca !== 0 ? { etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor orçado do projeto.` } : {}
+  return diferenca !== 0
+    ? {
+        etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor orçado do projeto.`,
+      }
+    : {}
 }
 
 // Linhas do campo de etapas ao editar um projeto: as etapas que ele já tem. Uma única etapa que ainda acompanha o
@@ -31,7 +35,12 @@ export function validarEtapasFinanceiro(d) {
 export function linhasDasEtapas(projeto, etapasFinanceiro) {
   const doProjeto = (etapasFinanceiro ?? []).filter((e) => e.projetoId === projeto.id).sort((a, b) => a.numero - b.numero)
   if (doProjeto.length === 0) return []
-  if (doProjeto.length === 1 && doProjeto[0].status !== 'encerrada' && Number(doProjeto[0].valorDistribuido) === Number(projeto.valorOrcado)) return []
+  if (
+    doProjeto.length === 1 &&
+    doProjeto[0].status !== 'encerrada' &&
+    Number(doProjeto[0].valorDistribuido) === Number(projeto.valorOrcado)
+  )
+    return []
   return doProjeto.map((e) => ({
     id: e.id,
     numero: e.numero,

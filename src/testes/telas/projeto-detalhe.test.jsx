@@ -4,7 +4,10 @@ import { Route } from 'react-router-dom'
 import ProjetoDetalhe from '../../pages/projeto/ProjetoDetalhe'
 import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte/utilitarios'
 
-const rotas = [<Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />, <Route key="l" path="/projetos" element={<div>Lista</div>} />]
+const rotas = [
+  <Route key="d" path="/projetos/:id" element={<ProjetoDetalhe />} />,
+  <Route key="l" path="/projetos" element={<div>Lista</div>} />,
+]
 
 describe('Detalhe do projeto', () => {
   it('visão geral: título, financiador, instituição, status, orçamento, botão editar e limiares', async () => {

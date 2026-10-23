@@ -39,11 +39,27 @@ export async function tarefasGantt() {
     const inicio = menor(daMeta.map((e) => e.dataInicioPrevista))
     const fim = maior(daMeta.map((e) => e.dataFimPrevista))
     if (inicio && fim) {
-      tarefas.push({ id: `meta-${meta.id}`, name: rotuloMeta(meta), start: inicio, end: fim, progress: PROGRESSO[meta.status] ?? 0, dependencies: '', projetoId: meta.projetoId })
+      tarefas.push({
+        id: `meta-${meta.id}`,
+        name: rotuloMeta(meta),
+        start: inicio,
+        end: fim,
+        progress: PROGRESSO[meta.status] ?? 0,
+        dependencies: '',
+        projetoId: meta.projetoId,
+      })
     }
     for (const etapa of daMeta) {
       if (etapa.dataInicioPrevista && etapa.dataFimPrevista) {
-        tarefas.push({ id: `etapa-${etapa.id}`, name: rotuloEtapa(etapa), start: etapa.dataInicioPrevista, end: etapa.dataFimPrevista, progress: PROGRESSO[etapa.status] ?? 0, dependencies: '', projetoId: meta.projetoId })
+        tarefas.push({
+          id: `etapa-${etapa.id}`,
+          name: rotuloEtapa(etapa),
+          start: etapa.dataInicioPrevista,
+          end: etapa.dataFimPrevista,
+          progress: PROGRESSO[etapa.status] ?? 0,
+          dependencies: '',
+          projetoId: meta.projetoId,
+        })
       }
     }
   }

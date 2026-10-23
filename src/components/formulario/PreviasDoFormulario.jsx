@@ -39,8 +39,7 @@ export function DivisaoPorEtapa({ valorOrcado, etapasFinanceiro }) {
       Dividido pelas etapas do projeto:{' '}
       {fatias.map((f, i) => (
         <span key={f.etapaFinanceiroId} className="font-mono">
-          {i > 0 && ' · '}
-          E{etapas[i]?.numero ?? i + 1} {formatarMoeda(f.valorBase)}
+          {i > 0 && ' · '}E{etapas[i]?.numero ?? i + 1} {formatarMoeda(f.valorBase)}
         </span>
       ))}
     </div>

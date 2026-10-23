@@ -35,14 +35,17 @@ export const useDeducoes = (opcoes) => useLista(CHAVES.deducoes, servicos.deduco
 // Todos os limiares de um projeto (qualquer escopo), pela rota /limiares — não pela lista embutida em
 // GET /projetos/{id} (Painel de Risco e os formulários com escopoLimiar, ver formSpecs.js, usam este hook).
 export const useLimiaresDoProjeto = (projetoId) =>
-  useQuery({ queryKey: [CHAVES.limiares, 'porProjeto', projetoId], queryFn: () => servicos.limiares.porProjeto(projetoId), enabled: !!projetoId })
+  useQuery({
+    queryKey: [CHAVES.limiares, 'porProjeto', projetoId],
+    queryFn: () => servicos.limiares.porProjeto(projetoId),
+    enabled: !!projetoId,
+  })
 
 // Um registro qualquer, para a tela de edição (GET /recurso/{id}).
 export const useRegistro = (recurso, id) =>
   useQuery({ queryKey: [CHAVES[recurso] ?? recurso, id], queryFn: () => servicos[recurso].obter(id), enabled: !!id })
 
-export const useProjeto = (id) =>
-  useQuery({ queryKey: [CHAVES.projetos, id], queryFn: () => servicos.projetos.obter(id), enabled: !!id })
+export const useProjeto = (id) => useQuery({ queryKey: [CHAVES.projetos, id], queryFn: () => servicos.projetos.obter(id), enabled: !!id })
 export const useRubricasDoProjeto = (id) =>
   useQuery({ queryKey: [CHAVES.projetos, id, 'rubricas'], queryFn: () => servicos.projetos.rubricas(id) })
 // Conciliação financeira calculada pelo backend: { valorOrcado, totalExecutado, saldo, porcentagemExecutada }
@@ -55,8 +58,7 @@ export const useDadosFinanceirosRubrica = (id) =>
 export const useCronogramaDoProjeto = (id) =>
   useQuery({ queryKey: [CHAVES.projetos, id, 'cronograma'], queryFn: () => servicos.projetos.cronograma(id) })
 
-export const useSaudeDaApi = () =>
-  useQuery({ queryKey: [CHAVES.saude], queryFn: servicos.saude, retry: false, refetchInterval: 60000 })
+export const useSaudeDaApi = () => useQuery({ queryKey: [CHAVES.saude], queryFn: servicos.saude, retry: false, refetchInterval: 60000 })
 
 // Criar (sem id) ou atualizar (com id) um registro de qualquer recurso de servicos.js. Depois de gravar,
 // invalida só o que esse recurso afeta (AFETA em api/chaves.js): várias telas mostram o mesmo dado (um projeto
@@ -66,8 +68,7 @@ export const useSaudeDaApi = () =>
 export function useSalvarRegistro({ invalidar = true } = {}) {
   const cliente = useQueryClient()
   return useMutation({
-    mutationFn: ({ recurso, id, dados }) =>
-      id ? servicos[recurso].atualizar(id, dados) : servicos[recurso].criar(dados),
+    mutationFn: ({ recurso, id, dados }) => (id ? servicos[recurso].atualizar(id, dados) : servicos[recurso].criar(dados)),
     onSuccess: (_resposta, { recurso }) => {
       if (invalidar) invalidarRecurso(cliente, recurso)
     },

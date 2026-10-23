@@ -20,7 +20,14 @@ export const rubrica = {
     { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
     { chave: 'dataConclusao', rotulo: 'Fim da vigência', tipo: 'data' },
     // `mostrarDivisaoEtapas`: PaginaFormulario.jsx desenha o preview de DivisaoPorEtapa (components/formulario/PreviasDoFormulario.jsx) ao lado deste campo.
-    { chave: 'valorOrcado', rotulo: 'Valor total da rubrica (R$)', tipo: 'float', min: 0, mostrarDivisaoEtapas: true, requerListas: ['etapasFinanceiro', 'rubricasEtapa'] },
+    {
+      chave: 'valorOrcado',
+      rotulo: 'Valor total da rubrica (R$)',
+      tipo: 'float',
+      min: 0,
+      mostrarDivisaoEtapas: true,
+      requerListas: ['etapasFinanceiro', 'rubricasEtapa'],
+    },
     { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
     { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },
     { chave: 'ativo', rotulo: 'Rubrica ativa', tipo: 'booleano', padrao: true },
@@ -38,7 +45,10 @@ export const rubrica = {
       .filter((re) => re.rubricaId === inicial.id && novoBase.has(re.etapaFinanceiroId))
       .map((re) => ({ re, saldo: novoBase.get(re.etapaFinanceiroId) + Number(re.sobraRecebida ?? 0) - Number(re.deduzido ?? 0) }))
       .filter(({ re, saldo }) => saldo < 0 && saldo < Number(re.saldo ?? 0))
-      .map(({ re, saldo }) => `${etapas.length > 1 ? `Etapa ${etapas.find((e) => e.id === re.etapaFinanceiroId)?.numero}` : 'a rubrica'} (${dinheiro(saldo)})`)
+      .map(
+        ({ re, saldo }) =>
+          `${etapas.length > 1 ? `Etapa ${etapas.find((e) => e.id === re.etapaFinanceiroId)?.numero}` : 'a rubrica'} (${dinheiro(saldo)})`
+      )
     return negativas.length > 0
       ? `Com o novo valor total, ficam com saldo negativo: ${negativas.join(', ')}. Você pode salvar mesmo assim.`
       : null

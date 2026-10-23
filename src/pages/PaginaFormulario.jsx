@@ -107,8 +107,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     navigate(caminho, { replace: true })
   }
   // Volta para a tela que abriu o formulário; sem ela (link direto), para a tela da entidade.
-  const destinoAoSalvar = (resposta) =>
-    location.state?.voltar ?? spec.voltarPara?.(dados, emEdicao ? id : resposta?.id) ?? spec.lista
+  const destinoAoSalvar = (resposta) => location.state?.voltar ?? spec.voltarPara?.(dados, emEdicao ? id : resposta?.id) ?? spec.lista
 
   const cancelar = () => {
     if (enviando) return
@@ -220,15 +219,12 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
         <span aria-hidden="true"> › </span>
         <span>{titulo}</span>
       </nav>
-      <h2 id="titulo-formulario" className="font-serif text-2xl font-semibold">{titulo}</h2>
+      <h2 id="titulo-formulario" className="font-serif text-2xl font-semibold">
+        {titulo}
+      </h2>
       {spec.ajuda && <p className="mb-5 mt-1 text-sm text-muted-2">{spec.ajuda}</p>}
 
-      <form
-        noValidate
-        onSubmit={enviar}
-        aria-labelledby="titulo-formulario"
-        className="rounded-xl border border-border bg-white p-6"
-      >
+      <form noValidate onSubmit={enviar} aria-labelledby="titulo-formulario" className="rounded-xl border border-border bg-white p-6">
         {(erroGeral || falhaAoCarregar) && (
           <p role="alert" className="mb-4 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
             {erroGeral || 'Não foi possível carregar algumas listas de opções. Recarregue a página.'}
@@ -313,7 +309,9 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
       {dialogo === 'salvar' && (
         <DialogoConfirmacao
           titulo={`Salvar ${nomeDoRegistro(spec).toLowerCase()}?`}
-          mensagem={[emEdicao ? 'As alterações serão gravadas no sistema.' : 'O registro será criado no sistema.', avisoDoSalvar].filter(Boolean).join(' ')}
+          mensagem={[emEdicao ? 'As alterações serão gravadas no sistema.' : 'O registro será criado no sistema.', avisoDoSalvar]
+            .filter(Boolean)
+            .join(' ')}
           rotuloConfirmar="Salvar"
           rotuloCancelar="Continuar editando"
           ocupado={enviando}
@@ -415,5 +413,14 @@ export default function PaginaFormulario({ formKey }) {
         ...prefillDaUrl(spec, params),
       }
 
-  return <Formulario key={`${formKey}:${id ?? 'novo'}`} spec={spec} id={id} inicial={inicial} listas={listas} falhaAoCarregar={falhaAoCarregar} />
+  return (
+    <Formulario
+      key={`${formKey}:${id ?? 'novo'}`}
+      spec={spec}
+      id={id}
+      inicial={inicial}
+      listas={listas}
+      falhaAoCarregar={falhaAoCarregar}
+    />
+  )
 }

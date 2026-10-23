@@ -27,14 +27,49 @@ import { renderizarNaRota } from '../suporte/utilitarios'
 // Telas a percorrer: [descrição, rota registrada, URL, algo que indica que os dados já chegaram].
 const TELAS = [
   ['usuários', <Route key="a" path="/usuarios" element={<Usuarios />} />, '/usuarios', () => screen.findByRole('table')],
-  ['projetos', <Route key="b" path="/projetos" element={<Projetos />} />, '/projetos', () => screen.findAllByRole('button', { name: /Ver detalhes do projeto/ })],
-  ['financiadores', <Route key="c" path="/financiadores" element={<Financiadores />} />, '/financiadores', () => screen.findAllByRole('article')],
+  [
+    'projetos',
+    <Route key="b" path="/projetos" element={<Projetos />} />,
+    '/projetos',
+    () => screen.findAllByRole('button', { name: /Ver detalhes do projeto/ }),
+  ],
+  [
+    'financiadores',
+    <Route key="c" path="/financiadores" element={<Financiadores />} />,
+    '/financiadores',
+    () => screen.findAllByRole('article'),
+  ],
   ['contas', <Route key="d" path="/contas" element={<Contas />} />, '/contas', () => screen.findAllByRole('article')],
-  ['consulta financeira', <Route key="e" path="/consulta-financeira" element={<ConsultaFinanceira />} />, '/consulta-financeira', () => screen.findAllByRole('link')],
-  ['consulta de rubricas', <Route key="f" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />, '/consulta-financeira/rubricas', () => screen.findAllByRole('article')],
-  ['consulta de deduções', <Route key="g" path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />, '/consulta-financeira/deducoes', () => screen.findByRole('search', { name: 'Buscar e filtrar deduções' })],
-  ['projeto: visão geral', <Route key="h" path="/projetos/:id" element={<ProjetoDetalhe />} />, '/projetos/p1', () => screen.findByText('Valor orçado:')],
-  ['projeto: orçamento', <Route key="i" path="/projetos/:id" element={<ProjetoDetalhe />} />, '/projetos/prj-exemplo?aba=financeiro', () => screen.findByRole('tablist', { name: 'Etapa financeira' })],
+  [
+    'consulta financeira',
+    <Route key="e" path="/consulta-financeira" element={<ConsultaFinanceira />} />,
+    '/consulta-financeira',
+    () => screen.findAllByRole('link'),
+  ],
+  [
+    'consulta de rubricas',
+    <Route key="f" path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />,
+    '/consulta-financeira/rubricas',
+    () => screen.findAllByRole('article'),
+  ],
+  [
+    'consulta de deduções',
+    <Route key="g" path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />,
+    '/consulta-financeira/deducoes',
+    () => screen.findByRole('search', { name: 'Buscar e filtrar deduções' }),
+  ],
+  [
+    'projeto: visão geral',
+    <Route key="h" path="/projetos/:id" element={<ProjetoDetalhe />} />,
+    '/projetos/p1',
+    () => screen.findByText('Valor orçado:'),
+  ],
+  [
+    'projeto: orçamento',
+    <Route key="i" path="/projetos/:id" element={<ProjetoDetalhe />} />,
+    '/projetos/prj-exemplo?aba=financeiro',
+    () => screen.findByRole('tablist', { name: 'Etapa financeira' }),
+  ],
 ]
 
 describe('botões e links têm nome acessível', () => {

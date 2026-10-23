@@ -59,7 +59,16 @@ export default function NotificacoesAoEntrar() {
     <>
       <AlertaNotificacao alerta={atual} aoConfirmar={confirmar} aoMudarIntervalo={() => setMudando(true)} />
       {mudando && (
-        <MudancaDeIntervalo alerta={atual} salvando={salvar.isPending} erro={erro} aoSalvar={salvarIntervalo} aoCancelar={() => { setMudando(false); setErro(null) }} />
+        <MudancaDeIntervalo
+          alerta={atual}
+          salvando={salvar.isPending}
+          erro={erro}
+          aoSalvar={salvarIntervalo}
+          aoCancelar={() => {
+            setMudando(false)
+            setErro(null)
+          }}
+        />
       )}
     </>
   )
@@ -84,8 +93,9 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
         Alerta
       </h2>
       <p id="texto-alerta-notificacao" className="px-6 py-5 text-center text-[15px] leading-relaxed text-ink">
-        {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu seu limiar <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{alerta.limiar}</strong> de seu{' '}
-        {alerta.metrica}. O sistema enviará notificações periódicas até que <strong>{alerta.elemento}</strong> seja marcado como concluído. O intervalo entre as
+        {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu seu limiar{' '}
+        <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{alerta.limiar}</strong> de seu {alerta.metrica}. O sistema
+        enviará notificações periódicas até que <strong>{alerta.elemento}</strong> seja marcado como concluído. O intervalo entre as
         notificações é de <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
       </p>
       <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
@@ -131,44 +141,52 @@ function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancelar }) {
       className="w-full max-w-sm overflow-hidden border-2"
       style={{ borderColor: cor, '--cor-alerta': cor }}
     >
-        <div className="flex flex-col gap-3 px-6 py-5">
-          <h2 id="titulo-mudanca-intervalo" className="text-center font-serif text-xl font-semibold">
-            Mudança de Intervalo
-          </h2>
-          <p className="text-center">
-            Intervalo atual: <strong>{rotuloIntervalo(alerta.intervalo)}</strong>
+      <div className="flex flex-col gap-3 px-6 py-5">
+        <h2 id="titulo-mudanca-intervalo" className="text-center font-serif text-xl font-semibold">
+          Mudança de Intervalo
+        </h2>
+        <p className="text-center">
+          Intervalo atual: <strong>{rotuloIntervalo(alerta.intervalo)}</strong>
+        </p>
+        <label className="flex items-center justify-center gap-2">
+          Novo intervalo (dias):
+          <InputNumerico
+            aceitaDecimal={false}
+            valor={texto}
+            aoMudar={setTexto}
+            aria-invalid={texto !== '' && !valido}
+            className="w-24 rounded-md border-2 border-border px-2 py-1 text-center outline-none focus:border-[var(--cor-alerta)]"
+          />
+        </label>
+        {texto !== '' && !valido && (
+          <p role="alert" className="text-center text-sm text-critical">
+            Informe um número inteiro de dias, 1 ou mais.
           </p>
-          <label className="flex items-center justify-center gap-2">
-            Novo intervalo (dias):
-            <InputNumerico
-              aceitaDecimal={false}
-              valor={texto}
-              aoMudar={setTexto}
-              aria-invalid={texto !== '' && !valido}
-              className="w-24 rounded-md border-2 border-border px-2 py-1 text-center outline-none focus:border-[var(--cor-alerta)]"
-            />
-          </label>
-          {texto !== '' && !valido && <p role="alert" className="text-center text-sm text-critical">Informe um número inteiro de dias, 1 ou mais.</p>}
-          {erro && <p role="alert" className="text-center text-sm text-critical">{erro}</p>}
-        </div>
-        <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
-          <button
-            type="button"
-            onClick={aoCancelar}
-            className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
-            style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
-          >
-            Cancelar
-          </button>
-          <button
-            type="submit"
-            disabled={!valido || salvando}
-            className="px-4 py-3 font-semibold outline-none hover:brightness-95 disabled:opacity-50 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--foco)]"
-            style={{ background: cor, color: textoSobre(cor), '--foco': textoSobre(cor) }}
-          >
-            {salvando ? 'Salvando…' : 'Salvar'}
-          </button>
-        </div>
+        )}
+        {erro && (
+          <p role="alert" className="text-center text-sm text-critical">
+            {erro}
+          </p>
+        )}
+      </div>
+      <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
+        <button
+          type="button"
+          onClick={aoCancelar}
+          className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
+          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
+        >
+          Cancelar
+        </button>
+        <button
+          type="submit"
+          disabled={!valido || salvando}
+          className="px-4 py-3 font-semibold outline-none hover:brightness-95 disabled:opacity-50 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--foco)]"
+          style={{ background: cor, color: textoSobre(cor), '--foco': textoSobre(cor) }}
+        >
+          {salvando ? 'Salvando…' : 'Salvar'}
+        </button>
+      </div>
     </Modal>
   )
 }

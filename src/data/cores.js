@@ -1,7 +1,6 @@
 // Cores de apresentação (status, módulos, paletas de gráfico). Nenhum registro do sistema mora aqui.
 
-export const corPorcentagem = (n) =>
-  n >= 90 ? 'var(--color-critical)' : n >= 75 ? 'var(--color-warn)' : 'var(--color-ok)'
+export const corPorcentagem = (n) => (n >= 90 ? 'var(--color-critical)' : n >= 75 ? 'var(--color-warn)' : 'var(--color-ok)')
 
 // Cor por instituição, para dar uma pista visual rápida nos cartões de projeto.
 export const corInstituicao = { ITCBIO: 'var(--color-accent-blue)', UFPE: 'var(--color-accent-violet)' }
@@ -49,7 +48,7 @@ export const corStatusProduto = {
 }
 
 // Semáforo da rubrica (o backend ainda não o calcula: BACK-04).
-export const corSemaforo = { OK: 'var(--color-ok)', 'ATENÇÃO': 'var(--color-warn)', 'CRÍTICO': 'var(--color-critical)' }
+export const corSemaforo = { OK: 'var(--color-ok)', ATENÇÃO: 'var(--color-warn)', CRÍTICO: 'var(--color-critical)' }
 
 // Status de meta e etapa (A_INICIAR, EM_ANDAMENTO, CONCLUIDA), mesmas cores do status de produto.
 export const corStatusMetaOuEtapa = {

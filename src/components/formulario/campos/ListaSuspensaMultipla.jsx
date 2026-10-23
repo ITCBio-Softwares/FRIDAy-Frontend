@@ -38,7 +38,9 @@ export function ListaSuspensaMultipla({ props, campo, valor, opcoes, aoMudar }) 
         <span className={`min-w-0 flex-1 truncate ${rotulos.length === 0 ? 'text-muted-4' : ''}`}>
           {rotulos.length > 0 ? rotulos.join(', ') : (opcoes.mensagemVazia ?? 'Selecione…')}
         </span>
-        <span aria-hidden="true" className="text-muted-3">{aberta ? '▴' : '▾'}</span>
+        <span aria-hidden="true" className="text-muted-3">
+          {aberta ? '▴' : '▾'}
+        </span>
       </button>
       {aberta && (
         <div

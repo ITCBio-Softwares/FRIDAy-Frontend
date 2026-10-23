@@ -150,7 +150,11 @@ describe('tela de criação', () => {
     expect(within(natureza).getAllByRole('option').length).toBeGreaterThan(10)
 
     await usuario.selectOptions(categoria, 'MATERIAL_PERMANENTE')
-    expect(within(natureza).getAllByRole('option').map((o) => o.textContent)).toEqual(['Selecione…', 'Equipamento'])
+    expect(
+      within(natureza)
+        .getAllByRole('option')
+        .map((o) => o.textContent)
+    ).toEqual(['Selecione…', 'Equipamento'])
 
     await usuario.selectOptions(categoria, 'SERVICO_TERCEIRO')
     expect(within(natureza).getByRole('option', { name: 'Análises' })).toBeInTheDocument()
@@ -220,7 +224,9 @@ describe('tela de criação', () => {
     const meta = screen.getByRole('combobox', { name: /Meta/ })
     await waitFor(() => expect(within(meta).getAllByRole('option').length).toBeGreaterThan(2)) // todas as metas, sem projeto
     await usuario.selectOptions(projeto, 'p2')
-    const nomes = within(meta).getAllByRole('option').map((o) => o.textContent)
+    const nomes = within(meta)
+      .getAllByRole('option')
+      .map((o) => o.textContent)
     expect(nomes.some((n) => /Escalonamento do processo/.test(n))).toBe(true) // meta do p2
     expect(nomes.some((n) => /Coleta e triagem/.test(n))).toBe(false) // meta do p1
   })

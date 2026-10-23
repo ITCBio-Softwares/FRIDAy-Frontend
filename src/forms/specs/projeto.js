@@ -5,7 +5,8 @@ export const projeto = {
   titulo: 'Novo Projeto',
   recurso: 'projetos',
   lista: '/projetos',
-  ajuda: 'Dados contratuais do convênio. Rubricas, metas e limiares de alerta são cadastrados na tela do projeto. Um projeto com execução financeira não pode ser excluído.',
+  ajuda:
+    'Dados contratuais do convênio. Rubricas, metas e limiares de alerta são cadastrados na tela do projeto. Um projeto com execução financeira não pode ser excluído.',
   voltarPara: (d, id) => (id ? `/projetos/${id}` : '/projetos'),
   escopoLimiar: 'PROJETO', // pra onde "+ Adicionar limiar" manda os limiares novos (ver criarLimiaresNovos)
   campos: [
@@ -43,7 +44,10 @@ export const projeto = {
   // repassado), isso pede confirmação explícita — o aviso entra no diálogo de salvar.
   avisoAoSalvar: ({ dados, inicial, emEdicao, listas }) => {
     if (!emEdicao) return null
-    const resumo = (linhas) => JSON.stringify((linhas ?? []).filter((l) => l.numero || l.valorDistribuido).map((l) => [Number(l.numero), Number(l.valorDistribuido) || 0]))
+    const resumo = (linhas) =>
+      JSON.stringify(
+        (linhas ?? []).filter((l) => l.numero || l.valorDistribuido).map((l) => [Number(l.numero), Number(l.valorDistribuido) || 0])
+      )
     if (resumo(dados.etapasFinanceiro) === resumo(inicial.etapasFinanceiro)) return null
     const encerradas = (listas.etapasFinanceiro ?? []).filter((e) => e.projetoId === inicial.id && e.status === 'encerrada')
     return encerradas.length > 0

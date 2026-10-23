@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { distribuirIgualmente, dividirPorEtapas, montarFatias, saldoDaRubricaEtapa, situacaoDaEtapa, statusDaEtapa } from '../../data/financeiro'
+import {
+  distribuirIgualmente,
+  dividirPorEtapas,
+  montarFatias,
+  saldoDaRubricaEtapa,
+  situacaoDaEtapa,
+  statusDaEtapa,
+} from '../../data/financeiro'
 import { enriquecerRubricas, filtrarRubricas, ordenarRubricas } from '../../data/consultaRubricas'
 import { filtrarDeducoes } from '../../data/filtros'
 
@@ -67,7 +74,11 @@ describe('financeiro', () => {
       expect(statusDaEtapa(etapa, '2026-07-01')).toEqual({ valor: 'encerrada', manual: false, pendenteRepasse: true })
     })
     it('encerrar manualmente vale antes do fim e não fica pendente de repasse', () => {
-      expect(statusDaEtapa({ ...etapa, status: 'encerrada' }, '2026-03-01')).toEqual({ valor: 'encerrada', manual: true, pendenteRepasse: false })
+      expect(statusDaEtapa({ ...etapa, status: 'encerrada' }, '2026-03-01')).toEqual({
+        valor: 'encerrada',
+        manual: true,
+        pendenteRepasse: false,
+      })
     })
     it('sem data de fim só encerra manualmente', () => {
       expect(statusDaEtapa({ status: 'aberta' }, '2099-01-01').valor).toBe('aberta')
@@ -123,12 +134,49 @@ describe('consultaRubricas', () => {
     { id: 'p1', apelido: 'PROJ-01', financiadorId: 'f1', contaId: 'c1' },
     { id: 'p2', apelido: 'PROJ-02', financiadorId: 'f2', contaId: 'c2' },
   ]
-  const contas = [{ id: 'c1', nome: 'Conta BNB' }, { id: 'c2', nome: 'Conta FINEP' }, { id: 'c3', nome: 'Conta ITCBio' }]
-  const financiadores = [{ id: 'f1', sigla: 'BNB', nome: 'Banco do Nordeste' }, { id: 'f2', nome: 'FINEP' }]
+  const contas = [
+    { id: 'c1', nome: 'Conta BNB' },
+    { id: 'c2', nome: 'Conta FINEP' },
+    { id: 'c3', nome: 'Conta ITCBio' },
+  ]
+  const financiadores = [
+    { id: 'f1', sigla: 'BNB', nome: 'Banco do Nordeste' },
+    { id: 'f2', nome: 'FINEP' },
+  ]
   const rubricas = [
-    { id: 'r1', projetoId: 'p1', contaId: null, nome: 'Equipamentos', categoria: 'MATERIAL_PERMANENTE', valorOrcado: 400000, gastoAnterior: 0, valorExecutado: 100000, saldoDisponivel: 300000 },
-    { id: 'r2', projetoId: 'p1', contaId: 'c3', nome: 'Reagentes', categoria: 'MATERIAL_CONSUMO', valorOrcado: 250000, gastoAnterior: 12000, valorExecutado: 48500, saldoDisponivel: 201500 },
-    { id: 'r3', projetoId: 'p2', contaId: null, nome: 'Bolsas', categoria: 'RECURSOS_HUMANOS', valorOrcado: 800000, gastoAnterior: 0, valorExecutado: 0, saldoDisponivel: 800000 },
+    {
+      id: 'r1',
+      projetoId: 'p1',
+      contaId: null,
+      nome: 'Equipamentos',
+      categoria: 'MATERIAL_PERMANENTE',
+      valorOrcado: 400000,
+      gastoAnterior: 0,
+      valorExecutado: 100000,
+      saldoDisponivel: 300000,
+    },
+    {
+      id: 'r2',
+      projetoId: 'p1',
+      contaId: 'c3',
+      nome: 'Reagentes',
+      categoria: 'MATERIAL_CONSUMO',
+      valorOrcado: 250000,
+      gastoAnterior: 12000,
+      valorExecutado: 48500,
+      saldoDisponivel: 201500,
+    },
+    {
+      id: 'r3',
+      projetoId: 'p2',
+      contaId: null,
+      nome: 'Bolsas',
+      categoria: 'RECURSOS_HUMANOS',
+      valorOrcado: 800000,
+      gastoAnterior: 0,
+      valorExecutado: 0,
+      saldoDisponivel: 800000,
+    },
   ]
   const lista = enriquecerRubricas(rubricas, projetos, contas, financiadores)
 
@@ -138,7 +186,12 @@ describe('consultaRubricas', () => {
       expect(lista.find((r) => r.id === 'r2')).toMatchObject({ contaId: 'c3', conta: 'Conta ITCBio' })
     })
     it('traz projeto, financiador, gasto e saldo', () => {
-      expect(lista.find((r) => r.id === 'r2')).toMatchObject({ projeto: 'PROJ-01', financiador: 'BNB', gasto: 48500, saldo: 250000 - 48500 })
+      expect(lista.find((r) => r.id === 'r2')).toMatchObject({
+        projeto: 'PROJ-01',
+        financiador: 'BNB',
+        gasto: 48500,
+        saldo: 250000 - 48500,
+      })
       expect(lista.find((r) => r.id === 'r3').financiador).toBe('FINEP')
     })
   })

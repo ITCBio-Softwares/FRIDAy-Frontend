@@ -113,16 +113,17 @@ async function dashboardLocal(instituicao) {
     const categorias = ORDEM_CATEGORIAS.filter((c) => categoriasComMovimento.has(c))
     return {
       categorias,
-      dados: [...porMes.keys()]
-        .sort()
-        .map((competencia) => ({
-          competencia,
-          ...Object.fromEntries(categorias.map((c) => [c, porMes.get(competencia).get(c) ?? 0])),
-          // Quebra por natureza dentro de cada categoria, só pro tooltip (não é dataKey de nenhuma Line).
-          porNatureza: Object.fromEntries(
-            categorias.map((c) => [c, [...(porMesENatureza.get(competencia)?.get(c) ?? [])].map(([natureza, valor]) => ({ natureza, valor }))]),
-          ),
-        })),
+      dados: [...porMes.keys()].sort().map((competencia) => ({
+        competencia,
+        ...Object.fromEntries(categorias.map((c) => [c, porMes.get(competencia).get(c) ?? 0])),
+        // Quebra por natureza dentro de cada categoria, só pro tooltip (não é dataKey de nenhuma Line).
+        porNatureza: Object.fromEntries(
+          categorias.map((c) => [
+            c,
+            [...(porMesENatureza.get(competencia)?.get(c) ?? [])].map(([natureza, valor]) => ({ natureza, valor })),
+          ])
+        ),
+      })),
     }
   }
   const deducoesPorMes = {
@@ -131,7 +132,7 @@ async function dashboardLocal(instituicao) {
       projetos.map((p) => [
         p.id,
         deducoesPorMesECategoria(deducoesDoRecorte.filter((d) => rubricaPorId.get(rubricaIdDaDeducao(d))?.projetoId === p.id)),
-      ]),
+      ])
     ),
   }
 

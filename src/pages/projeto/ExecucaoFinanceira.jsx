@@ -66,7 +66,12 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
     .map((re) => {
       const etapaDaFatia = etapas.find((e) => e.id === re.etapaFinanceiroId)
       const etapaOrigem = etapaDaFatia ? etapas.find((e) => e.numero === etapaDaFatia.numero - 1) : null
-      return { id: re.id, valor: Number(re.sobraRecebida), rotuloEtapa: rotuloEtapaFinanceiro(etapaDaFatia), rotuloOrigem: rotuloEtapaFinanceiro(etapaOrigem) }
+      return {
+        id: re.id,
+        valor: Number(re.sobraRecebida),
+        rotuloEtapa: rotuloEtapaFinanceiro(etapaDaFatia),
+        rotuloOrigem: rotuloEtapaFinanceiro(etapaOrigem),
+      }
     })
 
   // Ao lançar uma dedução a partir de uma rubrica geral, sugere a fatia da etapa em que estamos hoje.
@@ -112,9 +117,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 
   // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas.
   const saldoAAlocar =
-    projeto.valorOrcado != null && rubricasQ.isSuccess
-      ? Number(projeto.valorOrcado) - somarValores(rubricas, 'valorOrcado')
-      : null
+    projeto.valorOrcado != null && rubricasQ.isSuccess ? Number(projeto.valorOrcado) - somarValores(rubricas, 'valorOrcado') : null
   const rubricasFiltradas = rubricas.filter((r) => r.nome.toLowerCase().includes(busca.toLowerCase()))
 
   return (
@@ -152,18 +155,15 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 
       {!abaAtual ? (
         <>
-          {mostrarAbas && (
-            <KpisTotal
-              projeto={projeto}
-              rubricas={rubricas}
-              carregando={!rubricasQ.isSuccess}
-            />
-          )}
+          {mostrarAbas && <KpisTotal projeto={projeto} rubricas={rubricas} carregando={!rubricasQ.isSuccess} />}
           <div className="mb-4 rounded-[9px] border border-border bg-white p-3 text-center font-medium">
             Saldo a alocar:{' '}
             <span
               className="font-mono"
-              style={{ color: saldoAAlocar == null || saldoAAlocar === 0 ? undefined : saldoAAlocar < 0 ? 'var(--color-critical)' : 'var(--color-warn)' }}
+              style={{
+                color:
+                  saldoAAlocar == null || saldoAAlocar === 0 ? undefined : saldoAAlocar < 0 ? 'var(--color-critical)' : 'var(--color-warn)',
+              }}
             >
               {saldoAAlocar != null ? formatarMoeda(saldoAAlocar) : '—'}
             </span>
@@ -177,7 +177,9 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
               onSubmit={(e) => e.preventDefault()}
               className="flex flex-1 items-center gap-2 rounded-full border border-border bg-white px-3.5 py-2"
             >
-              <span aria-hidden="true" className="text-muted-4">⌕</span>
+              <span aria-hidden="true" className="text-muted-4">
+                ⌕
+              </span>
               <input
                 type="search"
                 value={busca}
@@ -259,7 +261,11 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           proximaEtapa={etapas.find((e) => e.numero === abaAtual.numero + 1)}
           linhas={rubricasEtapaDoProjeto
             .filter((re) => re.etapaFinanceiroId === abaAtual.id)
-            .map((re) => ({ rubricaId: re.rubricaId, nome: rubricas.find((r) => r.id === re.rubricaId)?.nome ?? '—', saldo: Number(re.saldo ?? 0) }))}
+            .map((re) => ({
+              rubricaId: re.rubricaId,
+              nome: rubricas.find((r) => r.id === re.rubricaId)?.nome ?? '—',
+              saldo: Number(re.saldo ?? 0),
+            }))}
           ocupado={encerrar.isPending}
           erro={encerrar.error?.message}
           aoConfirmar={(corpo) => encerrarEtapa({ id: abaAtual.id, corpo })}
@@ -274,7 +280,10 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
           titulo={`Reabrir ${rotuloEtapaFinanceiro(abaAtual)}?`}
           mensagem={
             etapasSeguintesEncerradas(etapas, abaAtual).length > 0
-              ? `O repasse de saldo desta etapa será desfeito. As etapas seguintes já encerradas (${etapasSeguintesEncerradas(etapas, abaAtual)
+              ? `O repasse de saldo desta etapa será desfeito. As etapas seguintes já encerradas (${etapasSeguintesEncerradas(
+                  etapas,
+                  abaAtual
+                )
                   .map((e) => rotuloEtapaFinanceiro(e))
                   .join(', ')}) também serão reabertas, e os repasses delas desfeitos.`
               : 'O repasse de saldo feito para a etapa seguinte, ao encerrar esta etapa, será desfeito.'

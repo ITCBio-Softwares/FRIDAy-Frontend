@@ -83,13 +83,22 @@ export async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
   const existentes = await servicos.etapasFinanceiro.porProjeto(projetoId)
 
   if (linhas.length === 0) {
-    const unica = { numero: 1, dataInicio: dados.dataInicio || null, dataFim: dados.dataFim || null, valorDistribuido: Number(dados.valorOrcado) || 0 }
+    const unica = {
+      numero: 1,
+      dataInicio: dados.dataInicio || null,
+      dataFim: dados.dataFim || null,
+      valorDistribuido: Number(dados.valorOrcado) || 0,
+    }
     if (existentes.length === 0) {
       await servicos.etapasFinanceiro.criar({ projetoId, ...unica, status: 'aberta' })
       return true
     }
     if (existentes.length === 1 && existentes[0].status !== 'encerrada') {
-      await servicos.etapasFinanceiro.atualizar(existentes[0].id, { dataInicio: unica.dataInicio, dataFim: unica.dataFim, valorDistribuido: unica.valorDistribuido })
+      await servicos.etapasFinanceiro.atualizar(existentes[0].id, {
+        dataInicio: unica.dataInicio,
+        dataFim: unica.dataFim,
+        valorDistribuido: unica.valorDistribuido,
+      })
       return true
     }
     return false
@@ -98,9 +107,16 @@ export async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
   const porNumero = new Map(existentes.map((e) => [Number(e.numero), e]))
   const numeros = new Set(linhas.map((l) => Number(l.numero)))
   const operacoes = linhas.map((l) => {
-    const corpo = { numero: Number(l.numero), dataInicio: l.dataInicio || null, dataFim: l.dataFim || null, valorDistribuido: Number(l.valorDistribuido) }
+    const corpo = {
+      numero: Number(l.numero),
+      dataInicio: l.dataInicio || null,
+      dataFim: l.dataFim || null,
+      valorDistribuido: Number(l.valorDistribuido),
+    }
     const atual = porNumero.get(corpo.numero)
-    return atual ? servicos.etapasFinanceiro.atualizar(atual.id, corpo) : servicos.etapasFinanceiro.criar({ projetoId, ...corpo, status: 'aberta' })
+    return atual
+      ? servicos.etapasFinanceiro.atualizar(atual.id, corpo)
+      : servicos.etapasFinanceiro.criar({ projetoId, ...corpo, status: 'aberta' })
   })
   for (const e of existentes) if (!numeros.has(Number(e.numero))) operacoes.push(servicos.etapasFinanceiro.remover(e.id))
   await Promise.all(operacoes)
@@ -118,7 +134,13 @@ export function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubric
     // `ajustadoManualmente: false` explícito: o backend marca a fatia como ajustada à mão sempre que o `valor_base` muda
     // sem esse campo (RubricaEtapaService.atualizar), e uma redistribuição automática não é um ajuste manual.
     if (existente) return servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase, ajustadoManualmente: false })
-    return servicos.rubricasEtapa.criar({ rubricaId, etapaFinanceiroId: f.etapaFinanceiroId, valorBase: f.valorBase, sobraRecebida: 0, ajustadoManualmente: false })
+    return servicos.rubricasEtapa.criar({
+      rubricaId,
+      etapaFinanceiroId: f.etapaFinanceiroId,
+      valorBase: f.valorBase,
+      sobraRecebida: 0,
+      ajustadoManualmente: false,
+    })
   })
 }
 
@@ -144,6 +166,13 @@ export async function redistribuirRubricasDoProjeto(projetoId) {
   // rubricaId, etapaFinanceiroId e valorBase).
   const todasAsFatias = (await Promise.all(etapas.map((e) => listarTudo(`/rubricas-etapa?etapa_financeiro_id=${e.id}`)))).flat()
   await Promise.all(
-    rubricas.flatMap((r) => operacoesDeDivisao(r.id, Number(r.valorOrcado) || 0, etapas, todasAsFatias.filter((re) => re.rubricaId === r.id)))
+    rubricas.flatMap((r) =>
+      operacoesDeDivisao(
+        r.id,
+        Number(r.valorOrcado) || 0,
+        etapas,
+        todasAsFatias.filter((re) => re.rubricaId === r.id)
+      )
+    )
   )
 }

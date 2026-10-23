@@ -44,5 +44,8 @@ export const localAtual = () => document.querySelector('[data-testid=local]').te
 // texto, para os testes que checam se os dados certos (e só eles) foram exportados.
 export async function textoDaPlanilha(blob) {
   const abas = await readXlsxFile(Buffer.from(await blob.arrayBuffer()))
-  return abas.flatMap((a) => a.data).flat().join(' ')
+  return abas
+    .flatMap((a) => a.data)
+    .flat()
+    .join(' ')
 }

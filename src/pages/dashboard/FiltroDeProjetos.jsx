@@ -59,12 +59,7 @@ export default function FiltroDeProjetos({ projetos, desmarcados, aoAlternar, ao
           <div className="my-1 border-t border-border-faint" />
           {projetos.map((p) => (
             <label key={p} className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm hover:bg-app-bg">
-              <input
-                type="checkbox"
-                checked={!desmarcados.has(p)}
-                onChange={() => aoAlternar(p)}
-                className="h-4 w-4 accent-accent"
-              />
+              <input type="checkbox" checked={!desmarcados.has(p)} onChange={() => aoAlternar(p)} className="h-4 w-4 accent-accent" />
               {p}
             </label>
           ))}

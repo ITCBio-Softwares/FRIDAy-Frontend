@@ -24,20 +24,12 @@ const links = [
 // Selo "NOVO" ao lado de um link recém-adicionado — some sozinho quando alguém remover
 // `novo: true` do link, não precisa de outra limpeza.
 function SeloNovo() {
-  return (
-    <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
-      Novo
-    </span>
-  )
+  return <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Novo</span>
 }
 
 // 'cronograma' é SVG e só os PNG servem de máscara: não dá pra colorir com IconeColorido.
 function IconeDoLink({ link, size }) {
-  return temMascara(link.icon) ? (
-    <IconeColorido name={link.icon} cor={link.cor} size={size} />
-  ) : (
-    <Icon name={link.icon} size={size} />
-  )
+  return temMascara(link.icon) ? <IconeColorido name={link.icon} cor={link.cor} size={size} /> : <Icon name={link.icon} size={size} />
 }
 
 export default function Sidebar() {

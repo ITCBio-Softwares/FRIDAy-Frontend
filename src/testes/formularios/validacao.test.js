@@ -18,7 +18,9 @@ describe('validarFormulario', () => {
   })
 
   it('valida e-mail, URL e mês', () => {
-    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'invalido', senha: 'Senha1234' }, false).email).toMatch(/e-mail válido/)
+    expect(validarFormulario(FORM_SPECS.usuario, { nome: 'Ana', email: 'invalido', senha: 'Senha1234' }, false).email).toMatch(
+      /e-mail válido/
+    )
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'www.x.com' }, false).site).toMatch(/http/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', site: 'https://x.com' }, false)).toEqual({})
     const itens = [{ tipo: 'produto', descricao: 'Item', valor: '10' }]
@@ -39,7 +41,11 @@ describe('validarFormulario', () => {
   })
 
   it('valida a ordem das datas', () => {
-    const e = validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1', dataInicio: '2026-05-01', dataFim: '2026-01-01' }, false)
+    const e = validarFormulario(
+      FORM_SPECS.projeto,
+      { nome: 'Abc', valorOrcado: '1', dataInicio: '2026-05-01', dataFim: '2026-01-01' },
+      false
+    )
     expect(e.dataFim).toMatch(/antes do início/)
   })
 
@@ -59,7 +65,9 @@ describe('validarFormulario', () => {
   })
 
   it('o projeto exige a instituição; o financiador valida a URL da logo', () => {
-    expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1', contaId: 'c1' }, false).instituicao).toBe('Campo obrigatório')
+    expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1', contaId: 'c1' }, false).instituicao).toBe(
+      'Campo obrigatório'
+    )
     expect(validarFormulario(FORM_SPECS.projeto, { nome: 'Abc', valorOrcado: '1', contaId: 'c1', instituicao: 'UFPE' }, false)).toEqual({})
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', logoUrl: 'logo.png' }, false).logoUrl).toMatch(/http/)
     expect(validarFormulario(FORM_SPECS.financiador, { nome: 'Fin', logoUrl: 'https://x.com/logo.png' }, false)).toEqual({})
@@ -77,7 +85,9 @@ describe('validarFormulario', () => {
   })
 
   it('ignora campos travados na edição', () => {
-    expect(validarFormulario(FORM_SPECS.rubrica, { nome: 'Rb', categoria: 'OUTROS', contaId: 'cta-bnb', valorOrcado: '5' }, true)).toEqual({})
+    expect(validarFormulario(FORM_SPECS.rubrica, { nome: 'Rb', categoria: 'OUTROS', contaId: 'cta-bnb', valorOrcado: '5' }, true)).toEqual(
+      {}
+    )
   })
 })
 
@@ -103,7 +113,13 @@ describe('montarPayload', () => {
   })
 
   it('envia a instituição escolhida e a URL da logo do financiador', () => {
-    expect(montarPayload(FORM_SPECS.projeto, { nome: 'P', valorOrcado: '1', instituicao: 'UFPE' }, false)).toHaveProperty('instituicao', 'UFPE')
-    expect(montarPayload(FORM_SPECS.financiador, { nome: 'F', logoUrl: ' https://x.com/l.png ' }, false)).toHaveProperty('logoUrl', 'https://x.com/l.png')
+    expect(montarPayload(FORM_SPECS.projeto, { nome: 'P', valorOrcado: '1', instituicao: 'UFPE' }, false)).toHaveProperty(
+      'instituicao',
+      'UFPE'
+    )
+    expect(montarPayload(FORM_SPECS.financiador, { nome: 'F', logoUrl: ' https://x.com/l.png ' }, false)).toHaveProperty(
+      'logoUrl',
+      'https://x.com/l.png'
+    )
   })
 })

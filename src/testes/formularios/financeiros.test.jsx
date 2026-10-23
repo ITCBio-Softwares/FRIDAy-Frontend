@@ -4,7 +4,10 @@ import { Route } from 'react-router-dom'
 import { servicos } from '../../api/servicos'
 import { renderizarNaRota } from '../suporte/utilitarios'
 
-const destinos = [<Route key="p" path="/projetos" element={<div>Tela de projetos</div>} />, <Route key="pd" path="/projetos/:id" element={<div>Detalhe do projeto</div>} />]
+const destinos = [
+  <Route key="p" path="/projetos" element={<div>Tela de projetos</div>} />,
+  <Route key="pd" path="/projetos/:id" element={<div>Detalhe do projeto</div>} />,
+]
 const num = (v) => Number(v)
 
 // Preenche início e término (a validação exige as duas datas em toda etapa adicionada).

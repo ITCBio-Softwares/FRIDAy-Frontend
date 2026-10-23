@@ -9,8 +9,7 @@ import { BR, CAMPOS, CHAVES_DECIMAL, FILTROS, OBRIGATORIOS, PADROES, PAIS, UNICO
 // (VITE_MOCK_DADOS=demo, ligado em .env.mock por `npm run dev:mock`) — ver src/api/mock/fixturesDemo.js.
 const fx = import.meta.env.VITE_MOCK_DADOS === 'demo' ? fixturesDemo : fixturesTeste
 
-const criarTabelas = () =>
-  Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome])]))
+const criarTabelas = () => Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome])]))
 
 export const tabelas = criarTabelas()
 let sequencia = 1000
@@ -30,7 +29,11 @@ export function comoBackend(valor, chave = '') {
   if (valor && typeof valor === 'object') {
     return Object.fromEntries(Object.entries(valor).map(([k, v]) => [k, comoBackend(v, k)]))
   }
-  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}/.test(valor) && (chave.startsWith('data') || ['criadoEm', 'atualizadoEm', 'ultimoEnvio', 'resolvidoEm'].includes(chave))) {
+  if (
+    typeof valor === 'string' &&
+    /^\d{4}-\d{2}-\d{2}/.test(valor) &&
+    (chave.startsWith('data') || ['criadoEm', 'atualizadoEm', 'ultimoEnvio', 'resolvidoEm'].includes(chave))
+  ) {
     return valor.length > 10 ? `${BR(valor.slice(0, 10))} ${valor.slice(11, 19)}` : BR(valor)
   }
   if (CHAVES_DECIMAL.has(chave) && valor !== null && valor !== undefined) return Number(valor).toFixed(2)
@@ -58,11 +61,14 @@ function validar(tabela, dados, { criando, idAtual }) {
     const v = dados[chave]
     const ausente = v === undefined || v === null || v === ''
     if ((criando && ausente) || (!criando && chave in dados && ausente)) campos[chave] = 'Field required'
-    else if (!ausente && typeof v === 'string' && v.trim().length < minimo) campos[chave] = `String should have at least ${minimo} characters`
+    else if (!ausente && typeof v === 'string' && v.trim().length < minimo)
+      campos[chave] = `String should have at least ${minimo} characters`
   }
-  if (tabela === 'notificacoes' && dados.intervaloNotificacao != null && !(Number(dados.intervaloNotificacao) > 0)) campos.intervaloNotificacao = 'Input should be greater than 0'
+  if (tabela === 'notificacoes' && dados.intervaloNotificacao != null && !(Number(dados.intervaloNotificacao) > 0))
+    campos.intervaloNotificacao = 'Input should be greater than 0'
   if (tabela === 'deducoes' && dados.valor != null && Number(dados.valor) <= 0) campos.valor = 'Input should be greater than 0'
-  if (tabela === 'usuarios' && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email)) campos.email = 'value is not a valid email address'
+  if (tabela === 'usuarios' && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email))
+    campos.email = 'value is not a valid email address'
   if (tabela === 'usuarios' && dados.senha && !campos.senha) {
     // validar_formato_senha do backend: 8+ caracteres, 1 maiúscula, 1 minúscula e 1 número.
     const faltas = []
@@ -92,7 +98,8 @@ function checarPais(tabela, dados) {
 
 function listaVisivel(tabela, itens, params) {
   let lista = itens
-  if ((tabela === 'rubricas' || tabela === 'deducoes') && params.get('apenas_ativas') !== 'false') lista = lista.filter((i) => i.ativo !== false)
+  if ((tabela === 'rubricas' || tabela === 'deducoes') && params.get('apenas_ativas') !== 'false')
+    lista = lista.filter((i) => i.ativo !== false)
   if (params.get('apenas_ativos') === 'true') lista = lista.filter((i) => (i.ativo ?? i.status === 'ATIVO') !== false)
   if (tabela === 'notificacoes') {
     if (params.get('resolvido')) lista = lista.filter((i) => String(i.resolvido) === params.get('resolvido'))
@@ -159,9 +166,7 @@ export function ler(tabela, item) {
     }
   }
   if (tabela === 'projetos') {
-    const valorExecutado = tabelas.rubricas
-      .filter((r) => r.projetoId === item.id)
-      .reduce((s, r) => s + executadoDaRubrica(r.id), 0)
+    const valorExecutado = tabelas.rubricas.filter((r) => r.projetoId === item.id).reduce((s, r) => s + executadoDaRubrica(r.id), 0)
     return { ...base, valorExecutado, saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado }
   }
   return base
@@ -194,7 +199,11 @@ export function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
   if (!id) {
-    if (metodo === 'GET') return fatiar(listaVisivel(tabela, itens, params).map((i) => ler(tabela, i)), params)
+    if (metodo === 'GET')
+      return fatiar(
+        listaVisivel(tabela, itens, params).map((i) => ler(tabela, i)),
+        params
+      )
     if (metodo === 'POST') {
       const dados = { ...PADROES[tabela], ...filtrarCampos(tabela, corpo) }
       validar(tabela, dados, { criando: true })
@@ -241,7 +250,10 @@ function excluir(tabela, item) {
   if (tabela === 'financiadores') {
     const vinculados = tabelas.projetos.filter((p) => p.financiadorId === item.id).length
     if (vinculados > 0) {
-      throw new ApiError(409, `Não é possível excluir o financiador ${item.sigla ?? item.nome}: existem ${vinculados} projeto(s) vinculado(s) a ele.`)
+      throw new ApiError(
+        409,
+        `Não é possível excluir o financiador ${item.sigla ?? item.nome}: existem ${vinculados} projeto(s) vinculado(s) a ele.`
+      )
     }
   }
   if (tabela === 'projetos') {
@@ -254,7 +266,10 @@ function excluir(tabela, item) {
   if (tabela === 'rubricas') {
     const idsEtapaDaRubrica = new Set(rubricasEtapaDaRubrica(item.id).map((re) => re.id))
     if (tabelas.deducoes.some((d) => d.ativo !== false && idsEtapaDaRubrica.has(d.rubricaEtapaId))) {
-      throw new ApiError(409, 'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.')
+      throw new ApiError(
+        409,
+        'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.'
+      )
     }
   }
   if (tabela === 'etapasFinanceiro') {

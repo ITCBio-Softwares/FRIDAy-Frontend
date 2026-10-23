@@ -83,25 +83,13 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
   } else if (campo.tipo === 'booleano') {
     controle = (
       <label className="flex items-center gap-2 text-sm text-muted-1">
-        <input
-          {...props}
-          type="checkbox"
-          checked={!!valor}
-          onChange={(e) => aoMudar(e.target.checked)}
-          className="h-4 w-4 accent-accent"
-        />
+        <input {...props} type="checkbox" checked={!!valor} onChange={(e) => aoMudar(e.target.checked)} className="h-4 w-4 accent-accent" />
         {campo.rotulo}
       </label>
     )
   } else if (campo.tipo === 'float' || campo.tipo === 'inteiro') {
     controle = (
-      <InputNumerico
-        {...props}
-        aceitaDecimal={campo.tipo === 'float'}
-        valor={valor ?? ''}
-        aoMudar={aoMudar}
-        className={CLASSE_INPUT}
-      />
+      <InputNumerico {...props} aceitaDecimal={campo.tipo === 'float'} valor={valor ?? ''} aoMudar={aoMudar} className={CLASSE_INPUT} />
     )
   } else {
     controle = (
@@ -127,7 +115,12 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
         campo.tipo !== 'etapasFinanceiroProjeto' && (
           <label htmlFor={id} className="mb-1.5 block text-sm text-muted-1">
             {campo.rotulo}
-            {campo.obrigatorio && <span aria-hidden="true" className="text-critical"> *</span>}
+            {campo.obrigatorio && (
+              <span aria-hidden="true" className="text-critical">
+                {' '}
+                *
+              </span>
+            )}
           </label>
         )}
       {controle}
