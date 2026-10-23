@@ -9,6 +9,7 @@ import {
   listarMetas,
   listarProdutos,
   listarProjetos,
+  listarRubricas,
   listarRubricasEtapa,
   obterProjeto,
   proximoNumero,
@@ -47,7 +48,7 @@ export const servicos = {
 
   financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
-  // contas próprias). Ver docs/FINANCEIRO.md.
+  // contas próprias).
   contas: { ...crud('/contas'), listar: listarContas, exportar: exportador('/contas', 'contas.xlsx') },
   projetos: {
     ...crud('/projetos'),
@@ -62,15 +63,22 @@ export const servicos = {
   },
   rubricas: {
     ...crud('/rubricas'),
-    listar: () => listarComProjeto('/rubricas'),
+    listar: listarRubricas,
     exportar: exportador('/rubricas', 'rubricas.xlsx'),
     // Conciliação da rubrica: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/rubricas/${id}/dados-financeiros`),
   },
   // Etapa FINANCEIRA (parcela liberada pelo financiador) — entidade nova e diferente de `etapas`
-  // (cronograma, mais abaixo). Ver docs/FINANCEIRO.md.
+  // (cronograma, mais abaixo).
+  // O backend não tem POST, PUT nem DELETE de uma etapa só: as etapas de um projeto se gravam em lote, por `sincronizar`.
   etapasFinanceiro: {
-    ...crud('/etapas-financeiro'),
+    listar: crud('/etapas-financeiro').listar,
+    obter: crud('/etapas-financeiro').obter,
+    // `corpo`: { projetoId, etapas: [{ id?, numero?, dataInicio, dataFim, valorDistribuido }] }. Atômico: valida a soma
+    // (= valor orçado do projeto), as datas (dentro da vigência do projeto, em sequência e sem sobreposição) e apaga as
+    // etapas omitidas (409 se já tiverem deduções). Casa por `id` e, sem ele, por `numero`. Devolve as etapas gravadas.
+    sincronizar: (projetoId, etapas) =>
+      gravando(api.post('/etapas-financeiro/sincronizar', { projetoId, etapas }), '/etapas-financeiro', '/rubricas-etapa'),
     porProjeto: (projetoId) => listarTudo(`/etapas-financeiro?projeto_id=${projetoId}`),
     // `corpo` de encerrar: { repassar, distribuicao: [{ rubricaId, valor }] }. Reabrir não recebe corpo: sempre
     // reabre em cascata as etapas seguintes que já estiverem encerradas (decisão do backend, sem escolha).
@@ -85,9 +93,6 @@ export const servicos = {
   rubricasEtapa: {
     ...crud('/rubricas-etapa'),
     listar: listarRubricasEtapa,
-    // Devolve à etapa anterior o saldo negativo que esta fatia recebeu dela (ver devolverSaldoNegativo em
-    // api/mock/financeiro.js) — só existe para `sobraRecebida` negativa.
-    devolverSaldoNegativo: (id) => gravando(api.post(`/rubricas-etapa/${id}/devolver-saldo-negativo`), '/rubricas-etapa'),
   },
   deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },
   metas: {

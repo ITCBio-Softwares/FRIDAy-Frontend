@@ -36,6 +36,12 @@ export async function listarContas() {
 
 // `base` pode trazer filtro do servidor (`/rubricas?projeto_id=…`): aí a lista vem filtrada e não passa pelo
 // cache das coleções cruas; os projetos (para o rótulo) continuam vindo dele.
+// `GET /rubricas` sem `projeto_id` devolve também as rubricas inativas (o backend só aplica `apenas_ativas` quando
+// há projeto): por isso a lista geral é filtrada aqui. As consultas por projeto já vêm só com as ativas.
+export async function listarRubricas() {
+  return soAtivos(await listarComProjeto('/rubricas'))
+}
+
 export async function listarComProjeto(base) {
   const buscar = base.includes('?') ? listarTudo(base) : colecaoCrua(base)
   const [itens, projetos] = await Promise.all([buscar, colecaoCrua('/projetos')])

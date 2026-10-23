@@ -64,24 +64,20 @@ describe('Backend real', () => {
   })
 
   it('etapas financeiras, rubrica, fatias e dedução com itens', async () => {
-    const e1 = await servicos.etapasFinanceiro.criar({
-      projetoId: ids.proj,
-      numero: 1,
-      dataInicio: '2026-01-01',
-      dataFim: '2026-06-30',
-      valorDistribuido: 600,
-    })
-    const e2 = await servicos.etapasFinanceiro.criar({
-      projetoId: ids.proj,
-      numero: 2,
-      dataInicio: '2026-07-01',
-      dataFim: '2026-12-31',
-      valorDistribuido: 400,
-    })
-    limpar.push(
-      () => servicos.etapasFinanceiro.remover(e2.id),
-      () => servicos.etapasFinanceiro.remover(e1.id)
-    )
+    const etapas = [
+      { numero: 1, dataInicio: '2026-01-01', dataFim: '2026-06-30', valorDistribuido: 600 },
+      { numero: 2, dataInicio: '2026-07-01', dataFim: '2026-12-31', valorDistribuido: 400 },
+    ]
+    // Regras do servidor: soma = valor orçado, vigência dentro do projeto e sem sobreposição.
+    const somaErrada = [etapas[0], { ...etapas[1], valorDistribuido: 300 }]
+    expect((await servicos.etapasFinanceiro.sincronizar(ids.proj, somaErrada).catch((e) => e)).status).toBe(400)
+    const sobreposta = [etapas[0], { ...etapas[1], dataInicio: '2026-06-01' }]
+    expect((await servicos.etapasFinanceiro.sincronizar(ids.proj, sobreposta).catch((e) => e)).status).toBe(400)
+
+    const salvas = await servicos.etapasFinanceiro.sincronizar(ids.proj, etapas)
+    const [e1, e2] = [...salvas].sort((a, b) => a.numero - b.numero)
+    // Registrada antes da rubrica/dedução: como `limpar` roda ao contrário, só roda depois de inativá-las.
+    limpar.push(() => servicos.etapasFinanceiro.sincronizar(ids.proj, []))
 
     const r = await servicos.rubricas.criar({ projetoId: ids.proj, nome: `${P} Rub`, categoria: 'MATERIAL_CONSUMO', valorOrcado: 1000 })
     ids.rub = r.id
@@ -103,6 +99,11 @@ describe('Backend real', () => {
 
     const fin = await servicos.rubricas.dadosFinanceiros(r.id)
     expect(num(fin.totalExecutado)).toBe(100)
+
+    // Etapa com dedução não pode ser removida pela sincronização (409).
+    const recusa = await servicos.etapasFinanceiro.sincronizar(ids.proj, [{ ...etapas[1], valorDistribuido: 1000 }]).catch((e) => e)
+    expect(recusa).toBeInstanceOf(ApiError)
+    expect(recusa.status).toBe(409)
 
     await servicos.etapasFinanceiro.encerrar(e1.id, { repassar: true, distribuicao: [{ rubricaId: r.id, valor: 500 }] })
     const fatias = (await servicos.rubricasEtapa.listar()).filter((x) => x.rubricaId === r.id)

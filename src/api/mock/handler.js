@@ -1,7 +1,7 @@
-import { verificarSenha } from './senhas'
+import { hashSenha, verificarSenha } from './senhas'
 import { ApiError } from '../client'
 import { comoBackend, crud, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
-import { devolverSaldoNegativo, encerrarEtapaFinanceiro, reabrirEtapaFinanceiro } from './financeiro'
+import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro } from './financeiro'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
 // (src/schemas/*.py): só os campos conhecidos são aceitos (o Pydantic descarta o resto em
@@ -45,11 +45,12 @@ export async function tratar(metodo, caminho, corpo) {
     return comoBackend({ token: `mock-token-${usuario.id}`, usuario: ler('usuarios', usuario) })
   }
 
+  // As etapas financeiras só se gravam em lote: o backend não tem POST, PUT nem DELETE de uma etapa só.
+  if (recurso === 'etapasFinanceiro' && id === 'sincronizar' && metodo === 'POST') return comoBackend(sincronizarEtapasFinanceiro(corpo))
+  if (recurso === 'etapasFinanceiro' && !acao && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
   if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST')
     return comoBackend(encerrarEtapaFinanceiro(id, corpo))
   if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id))
-  if (recurso === 'rubricasEtapa' && id && acao === 'devolver-saldo-negativo' && metodo === 'POST')
-    return comoBackend(devolverSaldoNegativo(id))
 
   // GET /rubricas/{id}/dados-financeiros e /projetos/{id}/dados-financeiros (FinanceiroService do backend):
   // orçado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).
@@ -67,7 +68,17 @@ export async function tratar(metodo, caminho, corpo) {
     })
   }
 
-  if (tabelas[recurso]) return comoBackend(await crud(metodo, recurso, id, corpo, params))
+  if (tabelas[recurso]) {
+    const resultado = crud(metodo, recurso, id, corpo, params)
+    // `senha` nunca fica guardada: vira `senhaHash` (ver ./senhas) ao criar ou editar um usuário, como o
+    // UsuarioService real, que gera o hash Bcrypt.
+    if (recurso === 'usuarios' && corpo?.senha && resultado?.id) {
+      const usuario = tabelas.usuarios.find((u) => u.id === resultado.id)
+      usuario.senhaHash = await hashSenha(corpo.senha)
+      delete usuario.senha
+    }
+    return comoBackend(resultado)
+  }
 
   throw new ApiError(404, `Rota inexistente no mock: ${metodo} ${caminho}`)
 }

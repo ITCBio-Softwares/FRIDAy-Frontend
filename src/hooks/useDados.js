@@ -113,12 +113,3 @@ export function useReabrirEtapa() {
     onSuccess: () => invalidarRecurso(cliente, 'etapasFinanceiro'),
   })
 }
-
-// Devolver à etapa de origem um saldo negativo que uma fatia (rubrica-etapa) recebeu por repasse.
-export function useDevolverSaldoNegativo() {
-  const cliente = useQueryClient()
-  return useMutation({
-    mutationFn: (id) => servicos.rubricasEtapa.devolverSaldoNegativo(id),
-    onSuccess: () => invalidarRecurso(cliente, 'rubricasEtapa'),
-  })
-}

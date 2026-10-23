@@ -126,3 +126,33 @@ describe('montarPayload', () => {
     )
   })
 })
+
+describe('etapas financeiras do projeto (mesmas regras de data do backend)', () => {
+  const projeto = { nome: 'Projeto', dataInicio: '2026-01-01', dataFim: '2026-12-31', valorOrcado: '1000' }
+  const etapa = (numero, valorDistribuido, dataInicio, dataFim) => ({
+    numero: String(numero),
+    dataInicio,
+    dataFim,
+    valorDistribuido: String(valorDistribuido),
+  })
+  const validar = (etapas) => validarFormulario(FORM_SPECS.projeto, { ...projeto, etapasFinanceiro: etapas }, false).etapasFinanceiro
+
+  it('etapas dentro da vigência e em sequência são aceitas', () => {
+    expect(validar([etapa(1, 600, '2026-01-01', '2026-06-30'), etapa(2, 400, '2026-07-01', '2026-12-31')])).toBeUndefined()
+    expect(validar([etapa(1, 600, '2026-01-01', '2026-06-30'), etapa(2, 400, '2026-06-30', '2026-12-31')])).toBeUndefined() // começar no dia do término vale
+  })
+
+  it('recusa etapa que começa antes ou termina depois da vigência do projeto', () => {
+    expect(validar([etapa(1, 1000, '2025-12-01', '2026-12-31')])).toMatch(
+      /início da etapa 1 \(01\/12\/2025\).*anterior ao início da vigência do projeto \(01\/01\/2026\)/
+    )
+    expect(validar([etapa(1, 1000, '2026-01-01', '2027-01-31')])).toMatch(
+      /término da etapa 1 \(31\/01\/2027\).*posterior ao término da vigência do projeto \(31\/12\/2026\)/
+    )
+  })
+
+  it('recusa etapa que começa antes do término da anterior, mesmo digitada fora de ordem', () => {
+    const msg = validar([etapa(2, 400, '2026-06-01', '2026-12-31'), etapa(1, 600, '2026-01-01', '2026-06-30')])
+    expect(msg).toMatch(/início da etapa 2 \(01\/06\/2026\).*anterior ao término da etapa anterior 1 \(30\/06\/2026\)/)
+  })
+})

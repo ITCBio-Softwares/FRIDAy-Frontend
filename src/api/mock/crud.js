@@ -1,4 +1,3 @@
-import { hashSenha } from './senhas'
 import { ApiError } from '../client'
 import * as fixturesTeste from './fixtures'
 import * as fixturesDemo from './fixturesDemo'
@@ -99,8 +98,10 @@ function checarPais(tabela, dados) {
 
 function listaVisivel(tabela, itens, params) {
   let lista = itens
-  if ((tabela === 'rubricas' || tabela === 'deducoes') && params.get('apenas_ativas') !== 'false')
-    lista = lista.filter((i) => i.ativo !== false)
+  // Como o backend: `GET /rubricas` só esconde as inativas quando vem `projeto_id`; sem ele devolve todas (o front
+  // filtra, ver listarRubricas em api/listagens.js). Nas deduções o filtro vale sempre.
+  const filtraInativas = tabela === 'deducoes' || (tabela === 'rubricas' && params.get('projeto_id'))
+  if (filtraInativas && params.get('apenas_ativas') !== 'false') lista = lista.filter((i) => i.ativo !== false)
   if (params.get('apenas_ativos') === 'true') lista = lista.filter((i) => (i.ativo ?? i.status === 'ATIVO') !== false)
   if (tabela === 'notificacoes') {
     if (params.get('resolvido')) lista = lista.filter((i) => String(i.resolvido) === params.get('resolvido'))
@@ -121,7 +122,7 @@ function listaVisivel(tabela, itens, params) {
 }
 
 // Soma das deduções de uma rubrica-etapa (fatia). As deduções hoje são ligadas à FATIA (`rubricaEtapaId`),
-// não mais direto à rubrica geral — ver docs/FINANCEIRO.md. Conta TODAS as deduções, pagas ou "a
+// não mais direto à rubrica geral. Conta TODAS as deduções, pagas ou "a
 // pagar" (é o que os cartões da aba Orçamento mostram como "Deduzido" — diferente da regra de
 // `valorExecutado`, abaixo, que é só o que já foi efetivamente pago).
 export function deduzidoDaRubricaEtapa(rubricaEtapaId) {
@@ -197,16 +198,7 @@ function checarEtapaAberta(tabela, dados, itemAtual) {
   }
 }
 
-// `senha` nunca é guardada: vira `senhaHash` (ver hashSenha em ./senhas) antes de entrar na tabela, tanto ao
-// criar quanto ao editar — mesma regra do UsuarioService real ("gera um novo hash Bcrypt" na atualização).
-async function trocarSenhaPorHash(dados) {
-  if (dados.senha) {
-    dados.senhaHash = await hashSenha(dados.senha)
-    delete dados.senha
-  }
-}
-
-export async function crud(metodo, tabela, id, corpo, params) {
+export function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
   if (!id) {
@@ -220,7 +212,6 @@ export async function crud(metodo, tabela, id, corpo, params) {
       validar(tabela, dados, { criando: true })
       checarPais(tabela, dados)
       checarEtapaAberta(tabela, dados, null)
-      if (tabela === 'usuarios') await trocarSenhaPorHash(dados)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
       return ler(tabela, novo)
@@ -234,7 +225,7 @@ export async function crud(metodo, tabela, id, corpo, params) {
     const dados = filtrarCampos(tabela, corpo)
     validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
     checarPais(tabela, dados)
-    if (tabela === 'usuarios') await trocarSenhaPorHash(dados)
+    if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
     checarEtapaAberta(tabela, dados, item)
     // Como o RubricaEtapaService real: mudar o valor-base sem dizer `ajustadoManualmente` marca a fatia como ajustada à mão.
     if (tabela === 'rubricasEtapa' && 'valorBase' in dados && !('ajustadoManualmente' in dados)) dados.ajustadoManualmente = true
@@ -254,7 +245,7 @@ const remover = (tabela, predicado) => {
 
 // Regras de exclusão dos services do backend: projetos, financiadores, rubricas, deduções e produtos são
 // INATIVADOS (ativo=false); metas e etapas são excluídas de verdade; usuários passam a INATIVO.
-function excluir(tabela, item) {
+export function excluir(tabela, item) {
   if (tabela === 'usuarios') {
     item.status = 'INATIVO'
     return
@@ -314,7 +305,7 @@ function excluir(tabela, item) {
 }
 
 export const fatiasDaEtapa = (etapaId) => tabelas.rubricasEtapa.filter((re) => re.etapaFinanceiroId === etapaId)
-const temDeducoes = (etapaId) => {
+export const temDeducoes = (etapaId) => {
   const ids = new Set(fatiasDaEtapa(etapaId).map((re) => re.id))
   return tabelas.deducoes.some((d) => d.ativo !== false && ids.has(d.rubricaEtapaId))
 }
