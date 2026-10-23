@@ -40,6 +40,7 @@ Backend para teste real: `uv run alembic upgrade head` e `uv run uvicorn src.mai
 - Sem login por enquanto (autenticação será discutida **depois do MVP**); só mostrar em localhost/rede restrita.
 - Gantt escondido (`VITE_RECURSO_GANTT`). Cálculos do dashboard e o CSV ficam no front. Pendências 3, 5 e 7 do backend aceitas.
 - Visual: fontes **Manrope** (texto), **Nunito Sans** (títulos, classe `font-serif`) e **IBM Plex Mono** (`font-mono`), todas locais, em WOFF2, em `src/assets/fonts` (nada de Google Fonts); logo em `src/assets/logo/`; todos os ícones (PNG e SVG) em `src/assets/icons/`, por nome em `components/icones.js`; só os PNG servem de máscara no `IconeColorido`.
+- Caráter de limiar `PAGAMENTO` (enum do backend): **ignorar até segunda ordem**; fora do escopo atual.
 - Escopo do MVP: financiadores, projetos, rubricas, deduções, metas, etapas, produtos, usuários.
 
 ## Convenções

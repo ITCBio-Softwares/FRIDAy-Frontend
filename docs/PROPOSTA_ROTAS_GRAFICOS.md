@@ -198,10 +198,8 @@ CRONOGRAMA (datas) e o título de cada barra continuam montados inteiramente no 
 painel usa `GET /limiares?projeto_id=`, `GET /projetos/{id}/dados-financeiros` e as listas de metas, etapas e
 produtos; as rubricas do projeto vêm de `GET /rubricas?projeto_id=`.
 
-> **Pendente de definição — caráter `PAGAMENTO`:** o enum `CaracterLimiar` ganhou `PAGAMENTO` no commit
-> `37e630b`, mas o backend ainda não usa esse caráter em nenhum monitoramento e o painel não tem regra para
-> ele (hoje cai na conta de período, como se fosse cronograma). Antes de implementar `elementoProgresso`, é
-> preciso decidir o que `PAGAMENTO` mede (por exemplo, dias até o vencimento de uma dedução `A_PAGAR`).
+> **Caráter `PAGAMENTO`: ignorado até segunda ordem.** O enum `CaracterLimiar` o tem desde o commit `37e630b`, mas não faz
+> parte do escopo atual: o Backend não o usa e o painel não precisa de regra para ele. Não implementar nem testar.
 
 ### Opção recomendada: dois campos novos em `LimiarProjetoResponse`
 
