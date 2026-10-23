@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ResponsiveContainer, BarChart, Bar, Cell, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts'
-import { categoriaRubricaOpcoes, formatarMoeda, formatarMoedaCompacta, naturezaDespesaOpcoes, rotuloDe } from '../../data/dados'
+import { categoriaRubricaOpcoes, naturezaDespesaOpcoes } from '../../data/enums'
+import { formatarMoeda, formatarMoedaCompacta, rotuloDe } from '../../data/formatadores'
 import { propsTooltip } from './tooltip'
 
 // Mesmas cores de src/index.css, em hexadecimal — o recharts desenha em SVG puro e nem todo navegador
@@ -45,19 +46,23 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
   const porCategoria = categoria ? saldoPorCategoria[categoria] : null
   const dados = categoria
     ? (porCategoria?.dados ?? [])
-    : execucaoPorProjeto.map((t) => ({ projetoId: t.projetoId, projeto: t.projeto, saldo: Number(t.orcado ?? 0) - Number(t.executado ?? 0) }))
+    : execucaoPorProjeto.map((t) => ({
+        projetoId: t.projetoId,
+        projeto: t.projeto,
+        saldo: Number(t.orcado ?? 0) - Number(t.executado ?? 0),
+      }))
   const naturezas = categoria ? (porCategoria?.naturezas ?? null) : null
   const muitosProjetos = dados.length > 5
 
   return (
-    <section className="min-w-0 rounded-xl border border-[var(--color-border)] bg-white p-5">
+    <section className="min-w-0 rounded-xl border border-border bg-white p-5">
       <div className="mb-3.5 flex items-center justify-between gap-3">
         <div className="font-serif font-semibold">Saldo Restante por Projeto</div>
         <select
           value={categoria}
           onChange={(e) => setCategoria(e.target.value)}
           aria-label="Categoria do gráfico Saldo Restante por Projeto"
-          className="rounded-full border border-[var(--color-border)] bg-white px-3 py-1 text-xs"
+          className="rounded-full border border-border bg-white px-3 py-1 text-xs"
         >
           <option value="">Todas as categorias</option>
           {categoriaRubricaOpcoes.map((o) => (
@@ -68,7 +73,7 @@ export default function GraficoSaldoRestante({ execucaoPorProjeto, saldoPorCateg
         </select>
       </div>
       {dados.length === 0 ? (
-        <div className="flex items-center justify-center text-sm text-[var(--color-muted-4)]" style={{ height: 240 }}>
+        <div className="flex items-center justify-center text-sm text-muted-4" style={{ height: 240 }}>
           Sem dados suficientes para exibir o gráfico.
         </div>
       ) : (

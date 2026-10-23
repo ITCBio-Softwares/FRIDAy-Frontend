@@ -1,13 +1,13 @@
 import { useState } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
-import { servicos } from '../../api/servicos'
 import { porId } from '../../api/colecoes'
-import { useLimiaresDoProjeto } from '../../hooks/useDados'
-import { useModalAcessivel } from '../../hooks/useModalAcessivel'
+import { useLimiaresDoProjeto, useSalvarRegistro } from '../../hooks/useDados'
 import { FORM_SPECS, montarOpcoesDoCampo, valorPadrao } from '../../forms/formSpecs'
 import { campoVisivel, montarPayload, validarFormulario } from '../../forms/validacao'
-import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/dados'
-import CampoFormulario, { CLASSE_INPUT, InputNumerico } from '../../components/CampoFormulario'
+import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../data/enums'
+import CampoFormulario from '../../components/formulario/CampoFormulario'
+import Modal from '../../components/Modal'
+import { CLASSE_INPUT } from '../../components/formulario/campos/estilos'
+import { InputNumerico } from '../../components/formulario/campos/InputNumerico'
 
 function tituloDoElemento(escopo, escopoId, { rubricasPorId, metasPorId, etapasPorId, produtosPorId }) {
   if (escopo === 'PROJETO' || !escopoId) return 'Projeto inteiro'
@@ -27,10 +27,14 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
   const sujo = Boolean(edicao)
 
   return (
-    <div className="rounded-md border border-[var(--color-border)] p-3">
-      {erro && <p role="alert" className="mb-2 text-sm text-[var(--color-critical)]">{erro}</p>}
+    <div className="rounded-md border border-border p-3">
+      {erro && (
+        <p role="alert" className="mb-2 text-sm text-critical">
+          {erro}
+        </p>
+      )}
       <div className="mb-2 flex items-start gap-2">
-        <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-[var(--color-app-bg)] text-[var(--color-muted-2)]`}>
+        <div className={`${CLASSE_INPUT} !w-auto flex-1 border-dashed bg-app-bg text-muted-2`}>
           {caracterLimiarOpcoes.find((o) => o.valor === limiar.carater)?.rotulo ?? limiar.carater}
         </div>
         <InputNumerico
@@ -63,7 +67,11 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
               disabled={salvando}
               onClick={() => aoMudar({ cor: o.valor })}
               className="flex h-6 w-6 items-center justify-center rounded-full disabled:opacity-50"
-              style={{ background: o.valor, outline: valores.cor === o.valor ? '2px solid var(--color-ink)' : 'none', outlineOffset: '2px' }}
+              style={{
+                background: o.valor,
+                outline: valores.cor === o.valor ? '2px solid var(--color-ink)' : 'none',
+                outlineOffset: '2px',
+              }}
             />
           ))}
         </div>
@@ -72,7 +80,7 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
             type="button"
             onClick={aoSalvar}
             disabled={salvando || !valores.nome.trim() || valores.valor === ''}
-            className="shrink-0 rounded-md bg-[var(--color-accent)] px-3 py-1 text-xs font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+            className="shrink-0 rounded-md bg-accent px-3 py-1 text-xs font-medium text-white hover:bg-accent-hover disabled:opacity-60"
           >
             {salvando ? 'Salvando…' : 'Salvar'}
           </button>
@@ -93,13 +101,13 @@ const dadosIniciais = (spec, projeto) => ({
   projetoId: projeto.id,
 })
 
-function NovoLimiarInline({ projeto, listas, aoCriado }) {
+function NovoLimiarInline({ projeto, listas }) {
   const spec = FORM_SPECS.limiar
   const camposVisiveis = spec.campos.filter((c) => c.chave !== 'projetoId' && c.chave !== 'ativo')
   const [dados, setDados] = useState(() => dadosIniciais(spec, projeto))
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
-  const [enviando, setEnviando] = useState(false)
+  const salvar = useSalvarRegistro()
 
   const alterar = (chave) => (valor) => {
     setDados((d) => ({ ...d, [chave]: valor }))
@@ -112,25 +120,21 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
       setErros(invalidos)
       return
     }
-    setEnviando(true)
     setErroGeral('')
     try {
-      await servicos.limiares.criar(montarPayload(spec, dados, false, listas))
+      await salvar.mutateAsync({ recurso: 'limiares', dados: montarPayload(spec, dados, false, listas) })
       setDados(dadosIniciais(spec, projeto))
       setErros({})
-      await aoCriado()
     } catch (erro) {
       setErroGeral(erro.message)
-    } finally {
-      setEnviando(false)
     }
   }
 
   return (
-    <div className="rounded-md border border-dashed border-[var(--color-border)] p-4">
-      <div className="mb-3 text-sm font-semibold text-[var(--color-ink)]">Novo limiar</div>
+    <div className="rounded-md border border-dashed border-border p-4">
+      <div className="mb-3 text-sm font-semibold text-ink">Novo limiar</div>
       {erroGeral && (
-        <p role="alert" className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
+        <p role="alert" className="mb-3 rounded-md bg-red-50 px-3 py-2 text-sm text-critical">
           {erroGeral}
         </p>
       )}
@@ -155,10 +159,10 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
       <button
         type="button"
         onClick={adicionar}
-        disabled={enviando}
-        className="mt-4 rounded-md bg-[var(--color-accent)] px-4 py-2 text-sm font-medium text-white hover:bg-[var(--color-accent-hover)] disabled:opacity-60"
+        disabled={salvar.isPending}
+        className="mt-4 rounded-md bg-accent px-4 py-2 text-sm font-medium text-white hover:bg-accent-hover disabled:opacity-60"
       >
-        {enviando ? 'Adicionando…' : '+ Adicionar limiar'}
+        {salvar.isPending ? 'Adicionando…' : '+ Adicionar limiar'}
       </button>
     </div>
   )
@@ -168,9 +172,8 @@ function NovoLimiarInline({ projeto, listas, aoCriado }) {
 // elemento, cada um editável em nome/valor/cor (caráter e escopo não mudam depois de criado); "Novo limiar"
 // embutido abaixo, pros que ainda não existem.
 export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
-  const refModal = useModalAcessivel(true)
-  const queryClient = useQueryClient()
   const limiaresQ = useLimiaresDoProjeto(projeto.id)
+  const salvarRegistro = useSalvarRegistro()
   const [edicoes, setEdicoes] = useState({}) // { [limiarId]: { nome, valor, cor } }
   const [salvandoId, setSalvandoId] = useState(null)
   const [erroPorId, setErroPorId] = useState({})
@@ -202,12 +205,15 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
     setSalvandoId(limiar.id)
     setErroPorId((e) => ({ ...e, [limiar.id]: undefined }))
     try {
-      await servicos.limiares.atualizar(limiar.id, { nome: v.nome.trim(), valor: Number(v.valor), cor: v.cor })
+      await salvarRegistro.mutateAsync({
+        recurso: 'limiares',
+        id: limiar.id,
+        dados: { nome: v.nome.trim(), valor: Number(v.valor), cor: v.cor },
+      })
       setEdicoes((e) => {
         const { [limiar.id]: _removido, ...resto } = e
         return resto
       })
-      queryClient.invalidateQueries()
     } catch (erro) {
       setErroPorId((e) => ({ ...e, [limiar.id]: erro.message }))
     } finally {
@@ -216,68 +222,44 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm"
-      onClick={(e) => e.target === e.currentTarget && aoFechar()}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') {
-          e.stopPropagation()
-          aoFechar()
-        }
-      }}
-    >
-      <div
-        ref={refModal}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="titulo-limiares-modal"
-        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl"
-      >
-        <div className="mb-5 flex items-center justify-between">
-          <h2 id="titulo-limiares-modal" className="font-serif text-lg font-semibold">
-            Limiares de alerta
-          </h2>
-          <button
-            type="button"
-            onClick={aoFechar}
-            aria-label="Fechar"
-            className="text-lg text-[var(--color-muted-3)] hover:text-[var(--color-ink)]"
-          >
-            ✕
-          </button>
-        </div>
-
-        {limiaresQ.isPending ? (
-          <p className="text-sm text-[var(--color-muted-4)]">Carregando…</p>
-        ) : grupos.size === 0 ? (
-          <p className="mb-5 text-sm text-[var(--color-muted-4)]">Nenhum limiar configurado.</p>
-        ) : (
-          <div className="mb-5 flex flex-col gap-5">
-            {[...grupos.values()].map((g) => (
-              <div key={`${g.escopo}:${g.escopoId ?? 'projeto'}`}>
-                <div className="mb-2 text-sm font-semibold text-[var(--color-ink)]">
-                  {tituloDoElemento(g.escopo, g.escopoId, ctxTitulos)}
-                </div>
-                <div className="flex flex-col gap-2">
-                  {g.limiares.map((l) => (
-                    <LinhaLimiar
-                      key={l.id}
-                      limiar={l}
-                      edicao={edicoes[l.id]}
-                      aoMudar={(patch) => mudar(l, patch)}
-                      aoSalvar={() => salvar(l)}
-                      salvando={salvandoId === l.id}
-                      erro={erroPorId[l.id]}
-                    />
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <NovoLimiarInline projeto={projeto} listas={listas} aoCriado={() => queryClient.invalidateQueries()} />
+    <Modal aoFechar={aoFechar} z={50} ariaLabelledBy="titulo-limiares-modal" className="max-h-[90vh] w-full max-w-xl overflow-y-auto p-6">
+      <div className="mb-5 flex items-center justify-between">
+        <h2 id="titulo-limiares-modal" className="font-serif text-lg font-semibold">
+          Limiares de alerta
+        </h2>
+        <button type="button" onClick={aoFechar} aria-label="Fechar" className="text-lg text-muted-3 hover:text-ink">
+          ✕
+        </button>
       </div>
-    </div>
+
+      {limiaresQ.isPending ? (
+        <p className="text-sm text-muted-4">Carregando…</p>
+      ) : grupos.size === 0 ? (
+        <p className="mb-5 text-sm text-muted-4">Nenhum limiar configurado.</p>
+      ) : (
+        <div className="mb-5 flex flex-col gap-5">
+          {[...grupos.values()].map((g) => (
+            <div key={`${g.escopo}:${g.escopoId ?? 'projeto'}`}>
+              <div className="mb-2 text-sm font-semibold text-ink">{tituloDoElemento(g.escopo, g.escopoId, ctxTitulos)}</div>
+              <div className="flex flex-col gap-2">
+                {g.limiares.map((l) => (
+                  <LinhaLimiar
+                    key={l.id}
+                    limiar={l}
+                    edicao={edicoes[l.id]}
+                    aoMudar={(patch) => mudar(l, patch)}
+                    aoSalvar={() => salvar(l)}
+                    salvando={salvandoId === l.id}
+                    erro={erroPorId[l.id]}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <NovoLimiarInline projeto={projeto} listas={listas} />
+    </Modal>
   )
 }

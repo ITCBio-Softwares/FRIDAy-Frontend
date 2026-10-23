@@ -1,4 +1,4 @@
-// Autenticação por token foi retirada por enquanto (será implementada depois; ver docs/TODO.md):
+// Autenticação por token foi retirada por enquanto (será implementada depois):
 // nenhuma chamada envia Authorization e um 401 é tratado como um erro comum.
 //
 // Configuração (ver .env):
@@ -117,10 +117,7 @@ async function enviar(method, path, body, accept = 'application/json') {
       body: body !== undefined ? JSON.stringify(CASE_DA_API === 'snake' ? converterChaves(body, paraSnake) : body) : undefined,
     })
   } catch (e) {
-    throw new ApiError(
-      0,
-      e.name === 'AbortError' ? 'O servidor demorou demais para responder.' : 'Não foi possível conectar ao servidor.'
-    )
+    throw new ApiError(0, e.name === 'AbortError' ? 'O servidor demorou demais para responder.' : 'Não foi possível conectar ao servidor.')
   } finally {
     clearTimeout(timer)
   }
@@ -174,6 +171,5 @@ export const api = {
   get: (path) => request('GET', path),
   post: (path, body) => request('POST', path, body ?? {}),
   put: (path, body) => request('PUT', path, body ?? {}),
-  patch: (path, body) => request('PATCH', path, body ?? {}),
   del: (path) => request('DELETE', path),
 }

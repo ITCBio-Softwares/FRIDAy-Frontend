@@ -1,11 +1,13 @@
 import { api } from './client'
-import { dinheiro, listarTudo, porId, soAtivos } from './colecoes'
-import { categoriaRubricaOpcoes, rotuloProjeto } from '../data/dados'
+import { colecaoCrua, dinheiro, porId, soAtivos } from './colecoes'
+import { categoriaRubricaOpcoes } from '../data/enums'
+import { rotuloProjeto } from '../data/formatadores'
+import { somarValores } from '../data/financeiro'
 
 // Números do Dashboard. O backend ainda não tem GET /dashboard: enquanto a rota não existir (404/405/501),
 // os números são calculados aqui a partir das listas. Quando existir, a resposta dele é usada.
 
-// docs/files/PADROES_DE_PROJETO.md (Factory do dashboard) propõe: KPIs { totalOrcado, totalExecutado,
+// Formato proposto para a rota (Factory do dashboard): KPIs { totalOrcado, totalExecutado,
 // saldoGlobal, taxaExecucao }, distribuição por financiador [{ financiador, valor, percentual }] e
 // curva S [{ competencia, previstoAcum, realAcum }]. O schema ainda não existe; aceitamos esses
 // nomes e os que as telas usavam antes.
@@ -49,18 +51,18 @@ function adaptarDashboard(r = {}) {
 // não guarda orçamento por trimestre, então o gráfico é por projeto).
 async function dashboardLocal(instituicao) {
   const [todosProjetos, financiadores, rubricas, deducoes, rubricasEtapa] = await Promise.all([
-    listarTudo('/projetos'),
-    listarTudo('/financiadores'),
-    listarTudo('/rubricas'),
-    listarTudo('/deducoes'),
-    listarTudo('/rubricas-etapa'),
+    colecaoCrua('/projetos'),
+    colecaoCrua('/financiadores'),
+    colecaoCrua('/rubricas'),
+    colecaoCrua('/deducoes'),
+    colecaoCrua('/rubricas-etapa'),
   ])
   const projetos = soAtivos(todosProjetos).filter((p) => !instituicao || p.instituicao === instituicao)
   const idsProjetos = new Set(projetos.map((p) => p.id))
   const rubricasDoRecorte = rubricas.filter((r) => idsProjetos.has(r.projetoId))
   const idsRubricas = new Set(rubricasDoRecorte.map((r) => r.id))
   // Uma dedução se liga à fatia da rubrica numa etapa financeira (rubricaEtapaId), não à rubrica geral
-  // direto — ver docs/PROPOSTA_ROTAS_FINANCEIRO.md. Resolve pra rubrica geral antes de agrupar por mês/categoria.
+  // direto — ver docs/FINANCEIRO.md. Resolve pra rubrica geral antes de agrupar por mês/categoria.
   const rubricaIdPorEtapa = new Map(rubricasEtapa.map((re) => [re.id, re.rubricaId]))
   const rubricaIdDaDeducao = (d) => rubricaIdPorEtapa.get(d.rubricaEtapaId)
   const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(rubricaIdDaDeducao(d)))
@@ -68,8 +70,8 @@ async function dashboardLocal(instituicao) {
   // `valorExecutado` já vem calculado pelo backend em cada rubrica (RubricaService; o `gastoAnterior` não entra): não
   // precisa mais somar as deduções no front pra saber o executado — só as "Deduções ocorridas por mês" (com
   // quebra por mês e natureza) ainda precisam da lista crua.
-  const totalExecutado = rubricasDoRecorte.reduce((s, r) => s + Number(r.valorExecutado ?? 0), 0)
-  const totalOrcado = projetos.reduce((s, p) => s + Number(p.valorOrcado ?? 0), 0)
+  const totalExecutado = somarValores(rubricasDoRecorte, 'valorExecutado')
+  const totalOrcado = somarValores(projetos, 'valorOrcado')
 
   const porFinanciador = new Map()
   const nomeDoFinanciador = porId(financiadores)
@@ -111,16 +113,17 @@ async function dashboardLocal(instituicao) {
     const categorias = ORDEM_CATEGORIAS.filter((c) => categoriasComMovimento.has(c))
     return {
       categorias,
-      dados: [...porMes.keys()]
-        .sort()
-        .map((competencia) => ({
-          competencia,
-          ...Object.fromEntries(categorias.map((c) => [c, porMes.get(competencia).get(c) ?? 0])),
-          // Quebra por natureza dentro de cada categoria, só pro tooltip (não é dataKey de nenhuma Line).
-          porNatureza: Object.fromEntries(
-            categorias.map((c) => [c, [...(porMesENatureza.get(competencia)?.get(c) ?? [])].map(([natureza, valor]) => ({ natureza, valor }))]),
-          ),
-        })),
+      dados: [...porMes.keys()].sort().map((competencia) => ({
+        competencia,
+        ...Object.fromEntries(categorias.map((c) => [c, porMes.get(competencia).get(c) ?? 0])),
+        // Quebra por natureza dentro de cada categoria, só pro tooltip (não é dataKey de nenhuma Line).
+        porNatureza: Object.fromEntries(
+          categorias.map((c) => [
+            c,
+            [...(porMesENatureza.get(competencia)?.get(c) ?? [])].map(([natureza, valor]) => ({ natureza, valor })),
+          ])
+        ),
+      })),
     }
   }
   const deducoesPorMes = {
@@ -129,7 +132,7 @@ async function dashboardLocal(instituicao) {
       projetos.map((p) => [
         p.id,
         deducoesPorMesECategoria(deducoesDoRecorte.filter((d) => rubricaPorId.get(rubricaIdDaDeducao(d))?.projetoId === p.id)),
-      ]),
+      ])
     ),
   }
 

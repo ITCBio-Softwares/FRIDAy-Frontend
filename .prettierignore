@@ -1,0 +1,7 @@
+node_modules
+dist
+dist-ssr
+coverage
+
+# Gerado por `npm run contrato`: não editar manualmente (ver CLAUDE.md).
+docs/CONTRATO_API.md
