@@ -1,7 +1,7 @@
 # Financeiro: conta, etapas, fatias e deduções com itens
 
 Documento único do modelo financeiro: as regras, como o Front as implementa, o que o Backend já faz e o que falta.
-Estado conferido no Backend `37e630b` (21/10/2026). Nomes na API em `snake_case`; o `src/api/client.js` converte
+Estado conferido no Backend de 23/10/2026. Nomes na API em `snake_case`; o `src/api/client.js` converte
 de/para `camelCase`. O contrato dos campos enviados pelos formulários está em `CONTRATO_API.md` (gerado).
 
 ## 1. Modelo
@@ -45,7 +45,7 @@ Não confundir **EtapaFinanceiro** (dinheiro) com **Etapa** (cronograma físico,
 | Parte | Onde |
 |---|---|
 | Cálculos (divisão, situação, saldo, distribuição igual, fatias) | `src/data/financeiro.js` (especificação executável das contas) |
-| Gravação ao salvar projeto ou rubrica (etapas, redistribuição das fatias) | `src/api/sincronizacao.js` (consultas filtradas por `rubrica_id`/`etapa_financeiro_id`) |
+| Gravação ao salvar projeto (uma chamada a `POST /etapas-financeiro/sincronizar`) ou rubrica (redistribuição das fatias) | `src/api/sincronizacao.js` (consultas filtradas por `rubrica_id`/`etapa_financeiro_id`) |
 | Formulários: Conta, Projeto (etapas), Rubrica (preview `DivisaoPorEtapa`), Dedução (fatia, saldo, itens) | `src/forms/specs/`, `src/components/formulario/campos/`, `src/components/formulario/PreviasDoFormulario.jsx` |
 | Aba Orçamento: Total e Etapa 1…n, projeção do repasse, encerrar e reabrir | `src/pages/projeto/ExecucaoFinanceira.jsx`, `execucao/`, `ModalEncerrarEtapa.jsx` |
 | Visão Geral do projeto: conta e etapas financeiras | `src/pages/projeto/VisaoGeral.jsx` |
@@ -59,7 +59,8 @@ Não confundir **EtapaFinanceiro** (dinheiro) com **Etapa** (cronograma físico,
 | Rota | Situação |
 |---|---|
 | `/contas` (`GET/POST`, `GET/PUT/DELETE /{id}`; excluir inativa) | ✅ |
-| `/etapas-financeiro`: CRUD (`?projeto_id=`; `DELETE` dá 409 com deduções), `GET /garantir-etapa-unica?projeto_id=` | ✅ (`PUT` não aceita `numero`) |
+| `GET /etapas-financeiro` (`?projeto_id=`), `GET /{id}`, `GET /garantir-etapa-unica?projeto_id=` | ✅ |
+| `POST /etapas-financeiro/sincronizar` `{ projeto_id, etapas: [{ id?, numero, data_inicio, data_fim, valor_distribuido }] }` | ✅ única forma de gravar etapas: `POST`/`PUT`/`DELETE` de uma etapa dão **405**. Valida soma = `valor_orcado` (400), duplicados, vigência dentro do projeto e sem sobreposição (400); etapa omitida é removida, com 409 se tiver lançamentos ou deduções |
 | `POST /etapas-financeiro/{id}/encerrar` `{ repassar, distribuicao: [{ rubrica_id, valor }] }` | ⚠️ ver seção 5 |
 | `POST /etapas-financeiro/{id}/reabrir` (sem corpo) | ⚠️ sempre em cascata |
 | `/rubricas-etapa`: `GET` (`?rubrica_id=`, `?etapa_financeiro_id=`), `GET/{id}`, `POST`, `PUT` | ✅ sem `DELETE` e sem filtro por projeto |
@@ -89,7 +90,6 @@ Não confundir **EtapaFinanceiro** (dinheiro) com **Etapa** (cronograma físico,
 **No Backend**
 - [ ] Redistribuir as fatias no servidor (`POST /projetos/{id}/redistribuir-rubricas`, atômico) ou ao salvar rubrica
       e etapas. Hoje o Front calcula e grava uma fatia por vez.
-- [ ] Sincronizar as etapas do projeto numa chamada e validar "soma das etapas = `valor_orcado`".
 - [ ] `DELETE /rubricas-etapa/{id}`, `?projeto_id=` em `/rubricas-etapa`, `GET /etapas-financeiro/{id}/resumo`,
       `POST /rubricas/previa-divisao`.
 - [ ] Filtros `conta_id`, `etapa_financeiro_id` e `projeto_id` em `GET /deducoes` (hoje o Front filtra no cliente).
@@ -99,7 +99,10 @@ Não confundir **EtapaFinanceiro** (dinheiro) com **Etapa** (cronograma físico,
       inativando as fatias (409 com deduções) e auditoria de conta, etapa, fatia, encerrar e reabrir.
 - [ ] Migração dos dados antigos (Etapa Única por projeto, fatia por rubrica, deduções ligadas às fatias): as
       migrações só criam as estruturas.
-- [ ] `GET /dashboard` e o painel de risco prontos: ver `PROPOSTA_ROTAS_GRAFICOS.md`.
+- [ ] Painel de risco pronto (`GET /dashboard` já existe): ver `PROPOSTA_ROTAS_GRAFICOS.md`.
+- [ ] `GET /rubricas` sem `projeto_id` ignora `apenas_ativas` e devolve rubricas inativas (o `GET /dashboard` do
+      Backend as soma; o Front as esconde com `soAtivos`). O teste do Backend
+      `test_rubrica_service_auto_gera_fatias_proporcionais` falha.
 
 **No Front**
 - [ ] Cartão e detalhe da dedução mostrarem os itens ("3 beneficiários") com expansão (hoje só no formulário).

@@ -1,29 +1,29 @@
 # Proposta de rotas para os gráficos — cálculos hoje feitos no front
 
-Hoje o Dashboard Executivo e o Painel de Risco (aba Visão Geral de um projeto) são calculados no
-**front**, a partir das listas cruas (`GET /projetos`, `/financiadores`, `/rubricas`, `/deducoes`,
-`/rubricas-etapa`, `/limiares`...), porque as rotas abaixo não existem no backend (conferido no commit
-`37e630b`, de 21/10/2026: não há `GET /dashboard`, `GET /projetos/{id}/painel-risco` nem os campos
-`elemento_titulo`/`elemento_progresso` em `LimiarProjetoResponse`). Este documento descreve exatamente essas
-contas, pra que o backend possa devolvê-las prontas e o front só precise exibir.
+**Situação (Backend conferido em 23/10/2026):**
 
-**Custo de calcular no front:** abrir o Dashboard baixa 5 coleções inteiras (projetos, financiadores,
-rubricas, deduções e fatias), 7 requisições `GET` no total (inclui o `/dashboard`, que hoje dá 404, e o
-`/health` do aviso de conexão); a aba Visão Geral de um projeto faz 11 (limiares, metas, etapas, produtos,
-fatias, rubricas do projeto...). O front já
-reaproveita o que acabou de baixar (`colecaoCrua`, em `src/api/colecoes.js`), então o gasto é de volume, não de
-repetição. Quanto maior o banco, mais pesa: é o principal motivo para o backend assumir essas contas.
+| Parte | Backend | Front |
+|---|---|---|
+| `GET /dashboard` (seção 1) | ✅ **implementado** (`?instituicao=`) | `buscarDashboard()` chama a rota primeiro e usa o resultado; o cálculo local (`dashboardLocal`) fica só de reserva (404/405/501) |
+| Painel de Risco (seção 2) | ❌ pendente: sem `GET /projetos/{id}/painel-risco` nem `elemento_titulo`/`elemento_progresso` em `LimiarProjetoResponse` (`elementos-monitoraveis` existe, mas não calcula progresso) | calcula tudo em `PainelDeRisco.jsx` (`infoDoElemento`) |
 
-- `src/api/dashboard.js` (função `dashboardLocal`) — todo o cálculo da seção 1.
+**Divergências conhecidas do `GET /dashboard` do Backend** (o Front não depende delas):
+- `projetos`/`execucaoPorProjeto` vêm ordenados por nome; os decimais chegam como texto (`"1500000.00"`).
+- Lê as rubricas sem filtrar as inativas: `GET /rubricas` **sem** `projeto_id` ignora `apenas_ativas` e devolve
+  rubricas inativas. Com isso `rubricasPorNatureza` e `saldoPorCategoria` podem somar rubrica excluída (visto
+  em SOLAR-EPESA, natureza OUTROS: Backend 150.000 × Front 190.000 com uma inativa de 40.000 de diferença).
+  O Front já esconde as inativas na lista geral e no cálculo local (`soAtivos`); falta o Backend corrigir.
+- Teste do Backend que falha hoje: `test_rubrica_service_auto_gera_fatias_proporcionais`.
+
+Quando o `GET /dashboard` estiver livre dessas divergências, o fallback local pode ser removido.
+
+Referências do cálculo (a seção 1 descreve as contas que o Backend agora faz):
+
+- `src/api/dashboard.js` (função `dashboardLocal`) — mesmo cálculo da seção 1, usado só de reserva.
 - `src/pages/projeto/PainelDeRisco.jsx` (função `infoDoElemento`) — todo o cálculo da seção 2.
 - Como a **dedução** se liga à rubrica: ela aponta para uma **fatia** (`rubrica_etapa_id`, a rubrica numa etapa
   financeira), e a fatia aponta para a rubrica geral. `dashboardLocal` resolve `deducao → fatia → rubrica`
   antes de agrupar; o backend pode usar direto o `rubrica_id` que já devolve na dedução.
-
-**O front já está pronto pra isso**: `buscarDashboard()` já chama `GET /dashboard` primeiro e só cai no
-cálculo local se a resposta vier `404`, `405` ou `501`. Implementando a rota com o formato da seção 1, o
-front passa a usar os dados do backend **sem nenhuma mudança de código** — só é preciso tirar o fallback
-depois, quando quiserem parar de calcular no front.
 
 Convenção: todos os nomes de campo abaixo estão em `camelCase` (é o que o front usa internamente); o
 `src/api/client.js` já converte `snake_case`⇄`camelCase` automaticamente em toda chamada, então o backend
@@ -31,7 +31,7 @@ pode (e deve) devolver tudo em `snake_case`, como já faz no resto da API.
 
 ---
 
-## 1. `GET /dashboard`
+## 1. `GET /dashboard` (implementado no Backend)
 
 ### Parâmetros
 
@@ -189,7 +189,7 @@ se planejou gastar em cada natureza", não "quanto já foi gasto".
 
 ## 2. Painel de Risco (aba Visão Geral do projeto)
 
-Hoje não existe rota nenhuma pra isso: o front busca `GET /limiares?projeto_id=`, `/rubricas`, `/metas`,
+**Ainda pendente.** O front busca `GET /limiares?projeto_id=`, `/rubricas`, `/metas`,
 `/etapas` e `/produtos` por fora e cruza tudo na mão (`infoDoElemento` em `PainelDeRisco.jsx`). Cada
 **limiar** ativo vira uma barra de progresso; vários limiares do mesmo elemento+caráter (ex.: "Atenção" e
 "Crítico" do mesmo orçamento) viram linhas na mesma barra. O progresso FINANCEIRO (projeto e rubrica) já
