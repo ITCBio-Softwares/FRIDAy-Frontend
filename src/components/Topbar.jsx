@@ -3,6 +3,7 @@ import Icon from './Icon'
 import MenuUsuario from './MenuUsuario'
 import { useUi } from '../context/useUi'
 import { useProjeto } from '../hooks/useDados'
+import { useNaoLidas } from '../hooks/useAdiadas'
 import { FORM_SPECS } from '../forms/formSpecs'
 import { rotuloProjeto } from '../data/formatadores'
 
@@ -24,6 +25,7 @@ export default function Topbar() {
   const location = useLocation()
   const navigate = useNavigate()
   const ui = useUi()
+  const naoLidas = useNaoLidas().length
 
   // Telas de formulário: /{recurso}/novo e /{recurso}/{id}/editar
   const partes = location.pathname.split('/').filter(Boolean)
@@ -86,13 +88,22 @@ export default function Topbar() {
         >
           <Icon name="novo" size={18} />
         </button>
+        {/* Com não lidas ("Ler depois"), o clique as traz de volta para o centro da tela; sem elas, abre a janela de alertas. */}
         <button
-          onClick={ui.openAlertas}
-          title="Alertas"
-          aria-label="Alertas"
-          className="flex h-9 w-9 items-center justify-center rounded-[9px] border border-border-soft hover:bg-app-bg"
+          onClick={naoLidas > 0 ? ui.reverNaoLidas : ui.openAlertas}
+          title={naoLidas > 0 ? `Alertas — ${naoLidas} não ${naoLidas === 1 ? 'lido' : 'lidos'}` : 'Alertas'}
+          aria-label={naoLidas > 0 ? `Alertas (${naoLidas} não ${naoLidas === 1 ? 'lido' : 'lidos'})` : 'Alertas'}
+          className="relative flex h-9 w-9 items-center justify-center rounded-[9px] border border-border-soft hover:bg-app-bg"
         >
           <Icon name="sino" size={18} />
+          {naoLidas > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -right-1.5 -top-1.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-critical px-1 text-[11px] font-bold leading-none text-white"
+            >
+              {naoLidas > 9 ? '9+' : naoLidas}
+            </span>
+          )}
         </button>
         <MenuUsuario />
       </div>
