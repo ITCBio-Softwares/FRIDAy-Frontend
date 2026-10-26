@@ -166,7 +166,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 ### Responsáveis, tema e token (só no navegador)
 
 - `/responsaveis` (`pages/Responsaveis.jsx`, item **Responsáveis** do menu lateral): tabela editável de pessoas (nome e e-mail): adicionar, editar na linha, remover com confirmação. O backend não tem cadastro global (a tabela `responsaveis` dele é por etapa), então a lista fica no `localStorage`.
-- `/configuracoes` (`pages/Configuracoes.jsx`, botão de controles deslizantes da **barra superior**): tema claro/escuro e horas de validade do token JWT (1 a 168). O backend ainda não tem login nem onde guardar a validade.
+- `/configuracoes` (`pages/Configuracoes.jsx`, item **Configurações** do menu do usuário (barra superior)): tema claro/escuro e horas de validade do token JWT (1 a 168). O backend ainda não tem onde guardar a validade.
 - As pessoas de `/responsaveis` são as opções do campo **Coordenador** do projeto (`tipo: 'responsavel'`, grava só o nome em `coordenador`) e do campo **Responsáveis** da etapa (`tipo: 'listaResponsaveis'`, continua mandando a lista `{ nome, email }` do `PUT`). Mudar ou remover alguém no cadastro não altera o que já foi gravado em projetos e etapas.
 
 ### `src/data/`

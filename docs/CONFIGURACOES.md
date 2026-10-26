@@ -157,11 +157,11 @@ Com `coordenador_id`, o Backend grava `coordenador` com o nome da pessoa. Sem el
 
 Erro: `422` se não for inteiro entre 1 e 168.
 
-O Backend ainda não tem `POST /auth/login`; sem ele a configuração é gravada mas não tem efeito. `create_access_token` passa a ler esse valor no lugar de `ACCESS_TOKEN_EXPIRE_MINUTES`.
+O login já existe (`POST /login`); `create_access_token` passa a ler esse valor no lugar de `ACCESS_TOKEN_EXPIRE_MINUTES`.
 
 ## 5. Tema (opcional)
 
-O tema (claro ou escuro) segue no navegador. Só vale uma rota se ele for acompanhar a pessoa entre dispositivos, e isso depende do login:
+O tema (claro ou escuro) segue no navegador. Só vale uma rota se ele for acompanhar a pessoa entre dispositivos, e isso exige usuário autenticado (`me`):
 
 `GET /usuarios/me/preferencias` devolve `200` `{ "tema": "claro" }`.
 

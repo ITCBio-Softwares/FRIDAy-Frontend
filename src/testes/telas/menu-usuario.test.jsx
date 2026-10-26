@@ -9,6 +9,7 @@ import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 const rotas = [
   <Route key="m" path="/inicio" element={<MenuUsuario />} />,
   <Route key="l" path="/login" element={<p>Tela de login</p>} />,
+  <Route key="c" path="/configuracoes" element={<p>Tela de configurações</p>} />,
 ]
 
 // Simula quem já fez login (o AuthProvider lê a sessão do localStorage ao montar).
@@ -21,14 +22,18 @@ async function abrirMenu(usuario) {
 }
 
 describe('menu do usuário (ícone ao lado do sino)', () => {
-  it('é um botão que abre um menu só com "Editar informações" e "Sair", e mostra nome e e-mail de quem está logado', async () => {
+  it('é um botão que abre um menu com "Editar informações", "Configurações" e "Sair", e mostra nome e e-mail de quem está logado', async () => {
     logarComo(GABRIELA)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const botao = await screen.findByRole('button', { name: 'Menu do usuário' })
     expect(botao).toHaveAttribute('aria-expanded', 'false')
     const menu = await abrirMenu(usuario)
     expect(botao).toHaveAttribute('aria-expanded', 'true')
-    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Editar informações', 'Sair'])
+    expect(
+      within(menu)
+        .getAllByRole('button')
+        .map((b) => b.textContent)
+    ).toEqual(['Editar informações', 'Configurações', 'Sair'])
     expect(menu).toHaveTextContent('Gabriela Lima')
     expect(menu).toHaveTextContent('gabriela@exemplo.org')
   })
@@ -54,11 +59,25 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     expect(localStorage.getItem('sigpro_sessao')).toBeNull()
   })
 
-  it('sem sessão (abriu pela URL), o menu só oferece "Entrar"', async () => {
+  it('"Configurações" (tema e token) leva para /configuracoes', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const menu = await abrirMenu(usuario)
+    await usuario.click(within(menu).getByRole('button', { name: 'Configurações' }))
+    expect(await screen.findByText('Tela de configurações')).toBeInTheDocument()
+    expect(localAtual()).toBe('/configuracoes')
+    expect(screen.queryByRole('group', { name: 'Menu do usuário' })).not.toBeInTheDocument()
+  })
+
+  it('sem sessão (abriu pela URL), o menu oferece "Configurações" e "Entrar"', async () => {
     gravarSessao(null)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const menu = await abrirMenu(usuario)
-    expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrar'])
+    expect(
+      within(menu)
+        .getAllByRole('button')
+        .map((b) => b.textContent)
+    ).toEqual(['Configurações', 'Entrar'])
     await usuario.click(within(menu).getByRole('button', { name: 'Entrar' }))
     expect(localAtual()).toBe('/login')
   })

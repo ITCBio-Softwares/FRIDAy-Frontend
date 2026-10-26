@@ -20,13 +20,9 @@ describe('Topbar', () => {
 })
 
 describe('Topbar: configurações', () => {
-  it('o botão de configurações (tema e token) leva para /configuracoes', async () => {
-    const { usuario } = renderizarNaRota(
-      [<Route key="t" path="/" element={<Topbar />} />, <Route key="c" path="/configuracoes" element={<div>Tela de configurações</div>} />],
-      '/'
-    )
-    await usuario.click(screen.getByRole('button', { name: 'Configurações' }))
-    expect(await screen.findByText('Tela de configurações')).toBeInTheDocument()
+  it('não tem mais um botão de configurações solto: ficam no menu do usuário', async () => {
+    renderizarNaRota([<Route key="t" path="/" element={<Topbar />} />], '/')
+    expect(screen.queryByRole('button', { name: 'Configurações' })).not.toBeInTheDocument()
   })
 })
 

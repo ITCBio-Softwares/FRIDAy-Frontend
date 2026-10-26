@@ -56,8 +56,8 @@ function SessaoToken() {
         Sessão
       </h3>
       <p className="mb-3 text-sm text-muted-3">
-        Por quantas horas o token JWT de acesso fica válido. O sistema ainda não tem login; o valor fica guardado e será usado quando a
-        autenticação for ativada.
+        Por quantas horas o token JWT de acesso deve ficar válido. Por enquanto o valor só fica guardado neste navegador: o Backend ainda
+        não tem onde recebê-lo.
       </p>
       <form onSubmit={salvar} noValidate className="flex flex-wrap items-start gap-3">
         <div>
