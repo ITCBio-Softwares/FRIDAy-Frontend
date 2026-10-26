@@ -17,7 +17,7 @@ export const coresModulo = {
   produtos: { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
   filtro: { cor: 'var(--color-accent-rose)', fundo: 'var(--color-accent-rose-soft)' },
   cronograma: { cor: 'var(--color-highlight)', fundo: 'var(--color-highlight-soft)' },
-  responsaveis: { cor: 'var(--color-muted-2)', fundo: 'var(--color-border-faint)' },
+  responsaveis: { cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
 }
 
 // Rotação de cores "neutras" (sem significado fixo), para dar variedade a listas de cartões
