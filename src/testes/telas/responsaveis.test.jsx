@@ -1,105 +1,115 @@
 import { describe, expect, it } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Responsaveis from '../../pages/Responsaveis'
-import { CHAVE_RESPONSAVEIS, lerResponsaveis } from '../../data/responsaveis'
+import { servicos } from '../../api/servicos'
 import { renderizarNaRota } from '../suporte/utilitarios'
+import { logarComoGabriela } from '../suporte/sessao'
 
 const rotas = [<Route key="r" path="/responsaveis" element={<Responsaveis />} />]
 
-describe('Responsáveis: tabela editável', () => {
-  const adicionar = async (usuario, nome, email = '') => {
-    await usuario.type(screen.getByLabelText('Nome do novo responsável'), nome)
-    if (email) await usuario.type(screen.getByLabelText('E-mail do novo responsável'), email)
-    await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
-  }
+// Fixtures (src/api/mock/fixtures.js): r1 Marina Albuquerque, r2 Dr. André Santos (sem e-mail), r3 Rafael Tavares,
+// r4 Helena Costa e r5 Paulo Antigo (inativo). r1 coordena o projeto p1 e atua na etapa e1.
+const abrir = async () => {
+  logarComoGabriela()
+  const ctx = renderizarNaRota(rotas, '/responsaveis')
+  const tabela = await screen.findByRole('table', { name: 'Responsáveis cadastrados' })
+  return { ...ctx, tabela }
+}
 
-  it('começa vazia', async () => {
-    renderizarNaRota(rotas, '/responsaveis')
-    expect(await screen.findByText('Nenhum responsável cadastrado ainda.')).toBeInTheDocument()
-  })
-
-  it('adiciona uma pessoa, mostra na tabela e guarda no navegador', async () => {
-    const { usuario } = renderizarNaRota(rotas, '/responsaveis')
-    await screen.findByText('Nenhum responsável cadastrado ainda.')
-    await adicionar(usuario, 'Marina Albuquerque', 'marina@itcbio.org')
-
-    const tabela = await screen.findByRole('table', { name: 'Responsáveis cadastrados' })
-    const linha = within(tabela).getByRole('rowheader', { name: 'Marina Albuquerque' }).closest('tr')
-    expect(within(linha).getByText('marina@itcbio.org')).toBeInTheDocument()
-    expect(screen.getByLabelText('Nome do novo responsável')).toHaveValue('')
-    expect(lerResponsaveis().map((r) => r.nome)).toEqual(['Marina Albuquerque'])
-  })
-
-  it('mantém a ordem alfabética e aceita pessoa sem e-mail', async () => {
-    const { usuario } = renderizarNaRota(rotas, '/responsaveis')
-    await screen.findByText('Nenhum responsável cadastrado ainda.')
-    await adicionar(usuario, 'Zélia Prado')
-    await adicionar(usuario, 'Ana Souza', 'ana@itcbio.org')
-    const nomes = within(await screen.findByRole('table'))
+describe('Responsáveis: tabela ligada ao Backend (/responsaveis)', () => {
+  it('lista os ativos em ordem alfabética, com "—" para quem não tem e-mail, e esconde os inativos', async () => {
+    const { tabela } = await abrir()
+    const nomes = within(tabela)
       .getAllByRole('rowheader')
       .map((c) => c.textContent)
-    expect(nomes).toEqual(['Ana Souza', 'Zélia Prado'])
-    expect(screen.getByText('—')).toBeInTheDocument()
+    expect(nomes).toEqual(['Dr. André Santos', 'Helena Costa', 'Marina Albuquerque', 'Rafael Tavares'])
+    const linha = within(tabela).getByRole('rowheader', { name: 'Dr. André Santos' }).closest('tr')
+    expect(within(linha).getByText('—')).toBeInTheDocument()
+    expect(within(tabela).queryByRole('rowheader', { name: /Paulo Antigo/ })).not.toBeInTheDocument()
   })
 
-  it('não adiciona sem nome, com e-mail inválido ou e-mail repetido', async () => {
-    const { usuario } = renderizarNaRota(rotas, '/responsaveis')
-    await screen.findByText('Nenhum responsável cadastrado ainda.')
+  it('"Mostrar inativos" junta os inativos à lista, marcados', async () => {
+    const { usuario, tabela } = await abrir()
+    await usuario.click(screen.getByRole('checkbox', { name: 'Mostrar inativos' }))
+    const linha = (await within(tabela).findByRole('rowheader', { name: /Paulo Antigo/ })).closest('tr')
+    expect(within(linha).getByText('Inativo')).toBeInTheDocument()
+    expect(within(linha).getByRole('button', { name: 'Reativar Paulo Antigo' })).toBeInTheDocument()
+  })
+
+  it('adiciona uma pessoa (POST), que aparece na tabela e fica gravada no Backend', async () => {
+    const { usuario, tabela } = await abrir()
+    await usuario.type(screen.getByLabelText('Nome do novo responsável'), 'Ana Souza')
+    await usuario.type(screen.getByLabelText('E-mail do novo responsável'), 'Ana.Souza@UFPE.br')
+    await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
+
+    const linha = (await within(tabela).findByRole('rowheader', { name: 'Ana Souza' })).closest('tr')
+    expect(within(linha).getByText('ana.souza@ufpe.br')).toBeInTheDocument() // o Backend grava o e-mail em minúsculas
+    expect(screen.getByLabelText('Nome do novo responsável')).toHaveValue('')
+    expect((await servicos.responsaveis.listar()).map((r) => r.nome)).toContain('Ana Souza')
+  })
+
+  it('não adiciona sem nome nem com e-mail inválido; e-mail repetido é recusado pelo Backend (400)', async () => {
+    const { usuario } = await abrir()
     await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
     expect(await screen.findByText('Informe o nome')).toBeInTheDocument()
 
-    await adicionar(usuario, 'Bruno', 'sem-arroba')
-    expect(await screen.findByText('Informe um e-mail válido')).toBeInTheDocument()
-    expect(lerResponsaveis()).toEqual([])
-
-    await usuario.clear(screen.getByLabelText('E-mail do novo responsável'))
-    await usuario.type(screen.getByLabelText('E-mail do novo responsável'), 'bruno@itcbio.org')
+    await usuario.type(screen.getByLabelText('Nome do novo responsável'), 'Bruno')
+    await usuario.type(screen.getByLabelText('E-mail do novo responsável'), 'sem-arroba')
     await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
-    await screen.findByRole('rowheader', { name: 'Bruno' })
+    expect(await screen.findByText('Informe um e-mail válido')).toBeInTheDocument()
 
-    await adicionar(usuario, 'Outro Bruno', 'BRUNO@itcbio.org')
-    expect(await screen.findByText('Este e-mail já está cadastrado')).toBeInTheDocument()
-    expect(lerResponsaveis()).toHaveLength(1)
+    // inativo (não está na lista da tela): só o Backend sabe que o e-mail já existe
+    await usuario.clear(screen.getByLabelText('E-mail do novo responsável'))
+    await usuario.type(screen.getByLabelText('E-mail do novo responsável'), 'paulo.antigo@itcbio.org')
+    await usuario.click(screen.getByRole('button', { name: 'Adicionar' }))
+    expect(await screen.findByText(/Já existe responsável cadastrado com o e-mail 'paulo.antigo@itcbio.org'/)).toBeInTheDocument()
+    expect((await servicos.responsaveis.listar()).map((r) => r.nome)).not.toContain('Bruno')
   })
 
-  it('edita nome e e-mail de uma pessoa', async () => {
-    localStorage.setItem(CHAVE_RESPONSAVEIS, JSON.stringify([{ id: 'r1', nome: 'Ana Souza', email: 'ana@itcbio.org' }]))
-    const { usuario } = renderizarNaRota(rotas, '/responsaveis')
-    await usuario.click(await screen.findByRole('button', { name: 'Editar Ana Souza' }))
-    const nome = screen.getByLabelText('Nome de Ana Souza')
-    expect(nome).toHaveValue('Ana Souza')
+  it('edita nome e e-mail (PUT) e o nome novo vira o do coordenador dos projetos dele', async () => {
+    const { usuario } = await abrir()
+    await usuario.click(await screen.findByRole('button', { name: 'Editar Marina Albuquerque' }))
+    const nome = screen.getByLabelText('Nome de Marina Albuquerque')
+    expect(nome).toHaveValue('Marina Albuquerque')
     await usuario.clear(nome)
-    await usuario.type(nome, 'Ana Souza Lima')
-    const email = screen.getByLabelText('E-mail de Ana Souza')
-    await usuario.clear(email)
-    await usuario.type(email, 'ana.lima@itcbio.org')
-    await usuario.click(screen.getByRole('button', { name: 'Salvar Ana Souza' }))
+    await usuario.type(nome, 'Marina Albuquerque Lima')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar Marina Albuquerque' }))
 
-    const linha = (await screen.findByRole('rowheader', { name: 'Ana Souza Lima' })).closest('tr')
-    expect(within(linha).getByText('ana.lima@itcbio.org')).toBeInTheDocument()
-    expect(lerResponsaveis()).toEqual([{ id: 'r1', nome: 'Ana Souza Lima', email: 'ana.lima@itcbio.org' }])
+    const linha = (await screen.findByRole('rowheader', { name: 'Marina Albuquerque Lima' })).closest('tr')
+    expect(within(linha).getByText('marina.albuquerque@itcbio.org')).toBeInTheDocument()
+    expect((await servicos.projetos.obter('p1')).coordenador).toBe('Marina Albuquerque Lima') // propagado pelo Backend
   })
 
   it('cancelar a edição descarta o que foi digitado', async () => {
-    localStorage.setItem(CHAVE_RESPONSAVEIS, JSON.stringify([{ id: 'r1', nome: 'Ana Souza', email: '' }]))
-    const { usuario } = renderizarNaRota(rotas, '/responsaveis')
-    await usuario.click(await screen.findByRole('button', { name: 'Editar Ana Souza' }))
-    await usuario.type(screen.getByLabelText('Nome de Ana Souza'), ' XYZ')
-    await usuario.click(screen.getByRole('button', { name: 'Cancelar edição de Ana Souza' }))
-    expect(await screen.findByRole('rowheader', { name: 'Ana Souza' })).toBeInTheDocument()
+    const { usuario } = await abrir()
+    await usuario.click(await screen.findByRole('button', { name: 'Editar Rafael Tavares' }))
+    await usuario.type(screen.getByLabelText('Nome de Rafael Tavares'), ' XYZ')
+    await usuario.click(screen.getByRole('button', { name: 'Cancelar edição de Rafael Tavares' }))
+    expect(await screen.findByRole('rowheader', { name: 'Rafael Tavares' })).toBeInTheDocument()
   })
 
-  it('remove só depois de confirmar', async () => {
-    localStorage.setItem(CHAVE_RESPONSAVEIS, JSON.stringify([{ id: 'r1', nome: 'Ana Souza', email: '' }]))
-    const { usuario } = renderizarNaRota(rotas, '/responsaveis')
-    await usuario.click(await screen.findByRole('button', { name: 'Remover Ana Souza' }))
-    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }))
-    expect(screen.getByRole('rowheader', { name: 'Ana Souza' })).toBeInTheDocument()
+  it('"Inativar" tira a pessoa da lista (PUT ativo=false) e "Reativar" a traz de volta', async () => {
+    const { usuario, tabela } = await abrir()
+    await usuario.click(await screen.findByRole('button', { name: 'Inativar Rafael Tavares' }))
+    await waitFor(() => expect(within(tabela).queryByRole('rowheader', { name: 'Rafael Tavares' })).not.toBeInTheDocument())
+    expect((await servicos.responsaveis.listarInativos()).map((r) => r.nome)).toContain('Rafael Tavares')
 
-    await usuario.click(screen.getByRole('button', { name: 'Remover Ana Souza' }))
+    await usuario.click(screen.getByRole('checkbox', { name: 'Mostrar inativos' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Reativar Rafael Tavares' }))
+    await waitFor(async () => expect((await servicos.responsaveis.listar()).map((r) => r.nome)).toContain('Rafael Tavares'))
+  })
+
+  it('remove só depois de confirmar (DELETE) e desfaz as ligações com etapas e projetos', async () => {
+    const { usuario, tabela } = await abrir()
+    await usuario.click(await screen.findByRole('button', { name: 'Remover Marina Albuquerque' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }))
+    expect(within(tabela).getByRole('rowheader', { name: 'Marina Albuquerque' })).toBeInTheDocument()
+
+    await usuario.click(screen.getByRole('button', { name: 'Remover Marina Albuquerque' }))
     await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Remover' }))
-    expect(await screen.findByText('Nenhum responsável cadastrado ainda.')).toBeInTheDocument()
-    expect(lerResponsaveis()).toEqual([])
+    await waitFor(() => expect(within(tabela).queryByRole('rowheader', { name: 'Marina Albuquerque' })).not.toBeInTheDocument())
+    expect((await servicos.etapas.obter('e1')).responsaveis.map((r) => r.nome)).toEqual(['Dr. André Santos'])
+    expect((await servicos.projetos.obter('p1')).coordenadorId).toBeNull()
   })
 })

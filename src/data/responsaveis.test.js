@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CHAVE_RESPONSAVEIS,
-  chaveDoResponsavel,
-  gravarResponsaveis,
-  lerResponsaveis,
-  ordenarResponsaveis,
-  validarResponsavel,
-} from './responsaveis'
+import { chaveDoResponsavel, validarResponsavel } from './responsaveis'
 
 describe('chaveDoResponsavel', () => {
   it('usa o e-mail (sem caixa) quando existe', () => {
@@ -34,25 +27,5 @@ describe('validarResponsavel', () => {
   })
   it('sem e-mail, recusa o mesmo nome', () => {
     expect(validarResponsavel({ nome: 'Carlos', email: '' }, [{ id: '2', nome: 'carlos', email: '' }]).nome).toMatch(/Já existe/)
-  })
-})
-
-describe('persistência', () => {
-  it('lê vazio quando não há nada ou o conteúdo está corrompido', () => {
-    expect(lerResponsaveis()).toEqual([])
-    localStorage.setItem(CHAVE_RESPONSAVEIS, '{quebrado')
-    expect(lerResponsaveis()).toEqual([])
-    localStorage.setItem(CHAVE_RESPONSAVEIS, '{"a":1}')
-    expect(lerResponsaveis()).toEqual([])
-  })
-  it('grava e lê de volta, descartando registros sem nome', () => {
-    gravarResponsaveis([
-      { id: 'x', nome: 'Ana', email: 'a@b.co' },
-      { id: 'y', nome: ' ', email: '' },
-    ])
-    expect(lerResponsaveis()).toEqual([{ id: 'x', nome: 'Ana', email: 'a@b.co' }])
-  })
-  it('ordena por nome', () => {
-    expect(ordenarResponsaveis([{ nome: 'Zélia' }, { nome: 'Ana' }]).map((r) => r.nome)).toEqual(['Ana', 'Zélia'])
   })
 })

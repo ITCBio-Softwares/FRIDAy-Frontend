@@ -1,9 +1,5 @@
-// Cadastro de responsáveis (pessoas com nome e e-mail) que alimenta a escolha do responsável de uma etapa e do
-// coordenador de um projeto. O backend ainda não tem esse cadastro global (a tabela `responsaveis` dele é por
-// etapa), então a lista fica no navegador, em localStorage; o que vai para a API continua sendo só o nome
-// (`coordenador`) ou a lista `{ nome, email }` da etapa, como antes.
-
-export const CHAVE_RESPONSAVEIS = 'sigpro:responsaveis'
+// Regras do cadastro de responsáveis (`/responsaveis` do Backend), espelhadas aqui só para avisar antes de enviar:
+// nome de 2 a 150 caracteres, e-mail válido de até 255 e único (ou, sem e-mail, nome único). Quem decide é o Backend.
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -16,36 +12,6 @@ const semAcento = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '')
 export function chaveDoResponsavel({ nome, email }) {
   const mail = (email ?? '').trim().toLowerCase()
   return mail ? `email:${mail}` : `nome:${semAcento((nome ?? '').trim().toLowerCase())}`
-}
-
-export const ordenarResponsaveis = (lista) => [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-
-export function novoId() {
-  return globalThis.crypto?.randomUUID?.() ?? `r-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
-}
-
-export function lerResponsaveis() {
-  try {
-    const bruto = JSON.parse(localStorage.getItem(CHAVE_RESPONSAVEIS) ?? '[]')
-    if (!Array.isArray(bruto)) return []
-    return bruto
-      .filter((r) => r && typeof r.nome === 'string' && r.nome.trim())
-      .map((r) => ({
-        id: r.id ?? novoId(),
-        nome: r.nome.trim(),
-        email: typeof r.email === 'string' && r.email.trim() ? r.email.trim() : '',
-      }))
-  } catch {
-    return []
-  }
-}
-
-export function gravarResponsaveis(lista) {
-  try {
-    localStorage.setItem(CHAVE_RESPONSAVEIS, JSON.stringify(lista))
-  } catch {
-    // Armazenamento bloqueado ou cheio: a lista continua valendo nesta sessão, só não sobrevive ao F5.
-  }
 }
 
 // Erros por campo (`{ nome, email }`) de um responsável que vai entrar na `lista`. `idIgnorado` é o da própria
