@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
-import { CLASSE_INPUT } from '../components/formulario/CampoFormulario'
-import { DialogoAviso } from '../components/Dialogos'
+import { CLASSE_INPUT } from '../components/formulario/campos/estilos'
+import EsqueciSenhaModal from '../components/EsqueciSenhaModal'
 import logoCompleto from '../assets/logo/friday-logo.webp'
 
-// Login: só e-mail e senha. Ainda não existe de verdade no backend (POST /login é proposto — ver
-// docs/LOGIN.md); funciona contra o mock (VITE_USE_MOCKS=true), com as senhas de
-// docs/SENHAS_MOCK.md. "Esqueci a senha" não tem regra de negócio definida ainda: só avisa isso.
+// Login: só e-mail e senha (POST /login do backend, ver docs/LOGIN.md). "Esqueci a senha" abre o pedido de
+// link de recuperação por e-mail (POST /auth/esqueci-senha); o link leva a /redefinir-senha.
 export default function Login() {
   const { autenticado, login } = useAuth()
   const navigate = useNavigate()
@@ -16,7 +15,7 @@ export default function Login() {
   const [senha, setSenha] = useState('')
   const [erro, setErro] = useState('')
   const [enviando, setEnviando] = useState(false)
-  const [avisoEsqueciSenha, setAvisoEsqueciSenha] = useState(false)
+  const [esqueciSenhaAberto, setEsqueciSenhaAberto] = useState(false)
 
   const destino = location.state?.de ?? '/dashboard'
 
@@ -92,7 +91,7 @@ export default function Login() {
 
           <button
             type="button"
-            onClick={() => setAvisoEsqueciSenha(true)}
+            onClick={() => setEsqueciSenhaAberto(true)}
             className="text-center text-sm text-[var(--color-accent)] hover:underline"
           >
             Esqueci a senha
@@ -100,13 +99,7 @@ export default function Login() {
         </form>
       </div>
 
-      {avisoEsqueciSenha && (
-        <DialogoAviso
-          titulo="Esqueci a senha"
-          mensagem="REGRA DE NEGÓCIO NÃO ESPECIFICADA"
-          aoFechar={() => setAvisoEsqueciSenha(false)}
-        />
-      )}
+      {esqueciSenhaAberto && <EsqueciSenhaModal emailInicial={email.trim()} aoFechar={() => setEsqueciSenhaAberto(false)} />}
     </div>
   )
 }

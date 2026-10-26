@@ -25,6 +25,8 @@ const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
 const Login = lazy(() => import('./pages/Login'))
+const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'))
+const PrimeiroAcesso = lazy(() => import('./pages/PrimeiroAcesso'))
 
 // A URL antiga da consulta de deduções (/deducoes?...) leva à nova, mantendo os filtros da URL.
 function RedirecionaDeducoes() {
@@ -49,6 +51,8 @@ const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Raiz />}>
       <Route path="/login" element={<Login />} />
+      <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+      <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />

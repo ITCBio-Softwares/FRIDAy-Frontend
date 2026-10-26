@@ -5,7 +5,7 @@ import { useModalAcessivel } from '../hooks/useModalAcessivel'
 import { servicos } from '../api/servicos'
 import { FORM_SPECS } from '../forms/formSpecs'
 import { validarFormulario } from '../forms/validacao'
-import { CLASSE_INPUT } from './formulario/CampoFormulario'
+import { CLASSE_INPUT } from './formulario/campos/estilos'
 
 // Regras de validação reaproveitadas do formulário de usuário (src/forms/formSpecs.js + validacao.js): nome com
 // 2+ caracteres, e-mail válido e a regra de senha do backend (validar_formato_senha: 8+ caracteres, 1 maiúscula,
