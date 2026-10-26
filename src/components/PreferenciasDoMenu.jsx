@@ -13,15 +13,17 @@ export function BotaoTema() {
   const escuro = tema === 'escuro'
   const rotulo = TEMAS.find((t) => t.valor === tema)?.rotulo ?? ''
   return (
-    <button
-      type="button"
-      onClick={() => definirTema(escuro ? 'claro' : 'escuro')}
-      title={`Mudar para o tema ${escuro ? 'claro' : 'escuro'}`}
-      className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm hover:bg-app-bg"
-    >
-      <Icon name={escuro ? 'lua' : 'sol'} size={18} />
-      Tema: {rotulo}
-    </button>
+    <div className="px-3 py-2">
+      <button
+        type="button"
+        onClick={() => definirTema(escuro ? 'claro' : 'escuro')}
+        title={`Mudar para o tema ${escuro ? 'claro' : 'escuro'}`}
+        className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-app-bg px-3 py-1.5 text-sm font-medium hover:border-accent hover:text-accent"
+      >
+        <Icon name={escuro ? 'lua' : 'sol'} size={18} />
+        Tema: {rotulo}
+      </button>
+    </div>
   )
 }
 
