@@ -2,7 +2,7 @@ import { hashSenha, verificarSenha } from './senhas'
 import { tokenAtual } from '../sessao'
 import { ApiError } from '../client'
 import { comoBackend, crud, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
-import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro } from './financeiro'
+import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro, sincronizarLimiaresDoProjeto } from './financeiro'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
 // (src/schemas/*.py): só os campos conhecidos são aceitos (o Pydantic descarta o resto em
@@ -38,7 +38,9 @@ export async function tratar(metodo, caminho, corpo) {
   // POST /login: 401 para e-mail ou senha errados (mesma mensagem), 403 para usuário inativo; devolve o JWT em
   // `access_token` e repetido em `token`, mais o usuário.
   if (recurso === 'login' && metodo === 'POST') {
-    const email = String(corpo?.email ?? '').trim().toLowerCase()
+    const email = String(corpo?.email ?? '')
+      .trim()
+      .toLowerCase()
     const senha = String(corpo?.senha ?? '')
     const usuario = tabelas.usuarios.find((u) => u.email.toLowerCase() === email)
     const senhaOk = await verificarSenha(senha, usuario?.senhaHash)
@@ -75,6 +77,11 @@ export async function tratar(metodo, caminho, corpo) {
   if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST')
     return comoBackend(encerrarEtapaFinanceiro(id, corpo))
   if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id))
+
+  // Os limiares só se gravam em lote, por projeto (e só os do projeto inteiro): não há POST, PUT nem DELETE de um limiar.
+  if (recurso === 'limiares' && id === 'projeto' && rota.split('/').filter(Boolean)[3] === 'sincronizar' && metodo === 'PUT')
+    return comoBackend(sincronizarLimiaresDoProjeto(acao, corpo))
+  if (recurso === 'limiares' && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
 
   // GET /rubricas/{id}/dados-financeiros e /projetos/{id}/dados-financeiros (FinanceiroService do backend):
   // orçado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).

@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api, ApiError } from './client'
 import { crud, gravando, listarTudo } from './colecoes'
 import {
   listarComProjeto,
@@ -42,6 +42,46 @@ const exportador =
   (recurso, nomePadrao) =>
   (consulta = '') =>
     api.baixar(`${recurso}/exportar?formato=xlsx${consulta ? `&${consulta}` : ''}`, nomePadrao)
+
+// O backend só grava limiares em lote e só os do projeto inteiro: `PUT /limiares/projeto/{id}/sincronizar` com
+// `{ limiares: [{ id?, nome, valor, carater, cor, ativo }] }` (com `id` atualiza, sem `id` cria; o que ficar de fora não
+// muda). Não há `POST`, `PUT` nem `DELETE` de um limiar. `criar` e `atualizar` abaixo montam esse lote por cima do que
+// o projeto já tem, para as telas continuarem chamando um limiar por vez; limiar de rubrica, meta, etapa ou produto
+// (que o backend ainda lê, mas não grava) é recusado aqui mesmo.
+function limiares() {
+  const base = crud('/limiares')
+  const itemDoLote = (l) => ({ id: l.id, nome: l.nome, valor: l.valor, carater: l.carater, cor: l.cor, ativo: l.ativo ?? true })
+  const doProjetoInteiro = (lista) => lista.filter((l) => l.escopo === 'PROJETO' && !l.escopoId)
+  const recusa = () => {
+    throw new ApiError(
+      400,
+      'O backend só grava limiares do projeto inteiro; os de rubrica, meta, etapa ou produto não podem ser alterados.'
+    )
+  }
+  const porProjeto = (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`)
+  const sincronizar = (projetoId, lote) => gravando(api.put(`/limiares/projeto/${projetoId}/sincronizar`, { limiares: lote }), '/limiares')
+  return {
+    listar: base.listar,
+    obter: base.obter,
+    // Todos os limiares de um projeto (qualquer escopo): usado no Painel de Risco e nos formulários.
+    porProjeto,
+    sincronizar,
+    criar: async (dados) => {
+      if ((dados.escopo ?? 'PROJETO') !== 'PROJETO') recusa()
+      const existentes = doProjetoInteiro(await porProjeto(dados.projetoId))
+      const novo = itemDoLote({ ...dados, id: undefined })
+      const salvos = await sincronizar(dados.projetoId, [...existentes.map(itemDoLote), novo])
+      return salvos[salvos.length - 1]
+    },
+    atualizar: async (id, dados) => {
+      const atual = await base.obter(id)
+      if (atual.escopo !== 'PROJETO') recusa()
+      const existentes = doProjetoInteiro(await porProjeto(atual.projetoId))
+      const lote = existentes.map((l) => itemDoLote(l.id === id ? { ...l, ...dados } : l))
+      return (await sincronizar(atual.projetoId, lote)).find((l) => l.id === id)
+    },
+  }
+}
 
 export const servicos = {
   saude: () => api.get('/health'),
@@ -111,11 +151,7 @@ export const servicos = {
   produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
   // Não há limiares padrão: valem só os cadastrados no banco. O atalho no hub de cadastro fica escondido por
   // RECURSOS.limiares (src/config/recursos.js); o botão do Painel de Risco do projeto não depende dela.
-  limiares: {
-    ...crud('/limiares'),
-    // Todos os limiares de um projeto (qualquer escopo): usado no Painel de Risco e nos formulários.
-    porProjeto: (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`),
-  },
+  limiares: limiares(),
   // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
   notificacoes: {
     ...crud('/notificacoes'),

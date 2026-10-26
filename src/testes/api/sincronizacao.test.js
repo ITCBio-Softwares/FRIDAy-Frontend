@@ -43,14 +43,14 @@ describe('limiares do elemento', () => {
     expect(limiaresExistentes({}, 'p1', todos)).toEqual([])
   })
 
-  it('sincronizarLimiares atualiza os existentes (PUT), cria os novos (POST) e ignora linha em branco', async () => {
+  it('sincronizarLimiares manda tudo numa chamada: atualiza os existentes, cria os novos e ignora linha em branco', async () => {
     const spec = { escopoLimiar: 'PROJETO' }
     const antes = (await servicos.limiares.listar()).length
     await sincronizarLimiares(
       spec,
       {
         [CAMPO_LIMIARES]: [
-          { id: 'l1', nome: ' Atenção 80 ', valor: '80', cor: '#D9A441' },
+          { id: 'l1', nome: ' Atenção 80 ', valor: '80', carater: 'FINANCEIRO', cor: '#D9A441' },
           { carater: 'FINANCEIRO', valor: '95', nome: 'Novo limiar', cor: '#E2735F' },
           { carater: '', valor: '', nome: '', cor: '' },
         ],
@@ -66,6 +66,35 @@ describe('limiares do elemento', () => {
     const novo = depois.find((l) => l.nome === 'Novo limiar')
     expect(novo).toMatchObject({ projetoId: 'p1', escopo: 'PROJETO', escopoId: null })
     expect(num(novo.valor)).toBe(95)
+  })
+
+  it('só o formulário do projeto grava limiares: os de rubrica, meta, etapa e produto não são sincronizados', async () => {
+    const antes = (await servicos.limiares.listar()).length
+    const linhas = [{ nome: 'x', valor: '1', carater: 'FINANCEIRO', cor: '#fff' }]
+    await sincronizarLimiares({ escopoLimiar: 'RUBRICA' }, { [CAMPO_LIMIARES]: linhas }, 'r1', {})
+    expect(await servicos.limiares.listar()).toHaveLength(antes)
+  })
+
+  it('PUT /limiares/projeto/{id}/sincronizar (como o backend): 422 para id alheio, 404 sem projeto, 405 em POST e PUT soltos', async () => {
+    const item = { nome: 'Novo', valor: 10, carater: 'FINANCEIRO', cor: '#E2735F' }
+    const rubrica = (await servicos.limiares.listar()).find((l) => l.escopo === 'RUBRICA')
+    const erro = (pedido) => pedido.catch((e) => e)
+    expect((await erro(api.put('/limiares/projeto/p1/sincronizar', { limiares: [{ ...item, id: rubrica.id }] }))).status).toBe(422)
+    expect((await erro(api.put('/limiares/projeto/nao-existe/sincronizar', { limiares: [item] }))).status).toBe(404)
+    expect((await erro(api.post('/limiares', { ...item, projetoId: 'p1' }))).status).toBe(405)
+    expect((await erro(api.put('/limiares/l1', { nome: 'x' }))).status).toBe(405)
+  })
+
+  it('servicos.limiares.criar/atualizar montam o lote do projeto; limiar de outro escopo é recusado', async () => {
+    const novo = await servicos.limiares.criar({ projetoId: 'p1', nome: 'Extra', valor: 70, carater: 'FINANCEIRO', cor: '#E2735F' })
+    expect(novo).toMatchObject({ projetoId: 'p1', escopo: 'PROJETO', nome: 'Extra' })
+    const editado = await servicos.limiares.atualizar(novo.id, { valor: 71 })
+    expect(num(editado.valor)).toBe(71)
+    const rubrica = (await servicos.limiares.listar()).find((l) => l.escopo === 'RUBRICA')
+    await expect(servicos.limiares.atualizar(rubrica.id, { valor: 1 })).rejects.toMatchObject({ status: 400 })
+    await expect(servicos.limiares.criar({ projetoId: 'p1', escopo: 'META', escopoId: 'm1', nome: 'x', valor: 1 })).rejects.toMatchObject({
+      status: 400,
+    })
   })
 
   it('sem escopo de limiar ou sem id do elemento, não grava nada', async () => {

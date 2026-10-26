@@ -7,7 +7,6 @@ export const etapa = {
   recurso: 'etapas',
   lista: RECURSOS.gantt ? '/cronograma' : '/projetos', // o Gantt está escondido (src/config/recursos.js)
   ajuda: 'Etapa operacional de uma meta, com prazos planejados e reais. Produtos ligados a ela ficam sem etapa se ela for excluída.',
-  escopoLimiar: 'ETAPA',
   campos: [
     { chave: 'metaId', rotulo: 'Meta', tipo: 'select', opcoes: 'metas', obrigatorio: true, editavelEmEdicao: false },
     { chave: 'numero', rotulo: 'Número (sequencial)', tipo: 'inteiro', min: 1 },
@@ -23,7 +22,6 @@ export const etapa = {
     // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa).
     // O PUT substitui a lista inteira pela enviada; por isso o campo manda sempre todos, não só os novos.
     { chave: 'responsaveis', rotulo: 'Responsáveis', tipo: 'listaResponsaveis' },
-    { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
   ],
   validar: (d) => ({
     ...ordemDeDatas(d, 'dataInicioPrevista', 'dataFimPrevista', 'O término previsto não pode ser antes do início'),
