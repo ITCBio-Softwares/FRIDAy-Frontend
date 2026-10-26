@@ -8,10 +8,12 @@ import LocalAtual from './LocalAtual'
 export default function Raiz() {
   return (
     <AuthProvider>
-      <UiProvider>
-        <LocalAtual />
-        <Outlet />
-      </UiProvider>
+      <PreferenciasProvider>
+        <UiProvider>
+          <LocalAtual />
+          <Outlet />
+        </UiProvider>
+      </PreferenciasProvider>
     </AuthProvider>
   )
 }
