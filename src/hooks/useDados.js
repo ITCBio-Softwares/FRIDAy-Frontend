@@ -20,6 +20,10 @@ export const useMetas = (opcoes) => useLista(CHAVES.metas, servicos.metas.listar
 export const useEtapas = (opcoes) => useLista(CHAVES.etapas, servicos.etapas.listar, opcoes)
 export const useProdutos = (opcoes) => useLista(CHAVES.produtos, servicos.produtos.listar, opcoes)
 export const useUsuarios = (opcoes) => useLista(CHAVES.usuarios, servicos.usuarios.listar, opcoes)
+// Cadastro global de responsáveis (só os ativos; `inativos` junta os inativos, para a tela Responsáveis).
+export const useResponsaveis = (opcoes) => useLista(CHAVES.responsaveis, servicos.responsaveis.listar, opcoes)
+export const useResponsaveisInativos = (opcoes) =>
+  useQuery({ queryKey: [CHAVES.responsaveis, 'inativos'], queryFn: servicos.responsaveis.listarInativos, ...opcoes })
 export const useLimiares = (opcoes) => useLista(CHAVES.limiares, servicos.limiares.listar, opcoes)
 export const useNotificacoes = (opcoes) => useLista(CHAVES.notificacoes, servicos.notificacoes.listar, opcoes)
 // `filtros`: { projetoId, carater, dataInicio, dataFim } — o backend filtra (GET /notificacoes).
