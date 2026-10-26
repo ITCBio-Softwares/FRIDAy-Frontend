@@ -1,182 +1,43 @@
-# Rotas pedidas ao Backend: Responsáveis e Configurações
+# Responsáveis, configurações e preferências: rotas do Backend em uso
 
-Campos em `snake_case`. Hoje a tela `/responsaveis` e os controles de tema e horas de sessão (menu do usuário) guardam tudo no navegador: a tabela `responsaveis` do Backend é por etapa (`etapa_id` obrigatório) e não há onde guardar a validade do token. Todo registro devolvido traz `id`, `criado_em` e `atualizado_em`.
+Campos em `snake_case` (o front converte). Todas exigem o token do login. Lido no Backend em `d6d4963`
+(`src/routers/responsaveis_router.py`, `configuracoes_sistema_router.py`, `usuarios_router.py`, `etapas_router.py`).
 
-## 1. Cadastro de responsáveis
+## Responsáveis (cadastro global)
 
-A tabela `responsaveis` passa a ser global (sem `etapa_id`): `nome` (2 a 150), `email` (opcional, até 255, único sem diferenciar maiúsculas) e `ativo` (padrão `true`).
+| Rota | Uso no front |
+|---|---|
+| `GET /responsaveis?skip=&limit=&ativo=&q=&projeto_id=` | Tabela de `/responsaveis` e opções de Coordenador e de Responsáveis da etapa. Sem `ativo`, só as ativas; `ativo=false` traz as inativas ("Mostrar inativos"). |
+| `POST /responsaveis` `{ nome, email? }` | "Adicionar". `201`; `400` se o e-mail (ou o nome, sem e-mail) já existe; `422` por campo. |
+| `GET /responsaveis/{id}` | Reservado. |
+| `PUT /responsaveis/{id}` `{ nome?, email?, ativo? }` | Editar na linha e Inativar/Reativar. Mudar o `nome` atualiza o `coordenador` dos projetos dele. |
+| `DELETE /responsaveis/{id}` | "Remover" (com confirmação). `204`. Apaga o registro e desfaz as ligações (etapas e coordenação); para só esconder a pessoa, Inativar. |
 
-### Listar
+Resposta: `{ id, nome, email, ativo, criado_em, atualizado_em }`.
 
-`GET /responsaveis?skip=&limit=&ativo=&q=`
+## Ligações
 
-**Recebe:** todos os parâmetros de query são opcionais. `q` busca em nome e e-mail; sem `ativo`, só vêm as ativas.
+- **Etapa** (`POST`/`PUT /etapas`): `responsaveis_ids: [uuid]` (no `PUT` substitui o lote; `[]` tira todos; omitir não mexe).
+  A leitura traz `responsaveis` com os objetos completos. `422` se algum id não existe ou está inativo.
+- `GET /etapas/{id}/responsaveis` e `PUT /etapas/{id}/responsaveis` `{ responsaveis_ids }` (sincroniza o lote, devolve a lista).
+  Não há mais `POST`/`DELETE` de um responsável por etapa.
+- **Projeto** (`POST`/`PUT /projetos`): `coordenador_id` (uuid ou `null`). O Backend copia o nome para `coordenador`; `null`
+  limpa os dois. `422` se o id não existe. O front só manda `coordenador_id` quando a pessoa escolhe alguém no campo.
 
-**Devolve** `200`: a lista, ordenada por `nome`.
+## Configuração do sistema
 
-```json
-[
-  {
-    "id": "uuid",
-    "nome": "Marina Albuquerque",
-    "email": "marina@itcbio.org",
-    "ativo": true,
-    "criado_em": "2026-10-20T12:00:00",
-    "atualizado_em": "2026-10-20T12:00:00"
-  }
-]
-```
+`GET /configuracoes/sistema` → `{ token_validade_horas, atualizado_em }`.
+`PUT /configuracoes/sistema` `{ token_validade_horas }` (inteiro de 1 a 168; `422` fora disso). Vale para os tokens emitidos depois.
+No front: campo **Horas de sessão** do menu do usuário.
 
-### Criar
+## Preferências do usuário
 
-`POST /responsaveis`
+`GET /usuarios/me/preferencias` → `{ tema: "claro" | "escuro", atualizado_em }` (sem registro, `claro`).
+`PUT /usuarios/me/preferencias` `{ tema }` (`422` para outro valor ou campo extra). No front: botão de tema do menu do usuário;
+ao entrar, o tema guardado no Backend vale.
 
-**Recebe:**
+## Para o Backend olhar
 
-```json
-{ "nome": "Ana Souza", "email": "ana@ufpe.br" }
-```
-
-**Devolve** `201`: o responsável criado (mesmo formato da listagem).
-
-Erros: `422` (nome curto ou longo, e-mail inválido); `400` se o e-mail (ou o nome, quando não há e-mail) já existe.
-
-### Buscar
-
-`GET /responsaveis/{id}`
-
-**Devolve** `200`: o responsável. Erro: `404`.
-
-### Editar
-
-`PUT /responsaveis/{id}`
-
-**Recebe:** qualquer um dos campos; `email: null` apaga o e-mail.
-
-```json
-{ "nome": "Ana Souza Lima", "email": "ana.lima@ufpe.br", "ativo": true }
-```
-
-**Devolve** `200`: o responsável atualizado. Se o `nome` mudar, o Backend atualiza `projetos.coordenador` dos projetos que têm essa pessoa como coordenadora.
-
-Erros: `422`; `400` se duplicado; `404`.
-
-### Remover
-
-`DELETE /responsaveis/{id}`
-
-**Recebe:** nada além do `id` na URL.
-
-**Devolve** `204`: sem corpo. Se a pessoa estiver ligada a uma etapa ou projeto, é **inativada** (`ativo=false`) em vez de apagada, e as ligações continuam. Erro: `404`.
-
-## 2. Responsáveis da etapa
-
-Etapa e responsável passam a ser N–N (tabela `etapa_responsaveis`).
-
-### Criar e editar etapa
-
-`POST /etapas` e `PUT /etapas/{id}` (as rotas já existem; muda o campo)
-
-**Recebe:** `responsaveis_ids` no lugar de `responsaveis: [{nome, email}]`. No `PUT`, a lista substitui a anterior (`[]` tira todos; omitir não mexe).
-
-```json
-{ "responsaveis_ids": ["uuid", "uuid"] }
-```
-
-**Devolve** `200` (também em `GET /etapas` e `GET /etapas/{id}`): a etapa, com os responsáveis completos.
-
-```json
-{
-  "id": "uuid",
-  "titulo": "Expedições de coleta",
-  "responsaveis": [{ "id": "uuid", "nome": "Marina Albuquerque", "email": "marina@itcbio.org", "ativo": true }]
-}
-```
-
-Erro: `422` se algum `id` não existe.
-
-### Ligar e desligar
-
-`GET /etapas/{id}/responsaveis` devolve `200` com a lista de responsáveis da etapa (formato da seção 1).
-
-`POST /etapas/{id}/responsaveis` (já existe; muda o corpo)
-
-**Recebe:**
-
-```json
-{ "responsavel_id": "uuid" }
-```
-
-**Devolve** `201`: o responsável ligado. Erros: `404` (etapa ou responsável); `400` se já está ligado.
-
-`DELETE /etapas/{id}/responsaveis/{responsavel_id}` (já existe) devolve `204` e passa a só **desligar** a pessoa da etapa, sem apagá-la do cadastro. Erro: `404`.
-
-## 3. Coordenador do projeto
-
-`POST /projetos` e `PUT /projetos/{id}` (as rotas já existem; entra um campo)
-
-**Recebe:** `coordenador_id`, opcional. `null` limpa o coordenador.
-
-```json
-{ "coordenador_id": "uuid" }
-```
-
-**Devolve** `200`/`201` (também em `GET /projetos` e `GET /projetos/{id}`): o projeto com os dois campos.
-
-```json
-{
-  "id": "uuid",
-  "coordenador": "Marina Albuquerque",
-  "coordenador_id": "uuid"
-}
-```
-
-Com `coordenador_id`, o Backend grava `coordenador` com o nome da pessoa. Sem ele, `coordenador` em texto continua aceito, como hoje. Erro: `422` se o `id` não existe.
-
-## 4. Validade do token JWT
-
-`GET /configuracoes/sistema`
-
-**Recebe:** nada.
-
-**Devolve** `200`: a configuração. Sem registro salvo, devolve o padrão de 9 horas (os 540 minutos de hoje).
-
-```json
-{ "token_validade_horas": 9, "atualizado_em": "2026-10-20T12:00:00" }
-```
-
-`PUT /configuracoes/sistema`
-
-**Recebe:**
-
-```json
-{ "token_validade_horas": 24 }
-```
-
-**Devolve** `200`: o mesmo formato do `GET`. Vale só para tokens emitidos depois da mudança.
-
-Erro: `422` se não for inteiro entre 1 e 168.
-
-O login já existe (`POST /login`); `create_access_token` passa a ler esse valor no lugar de `ACCESS_TOKEN_EXPIRE_MINUTES`.
-
-## 5. Tema (opcional)
-
-O tema (claro ou escuro) segue no navegador. Só vale uma rota se ele for acompanhar a pessoa entre dispositivos, e isso exige usuário autenticado (`me`):
-
-`GET /usuarios/me/preferencias` devolve `200` `{ "tema": "claro" }`.
-
-`PUT /usuarios/me/preferencias`
-
-**Recebe:**
-
-```json
-{ "tema": "escuro" }
-```
-
-**Devolve** `200`: o mesmo formato do `GET`. Erro: `422` para valor diferente de `claro` e `escuro`.
-
-## Migração
-
-- Copiar cada linha atual de `responsaveis` para `etapa_responsaveis` e remover `etapa_id`.
-- Unificar duplicatas (mesmo e-mail, ou mesmo nome sem e-mail) em uma só pessoa.
-- Para cada projeto com `coordenador` em texto, ligar a uma pessoa de mesmo nome ou criar uma nova.
+- A documentação do `DELETE /responsaveis/{id}` fala em inativar quando há vínculos, mas o serviço apaga o registro (o teste
+  do Backend espera a exclusão). O front trata como exclusão e oferece **Inativar** à parte.
+- `GET /responsaveis` não tem `limit` acima de 500 nem contagem total; o front lê tudo em páginas de 100, como nas outras listas.
