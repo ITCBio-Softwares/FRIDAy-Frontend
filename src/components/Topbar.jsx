@@ -88,7 +88,7 @@ export default function Topbar() {
         >
           <Icon name="novo" size={18} />
         </button>
-        {/* Com não lidas ("Ler depois"), o clique as traz de volta para o centro da tela; sem elas, abre a janela de alertas. */}
+        {/* Com não lidas ("Ler depois"), o clique leva à página inicial com a pilha de alertas no centro da tela; sem elas, abre a janela de alertas. */}
         <button
           onClick={naoLidas > 0 ? ui.reverNaoLidas : ui.openAlertas}
           title={naoLidas > 0 ? `Alertas — ${naoLidas} não ${naoLidas === 1 ? 'lido' : 'lidos'}` : 'Alertas'}

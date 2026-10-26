@@ -11,8 +11,8 @@ const COR_PADRAO = '#488399'
 
 // Ao entrar no app (uma vez por carregamento da página), mostra um alerta por notificação de limiar que
 // precisa da atenção da pessoa (ver `deveMostrar` em data/notificacoes.js), um de cada vez. As que a pessoa deixou
-// para "ler depois" não entram aqui: ficam como não lidas no sino, e cada clique nele as traz de volta para o centro
-// da tela (`ui.revisao`); quando a fila acaba, abre a janela de alertas. Falhas ao carregar não atrapalham quem
+// para "ler depois" não entram aqui: ficam como não lidas no sino, e cada clique nele leva à página inicial e traz
+// as de volta para o centro da tela (`ui.revisao`); quando a fila acaba, abre a janela de alertas. Falhas ao carregar não atrapalham quem
 // entra: o alerta simplesmente não aparece.
 export default function NotificacoesAoEntrar() {
   const ui = useUi()

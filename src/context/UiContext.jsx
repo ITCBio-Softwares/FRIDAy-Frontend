@@ -45,9 +45,13 @@ export function UiProvider({ children }) {
       showToast,
       openAlertas: () => setAlertasAberto(true),
       revisao,
-      reverNaoLidas: () => setRevisao((n) => n + 1),
+      // Leva a pessoa à página inicial, com a pilha de alertas (as não lidas) na tela.
+      reverNaoLidas: () => {
+        navigate('/dashboard')
+        setRevisao((n) => n + 1)
+      },
     }),
-    [openForm, showToast, revisao]
+    [openForm, showToast, revisao, navigate]
   )
 
   return (

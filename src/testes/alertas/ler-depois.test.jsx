@@ -5,22 +5,20 @@ import { AlertasPeek } from '../../components/AlertasModal'
 import NotificacoesAoEntrar from '../../components/NotificacoesAoEntrar'
 import Topbar from '../../components/Topbar'
 import { lerAdiadas } from '../../data/notificacoes'
-import { renderizarNaRota } from '../suporte/utilitarios'
+import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 
 // "Ler depois" no alerta de entrada: a notificação vira não lida (selo no sino e destaque na janela de alertas) e
 // cada clique no sino a traz de volta para o centro da tela. As fixtures têm duas para mostrar ao entrar: n1 (projeto
 // PROJ-01) e n2 (Meta 2).
+const comAlertas = (
+  <>
+    <Topbar />
+    <NotificacoesAoEntrar />
+  </>
+)
 const rotas = [
-  <Route
-    key="t"
-    path="/"
-    element={
-      <>
-        <Topbar />
-        <NotificacoesAoEntrar />
-      </>
-    }
-  />,
+  <Route key="t" path="/" element={comAlertas} />,
+  <Route key="d" path="/dashboard" element={comAlertas} />,
   <Route key="a" path="/alertas" element={<AlertasPeek />} />,
   <Route key="b" path="/topo" element={<Topbar />} />,
 ]
@@ -93,6 +91,15 @@ describe('Ler depois', () => {
     await screen.findByRole('dialog', { name: 'Alertas' })
     expect(lerAdiadas()).toEqual(['n1'])
     expect(await screen.findByRole('button', { name: 'Alertas (1 não lido)' })).toBeInTheDocument()
+  })
+
+  it('clicar no sino com não lidas leva à página inicial, com a pilha de alertas na tela', async () => {
+    localStorage.setItem('integrabio_notificacoes_adiadas', JSON.stringify(['n1']))
+    localStorage.setItem('integrabio_notificacoes_vistas', JSON.stringify({ n2: new Date().toISOString() })) // só a n1 pendente
+    const { usuario } = renderizarNaRota(rotas, '/topo')
+    await usuario.click(await screen.findByRole('button', { name: 'Alertas (1 não lido)' }))
+    expect(await alerta()).toHaveTextContent('PROJ-01')
+    expect(localAtual()).toBe('/dashboard')
   })
 
   it('com nenhuma não lida, o sino abre direto a janela de alertas', async () => {
