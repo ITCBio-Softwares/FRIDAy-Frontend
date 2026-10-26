@@ -6,6 +6,7 @@ import { servicos } from '../api/servicos'
 import { FORM_SPECS } from '../forms/formSpecs'
 import { validarFormulario } from '../forms/validacao'
 import { CLASSE_INPUT } from './formulario/campos/estilos'
+import InputSenha from './formulario/campos/InputSenha'
 
 // Regras de validação reaproveitadas do formulário de usuário (src/forms/formSpecs.js + validacao.js): nome com
 // 2+ caracteres, e-mail válido e a regra de senha do backend (validar_formato_senha: 8+ caracteres, 1 maiúscula,
@@ -98,14 +99,12 @@ export default function PerfilModal({ aoFechar }) {
             <label htmlFor="perfil-senha" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
               Mudar a senha (opcional)
             </label>
-            <input
+            <InputSenha
               id="perfil-senha"
-              type="password"
               autoComplete="new-password"
               value={novaSenha}
               onChange={(e) => setNovaSenha(e.target.value)}
               aria-invalid={!!erros.senha}
-              className={CLASSE_INPUT}
             />
             {erros.senha ? (
               <p className="mt-1 text-xs text-[var(--color-critical)]">{erros.senha}</p>

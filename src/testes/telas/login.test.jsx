@@ -98,6 +98,27 @@ describe('Login', () => {
   })
 })
 
+describe('Mostrar a senha', () => {
+  it('o olho no canto do campo alterna entre senha escondida e visível, e diz o estado', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/login')
+    const campo = await screen.findByLabelText('Senha')
+    await usuario.type(campo, 'SenhaForte1')
+    expect(campo).toHaveAttribute('type', 'password')
+
+    const mostrar = screen.getByRole('button', { name: 'Mostrar senha' })
+    expect(mostrar).toHaveAttribute('aria-pressed', 'false')
+    expect(mostrar).toHaveAttribute('type', 'button') // não envia o formulário
+    await usuario.click(mostrar)
+    expect(campo).toHaveAttribute('type', 'text')
+    expect(campo).toHaveValue('SenhaForte1')
+    expect(screen.getByRole('button', { name: 'Ocultar senha' })).toHaveAttribute('aria-pressed', 'true')
+
+    await usuario.click(screen.getByRole('button', { name: 'Ocultar senha' }))
+    expect(campo).toHaveAttribute('type', 'password')
+    expect(localAtual()).toBe('/login')
+  })
+})
+
 describe('Esqueci a senha', () => {
   it('abre o pedido de link, com o e-mail já digitado no login', async () => {
     const { usuario } = renderizarNaRota(rotas, '/login')

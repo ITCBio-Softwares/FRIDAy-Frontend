@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import { CLASSE_INPUT } from '../components/formulario/campos/estilos'
+import InputSenha from '../components/formulario/campos/InputSenha'
 import EsqueciSenhaModal from '../components/EsqueciSenhaModal'
 import CartaoAutenticacao from '../components/CartaoAutenticacao'
 
@@ -65,14 +66,12 @@ export default function Login() {
           <label htmlFor="login-senha" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
             Senha
           </label>
-          <input
+          <InputSenha
             id="login-senha"
-            type="password"
             autoComplete="current-password"
             required
             value={senha}
             onChange={(e) => setSenha(e.target.value)}
-            className={CLASSE_INPUT}
           />
         </div>
 
