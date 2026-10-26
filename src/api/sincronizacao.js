@@ -125,19 +125,6 @@ export function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubric
   })
 }
 
-// Toda rubrica geral precisa de uma RubricaEtapa (fatia) em cada etapa financeira do projeto dela. Roda ao
-// salvar a rubrica (criação, ou edição com o valor total alterado).
-export async function sincronizarRubricasEtapa(spec, dados, rubricaId) {
-  if (spec.recurso !== 'rubricas' || !rubricaId || !dados.projetoId) return
-  // Só as fatias desta rubrica (o servidor filtra): `rubricasEtapa.listar()` baixaria todas as fatias e todas as
-  // deduções só para recalcular um saldo que a divisão não usa.
-  const [etapasDoProjeto, fatiasDaRubrica] = await Promise.all([
-    servicos.etapasFinanceiro.porProjeto(dados.projetoId),
-    listarTudo(`/rubricas-etapa?rubrica_id=${rubricaId}`),
-  ])
-  await Promise.all(operacoesDeDivisao(rubricaId, Number(dados.valorOrcado) || 0, etapasDoProjeto, fatiasDaRubrica))
-}
-
 // Depois de mudar as etapas de um projeto (valores, número, novas ou removidas), TODAS as rubricas dele são
 // redistribuídas pelos novos valores — incluindo o caso da rubrica criada antes das etapas reais (que só tinha a
 // Etapa Única): ela passa a ter uma fatia em cada etapa nova.

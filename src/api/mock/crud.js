@@ -1,6 +1,7 @@
 import { ApiError } from '../client'
 import * as fixturesTeste from './fixtures'
 import * as fixturesDemo from './fixturesDemo'
+import { dividirPorEtapas } from '../../data/financeiro'
 import { BR, CAMPOS, CHAVES_DECIMAL, FILTROS, OBRIGATORIOS, PADROES, PAIS, UNICOS } from './esquemas'
 
 // Tabelas em memória do backend falso e o CRUD genérico: validação dos campos, listar/filtrar/paginar, ler no
@@ -198,6 +199,28 @@ function checarEtapaAberta(tabela, dados, itemAtual) {
   }
 }
 
+// RubricaService do backend: criar a rubrica, ou mudar o valor orçado dela, gera ou recalcula uma fatia por etapa
+// financeira do projeto (proporcional ao valor distribuído de cada etapa), sem tocar na sobra recebida.
+function dividirRubricaPorEtapas(rubrica) {
+  const etapas = tabelas.etapasFinanceiro.filter((e) => e.projetoId === rubrica.projetoId)
+  for (const f of dividirPorEtapas(Number(rubrica.valorOrcado) || 0, etapas)) {
+    const existente = tabelas.rubricasEtapa.find((re) => re.rubricaId === rubrica.id && re.etapaFinanceiroId === f.etapaFinanceiroId)
+    if (existente) Object.assign(existente, { valorBase: f.valorBase, ajustadoManualmente: false, atualizadoEm: agora() })
+    else {
+      tabelas.rubricasEtapa.push({
+        id: `rubricasEtapa${++sequencia}`,
+        rubricaId: rubrica.id,
+        etapaFinanceiroId: f.etapaFinanceiroId,
+        valorBase: f.valorBase,
+        sobraRecebida: 0,
+        ajustadoManualmente: false,
+        criadoEm: agora(),
+        atualizadoEm: agora(),
+      })
+    }
+  }
+}
+
 export function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
@@ -214,6 +237,7 @@ export function crud(metodo, tabela, id, corpo, params) {
       checarEtapaAberta(tabela, dados, null)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
+      if (tabela === 'rubricas') dividirRubricaPorEtapas(novo)
       return ler(tabela, novo)
     }
   }
@@ -229,7 +253,9 @@ export function crud(metodo, tabela, id, corpo, params) {
     checarEtapaAberta(tabela, dados, item)
     // Como o RubricaEtapaService real: mudar o valor-base sem dizer `ajustadoManualmente` marca a fatia como ajustada à mão.
     if (tabela === 'rubricasEtapa' && 'valorBase' in dados && !('ajustadoManualmente' in dados)) dados.ajustadoManualmente = true
+    const valorMudou = tabela === 'rubricas' && 'valorOrcado' in dados && Number(dados.valorOrcado) !== Number(item.valorOrcado)
     Object.assign(item, dados, { atualizadoEm: agora() })
+    if (valorMudou) dividirRubricaPorEtapas(item)
     return ler(tabela, item)
   }
   if (metodo === 'DELETE') {

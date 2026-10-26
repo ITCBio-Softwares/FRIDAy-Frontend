@@ -104,6 +104,9 @@ export const servicos = {
   rubricas: {
     ...crud('/rubricas'),
     listar: listarRubricas,
+    // Criar a rubrica, ou mudar o valor orçado dela, faz o backend gerar e recalcular as fatias por etapa.
+    criar: (dados) => gravando(api.post('/rubricas', dados), '/rubricas', '/rubricas-etapa'),
+    atualizar: (id, dados) => gravando(api.put(`/rubricas/${id}`, dados), '/rubricas', '/rubricas-etapa'),
     exportar: exportador('/rubricas', 'rubricas.xlsx'),
     // Conciliação da rubrica: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/rubricas/${id}/dados-financeiros`),

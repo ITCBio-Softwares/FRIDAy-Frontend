@@ -12,7 +12,6 @@ import {
   resolverProjetoId,
   sincronizarEtapasFinanceiro,
   sincronizarLimiares,
-  sincronizarRubricasEtapa,
 } from '../../api/sincronizacao'
 
 const num = (v) => Number(v)
@@ -171,15 +170,16 @@ describe('fatias das rubricas', () => {
     expect(etapas).toHaveLength(1)
   })
 
-  it('sincronizarRubricasEtapa só age em rubricas e divide o valor total pelas etapas do projeto', async () => {
+  it('criar a rubrica já gera as fatias pelas etapas do projeto, como o backend; mudar o valor as recalcula', async () => {
     const r = await servicos.rubricas.criar({ projetoId: 'prj-exemplo', nome: 'Nova', categoria: 'MATERIAL_CONSUMO', valorOrcado: 100000 })
-    await sincronizarRubricasEtapa({ recurso: 'projetos' }, { projetoId: 'prj-exemplo' }, r.id)
-    expect((await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === r.id)).toHaveLength(0)
+    const fatias = () => servicos.rubricasEtapa.listar().then((l) => l.filter((re) => re.rubricaId === r.id))
+    expect(await fatias()).toHaveLength(3) // o projeto de exemplo tem 3 etapas financeiras
+    expect((await fatias()).reduce((s, re) => s + num(re.valorBase), 0)).toBeCloseTo(100000, 2)
 
-    await sincronizarRubricasEtapa({ recurso: 'rubricas' }, { projetoId: 'prj-exemplo', valorOrcado: '100000' }, r.id)
-    const fatias = (await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === r.id)
-    expect(fatias).toHaveLength(3) // o projeto de exemplo tem 3 etapas financeiras
-    expect(fatias.reduce((s, re) => s + num(re.valorBase), 0)).toBeCloseTo(100000, 2)
+    await servicos.rubricas.atualizar(r.id, { valorOrcado: 200000 })
+    expect((await fatias()).reduce((s, re) => s + num(re.valorBase), 0)).toBeCloseTo(200000, 2)
+    await servicos.rubricas.atualizar(r.id, { nome: 'Nova 2' }) // sem mudar o valor, as fatias ficam como estão
+    expect(await fatias()).toHaveLength(3)
   })
 
   it('redistribuirRubricasDoProjeto recalcula todas as rubricas do projeto pelos valores novos das etapas', async () => {
