@@ -136,11 +136,14 @@ export const servicos = {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
   },
-  // Login: proposto (ver docs/LOGIN.md) — o backend real já tem os schemas UsuarioLogin/
-  // TokenResponse e os primitivos de hash/JWT em src/core/security.py, mas nenhuma rota os usa ainda.
-  // Funciona de verdade só com VITE_USE_MOCKS=true; contra o backend real cai em 404.
+  // Autenticação (autenticacao_router.py do backend). Públicas: /login, /auth/esqueci-senha e /auth/redefinir-senha;
+  // /usuarios/me e /auth/primeiro-acesso exigem o token (o client o envia sozinho).
   auth: {
     login: (email, senha) => api.post('/login', { email, senha }),
+    eu: () => api.get('/usuarios/me'),
+    esqueciSenha: (email) => api.post('/auth/esqueci-senha', { email }),
+    redefinirSenha: (token, novaSenha) => api.post('/auth/redefinir-senha', { token, novaSenha }),
+    primeiroAcesso: (novaSenha) => api.post('/auth/primeiro-acesso', { novaSenha }),
   },
 
   dashboard: buscarDashboard,

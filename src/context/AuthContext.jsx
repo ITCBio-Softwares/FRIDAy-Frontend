@@ -1,47 +1,30 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
+import { aoExpirarSessao, gravarSessao, lerSessao } from '../api/sessao'
 import { AuthContext } from './useAuth'
 
-const CHAVE_SESSAO = 'sigpro_sessao'
-
-function lerSessao() {
-  try {
-    const bruto = localStorage.getItem(CHAVE_SESSAO)
-    const sessao = bruto ? JSON.parse(bruto) : null
-    // Só vale uma sessão com token e usuário identificado; qualquer outra coisa guardada (lixo, versão antiga) conta como sem login.
-    return typeof sessao?.token === 'string' && sessao.token && sessao.usuario?.id ? sessao : null
-  } catch {
-    return null
-  }
-}
-
-function gravarSessao(sessao) {
-  try {
-    if (sessao) localStorage.setItem(CHAVE_SESSAO, JSON.stringify(sessao))
-    else localStorage.removeItem(CHAVE_SESSAO)
-  } catch {
-    // localStorage pode estar bloqueado (aba anônima, por exemplo): a sessão só não sobrevive a um F5.
-  }
-}
-
-// Sessão de quem está logado: { token, usuario }, guardada no localStorage pra sobreviver a um F5. Login
-// ainda não existe no backend real (ver docs/LOGIN.md) — só funciona de verdade contra o
-// mock (VITE_USE_MOCKS=true). ExigeLogin.jsx (usado pelo AppLayout) exige `autenticado` pra mostrar qualquer tela do sistema.
+// Sessão de quem está logado: { token, usuario } (guardada por api/sessao.js). O login é o `POST /login` do
+// backend (docs/LOGIN.md); o token vai em toda chamada (api/client.js) e ExigeLogin.jsx exige `autenticado`
+// pra mostrar qualquer tela do sistema. Ao abrir o app com uma sessão guardada, `GET /usuarios/me` confere se ela
+// ainda vale (token vencido ou usuário desativado depois de entrar derrubam a sessão).
 export function AuthProvider({ children }) {
   const cliente = useQueryClient()
   const [sessao, setSessao] = useState(lerSessao)
+  const token = sessao?.token
 
   const login = useCallback(async (email, senha) => {
     const resposta = await servicos.auth.login(email, senha)
-    setSessao(resposta)
-    gravarSessao(resposta)
-    return resposta
+    // O backend manda o JWT em `access_token` e repete em `token`.
+    const nova = { token: resposta.token ?? resposta.accessToken, usuario: resposta.usuario }
+    gravarSessao(nova) // antes do setState: as consultas disparadas pela próxima tela já levam o token
+    setSessao(nova)
+    return nova
   }, [])
 
   const logout = useCallback(() => {
-    setSessao(null)
     gravarSessao(null)
+    setSessao(null)
     cliente.clear() // os dados em cache eram de quem saiu: a próxima pessoa não pode vê-los
   }, [cliente])
 
@@ -55,6 +38,22 @@ export function AuthProvider({ children }) {
       return nova
     })
   }, [])
+
+  // O client avisa quando o backend responde 401 numa rota protegida: a sessão acabou.
+  useEffect(() => aoExpirarSessao(logout), [logout])
+
+  // Revalida a sessão guardada ao abrir o app (e a cada novo login): 401/403 derrubam; falha de rede não.
+  useEffect(() => {
+    if (!token) return
+    let ativo = true
+    servicos.auth
+      .eu()
+      .then((usuario) => ativo && atualizarUsuario(usuario))
+      .catch((erro) => ativo && (erro.status === 401 || erro.status === 403) && logout())
+    return () => {
+      ativo = false
+    }
+  }, [token, atualizarUsuario, logout])
 
   const valor = useMemo(
     () => ({ usuario: sessao?.usuario ?? null, autenticado: !!sessao, login, logout, atualizarUsuario }),
