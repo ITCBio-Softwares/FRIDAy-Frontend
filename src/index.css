@@ -187,3 +187,10 @@ h3 {
     cursor: pointer;
   }
 }
+
+/* Realce da barra ou do ponto sob o mouse nos gráficos (o cinza claro padrão do Recharts fica berrante no escuro). */
+:root[data-tema='escuro'] .recharts-tooltip-cursor {
+  fill: var(--color-border-soft);
+  fill-opacity: 0.6;
+  stroke: var(--color-border-soft);
+}
