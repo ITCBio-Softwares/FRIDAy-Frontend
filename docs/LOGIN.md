@@ -1,121 +1,46 @@
-# Rotas pedidas ao Backend — login e autorização
+# Login e autorização — rotas do Backend usadas pelo Front
 
-Campos em `snake_case`. O Backend já tem os schemas `UsuarioLogin` e `TokenResponse` e as funções de
-bcrypt/JWT em `src/core/security.py`, mas nenhum router os usa. Hoje o front roda só contra o mock.
+Campos em `snake_case` (o `src/api/client.js` converte). Tudo abaixo **já existe no Backend**
+(`autenticacao_router.py`, `usuarios_router.py` e `obter_usuario_atual` em `core/security.py`) e o Front usa
+em `servicos.auth` (`src/api/servicos.js`). Sem `VITE_USE_MOCKS`, nada é simulado: a sessão é a do Backend.
 
-## 1. Entrar
+## Rotas
 
-`POST /login` (rota pública, junto com `GET /health`)
+| Rota | Auth | Tela / uso no Front |
+|---|---|---|
+| `POST /login` | pública | Login (`pages/Login.jsx`) |
+| `GET /usuarios/me` | Bearer | Revalida a sessão ao abrir o app (`context/AuthContext.jsx`) |
+| `POST /auth/esqueci-senha` | pública | "Esqueci a senha" (`EsqueciSenhaModal.jsx`) |
+| `POST /auth/redefinir-senha` | pública | `/redefinir-senha?token=` (`pages/RedefinirSenha.jsx`) |
+| `POST /auth/primeiro-acesso` | Bearer | `/primeiro-acesso` (`pages/PrimeiroAcesso.jsx`) |
+| `PUT /usuarios/{id}` | Bearer | "Editar informações" (`PerfilModal.jsx`) |
+| demais rotas (exceto `/health`) | Bearer | `client.js` envia `Authorization: Bearer <token>` |
 
-**Recebe:**
+## Como o Front se comporta
 
-```json
-{
-  "email": "gabriela@exemplo.org",
-  "senha": "Senha123"
-}
-```
+- **Login:** envia `{ email, senha }`; guarda `token` (o JWT também vem em `access_token`) e `usuario` em
+  `localStorage` (`sigpro_sessao`) e volta à tela que a pessoa pediu. `401` mostra "E-mail ou senha
+  incorretos."; `403` mostra "Este usuário está inativo…" (usuário desativado nunca recebe token).
+- **Token:** vai em toda chamada. Um `401` fora de `/login` e `/auth/esqueci-senha`/`/auth/redefinir-senha`
+  significa sessão expirada: o Front apaga a sessão e leva ao login. Usuário desativado depois de entrar
+  recebe `403` em `GET /usuarios/me` e perde a sessão.
+- **Primeiro acesso:** o Backend deixa `ultimo_login_em` vazio até a pessoa definir a senha pessoal. Com ele
+  vazio, qualquer tela leva a `/primeiro-acesso` (senha nova + confirmação, regra de senha do Backend: 8+,
+  maiúscula, minúscula e número); depois volta à tela pedida.
+- **Esqueci a senha:** o modal pede o e-mail e mostra a mensagem genérica do Backend (a mesma exista a conta
+  ou não). O e-mail leva a `{FRONTEND_URL}/redefinir-senha?token=…`; `FRONTEND_URL` do Backend precisa ser a
+  URL do Front (`http://localhost:3000` em desenvolvimento; o padrão do Backend é `:5173`).
+- **Sair:** sem rota; o Front apaga a sessão e o cache de consultas.
 
-**Devolve** `200`: o token e o usuário, sem senha nem hash.
+## Atenção ao configurar
 
-```json
-{
-  "access_token": "jwt",
-  "token_type": "bearer",
-  "usuario": {
-    "id": "uuid",
-    "nome": "Gabriela Lima",
-    "email": "gabriela@exemplo.org",
-    "status": "ATIVO"
-  }
-}
-```
+- CORS: o Backend libera `localhost`/`127.0.0.1` nas portas 3000, 5173 e 8080 (`CORS_ORIGINS`).
+- `.env` do Front: `VITE_USE_MOCKS=false` e `VITE_API_URL` apontando para o Backend.
+- Não existem perfis (admin/leitor): o usuário só tem `nome`, `email`, `status` e senha, então a autorização é
+  "autenticado e ATIVO". Perfis dependem de uma decisão de negócio e de um campo novo no Backend.
+- O e-mail só sai se `MAIL_ENABLED` e o SMTP estiverem configurados no Backend.
 
-Erros (`detail` em português, o front mostra o texto na tela):
+## Mock (só para testes e `npm run dev:mock`)
 
-- `401` e-mail inexistente **ou** senha errada, com a mesma mensagem: `E-mail ou senha incorretos.`;
-- `403` senha certa, mas `status` diferente de `ATIVO`: `Este usuário está inativo. Fale com um administrador.`
-  (só depois de conferir a senha; usuário desativado nunca recebe token);
-- `422` corpo inválido.
-
-O e-mail não diferencia maiúsculas de minúsculas. O JWT leva o id do usuário (`sub`) e a expiração (`exp`).
-
-## 2. Editar informações
-
-`PUT /usuarios/{id}` (a rota já existe; aqui a pessoa edita o próprio cadastro)
-
-**Recebe:** corpo parcial, só o que mudou.
-
-```json
-{
-  "nome": "Gabriela Lima",
-  "email": "novo@exemplo.org",
-  "senha": "NovaSenha1"
-}
-```
-
-**Devolve** `200`: o usuário atualizado, sem senha (o front atualiza nome e e-mail do menu com isso).
-
-```json
-{
-  "id": "uuid",
-  "nome": "Gabriela Lima",
-  "email": "novo@exemplo.org",
-  "status": "ATIVO"
-}
-```
-
-Erros: `400` e-mail já usado por outro usuário; `404` usuário não existe; `422` campo inválido ou senha fora da
-regra (8+ caracteres, maiúscula, minúscula e número).
-
-## 3. Dados do usuário logado
-
-`GET /usuarios/me` (opcional)
-
-**Recebe:** só o cabeçalho `Authorization: Bearer <access_token>`.
-
-**Devolve** `200`: o usuário dono do token.
-
-```json
-{
-  "id": "uuid",
-  "nome": "Gabriela Lima",
-  "email": "gabriela@exemplo.org",
-  "status": "ATIVO"
-}
-```
-
-Erros: `401` token ausente, inválido ou expirado; `403` usuário desativado depois de entrar.
-
-Serve para revalidar a sessão ao abrir o app e derrubar quem foi desativado depois do login, o que o
-`POST /login` sozinho não cobre.
-
-## 4. Exigir o token nas demais rotas
-
-Todas as rotas, exceto `POST /login` e `GET /health`.
-
-**Recebe:** em toda requisição, o cabeçalho:
-
-```
-Authorization: Bearer <access_token>
-```
-
-**Devolve:** o mesmo de hoje quando o token vale. Sem ele:
-
-- `401` sem token, token inválido ou expirado (o front apaga a sessão e volta ao login);
-- `403` usuário desativado, ou sem permissão para a ação (o front mostra o `detail`).
-
-Faltam no Backend hoje:
-
-- uma dependência `usuario_atual` (decodifica o JWT, busca o usuário e exige `status = ATIVO`) aplicada nos
-  routers;
-- só o próprio usuário (ou um administrador) editar `/usuarios/{id}`;
-- perfis: o usuário só tem `nome`, `email`, `status` e senha. Sem campo de perfil, a autorização é "autenticado
-  e ATIVO". Se for preciso admin/leitor, é preciso definir o campo e as regras por rota.
-
-## No front
-
-- "Sair" não tem rota: o front apaga a sessão e o cache.
-- "Esqueci a senha" não chama nada (regra de negócio não definida).
-- Hoje o mock devolve `{ token, usuario }`; ao ligar no Backend real, o front passa a ler `access_token`.
-- O `client.js` ainda não envia `Authorization`; passa a enviar quando o item 4 existir.
+O backend falso (`src/api/mock/handler.js`) imita estas rotas, com o token `mock-token-<id>`, para a suíte de
+testes rodar sem Backend. Contas e senhas: `docs/SENHAS_MOCK.md`.
