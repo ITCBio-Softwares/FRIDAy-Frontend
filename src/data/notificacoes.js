@@ -24,6 +24,71 @@ export function marcarVista(id, quando = new Date()) {
   }
 }
 
+// "Ler depois": o que a pessoa adiou fica à parte, como não lido (selo no sino e destaque na janela de alertas), até
+// ela dar ciência. Também é por navegador (`integrabio_notificacoes_adiadas`: lista de ids de notificação). Quem
+// escuta (o sino, a janela de alertas) se inscreve em `assinarAdiadas`.
+const CHAVE_ADIADAS = 'integrabio_notificacoes_adiadas'
+const NENHUMA = []
+let adiadasEmMemoria = NENHUMA // só quando o navegador não deixa usar o localStorage
+let brutoLido = null
+let valorLido = NENHUMA
+const ouvintesAdiadas = new Set()
+
+// Devolve sempre a mesma lista enquanto nada muda (exigência do useSyncExternalStore).
+export function lerAdiadas() {
+  let bruto
+  try {
+    bruto = localStorage.getItem(CHAVE_ADIADAS)
+  } catch {
+    return adiadasEmMemoria
+  }
+  if (bruto === null) return NENHUMA
+  if (bruto !== brutoLido) {
+    brutoLido = bruto
+    try {
+      const lista = JSON.parse(bruto)
+      valorLido = Array.isArray(lista) ? lista.filter((id) => typeof id === 'string') : NENHUMA
+    } catch {
+      valorLido = NENHUMA
+    }
+  }
+  return valorLido
+}
+
+function gravarAdiadas(lista) {
+  adiadasEmMemoria = lista.length > 0 ? lista : NENHUMA
+  try {
+    if (lista.length > 0) localStorage.setItem(CHAVE_ADIADAS, JSON.stringify(lista))
+    else localStorage.removeItem(CHAVE_ADIADAS)
+  } catch {
+    // sem armazenamento: vale só nesta sessão
+  }
+  ouvintesAdiadas.forEach((f) => f())
+}
+
+export const adiar = (id) => {
+  if (!lerAdiadas().includes(id)) gravarAdiadas([...lerAdiadas(), id])
+}
+export const retirarAdiada = (id) => {
+  if (lerAdiadas().includes(id)) gravarAdiadas(lerAdiadas().filter((x) => x !== id))
+}
+
+// Avisa quando as adiadas mudam, aqui ou em outra aba do mesmo navegador.
+export function assinarAdiadas(funcao) {
+  ouvintesAdiadas.add(funcao)
+  window.addEventListener('storage', funcao)
+  return () => {
+    ouvintesAdiadas.delete(funcao)
+    window.removeEventListener('storage', funcao)
+  }
+}
+
+// Ciência de uma notificação: guarda que foi vista agora e tira ela do "ler depois".
+export function darCiencia(id, quando = new Date()) {
+  marcarVista(id, quando)
+  retirarAdiada(id)
+}
+
 const emMs = (data) => {
   const t = Date.parse(data)
   return Number.isNaN(t) ? null : t

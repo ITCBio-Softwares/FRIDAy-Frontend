@@ -1,21 +1,39 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNotificacoes, useSalvarRegistro } from '../hooks/useDados'
+import { useAdiadas, useNaoLidas } from '../hooks/useAdiadas'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { useUi } from '../context/useUi'
-import { deveMostrar, lerVistas, marcarVista, montarAlerta, rotuloIntervalo, textoSobre } from '../data/notificacoes'
+import { adiar, darCiencia, deveMostrar, lerVistas, montarAlerta, rotuloIntervalo, textoSobre } from '../data/notificacoes'
 import { InputNumerico } from './formulario/campos/InputNumerico'
 import Modal from './Modal'
 
 const COR_PADRAO = '#488399'
 
 // Ao entrar no app (uma vez por carregamento da página), mostra um alerta por notificação de limiar que
-// precisa da atenção da pessoa (ver `deveMostrar` em data/notificacoes.js), um de cada vez.
-// Falhas ao carregar não atrapalham quem entra: o alerta simplesmente não aparece.
+// precisa da atenção da pessoa (ver `deveMostrar` em data/notificacoes.js), um de cada vez. As que a pessoa deixou
+// para "ler depois" não entram aqui: ficam como não lidas no sino, e cada clique nele as traz de volta para o centro
+// da tela (`ui.revisao`); quando a fila acaba, abre a janela de alertas. Falhas ao carregar não atrapalham quem
+// entra: o alerta simplesmente não aparece.
 export default function NotificacoesAoEntrar() {
   const ui = useUi()
   const notificacoesQ = useNotificacoes()
+  const adiadas = useAdiadas()
+  const naoLidas = useNaoLidas()
   const [vistas] = useState(lerVistas) // foto do que já foi visto ao entrar
-  const candidatas = (notificacoesQ.data ?? []).filter((n) => deveMostrar(n, vistas))
+  const candidatas = (notificacoesQ.data ?? []).filter((n) => deveMostrar(n, vistas) && !adiadas.includes(n.id))
+
+  return (
+    <>
+      <FilaDeAlertas candidatas={candidatas} />
+      {ui.revisao > 0 && <FilaDeAlertas key={ui.revisao} candidatas={naoLidas} aoTerminar={ui.openAlertas} />}
+    </>
+  )
+}
+
+// Uma fila de alertas, um de cada vez. Monta a fila uma única vez (dar ciência, adiar ou salvar não a reembaralha)
+// e chama `aoTerminar` quando ela esvazia.
+function FilaDeAlertas({ candidatas, aoTerminar }) {
+  const ui = useUi()
 
   // Só busca o resto (limiar e nome do elemento) quando há algo a mostrar.
   const precisa = candidatas.length > 0
@@ -29,6 +47,10 @@ export default function NotificacoesAoEntrar() {
   const salvar = useSalvarRegistro()
 
   const atual = fila?.[0]
+  const terminou = fila !== null && fila.length === 0
+  useEffect(() => {
+    if (terminou) aoTerminar?.()
+  }, [terminou]) // eslint-disable-line react-hooks/exhaustive-deps
   if (!atual) return null
 
   const proxima = () => {
@@ -37,7 +59,11 @@ export default function NotificacoesAoEntrar() {
     setFila((f) => f.slice(1))
   }
   const confirmar = () => {
-    marcarVista(atual.id)
+    darCiencia(atual.id)
+    proxima()
+  }
+  const lerDepois = () => {
+    adiar(atual.id)
     proxima()
   }
   const salvarIntervalo = (dias) => {
@@ -57,7 +83,7 @@ export default function NotificacoesAoEntrar() {
 
   return (
     <>
-      <AlertaNotificacao alerta={atual} aoConfirmar={confirmar} aoMudarIntervalo={() => setMudando(true)} />
+      <AlertaNotificacao alerta={atual} aoConfirmar={confirmar} aoLerDepois={lerDepois} aoMudarIntervalo={() => setMudando(true)} />
       {mudando && (
         <MudancaDeIntervalo
           alerta={atual}
@@ -76,9 +102,9 @@ export default function NotificacoesAoEntrar() {
 
 // Alerta de notificação ao entrar no app: diz qual elemento atingiu qual limiar e de quê (prazo ou
 // orçamento), avisa que o sistema repete a notificação até o elemento ser concluído e mostra o intervalo.
-// Dois botões, na cor do limiar (o foco do teclado também: anel interno na cor do limiar; no Ok, que já é sólido, na cor do texto): "Mudar intervalo" (abre `MudancaDeIntervalo`) e "Ok" (concorda com o
-// intervalo). Sem Esc nem clique fora: a pessoa precisa escolher uma das duas.
-function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
+// Três botões, na cor do limiar (o foco do teclado também: anel interno na cor do limiar; no Ok, que já é sólido, na cor do texto): "Mudar intervalo" (abre `MudancaDeIntervalo`), "Ler depois" (guarda como
+// não lida, com selo no sino) e "Ok" (concorda com o intervalo). Sem Esc nem clique fora: a pessoa precisa escolher uma.
+function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo }) {
   const cor = alerta.cor ?? COR_PADRAO
 
   return (
@@ -98,7 +124,7 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
         enviará notificações periódicas até que <strong>{alerta.elemento}</strong> seja marcado como concluído. O intervalo entre as
         notificações é de <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
       </p>
-      <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
+      <div className="grid grid-cols-3 border-t-2" style={{ borderColor: cor }}>
         <button
           type="button"
           onClick={aoMudarIntervalo}
@@ -106,6 +132,14 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
           style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
         >
           Mudar intervalo
+        </button>
+        <button
+          type="button"
+          onClick={aoLerDepois}
+          className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
+          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
+        >
+          Ler depois
         </button>
         <button
           type="button"

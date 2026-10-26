@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { caracterLimiarOpcoes } from '../data/enums'
 import { formatarData, rotuloDe } from '../data/formatadores'
-import { montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
+import { darCiencia, montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
+import { useAdiadas } from '../hooks/useAdiadas'
 import { useNotificacoesEntregues, useProjetos } from '../hooks/useDados'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { Carregando, ErroCarga } from './Estados'
@@ -70,7 +71,7 @@ function FiltrosDeAlertas({ filtro, aoMudar, projetos }) {
 }
 
 // Um card por notificação já entregue. Só o texto; borda e fundo na cor do limiar (como o alerta de entrada).
-function CartaoAlerta({ a }) {
+function CartaoAlerta({ a, naoLida }) {
   const cor = a.cor ?? COR_PADRAO
   const caraterRotulo = rotuloDe(caracterLimiarOpcoes, a.carater).toLowerCase()
   const fem = a.artigoElemento === 'A'
@@ -78,9 +79,21 @@ function CartaoAlerta({ a }) {
   const concluido = fem ? 'marcada como concluída' : 'marcado como concluído'
   return (
     <li
-      className="rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed"
-      style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 12%, white)` }}
+      className={`rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed ${naoLida ? 'shadow-md ring-4 ring-offset-2' : ''}`}
+      style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} ${naoLida ? 24 : 12}%, white)`, '--tw-ring-color': cor }}
     >
+      {naoLida && (
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <span className="rounded-full bg-critical px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Não lida</span>
+          <button
+            type="button"
+            onClick={() => darCiencia(a.id)}
+            className="rounded-md border border-border-soft bg-white px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
+          >
+            Marcar como lida
+          </button>
+        </div>
+      )}
       {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de
       seu {caraterRotulo} no dia <strong>{formatarData(a.ultimoEnvio)}</strong>.{' '}
       {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
@@ -98,6 +111,7 @@ export function AlertasPeek() {
   const [limite, setLimite] = useState(POR_PAGINA)
   const [filtro, setFiltro] = useState(SEM_FILTRO)
   const entreguesQ = useNotificacoesEntregues(filtro)
+  const adiadas = useAdiadas()
   const projetosQ = useProjetos()
   const entregues = entreguesQ.data ?? []
   const elementos = useElementosDeAlerta(entregues.length > 0)
@@ -120,16 +134,18 @@ export function AlertasPeek() {
     if (elementos.erro) return <ErroCarga erro={elementos.erro} aoTentarNovamente={elementos.refazer} />
     if (!elementos.pronto) return <Carregando texto="Carregando alertas…" />
 
+    const naoLida = (a) => adiadas.includes(a.id) && !a.resolvido
     const alertas = entregues
       .map((n) => montarAlerta(n, elementos.limiares, elementos.dados))
       .filter(Boolean)
-      .sort((x, y) => Date.parse(y.ultimoEnvio) - Date.parse(x.ultimoEnvio))
+      // As deixadas para "ler depois" ficam no topo e em destaque; o resto, da mais recente para a mais antiga.
+      .sort((x, y) => naoLida(y) - naoLida(x) || Date.parse(y.ultimoEnvio) - Date.parse(x.ultimoEnvio))
 
     return (
       <>
         <ul aria-label="Notificações entregues" className="flex flex-col gap-2.5">
           {alertas.slice(0, limite).map((a) => (
-            <CartaoAlerta key={a.id} a={a} />
+            <CartaoAlerta key={a.id} a={a} naoLida={adiadas.includes(a.id) && !a.resolvido} />
           ))}
         </ul>
         {alertas.length > limite && (

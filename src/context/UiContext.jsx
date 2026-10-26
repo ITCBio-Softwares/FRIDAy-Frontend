@@ -9,6 +9,7 @@ export function UiProvider({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [alertasAberto, setAlertasAberto] = useState(false)
+  const [revisao, setRevisao] = useState(0) // a cada clique no sino com não lidas, recomeça a fila no centro da tela
   const [toastMsg, setToastMsg] = useState(null)
   const timerToast = useRef(null)
 
@@ -43,8 +44,10 @@ export function UiProvider({ children }) {
       openForm,
       showToast,
       openAlertas: () => setAlertasAberto(true),
+      revisao,
+      reverNaoLidas: () => setRevisao((n) => n + 1),
     }),
-    [openForm, showToast]
+    [openForm, showToast, revisao]
   )
 
   return (
