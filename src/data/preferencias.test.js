@@ -1,14 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  CHAVE_HORAS_TOKEN,
-  CHAVE_TEMA,
-  HORAS_TOKEN_PADRAO,
-  gravarHorasToken,
-  gravarTema,
-  lerHorasToken,
-  lerTema,
-  validarHorasToken,
-} from './preferencias'
+import { CHAVE_TEMA, gravarTema, lerTema, validarHorasToken } from './preferencias'
 
 describe('tema', () => {
   it('começa no claro e ignora valores desconhecidos', () => {
@@ -23,15 +14,6 @@ describe('tema', () => {
 })
 
 describe('horas do token', () => {
-  it('usa 9 horas por padrão e descarta valor salvo inválido', () => {
-    expect(lerHorasToken()).toBe(HORAS_TOKEN_PADRAO)
-    localStorage.setItem(CHAVE_HORAS_TOKEN, '0')
-    expect(lerHorasToken()).toBe(HORAS_TOKEN_PADRAO)
-  })
-  it('lembra o valor gravado', () => {
-    gravarHorasToken(24)
-    expect(lerHorasToken()).toBe(24)
-  })
   it('valida inteiro entre 1 e 168', () => {
     expect(validarHorasToken('')).toMatch(/Informe/)
     expect(validarHorasToken('2,5')).toMatch(/inteiro/)

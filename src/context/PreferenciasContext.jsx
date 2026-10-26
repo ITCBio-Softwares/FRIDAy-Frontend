@@ -1,70 +1,53 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { gravarHorasToken, gravarTema, lerHorasToken, lerTema } from '../data/preferencias'
-import { gravarResponsaveis, lerResponsaveis, novoId, ordenarResponsaveis } from '../data/responsaveis'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { servicos } from '../api/servicos'
+import { CHAVES } from '../api/chaves'
+import { gravarTema, lerTema, temaValido } from '../data/preferencias'
+import { useAuth } from './useAuth'
 import { PreferenciasContext } from './usePreferencias'
 
-// Preferências guardadas no navegador (ver src/data/preferencias.js e src/data/responsaveis.js): tema do
-// sistema, horas de validade do token JWT e o cadastro de responsáveis. O tema vai para o atributo
-// `data-tema` da raiz do documento, que o index.css usa para trocar as cores.
+// Preferências de quem usa o sistema, vindas do Backend (com o login). A validade do token (`/configuracoes/sistema`)
+// não passa por aqui: o campo "Horas de sessão" do menu a consulta só quando aparece (components/PreferenciasDoMenu.jsx).
+//  - tema (`GET`/`PUT /usuarios/me/preferencias`): do usuário logado. O localStorage guarda só uma cópia, para a tela de
+//    login e o primeiro desenho já saírem no tema certo; quando o Backend responde, a resposta dele vale.
+// O tema vai para o atributo `data-tema` da raiz do documento, que o index.css usa para trocar as cores.
 export function PreferenciasProvider({ children }) {
-  const [tema, setTemaEstado] = useState(lerTema)
-  const [horasToken, setHorasTokenEstado] = useState(lerHorasToken)
-  const [responsaveis, setResponsaveis] = useState(() => ordenarResponsaveis(lerResponsaveis()))
+  const { autenticado, usuario } = useAuth()
+  const cliente = useQueryClient()
+  // Tema que a pessoa escolheu nesta sessão (vale só para quem escolheu; outra pessoa que entre depois parte do dela).
+  const [escolhido, setEscolhido] = useState(null)
+
+  const preferencia = useQuery({
+    queryKey: [CHAVES.preferencias, usuario?.id],
+    queryFn: servicos.preferencias.obter,
+    enabled: autenticado,
+    retry: false,
+  })
+  const temaDoServidor = preferencia.data?.tema
+  // Escolha de agora > preferência guardada no Backend > cópia local (tela de login e primeiro desenho).
+  const tema =
+    (escolhido && escolhido.usuarioId === usuario?.id ? escolhido.tema : null) ?? (temaValido(temaDoServidor) ? temaDoServidor : lerTema())
 
   useEffect(() => {
     document.documentElement.dataset.tema = tema
+    gravarTema(tema)
   }, [tema])
 
-  const definirTema = useCallback((novo) => {
-    setTemaEstado(novo)
-    gravarTema(novo)
-  }, [])
-
-  const definirHorasToken = useCallback((horas) => {
-    setHorasTokenEstado(horas)
-    gravarHorasToken(horas)
-  }, [])
-
-  // Toda mudança da lista passa por aqui: ordena por nome e grava.
-  const mudarResponsaveis = useCallback((atualizar) => {
-    setResponsaveis((atual) => {
-      const proxima = ordenarResponsaveis(atualizar(atual))
-      gravarResponsaveis(proxima)
-      return proxima
-    })
-  }, [])
-
-  const adicionarResponsavel = useCallback(
-    ({ nome, email }) => {
-      const novo = { id: novoId(), nome: nome.trim(), email: (email ?? '').trim() }
-      mudarResponsaveis((lista) => [...lista, novo])
-      return novo
+  const { mutate: enviarTema } = useMutation({
+    mutationFn: servicos.preferencias.atualizar,
+    onSuccess: (resposta) => cliente.setQueryData([CHAVES.preferencias, usuario?.id], resposta),
+  })
+  const usuarioId = usuario?.id
+  const definirTema = useCallback(
+    (novo) => {
+      if (!temaValido(novo)) return
+      setEscolhido({ usuarioId, tema: novo })
+      if (autenticado) enviarTema(novo)
     },
-    [mudarResponsaveis]
+    [autenticado, usuarioId, enviarTema]
   )
 
-  const atualizarResponsavel = useCallback(
-    (id, { nome, email }) => {
-      mudarResponsaveis((lista) => lista.map((r) => (r.id === id ? { ...r, nome: nome.trim(), email: (email ?? '').trim() } : r)))
-    },
-    [mudarResponsaveis]
-  )
-
-  const removerResponsavel = useCallback((id) => mudarResponsaveis((lista) => lista.filter((r) => r.id !== id)), [mudarResponsaveis])
-
-  const valor = useMemo(
-    () => ({
-      tema,
-      definirTema,
-      horasToken,
-      definirHorasToken,
-      responsaveis,
-      adicionarResponsavel,
-      atualizarResponsavel,
-      removerResponsavel,
-    }),
-    [tema, definirTema, horasToken, definirHorasToken, responsaveis, adicionarResponsavel, atualizarResponsavel, removerResponsavel]
-  )
+  const valor = useMemo(() => ({ tema, definirTema }), [tema, definirTema])
 
   return <PreferenciasContext.Provider value={valor}>{children}</PreferenciasContext.Provider>
 }

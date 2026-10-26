@@ -1,9 +1,9 @@
-// Preferências da pessoa que usa o sistema, guardadas no navegador (localStorage): tema e validade do token.
-// O backend ainda não tem onde guardar isso (ver docs/CONFIGURACOES.md); quando tiver, a validade deixa de ser
-// só local. Os controles ficam no menu do usuário (components/PreferenciasDoMenu.jsx).
+// Preferências da pessoa que usa o sistema: tema e validade do token. Quem manda é o Backend (`/usuarios/me/preferencias`
+// e `/configuracoes/sistema`, ver context/PreferenciasContext.jsx); o tema também fica copiado no localStorage só para
+// a tela de login e o primeiro desenho já saírem no tema certo. Os controles ficam no menu do usuário
+// (components/PreferenciasDoMenu.jsx).
 
 export const CHAVE_TEMA = 'sigpro:tema'
-export const CHAVE_HORAS_TOKEN = 'sigpro:horas-token'
 
 export const TEMAS = [
   { valor: 'claro', rotulo: 'Claro' },
@@ -11,8 +11,6 @@ export const TEMAS = [
 ]
 export const TEMA_PADRAO = 'claro'
 
-// O padrão (9 h) é o ACCESS_TOKEN_EXPIRE_MINUTES = 540 do backend.
-export const HORAS_TOKEN_PADRAO = 9
 export const HORAS_TOKEN_MIN = 1
 export const HORAS_TOKEN_MAX = 168 // uma semana
 
@@ -51,10 +49,3 @@ export function validarHorasToken(valor) {
   if (n > HORAS_TOKEN_MAX) return `O máximo é ${HORAS_TOKEN_MAX} horas (7 dias)`
   return null
 }
-
-export function lerHorasToken() {
-  const salvo = ler(CHAVE_HORAS_TOKEN)
-  return salvo !== null && validarHorasToken(salvo) === null ? Number(salvo) : HORAS_TOKEN_PADRAO
-}
-
-export const gravarHorasToken = (horas) => gravar(CHAVE_HORAS_TOKEN, horas)

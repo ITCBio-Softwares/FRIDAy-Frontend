@@ -42,9 +42,11 @@ function RedirecionaDeducoes() {
 function Raiz() {
   return (
     <AuthProvider>
-      <UiProvider>
-        <Outlet />
-      </UiProvider>
+      <PreferenciasProvider>
+        <UiProvider>
+          <Outlet />
+        </UiProvider>
+      </PreferenciasProvider>
     </AuthProvider>
   )
 }
@@ -99,11 +101,9 @@ const router = createBrowserRouter(
 export default function App() {
   return (
     <ErrorBoundary>
-      <PreferenciasProvider>
-        <QueryClientProvider client={queryClient}>
-          <RouterProvider router={router} />
-        </QueryClientProvider>
-      </PreferenciasProvider>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
     </ErrorBoundary>
   )
 }

@@ -66,10 +66,22 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     expect(document.documentElement.dataset.tema).toBe('escuro')
     const escuro = within(menu).getByRole('button', { name: 'Tema: Escuro' })
     expect(escuro.querySelector('img')).toHaveAttribute('src', ICONES.lua)
-    expect(localStorage.getItem('sigpro:tema')).toBe('escuro')
+    expect(localStorage.getItem('sigpro:tema')).toBe('escuro') // cópia local, para a tela de login
     expect(screen.getByRole('group', { name: 'Menu do usuário' })).toBeInTheDocument() // o menu continua aberto
+    // quem manda é o Backend (PUT /usuarios/me/preferencias)
+    await waitFor(async () => expect((await servicos.preferencias.obter()).tema).toBe('escuro'))
     await usuario.click(escuro)
     expect(document.documentElement.dataset.tema).toBe('claro')
+    await waitFor(async () => expect((await servicos.preferencias.obter()).tema).toBe('claro'))
+  })
+
+  it('ao entrar, o tema vem da preferência guardada no Backend', async () => {
+    logarComo(GABRIELA)
+    await servicos.preferencias.atualizar('escuro')
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const menu = await abrirMenu(usuario)
+    expect(await within(menu).findByRole('button', { name: 'Tema: Escuro' })).toBeInTheDocument()
+    expect(document.documentElement.dataset.tema).toBe('escuro')
   })
 
   it('"Horas de sessão" começa em 9 e grava um novo valor ao apertar Enter', async () => {
@@ -77,11 +89,11 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const menu = await abrirMenu(usuario)
     const campo = within(menu).getByLabelText('Horas de sessão:')
-    expect(campo).toHaveValue(9)
+    await waitFor(() => expect(campo).toHaveValue(9)) // vem de GET /configuracoes/sistema
     await usuario.clear(campo)
     await usuario.type(campo, '24{Enter}')
     expect(await screen.findByRole('status')).toHaveTextContent('Horas de sessão salvas')
-    expect(localStorage.getItem('sigpro:horas-token')).toBe('24')
+    expect((await servicos.configuracoes.sistema()).tokenValidadeHoras).toBe(24) // gravado no Backend (PUT)
   })
 
   it('"Horas de sessão" recusa valor fora de 1 a 168 e não grava', async () => {
@@ -89,11 +101,12 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const menu = await abrirMenu(usuario)
     const campo = within(menu).getByLabelText('Horas de sessão:')
+    await waitFor(() => expect(campo).toHaveValue(9))
     await usuario.clear(campo)
     await usuario.type(campo, '500{Enter}')
     expect(await within(menu).findByText(/O máximo é 168 horas/)).toBeInTheDocument()
     expect(campo).toHaveAttribute('aria-invalid', 'true')
-    expect(localStorage.getItem('sigpro:horas-token')).toBeNull()
+    expect((await servicos.configuracoes.sistema()).tokenValidadeHoras).toBe(9) // nada foi gravado
   })
 
   it('sem sessão (abriu pela URL), o menu oferece o tema e "Entrar"', async () => {
