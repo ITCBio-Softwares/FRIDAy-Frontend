@@ -1,5 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom'
 import Icon from './Icon'
+import MenuUsuario from './MenuUsuario'
 import { useUi } from '../context/useUi'
 import { useProjeto } from '../hooks/useDados'
 import { FORM_SPECS } from '../forms/formSpecs'
@@ -103,6 +104,7 @@ export default function Topbar() {
         >
           <Icon name="sino" size={18} />
         </button>
+        <MenuUsuario />
       </div>
     </header>
   )

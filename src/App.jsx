@@ -3,8 +3,9 @@ import { createBrowserRouter, createRoutesFromElements, Navigate, Outlet, Route,
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './api/queryClient'
 import { UiProvider } from './context/UiContext'
-import { PreferenciasProvider } from './context/PreferenciasContext'
+import { AuthProvider } from './context/AuthContext'
 import AppLayout from './layouts/AppLayout'
+import ExigeLogin from './components/ExigeLogin'
 import ErrorBoundary from './components/ErrorBoundary'
 import NaoEncontrado from './pages/NaoEncontrado'
 import { FORM_SPECS } from './forms/formSpecs'
@@ -25,6 +26,9 @@ const Usuarios = lazy(() => import('./pages/Usuarios'))
 const Configuracoes = lazy(() => import('./pages/Configuracoes'))
 const Responsaveis = lazy(() => import('./pages/Responsaveis'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
+const Login = lazy(() => import('./pages/Login'))
+const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'))
+const PrimeiroAcesso = lazy(() => import('./pages/PrimeiroAcesso'))
 
 // A URL antiga da consulta de deduções (/deducoes?...) leva à nova, mantendo os filtros da URL.
 function RedirecionaDeducoes() {
@@ -37,15 +41,20 @@ function RedirecionaDeducoes() {
 // de um formulário sujo também pela barra lateral ou pelo botão voltar (não só pelo Cancelar/fechar aba).
 function Raiz() {
   return (
-    <UiProvider>
-      <Outlet />
-    </UiProvider>
+    <AuthProvider>
+      <UiProvider>
+        <Outlet />
+      </UiProvider>
+    </AuthProvider>
   )
 }
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route element={<Raiz />}>
+      <Route path="/login" element={<Login />} />
+      <Route path="/redefinir-senha" element={<RedefinirSenha />} />
+      <Route path="/primeiro-acesso" element={<PrimeiroAcesso />} />
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
@@ -73,7 +82,8 @@ const router = createBrowserRouter(
       </Route>
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route path="*" element={<NaoEncontrado />} />
+      {/* URL desconhecida: sem login, vai para /login como as demais; com login, mostra o 404 */}
+      <Route path="*" element={<ExigeLogin><NaoEncontrado /></ExigeLogin>} />
     </Route>
   )
 )

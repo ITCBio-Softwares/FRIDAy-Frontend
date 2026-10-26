@@ -2,9 +2,13 @@
 
 Campos em `snake_case`. Valores monetários como o Backend já devolve (decimal).
 
-## 1. Dividir a rubrica por etapas
+## 1. Dividir as rubricas ao sincronizar as etapas
 
-`POST /rubricas/{id}/dividir-por-etapas`
+O Backend já gera e recalcula as fatias quando a rubrica é criada ou muda o `valor_orcado`. Falta o mesmo quando as
+etapas do projeto mudam: `POST /etapas-financeiro/sincronizar` não mexe nas fatias, e o Front refaz a divisão de todas
+as rubricas do projeto, uma fatia por vez.
+
+`POST /rubricas/{id}/dividir-por-etapas` (ou o próprio `sincronizar` chamando a mesma divisão para todas as rubricas do projeto)
 
 **Recebe:** nada (sem corpo). Usa o `valor_orcado` já salvo da rubrica.
 
@@ -17,14 +21,6 @@ Campos em `snake_case`. Valores monetários como o Backend já devolve (decimal)
     "rubrica_id": "uuid",
     "etapa_financeiro_id": "uuid",
     "valor_base": 600.0,
-    "sobra_recebida": 0.0,
-    "ajustado_manualmente": false
-  },
-  {
-    "id": "uuid",
-    "rubrica_id": "uuid",
-    "etapa_financeiro_id": "uuid",
-    "valor_base": 400.0,
     "sobra_recebida": 0.0,
     "ajustado_manualmente": false
   }

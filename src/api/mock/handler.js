@@ -1,6 +1,8 @@
+import { hashSenha, verificarSenha } from './senhas'
+import { tokenAtual } from '../sessao'
 import { ApiError } from '../client'
 import { comoBackend, crud, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
-import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro } from './financeiro'
+import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro, sincronizarLimiaresDoProjeto } from './financeiro'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
 // (src/schemas/*.py): só os campos conhecidos são aceitos (o Pydantic descarta o resto em
@@ -32,12 +34,54 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
+  // Autenticação, como o autenticacao_router.py do backend. O token do mock é `mock-token-<id do usuário>`.
+  // POST /login: 401 para e-mail ou senha errados (mesma mensagem), 403 para usuário inativo; devolve o JWT em
+  // `access_token` e repetido em `token`, mais o usuário.
+  if (recurso === 'login' && metodo === 'POST') {
+    const email = String(corpo?.email ?? '')
+      .trim()
+      .toLowerCase()
+    const senha = String(corpo?.senha ?? '')
+    const usuario = tabelas.usuarios.find((u) => u.email.toLowerCase() === email)
+    const senhaOk = await verificarSenha(senha, usuario?.senhaHash)
+    if (!usuario || !senhaOk) throw new ApiError(401, 'E-mail ou senha incorretos.')
+    if (usuario.status !== 'ATIVO') throw new ApiError(403, 'Este usuário está inativo. Fale com um administrador.')
+    const jwt = `mock-token-${usuario.id}`
+    return comoBackend({ accessToken: jwt, token: jwt, tokenType: 'bearer', usuario: ler('usuarios', usuario) })
+  }
+  if (recurso === 'auth' && id === 'esqueci-senha' && metodo === 'POST') {
+    return { mensagem: 'Se este e-mail estiver cadastrado no sistema, você receberá as instruções em instantes.' }
+  }
+  if (recurso === 'auth' && id === 'redefinir-senha' && metodo === 'POST') {
+    const idDoToken = /^mock-redefinir-(.+)$/.exec(String(corpo?.token ?? ''))?.[1]
+    const usuario = tabelas.usuarios.find((u) => u.id === idDoToken && u.status === 'ATIVO')
+    if (!usuario) throw new ApiError(400, 'Link de redefinição de senha inválido ou expirado.')
+    usuario.senhaHash = await hashSenha(String(corpo?.novaSenha ?? ''))
+    usuario.ultimoLoginEm ??= '2026-09-01T10:00:00'
+    return { mensagem: 'Senha alterada com sucesso! Você já pode entrar com a nova senha.' }
+  }
+  // Daqui em diante o backend exige o token: sem ele (ou com um que não existe) é 401.
+  const logado = tabelas.usuarios.find((u) => `mock-token-${u.id}` === tokenAtual())
+  if (!logado) throw new ApiError(401, 'Não autenticado.')
+  if (logado.status !== 'ATIVO') throw new ApiError(403, 'Este usuário está inativo. Fale com um administrador.')
+  if (recurso === 'auth' && id === 'primeiro-acesso' && metodo === 'POST') {
+    logado.senhaHash = await hashSenha(String(corpo?.novaSenha ?? ''))
+    logado.ultimoLoginEm = '2026-09-01T10:00:00'
+    return { mensagem: 'Nova senha cadastrada com sucesso! Seu primeiro acesso foi concluído.' }
+  }
+  if (recurso === 'usuarios' && id === 'me' && metodo === 'GET') return comoBackend(ler('usuarios', logado))
+
   // As etapas financeiras só se gravam em lote: o backend não tem POST, PUT nem DELETE de uma etapa só.
   if (recurso === 'etapasFinanceiro' && id === 'sincronizar' && metodo === 'POST') return comoBackend(sincronizarEtapasFinanceiro(corpo))
   if (recurso === 'etapasFinanceiro' && !acao && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
   if (recurso === 'etapasFinanceiro' && id && acao === 'encerrar' && metodo === 'POST')
     return comoBackend(encerrarEtapaFinanceiro(id, corpo))
   if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id))
+
+  // Os limiares só se gravam em lote, por projeto (e só os do projeto inteiro): não há POST, PUT nem DELETE de um limiar.
+  if (recurso === 'limiares' && id === 'projeto' && rota.split('/').filter(Boolean)[3] === 'sincronizar' && metodo === 'PUT')
+    return comoBackend(sincronizarLimiaresDoProjeto(acao, corpo))
+  if (recurso === 'limiares' && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
 
   // GET /rubricas/{id}/dados-financeiros e /projetos/{id}/dados-financeiros (FinanceiroService do backend):
   // orçado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).
@@ -55,7 +99,17 @@ export async function tratar(metodo, caminho, corpo) {
     })
   }
 
-  if (tabelas[recurso]) return comoBackend(crud(metodo, recurso, id, corpo, params))
+  if (tabelas[recurso]) {
+    const resultado = crud(metodo, recurso, id, corpo, params)
+    // `senha` nunca fica guardada: vira `senhaHash` (ver ./senhas) ao criar ou editar um usuário, como o
+    // UsuarioService real, que gera o hash Bcrypt.
+    if (recurso === 'usuarios' && corpo?.senha && resultado?.id) {
+      const usuario = tabelas.usuarios.find((u) => u.id === resultado.id)
+      usuario.senhaHash = await hashSenha(corpo.senha)
+      delete usuario.senha
+    }
+    return comoBackend(resultado)
+  }
 
   throw new ApiError(404, `Rota inexistente no mock: ${metodo} ${caminho}`)
 }

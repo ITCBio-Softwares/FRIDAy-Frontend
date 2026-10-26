@@ -1502,8 +1502,10 @@ export const produtos = [
   },
 ]
 
+// `senhaHash` = sha256(senha + ':' + pimenta) — ver hashSenha em src/api/mock/handler.js. As senhas em
+// texto claro (só pra login manual/testes) estão em docs/SENHAS_MOCK.md; nunca ficam aqui no código.
 export const usuarios = [
-  { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' },
-  { id: 'u2', nome: 'Rafael Tavares', email: 'rafael@exemplo.org', status: 'ATIVO' },
-  { id: 'u3', nome: 'Helena Costa', email: 'helena@exemplo.org', status: 'INATIVO' },
+  { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '433d8c6b011fb0ee330a7310ea894c7530f269fb7ee09ddca54e43fc4188f992' },
+  { id: 'u2', nome: 'Rafael Tavares', email: 'rafael@exemplo.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: 'ccffdc294de4948d4eac3c44f264d61b4718b8125cd238058dc5dd79e0d1aba9' },
+  { id: 'u3', nome: 'Helena Costa', email: 'helena@exemplo.org', status: 'INATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '0feb300e0e4bdd50e8acf7919910265ee8b19dc504b99f23af079230bfc65d26' },
 ]

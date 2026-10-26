@@ -1,11 +1,13 @@
-// Autenticação por token foi retirada por enquanto (será implementada depois):
-// nenhuma chamada envia Authorization e um 401 é tratado como um erro comum.
+// Autenticação: toda chamada leva `Authorization: Bearer <token>` quando há sessão (src/api/sessao.js). Um 401 fora das
+// rotas públicas (/login, /auth/esqueci-senha, /auth/redefinir-senha) significa sessão expirada: a sessão é derrubada e a pessoa volta ao login.
 //
 // Configuração (ver .env):
 //   VITE_API_URL     base da API. Em desenvolvimento cai em http://localhost:8080; em produção é obrigatória.
 //   VITE_USE_MOCKS   'true' troca o fetch por src/api/mock (dados fictícios em memória, sem backend).
 //   VITE_API_CASE    'snake' (padrão, FastAPI/Pydantic) ou 'camel': formato das chaves JSON da API.
 //                    O app trabalha sempre em camelCase; o client converte na ida e na volta.
+import { avisarSessaoExpirada, tokenAtual } from './sessao'
+
 const URL_CONFIGURADA = import.meta.env.VITE_API_URL
 export const USAR_MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
 const CASE_DA_API = import.meta.env.VITE_API_CASE === 'camel' ? 'camel' : 'snake'
@@ -96,6 +98,10 @@ function interpretarErro(status, corpo) {
   return new ApiError(status, mensagem, campos)
 }
 
+// Rotas que o backend deixa abertas: um 401 nelas é "credencial errada", não "sessão expirada".
+const ROTA_PUBLICA = /^\/(login|auth\/(esqueci-senha|redefinir-senha))/
+const verificarSessao = (status, path) => status === 401 && !ROTA_PUBLICA.test(path) && avisarSessaoExpirada()
+
 async function requestMock(method, path, body) {
   const { tratar } = await import('./mock/handler')
   return tratar(method, path, body)
@@ -112,6 +118,7 @@ async function enviar(method, path, body, accept = 'application/json') {
       signal: controle.signal,
       headers: {
         Accept: accept,
+        ...(tokenAtual() ? { Authorization: `Bearer ${tokenAtual()}` } : {}),
         ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
       },
       body: body !== undefined ? JSON.stringify(CASE_DA_API === 'snake' ? converterChaves(body, paraSnake) : body) : undefined,
@@ -140,7 +147,10 @@ async function request(method, path, body) {
   if (corpo && CASE_DA_API === 'snake') corpo = converterChaves(corpo, paraCamel)
   if (corpo) corpo = normalizarDatas(corpo)
 
-  if (!res.ok) throw interpretarErro(res.status, corpo)
+  if (!res.ok) {
+    verificarSessao(res.status, path)
+    throw interpretarErro(res.status, corpo)
+  }
   return corpo
 }
 
@@ -160,6 +170,7 @@ async function baixar(path, nomePadrao = 'arquivo') {
     } catch {
       corpo = null
     }
+    verificarSessao(res.status, path)
     throw interpretarErro(res.status, corpo)
   }
   const nome = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(res.headers.get('Content-Disposition') ?? '')?.[1]

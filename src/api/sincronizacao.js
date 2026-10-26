@@ -41,34 +41,24 @@ export function limiaresExistentes(spec, id, limiares) {
     .map((l) => ({ id: l.id, carater: l.carater, valor: String(l.valor), nome: l.nome, cor: l.cor }))
 }
 
-// O campo `novosLimiares` (ver components/formulario/campos/ListaLimiares.jsx) mistura limiares existentes (têm `id`: viram PUT, só
-// nome/valor/cor podem ter mudado) com linhas novas do "+ Adicionar limiar" (sem `id`: viram POST, com
-// escopo/escopoId resolvidos aqui — PROJETO usa escopoId null).
-// Linhas novas em branco (ninguém preencheu nada) são ignoradas.
-export async function sincronizarLimiares(spec, dados, elementoId, listas) {
-  if (!spec.escopoLimiar || !elementoId) return
+// O campo `novosLimiares` (ver components/formulario/campos/ListaLimiares.jsx) só existe no formulário do projeto: o
+// backend só grava limiares do projeto inteiro, e em lote (`PUT /limiares/projeto/{id}/sincronizar`). As linhas com
+// `id` são limiares já existentes (só nome, valor e cor podem ter mudado); as sem `id`, do "+ Adicionar limiar", são
+// novas. Tudo vai numa chamada só. Linhas novas em branco (ninguém preencheu nada) são ignoradas.
+export async function sincronizarLimiares(spec, dados, elementoId) {
+  if (spec.escopoLimiar !== 'PROJETO' || !elementoId) return
   const linhas = dados[CAMPO_LIMIARES] ?? []
-  if (linhas.length === 0) return
-  const projetoId = resolverProjetoId(spec, dados, listas, elementoId)
-  const operacoes = []
-  for (const l of linhas) {
-    if (l.id) {
-      operacoes.push(servicos.limiares.atualizar(l.id, { nome: l.nome.trim(), valor: Number(l.valor), cor: l.cor }))
-    } else if (l.nome?.trim() && l.valor !== '' && l.carater && l.cor && projetoId) {
-      operacoes.push(
-        servicos.limiares.criar({
-          projetoId,
-          escopo: spec.escopoLimiar,
-          escopoId: spec.escopoLimiar === 'PROJETO' ? null : elementoId,
-          carater: l.carater,
-          valor: Number(l.valor),
-          nome: l.nome.trim(),
-          cor: l.cor,
-        })
-      )
-    }
-  }
-  if (operacoes.length > 0) await Promise.all(operacoes)
+  const lote = linhas
+    .filter((l) => l.id || (l.nome?.trim() && l.valor !== '' && l.carater && l.cor))
+    .map((l) => ({
+      ...(l.id ? { id: l.id } : {}),
+      nome: l.nome.trim(),
+      valor: Number(l.valor),
+      carater: l.carater,
+      cor: l.cor,
+      ativo: true,
+    }))
+  if (lote.length > 0) await servicos.limiares.sincronizar(elementoId, lote)
 }
 
 // O campo `etapasFinanceiro` do projeto (ver EtapasFinanceiroProjeto em components/campos) lista as etapas
@@ -133,19 +123,6 @@ export function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubric
       ajustadoManualmente: false,
     })
   })
-}
-
-// Toda rubrica geral precisa de uma RubricaEtapa (fatia) em cada etapa financeira do projeto dela. Roda ao
-// salvar a rubrica (criação, ou edição com o valor total alterado).
-export async function sincronizarRubricasEtapa(spec, dados, rubricaId) {
-  if (spec.recurso !== 'rubricas' || !rubricaId || !dados.projetoId) return
-  // Só as fatias desta rubrica (o servidor filtra): `rubricasEtapa.listar()` baixaria todas as fatias e todas as
-  // deduções só para recalcular um saldo que a divisão não usa.
-  const [etapasDoProjeto, fatiasDaRubrica] = await Promise.all([
-    servicos.etapasFinanceiro.porProjeto(dados.projetoId),
-    listarTudo(`/rubricas-etapa?rubrica_id=${rubricaId}`),
-  ])
-  await Promise.all(operacoesDeDivisao(rubricaId, Number(dados.valorOrcado) || 0, etapasDoProjeto, fatiasDaRubrica))
 }
 
 // Depois de mudar as etapas de um projeto (valores, número, novas ou removidas), TODAS as rubricas dele são
