@@ -78,7 +78,9 @@ export function DetalheEtapa({ id, etapa, produtos, aoEditarProduto }) {
     <div id={id} className="rounded-md bg-app-bg p-3.5">
       <dl className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-6 gap-y-3 text-sm">
         <Item rotulo="Situação">{rotuloDe(statusMetaOuEtapaOpcoes, etapa?.status)}</Item>
-        <Item rotulo="Responsável">{etapa?.responsavel || '—'}</Item>
+        <Item rotulo="Responsáveis">
+          {etapa?.responsaveis?.length > 0 ? etapa.responsaveis.map((r) => r.nome).join(', ') : etapa?.responsavel || '—'}
+        </Item>
         <Item rotulo="Previsto">{periodo(etapa?.dataInicioPrevista, etapa?.dataFimPrevista)}</Item>
         <Item rotulo="Realizado">{periodo(etapa?.dataInicioReal, etapa?.dataFimReal)}</Item>
         {etapa?.descricao && (

@@ -103,7 +103,7 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoMudarIntervalo }) {
           type="button"
           onClick={aoMudarIntervalo}
           className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
-          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
+          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, var(--color-surface))` }}
         >
           Mudar intervalo
         </button>
@@ -174,7 +174,7 @@ function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancelar }) {
           type="button"
           onClick={aoCancelar}
           className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
-          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
+          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, var(--color-surface))` }}
         >
           Cancelar
         </button>

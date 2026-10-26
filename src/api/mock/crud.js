@@ -10,7 +10,12 @@ import { BR, CAMPOS, CHAVES_DECIMAL, FILTROS, OBRIGATORIOS, PADROES, PAIS, UNICO
 // (VITE_MOCK_DADOS=demo, ligado em .env.mock por `npm run dev:mock`) — ver src/api/mock/fixturesDemo.js.
 const fx = import.meta.env.VITE_MOCK_DADOS === 'demo' ? fixturesDemo : fixturesTeste
 
-const criarTabelas = () => Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome])]))
+// Além das tabelas de CAMPOS, o singleton das configurações do sistema e as preferências (tema) por usuário.
+const criarTabelas = () => ({
+  ...Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome])])),
+  configuracaoSistema: structuredClone(fx.configuracaoSistema),
+  preferencias: structuredClone(fx.preferencias),
+})
 
 export const tabelas = criarTabelas()
 let sequencia = 1000
@@ -68,7 +73,7 @@ function validar(tabela, dados, { criando, idAtual }) {
   if (tabela === 'notificacoes' && dados.intervaloNotificacao != null && !(Number(dados.intervaloNotificacao) > 0))
     campos.intervaloNotificacao = 'Input should be greater than 0'
   if (tabela === 'deducoes' && dados.valor != null && Number(dados.valor) <= 0) campos.valor = 'Input should be greater than 0'
-  if (tabela === 'usuarios' && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email))
+  if ((tabela === 'usuarios' || tabela === 'responsaveis') && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email))
     campos.email = 'value is not a valid email address'
   if (tabela === 'usuarios' && dados.senha && !campos.senha) {
     // validar_formato_senha do backend: 8+ caracteres, 1 maiúscula, 1 minúscula e 1 número.
@@ -79,6 +84,17 @@ function validar(tabela, dados, { criando, idAtual }) {
     if (faltas.length > 0) campos.senha = `Value error, Formato de senha inválido: deve conter ${faltas.join(', ')}.`
   }
   if (Object.keys(campos).length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', campos)
+
+  // ResponsavelService: e-mail único (sem diferenciar maiúsculas) ou, sem e-mail, nome único. 400 com a mensagem no `detail`.
+  if (tabela === 'responsaveis') {
+    const email = dados.email ? String(dados.email).trim().toLowerCase() : null
+    const nome = String(dados.nome ?? '').trim()
+    const outros = tabelas.responsaveis.filter((r) => r.id !== idAtual)
+    if (email && outros.some((r) => r.email && r.email.toLowerCase() === email))
+      throw new ApiError(400, `Já existe ${idAtual ? 'outro ' : ''}responsável cadastrado com o e-mail '${email}'.`)
+    if (!email && outros.some((r) => r.nome.trim().toLowerCase() === nome.toLowerCase()))
+      throw new ApiError(400, `Já existe ${idAtual ? 'outro ' : ''}responsável cadastrado com o nome '${nome}'.`)
+  }
 
   // Nome/apelido/e-mail repetidos: os services do backend respondem 400 com a mensagem no `detail`.
   for (const chave of UNICOS[tabela] ?? []) {
@@ -115,8 +131,25 @@ function listaVisivel(tabela, itens, params) {
     if (params.get('data_inicio')) lista = lista.filter((i) => diaDe(i) >= params.get('data_inicio'))
     if (params.get('data_fim')) lista = lista.filter((i) => diaDe(i) <= params.get('data_fim'))
   }
+  if (tabela === 'responsaveis') {
+    // Como ResponsavelRepository.listar_com_filtros: sem `ativo`, só as ativas; `q` busca em nome e e-mail; `projeto_id`
+    // restringe a quem coordena o projeto ou atua em etapas dele; ordem alfabética por nome.
+    const ativo = params.get('ativo')
+    lista = lista.filter((r) => (ativo === null ? r.ativo !== false : String(r.ativo !== false) === ativo))
+    const q = params.get('q')?.trim().toLowerCase()
+    if (q) lista = lista.filter((r) => r.nome.toLowerCase().includes(q) || (r.email ?? '').toLowerCase().includes(q))
+    const projetoId = params.get('projeto_id')
+    if (projetoId) {
+      const doProjeto = new Set([tabelas.projetos.find((p) => p.id === projetoId)?.coordenadorId])
+      const metas = new Set(tabelas.metas.filter((m) => m.projetoId === projetoId).map((m) => m.id))
+      for (const e of tabelas.etapas.filter((e) => metas.has(e.metaId))) for (const rid of e.responsaveisIds ?? []) doProjeto.add(rid)
+      lista = lista.filter((r) => doProjeto.has(r.id))
+    }
+    lista = [...lista].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+  }
   for (const [param, campo] of Object.entries(FILTROS)) {
     if (tabela === 'notificacoes' && param === 'projeto_id') continue
+    if (tabela === 'responsaveis' && param === 'projeto_id') continue
     if (params.get(param)) lista = lista.filter((i) => i[campo] === params.get(param))
   }
   return lista
@@ -153,6 +186,17 @@ export function ler(tabela, item) {
   // A senha (e o hash dela) nunca voltam na resposta — UsuarioResponse do backend garante o mesmo.
   const { senha: _senha, senhaHash: _senhaHash, ...resto } = item
   const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
+  if (tabela === 'etapas') {
+    // EtapaResponse devolve `responsaveis` (objetos completos); a lista de ids é só a ligação N–N do banco.
+    const { responsaveisIds = [], ...etapa } = base
+    return {
+      ...etapa,
+      responsaveis: responsaveisIds
+        .map((rid) => achar('responsaveis', rid))
+        .filter(Boolean)
+        .map((r) => ler('responsaveis', r)),
+    }
+  }
   if (tabela === 'rubricasEtapa') {
     const deduzido = deduzidoDaRubricaEtapa(item.id)
     const orcado = Number(item.valorBase ?? 0) + Number(item.sobraRecebida ?? 0)
@@ -221,6 +265,36 @@ function dividirRubricaPorEtapas(rubrica) {
   }
 }
 
+// EtapaResponsavelService: só entram responsáveis que existem e estão ativos (ou já estavam ligados à etapa); 422 senão.
+function checarResponsaveisDaEtapa(ids, etapaAtual) {
+  if (!ids) return
+  const atuais = new Set(etapaAtual?.responsaveisIds ?? [])
+  for (const rid of ids) {
+    const r = achar('responsaveis', rid)
+    if (!r) throw new ApiError(422, `Responsável com ID '${rid}' não encontrado.`)
+    if (r.ativo === false && !atuais.has(rid)) throw new ApiError(422, `Responsável '${r.nome}' está inativo e não pode ser associado.`)
+  }
+}
+
+// ProjetoService: `coordenadorId` escolhe um responsável e o backend copia o nome para `coordenador`; null limpa os dois.
+function aplicarCoordenador(dados) {
+  if (!('coordenadorId' in dados)) return
+  if (dados.coordenadorId) {
+    const r = achar('responsaveis', dados.coordenadorId)
+    if (!r) throw new ApiError(422, `Responsável coordenador com ID '${dados.coordenadorId}' não encontrado.`)
+    dados.coordenador = r.nome
+  } else {
+    dados.coordenadorId = null
+    if (!('coordenador' in dados)) dados.coordenador = null
+  }
+}
+
+// Normaliza o que o ResponsavelService grava: nome sem espaços nas pontas, e-mail em minúsculas (ou null).
+function normalizarResponsavel(dados) {
+  if (typeof dados.nome === 'string') dados.nome = dados.nome.trim()
+  if ('email' in dados) dados.email = dados.email ? String(dados.email).trim().toLowerCase() : null
+}
+
 export function crud(metodo, tabela, id, corpo, params) {
   const itens = tabelas[tabela]
 
@@ -235,6 +309,9 @@ export function crud(metodo, tabela, id, corpo, params) {
       validar(tabela, dados, { criando: true })
       checarPais(tabela, dados)
       checarEtapaAberta(tabela, dados, null)
+      if (tabela === 'responsaveis') normalizarResponsavel(dados)
+      if (tabela === 'etapas') checarResponsaveisDaEtapa(dados.responsaveisIds, null)
+      if (tabela === 'projetos') aplicarCoordenador(dados)
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
       if (tabela === 'rubricas') dividirRubricaPorEtapas(novo)
@@ -251,10 +328,21 @@ export function crud(metodo, tabela, id, corpo, params) {
     checarPais(tabela, dados)
     if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
     checarEtapaAberta(tabela, dados, item)
+    if (tabela === 'responsaveis') normalizarResponsavel(dados)
+    if (tabela === 'etapas' && 'responsaveisIds' in dados) {
+      dados.responsaveisIds = dados.responsaveisIds ?? [] // `[]` tira todos; o backend só mexe quando o campo vem
+      checarResponsaveisDaEtapa(dados.responsaveisIds, item)
+    }
+    if (tabela === 'projetos') aplicarCoordenador(dados)
     // Como o RubricaEtapaService real: mudar o valor-base sem dizer `ajustadoManualmente` marca a fatia como ajustada à mão.
     if (tabela === 'rubricasEtapa' && 'valorBase' in dados && !('ajustadoManualmente' in dados)) dados.ajustadoManualmente = true
     const valorMudou = tabela === 'rubricas' && 'valorOrcado' in dados && Number(dados.valorOrcado) !== Number(item.valorOrcado)
+    const nomeAntigo = item.nome
     Object.assign(item, dados, { atualizadoEm: agora() })
+    // Renomear um responsável atualiza o nome de coordenador dos projetos que ele coordena (ProjetoRepository).
+    if (tabela === 'responsaveis' && item.nome !== nomeAntigo) {
+      for (const p of tabelas.projetos) if (p.coordenadorId === item.id) p.coordenador = item.nome
+    }
     if (valorMudou) dividirRubricaPorEtapas(item)
     return ler(tabela, item)
   }
@@ -275,6 +363,12 @@ export function excluir(tabela, item) {
   if (tabela === 'usuarios') {
     item.status = 'INATIVO'
     return
+  }
+  // ResponsavelService.excluir apaga o registro: as ligações com etapas (ON DELETE CASCADE) e a de coordenador (SET NULL)
+  // se desfazem; o texto `coordenador` dos projetos fica como estava.
+  if (tabela === 'responsaveis') {
+    for (const e of tabelas.etapas) e.responsaveisIds = (e.responsaveisIds ?? []).filter((rid) => rid !== item.id)
+    for (const p of tabelas.projetos) if (p.coordenadorId === item.id) p.coordenadorId = null
   }
   if (tabela === 'financiadores') {
     const vinculados = tabelas.projetos.filter((p) => p.financiadorId === item.id).length

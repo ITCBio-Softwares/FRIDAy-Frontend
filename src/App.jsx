@@ -4,6 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from './api/queryClient'
 import { UiProvider } from './context/UiContext'
 import { AuthProvider } from './context/AuthContext'
+import { PreferenciasProvider } from './context/PreferenciasContext'
 import AppLayout from './layouts/AppLayout'
 import ExigeLogin from './components/ExigeLogin'
 import ErrorBoundary from './components/ErrorBoundary'
@@ -23,6 +24,7 @@ const ConsultaRubricas = lazy(() => import('./pages/consulta/ConsultaRubricas'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
+const Responsaveis = lazy(() => import('./pages/Responsaveis'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
 const Login = lazy(() => import('./pages/Login'))
 const RedefinirSenha = lazy(() => import('./pages/RedefinirSenha'))
@@ -40,9 +42,11 @@ function RedirecionaDeducoes() {
 function Raiz() {
   return (
     <AuthProvider>
-      <UiProvider>
-        <Outlet />
-      </UiProvider>
+      <PreferenciasProvider>
+        <UiProvider>
+          <Outlet />
+        </UiProvider>
+      </PreferenciasProvider>
     </AuthProvider>
   )
 }
@@ -56,6 +60,7 @@ const router = createBrowserRouter(
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
+        <Route path="/responsaveis" element={<Responsaveis />} />
         <Route path="/financiadores" element={<Financiadores />} />
         <Route path="/contas" element={<Contas />} />
         <Route path="/projetos" element={<Projetos />} />
@@ -79,7 +84,14 @@ const router = createBrowserRouter(
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       {/* URL desconhecida: sem login, vai para /login como as demais; com login, mostra o 404 */}
-      <Route path="*" element={<ExigeLogin><NaoEncontrado /></ExigeLogin>} />
+      <Route
+        path="*"
+        element={
+          <ExigeLogin>
+            <NaoEncontrado />
+          </ExigeLogin>
+        }
+      />
     </Route>
   )
 )

@@ -13,13 +13,16 @@ import olhoRiscado from '../assets/icons/olho-riscado.png'
 import prioridade from '../assets/icons/prioridade.png'
 import produtos from '../assets/icons/produtos.png'
 import projetos from '../assets/icons/projetos.png'
+import responsaveis from '../assets/icons/responsaveis.png'
 import status from '../assets/icons/status.png'
 import usuarios from '../assets/icons/usuarios.png'
 
 import cronograma from '../assets/icons/cronograma.svg'
 import limiar from '../assets/icons/limiar.svg'
+import lua from '../assets/icons/lua.svg'
 import menu from '../assets/icons/menu.svg'
 import sino from '../assets/icons/sino.svg'
+import sol from '../assets/icons/sol.svg'
 import usuario from '../assets/icons/usuario.svg'
 
 // Todos os ícones ficam em `src/assets/icons`, com o nome do arquivo de origem, e são importados aqui: o build os
@@ -43,11 +46,12 @@ const PNG = {
   produto: produtos, // atalho "novo produto" do Cronograma usa o mesmo ícone do módulo Produtos
   produtos,
   projetos,
+  responsaveis,
   status,
   usuarios,
 }
 
-const SVG = { cronograma, limiar, menu, sino, usuario }
+const SVG = { cronograma, limiar, lua, menu, sino, sol, usuario }
 
 // Nome → URL de todos os ícones.
 export const ICONES = { ...PNG, ...SVG }

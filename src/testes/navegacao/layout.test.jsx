@@ -21,7 +21,15 @@ describe('Topbar', () => {
 
 describe('Sidebar', () => {
   const rotas = [<Route key="s" path="*" element={<Sidebar />} />]
-  const LINKS = ['Dashboard Executivo', 'Usuários e Auditoria', 'Financiadores', 'Contas', 'Listagem de Projetos', 'Consulta Financeira']
+  const LINKS = [
+    'Dashboard Executivo',
+    'Usuários e Auditoria',
+    'Financiadores',
+    'Contas',
+    'Listagem de Projetos',
+    'Consulta Financeira',
+    'Responsáveis',
+  ]
 
   it('mostra todos os links do menu com o nome acessível certo', () => {
     renderizarNaRota(rotas, '/qualquer-lugar')

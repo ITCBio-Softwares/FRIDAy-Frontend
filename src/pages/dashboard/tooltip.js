@@ -5,6 +5,15 @@ export const propsTooltip = {
   isAnimationActive: false,
   allowEscapeViewBox: { x: false, y: false },
   wrapperStyle: { pointerEvents: 'none', zIndex: 20 },
-  contentStyle: { fontSize: 12, padding: '6px 10px' },
+  // Cores pelas variáveis do tema: no escuro a caixa não fica branca. O realce da barra sob o mouse é o `cursor`,
+  // ajustado no tema escuro em index.css (.recharts-tooltip-cursor).
+  contentStyle: {
+    fontSize: 12,
+    padding: '6px 10px',
+    backgroundColor: 'var(--color-surface)',
+    border: '1px solid var(--color-border)',
+    color: 'var(--color-ink)',
+  },
+  labelStyle: { color: 'var(--color-muted-3)' },
   itemStyle: { padding: 0 },
 }
