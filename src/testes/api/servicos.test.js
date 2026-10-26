@@ -171,9 +171,10 @@ describe('exclusão: travas e inativação', () => {
   })
 
   it('usuário: excluir inativa a conta (204); continua na lista, como INATIVO', async () => {
-    await servicos.usuarios.remover('u1')
+    // u1 é quem está logado nos testes: desativar a si mesmo derrubaria o acesso (403) nas chamadas seguintes.
+    await servicos.usuarios.remover('u2')
     const lista = await servicos.usuarios.listar()
-    expect(lista.find((u) => u.id === 'u1').status).toBe('INATIVO')
+    expect(lista.find((u) => u.id === 'u2').status).toBe('INATIVO')
   })
 
   it('excluir inexistente dá 404', async () => {

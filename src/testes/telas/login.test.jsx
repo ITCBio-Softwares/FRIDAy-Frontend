@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Login from '../../pages/Login'
+import { gravarSessao } from '../../api/sessao'
 import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
+
+// Estas telas são as de quem ainda não entrou (o setup de testes começa com a Gabriela logada).
+beforeEach(() => gravarSessao(null))
 
 const rotas = [
   <Route key="l" path="/login" element={<Login />} />,
@@ -95,23 +99,33 @@ describe('Login', () => {
 })
 
 describe('Esqueci a senha', () => {
-  it('abre um aviso "REGRA DE NEGÓCIO NÃO ESPECIFICADA" e não chama nenhuma rota', async () => {
+  it('abre o pedido de link, com o e-mail já digitado no login', async () => {
     const { usuario } = renderizarNaRota(rotas, '/login')
-    await usuario.click(await screen.findByRole('button', { name: 'Esqueci a senha' }))
-    const aviso = await screen.findByRole('alertdialog')
-    expect(aviso).toHaveAccessibleName('Esqueci a senha')
-    expect(aviso).toHaveAccessibleDescription('REGRA DE NEGÓCIO NÃO ESPECIFICADA')
-    expect(localAtual()).toBe('/login')
+    await usuario.type(await screen.findByLabelText('E-mail'), 'gabriela@exemplo.org')
+    await usuario.click(screen.getByRole('button', { name: 'Esqueci a senha' }))
+    const dialogo = await screen.findByRole('dialog', { name: 'Esqueci a senha' })
+    expect(within(dialogo).getByLabelText('E-mail')).toHaveValue('gabriela@exemplo.org')
   })
 
-  it('fecha com o botão "Entendi" e com Esc', async () => {
+  it('envia o e-mail e mostra a mensagem genérica do backend (a mesma exista a conta ou não)', async () => {
     const { usuario } = renderizarNaRota(rotas, '/login')
     await usuario.click(await screen.findByRole('button', { name: 'Esqueci a senha' }))
-    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Entendi' }))
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    const dialogo = await screen.findByRole('dialog', { name: 'Esqueci a senha' })
+    await usuario.type(within(dialogo).getByLabelText('E-mail'), 'ninguem@exemplo.org')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Enviar link' }))
+    expect(await within(dialogo).findByRole('status')).toHaveTextContent('Se este e-mail estiver cadastrado no sistema')
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('fecha com Cancelar e com Esc', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/login')
+    await usuario.click(await screen.findByRole('button', { name: 'Esqueci a senha' }))
+    await usuario.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Cancelar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Esqueci a senha' }))
-    await screen.findByRole('alertdialog')
+    await screen.findByRole('dialog')
     await usuario.keyboard('{Escape}')
-    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 })

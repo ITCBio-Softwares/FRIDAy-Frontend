@@ -1,4 +1,5 @@
 import { hashSenha, verificarSenha } from './senhas'
+import { tokenAtual } from '../sessao'
 import { ApiError } from '../client'
 import { comoBackend, crud, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
 import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro } from './financeiro'
@@ -33,8 +34,9 @@ export async function tratar(metodo, caminho, corpo) {
 
   if (recurso === 'health') return { status: 'ok', bancoDados: 'conectado', ambiente: 'mock' }
 
-  // POST /login (proposto — ver docs/LOGIN.md; o backend real tem os schemas UsuarioLogin/
-  // TokenResponse e as primitivas de hash/JWT em src/core/security.py, mas nenhum router os usa ainda).
+  // Autenticação, como o autenticacao_router.py do backend. O token do mock é `mock-token-<id do usuário>`.
+  // POST /login: 401 para e-mail ou senha errados (mesma mensagem), 403 para usuário inativo; devolve o JWT em
+  // `access_token` e repetido em `token`, mais o usuário.
   if (recurso === 'login' && metodo === 'POST') {
     const email = String(corpo?.email ?? '').trim().toLowerCase()
     const senha = String(corpo?.senha ?? '')
@@ -42,8 +44,30 @@ export async function tratar(metodo, caminho, corpo) {
     const senhaOk = await verificarSenha(senha, usuario?.senhaHash)
     if (!usuario || !senhaOk) throw new ApiError(401, 'E-mail ou senha incorretos.')
     if (usuario.status !== 'ATIVO') throw new ApiError(403, 'Este usuário está inativo. Fale com um administrador.')
-    return comoBackend({ token: `mock-token-${usuario.id}`, usuario: ler('usuarios', usuario) })
+    const jwt = `mock-token-${usuario.id}`
+    return comoBackend({ accessToken: jwt, token: jwt, tokenType: 'bearer', usuario: ler('usuarios', usuario) })
   }
+  if (recurso === 'auth' && id === 'esqueci-senha' && metodo === 'POST') {
+    return { mensagem: 'Se este e-mail estiver cadastrado no sistema, você receberá as instruções em instantes.' }
+  }
+  if (recurso === 'auth' && id === 'redefinir-senha' && metodo === 'POST') {
+    const idDoToken = /^mock-redefinir-(.+)$/.exec(String(corpo?.token ?? ''))?.[1]
+    const usuario = tabelas.usuarios.find((u) => u.id === idDoToken && u.status === 'ATIVO')
+    if (!usuario) throw new ApiError(400, 'Link de redefinição de senha inválido ou expirado.')
+    usuario.senhaHash = await hashSenha(String(corpo?.novaSenha ?? ''))
+    usuario.ultimoLoginEm ??= '2026-09-01T10:00:00'
+    return { mensagem: 'Senha alterada com sucesso! Você já pode entrar com a nova senha.' }
+  }
+  // Daqui em diante o backend exige o token: sem ele (ou com um que não existe) é 401.
+  const logado = tabelas.usuarios.find((u) => `mock-token-${u.id}` === tokenAtual())
+  if (!logado) throw new ApiError(401, 'Não autenticado.')
+  if (logado.status !== 'ATIVO') throw new ApiError(403, 'Este usuário está inativo. Fale com um administrador.')
+  if (recurso === 'auth' && id === 'primeiro-acesso' && metodo === 'POST') {
+    logado.senhaHash = await hashSenha(String(corpo?.novaSenha ?? ''))
+    logado.ultimoLoginEm = '2026-09-01T10:00:00'
+    return { mensagem: 'Nova senha cadastrada com sucesso! Seu primeiro acesso foi concluído.' }
+  }
+  if (recurso === 'usuarios' && id === 'me' && metodo === 'GET') return comoBackend(ler('usuarios', logado))
 
   // As etapas financeiras só se gravam em lote: o backend não tem POST, PUT nem DELETE de uma etapa só.
   if (recurso === 'etapasFinanceiro' && id === 'sincronizar' && metodo === 'POST') return comoBackend(sincronizarEtapasFinanceiro(corpo))

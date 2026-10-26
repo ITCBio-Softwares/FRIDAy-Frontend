@@ -3,6 +3,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import MenuUsuario from '../../components/MenuUsuario'
 import { servicos } from '../../api/servicos'
+import { gravarSessao } from '../../api/sessao'
 import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 
 const rotas = [
@@ -11,8 +12,8 @@ const rotas = [
 ]
 
 // Simula quem já fez login (o AuthProvider lê a sessão do localStorage ao montar).
-const logarComo = (usuario) => localStorage.setItem('sigpro_sessao', JSON.stringify({ token: 't', usuario }))
-const GABRIELA = { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' }
+const logarComo = (usuario) => gravarSessao({ token: `mock-token-${usuario.id}`, usuario })
+const GABRIELA = { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00' }
 
 async function abrirMenu(usuario) {
   await usuario.click(await screen.findByRole('button', { name: 'Menu do usuário' }))
@@ -54,6 +55,7 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
   })
 
   it('sem sessão (abriu pela URL), o menu só oferece "Entrar"', async () => {
+    gravarSessao(null)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const menu = await abrirMenu(usuario)
     expect(within(menu).getAllByRole('button').map((b) => b.textContent)).toEqual(['Entrar'])

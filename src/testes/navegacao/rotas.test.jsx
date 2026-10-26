@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { gravarSessao } from '../../api/sessao'
 
 // O Gantt usa a biblioteca frappe-gantt (SVG), que o jsdom não desenha: aqui basta saber que a página abre.
 vi.mock('frappe-gantt', () => ({
@@ -14,10 +15,14 @@ vi.mock('frappe-gantt', () => ({
 const ir = (caminho) => window.history.pushState({}, '', caminho)
 
 // Por padrão abre o app já com sessão (as rotas do sistema exigem login); `{ logado: false }` abre sem ela.
-const SESSAO = { token: 'mock-token-u1', usuario: { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' } }
+const SESSAO = {
+  token: 'mock-token-u1',
+  usuario: { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00' },
+}
 
-async function abrirApp(caminho, { logado = true } = {}) {
-  if (logado) localStorage.setItem('sigpro_sessao', JSON.stringify(SESSAO))
+async function abrirApp(caminho, { logado = true, sessaoBruta } = {}) {
+  gravarSessao(logado ? SESSAO : null)
+  if (sessaoBruta) localStorage.setItem('sigpro_sessao', sessaoBruta)
   ir(caminho)
   const { default: App } = await import('../../App')
   return render(<App />)
@@ -238,8 +243,7 @@ describe('login obrigatório (ExigeLogin)', () => {
   })
 
   it('uma sessão guardada com formato inválido não vale como login', async () => {
-    localStorage.setItem('sigpro_sessao', JSON.stringify({ token: '', usuario: {} }))
-    await abrirApp('/dashboard', { logado: false })
+    await abrirApp('/dashboard', { logado: false, sessaoBruta: JSON.stringify({ token: '', usuario: {} }) })
     await telaDeLogin()
     expect(window.location.pathname).toBe('/login')
   })

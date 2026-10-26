@@ -7,19 +7,25 @@
 //   - o ícone do menu do usuário é um botão com nome, que diz se está aberto (aria-expanded) e fecha com Esc;
 //   - o formulário de perfil é um diálogo modal com nome, foco que entra e Tab que não escapa, campos com
 //     rótulo, erros ligados ao campo (aria-invalid) e botões com nome.
-import { describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it } from 'vitest'
 import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Login from '../../pages/Login'
 import Topbar from '../../components/Topbar'
+import { gravarSessao } from '../../api/sessao'
 import { renderizarNaRota } from '../suporte/utilitarios'
 
 const rotasLogin = [<Route key="l" path="/login" element={<Login />} />, <Route key="d" path="/dashboard" element={<p>Painel</p>} />]
 const rotasTopo = [<Route key="t" path="/dashboard" element={<Topbar />} />]
 const logarComoGabriela = () =>
-  localStorage.setItem('sigpro_sessao', JSON.stringify({ token: 't', usuario: { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' } }))
+  gravarSessao({
+    token: 'mock-token-u1',
+    usuario: { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00' },
+  })
 
 describe('login', () => {
+  beforeEach(() => gravarSessao(null))
+
   it('é um formulário com nome, campos rotulados, tipos certos e autocomplete', async () => {
     renderizarNaRota(rotasLogin, '/login')
     const form = await screen.findByRole('form', { name: 'Entrar' })
@@ -48,14 +54,14 @@ describe('login', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })
 
-  it('o aviso de "Esqueci a senha" é um alertdialog modal com nome e descrição e o foco entra nele', async () => {
+  it('o pedido de "Esqueci a senha" é um diálogo modal com nome, campo rotulado e o foco entra nele', async () => {
     const { usuario } = renderizarNaRota(rotasLogin, '/login')
     await usuario.click(await screen.findByRole('button', { name: 'Esqueci a senha' }))
-    const aviso = await screen.findByRole('alertdialog')
-    expect(aviso).toHaveAttribute('aria-modal', 'true')
-    expect(aviso).toHaveAccessibleName()
-    expect(aviso).toHaveAccessibleDescription()
-    expect(aviso).toContainElement(document.activeElement)
+    const dialogo = await screen.findByRole('dialog', { name: 'Esqueci a senha' })
+    expect(dialogo).toHaveAttribute('aria-modal', 'true')
+    expect(within(dialogo).getByLabelText('E-mail')).toHaveAttribute('type', 'email')
+    for (const b of within(dialogo).getAllByRole('button')) expect(b).toHaveAccessibleName()
+    expect(dialogo).toContainElement(document.activeElement)
   })
 })
 
