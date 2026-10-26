@@ -85,7 +85,7 @@ describe('Backend real', () => {
     expect((await servicos.etapasFinanceiro.sincronizar(ids.proj, sobreposta).catch((e) => e)).status).toBe(400)
 
     const salvas = await servicos.etapasFinanceiro.sincronizar(ids.proj, etapas)
-    const [e1, e2] = [...salvas].sort((a, b) => a.numero - b.numero)
+    const [e1] = [...salvas].sort((a, b) => a.numero - b.numero)
     // Registrada antes da rubrica/dedução: como `limpar` roda ao contrário, só roda depois de inativá-las.
     limpar.push(() => servicos.etapasFinanceiro.sincronizar(ids.proj, []))
 
