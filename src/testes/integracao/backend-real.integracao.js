@@ -1,13 +1,23 @@
 // Fluxos de escrita contra o Backend de verdade (sem mock). Rodar com `npm run test:integracao`.
 // Tudo que é criado leva o prefixo abaixo e é inativado/removido no final (inativar mantém a linha no banco: use banco de desenvolvimento).
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { servicos } from '../../api/servicos'
 import { ApiError } from '../../api/client'
 import { listarTudo } from '../../api/colecoes'
+import { gravarSessao } from '../../api/sessao'
 
 const P = `ZZ-INTEG-${Date.now()}`
 const num = (v) => Number(v)
 const limpar = []
+
+// Todas as rotas de negócio exigem token: entra com um usuário do banco de desenvolvimento (o do `popular_banco.py` do
+// Backend, por padrão). Outro usuário: INTEGRACAO_EMAIL e INTEGRACAO_SENHA.
+beforeAll(async () => {
+  const email = process.env.INTEGRACAO_EMAIL ?? 'admin@sigpro.org'
+  const senha = process.env.INTEGRACAO_SENHA ?? 'Admin@2026'
+  const resposta = await servicos.auth.login(email, senha)
+  gravarSessao({ token: resposta.accessToken ?? resposta.token, usuario: resposta.usuario })
+})
 
 afterAll(async () => {
   for (const fn of limpar.reverse()) await fn().catch(() => {})
@@ -82,9 +92,15 @@ describe('Backend real', () => {
     const r = await servicos.rubricas.criar({ projetoId: ids.proj, nome: `${P} Rub`, categoria: 'MATERIAL_CONSUMO', valorOrcado: 1000 })
     ids.rub = r.id
     limpar.push(() => servicos.rubricas.remover(r.id))
-    const f1 = await servicos.rubricasEtapa.criar({ rubricaId: r.id, etapaFinanceiroId: e1.id, valorBase: 600, ajustadoManualmente: false })
-    const f2 = await servicos.rubricasEtapa.criar({ rubricaId: r.id, etapaFinanceiroId: e2.id, valorBase: 400, ajustadoManualmente: false })
+    // O backend gera as fatias sozinho ao criar a rubrica (uma por etapa, proporcional ao valor distribuído).
+    const fatiasDaRubrica = (await listarTudo(`/rubricas-etapa?rubrica_id=${r.id}`)).sort((x, y) => num(y.valorBase) - num(x.valorBase))
+    expect(fatiasDaRubrica.map((f) => num(f.valorBase))).toEqual([600, 400])
+    const [f1, f2] = fatiasDaRubrica
     expect(f1.ajustadoManualmente).toBe(false)
+    // Mudar o valor orçado recalcula as fatias.
+    await servicos.rubricas.atualizar(r.id, { valorOrcado: 500 })
+    expect((await listarTudo(`/rubricas-etapa?rubrica_id=${r.id}`)).map((f) => num(f.valorBase)).sort((x, y) => y - x)).toEqual([300, 200])
+    await servicos.rubricas.atualizar(r.id, { valorOrcado: 1000 })
 
     const d = await servicos.deducoes.criar({
       rubricaId: r.id,
@@ -123,6 +139,25 @@ describe('Backend real', () => {
     const pr = await servicos.produtos.criar({ projetoId: ids.proj, metaId: m.id, etapaId: e.id, titulo: `${P} Produto` })
     limpar.push(() => servicos.produtos.remover(pr.id))
     expect((await servicos.produtos.listar()).some((x) => x.id === pr.id)).toBe(true)
+  })
+
+  it('limiares do projeto: sincronizar cria, atualiza e inativa (PUT /limiares/projeto/{id}/sincronizar)', async () => {
+    const base = { carater: 'FINANCEIRO', cor: '#E2735F' }
+    const criados = await servicos.limiares.sincronizar(ids.proj, [{ ...base, nome: `${P} L1`, valor: 70, ativo: true }])
+    expect(criados.find((l) => l.nome === `${P} L1`)).toMatchObject({ escopo: 'PROJETO', projetoId: ids.proj })
+    const l1 = criados.find((l) => l.nome === `${P} L1`)
+    const editado = await servicos.limiares.atualizar(l1.id, { valor: 75 })
+    expect(num(editado.valor)).toBe(75)
+    const outro = await servicos.limiares.criar({ ...base, projetoId: ids.proj, nome: `${P} L2`, valor: 90 })
+    expect(outro.nome).toBe(`${P} L2`)
+    // sem POST/PUT soltos
+    const erro = await servicos.limiares.sincronizar('00000000-0000-0000-0000-000000000000', []).catch((e) => e)
+    expect(erro.status).toBe(404)
+    // inativa os dois ao final
+    await servicos.limiares.sincronizar(ids.proj, [
+      { id: l1.id, ...base, nome: l1.nome, valor: 75, ativo: false },
+      { id: outro.id, ...base, nome: outro.nome, valor: 90, ativo: false },
+    ])
   })
 
   it('usuário: criar, trocar nome e inativar', async () => {
