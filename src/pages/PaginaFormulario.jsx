@@ -35,6 +35,7 @@ const LISTAS = {
   metas: servicos.metas.listar,
   etapas: servicos.etapas.listar,
   produtos: servicos.produtos.listar,
+  responsaveis: servicos.responsaveis.listar,
 }
 
 const NOME_DA_LISTA = {

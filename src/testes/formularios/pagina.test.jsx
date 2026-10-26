@@ -3,11 +3,6 @@ import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import { servicos } from '../../api/servicos'
 import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
-import { CHAVE_RESPONSAVEIS } from '../../data/responsaveis'
-
-// Cadastro de responsáveis (tela Responsáveis) que o seletor de etapa e o de coordenador leem.
-const cadastrar = (...pessoas) =>
-  localStorage.setItem(CHAVE_RESPONSAVEIS, JSON.stringify(pessoas.map((p, i) => ({ id: `r${i}`, email: '', ...p }))))
 
 // Páginas de destino simples: só importa para onde a tela de formulário manda a pessoa.
 const destinos = [
@@ -260,46 +255,57 @@ describe('tela de criação', () => {
     expect((await servicos.financiadores.listar()).find((f) => f.nome === 'Com Logo').logoUrl).toBe('https://x.org/logo.png')
   })
 
-  it('etapa: escolhe responsáveis do cadastro e manda nome e e-mail (e-mail vazio vira null)', async () => {
-    cadastrar({ nome: 'Fulano de Tal' }, { nome: 'Ana Souza', email: 'ana@itcbio.org' })
+  it('etapa: escolhe responsáveis do cadastro e manda só os ids (responsaveis_ids)', async () => {
     const { usuario } = renderizarNaRota(destinos, '/etapas/novo')
     const meta = screen.getByRole('combobox', { name: /Meta/ })
     await waitFor(() => expect(within(meta).getAllByRole('option').length).toBeGreaterThan(1))
     await usuario.selectOptions(meta, 'm1')
     await usuario.type(screen.getByRole('textbox', { name: /Título/ }), 'Nova etapa de teste')
-    const seletor = screen.getByRole('combobox', { name: 'Adicionar responsáveis' })
-    await usuario.selectOptions(seletor, screen.getByRole('option', { name: 'Fulano de Tal' }))
-    await usuario.selectOptions(seletor, screen.getByRole('option', { name: 'Ana Souza (ana@itcbio.org)' }))
+    const seletor = await screen.findByRole('combobox', { name: 'Adicionar responsáveis' })
+    await waitFor(() => expect(within(seletor).getAllByRole('option').length).toBeGreaterThan(1))
+    // só os ativos do cadastro (o Paulo Antigo está inativo); quem tem e-mail mostra o e-mail ao lado
+    expect(screen.queryByRole('option', { name: /Paulo Antigo/ })).not.toBeInTheDocument()
+    await usuario.selectOptions(seletor, screen.getByRole('option', { name: 'Dr. André Santos' }))
+    await usuario.selectOptions(seletor, screen.getByRole('option', { name: 'Rafael Tavares (rafael.tavares@itcbio.org)' }))
     // quem já foi escolhido sai da lista de opções
-    expect(screen.queryByRole('option', { name: 'Fulano de Tal' })).not.toBeInTheDocument()
-    await usuario.click(screen.getByRole('button', { name: 'Remover responsável Ana Souza' }))
+    expect(screen.queryByRole('option', { name: 'Dr. André Santos' })).not.toBeInTheDocument()
+    await usuario.click(screen.getByRole('button', { name: 'Remover responsável Rafael Tavares' }))
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
     await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     await waitFor(async () => {
       const criada = (await servicos.etapas.listar()).find((e) => e.titulo === 'Nova etapa de teste')
-      expect(criada.responsaveis).toEqual([{ nome: 'Fulano de Tal', email: null }])
+      expect(criada.responsaveis.map((r) => [r.id, r.nome])).toEqual([['r2', 'Dr. André Santos']])
     })
   })
 
-  it('etapa: sem ninguém cadastrado, o seletor avisa e aponta para o cadastro', async () => {
+  it('etapa: o campo de responsáveis aponta para o cadastro', async () => {
     renderizarNaRota(destinos, '/etapas/novo')
-    const seletor = await screen.findByRole('combobox', { name: 'Adicionar responsáveis' })
-    expect(seletor).toBeDisabled()
-    expect(within(seletor).getByRole('option', { name: 'Nenhum responsável cadastrado' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Responsáveis' })).toHaveAttribute('href', '/responsaveis')
+    expect(await screen.findByRole('link', { name: 'Responsáveis' })).toHaveAttribute('href', '/responsaveis')
   })
 
-  it('projeto: o coordenador é escolhido entre os responsáveis cadastrados', async () => {
-    cadastrar({ nome: 'Marina Albuquerque' }, { nome: 'Rafael Tavares' })
+  it('projeto: o coordenador é escolhido entre os responsáveis ativos e vai como coordenador_id', async () => {
     const { usuario } = renderizarNaRota(destinos, '/projetos/novo')
     const coordenador = await screen.findByRole('combobox', { name: 'Coordenador' })
+    await waitFor(() => expect(within(coordenador).getAllByRole('option').length).toBeGreaterThan(1))
     expect(
       within(coordenador)
         .getAllByRole('option')
         .map((o) => o.textContent)
-    ).toEqual(['Nenhum', 'Marina Albuquerque', 'Rafael Tavares'])
-    await usuario.selectOptions(coordenador, 'Rafael Tavares')
-    expect(coordenador).toHaveValue('Rafael Tavares')
+    ).toEqual([
+      'Nenhum',
+      'Dr. André Santos',
+      'Helena Costa (helena.costa@itcbio.org)',
+      'Marina Albuquerque (marina.albuquerque@itcbio.org)',
+      'Rafael Tavares (rafael.tavares@itcbio.org)',
+    ])
+    await usuario.type(screen.getByRole('textbox', { name: /Nome oficial/ }), 'Projeto com coordenador')
+    await usuario.selectOptions(coordenador, 'r3')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
+    await waitFor(async () => {
+      const criado = (await servicos.projetos.listar()).find((p) => p.nome === 'Projeto com coordenador')
+      expect(criado).toMatchObject({ coordenadorId: 'r3', coordenador: 'Rafael Tavares' })
+    })
   })
 })
 describe('tela de edição', () => {
@@ -348,7 +354,7 @@ describe('tela de edição', () => {
     await waitFor(() => expect(instituicao).toHaveValue('UFPE'))
   })
 
-  it('carrega os responsáveis da etapa (tabela própria) como escolhidos, mesmo fora do cadastro', async () => {
+  it('carrega os responsáveis da etapa (N–N) como escolhidos', async () => {
     renderizarNaRota(destinos, '/etapas/e1/editar')
     await screen.findByRole('form', { name: 'Editar Etapa' })
     expect(await screen.findByRole('button', { name: 'Remover responsável Marina Albuquerque' })).toBeInTheDocument()
@@ -357,11 +363,26 @@ describe('tela de edição', () => {
     expect(screen.getAllByRole('button', { name: /^Remover responsável / })).toHaveLength(2)
   })
 
-  it('projeto: um coordenador que não está no cadastro continua selecionado', async () => {
-    cadastrar({ nome: 'Outra Pessoa' })
+  it('projeto: abre com o coordenador do cadastro selecionado', async () => {
     renderizarNaRota(destinos, '/projetos/p1/editar')
     const coordenador = await screen.findByRole('combobox', { name: 'Coordenador' })
-    await waitFor(() => expect(coordenador).toHaveValue('Marina Albuquerque'))
+    await waitFor(() => expect(coordenador).toHaveValue('r1'))
+  })
+
+  it('projeto antigo, com o coordenador só em texto: aparece como "sem cadastro" e salvar sem mexer não apaga o nome', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/projetos/prj-exemplo/editar')
+    const coordenador = await screen.findByRole('combobox', { name: 'Coordenador' })
+    await waitFor(() =>
+      expect(within(coordenador).getByRole('option', { name: 'Equipe Financeiro (mock) (sem cadastro)' })).toBeInTheDocument()
+    )
+    expect(coordenador.selectedOptions[0]).toHaveTextContent('Equipe Financeiro (mock) (sem cadastro)')
+    await usuario.type(screen.getByRole('textbox', { name: /Apelido/ }), 'X')
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
+    await waitFor(async () => expect((await servicos.projetos.obter('prj-exemplo')).apelido).toMatch(/X$/))
+    const depois = await servicos.projetos.obter('prj-exemplo')
+    expect(depois.coordenador).toBe('Equipe Financeiro (mock)')
+    expect(depois.coordenadorId).toBeFalsy()
   })
 
   it('remover um responsável e salvar substitui a lista inteira (PUT) só com o que restou', async () => {
@@ -373,7 +394,7 @@ describe('tela de edição', () => {
     await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
     await waitFor(async () => {
       const atualizada = await servicos.etapas.obter('e1')
-      expect(atualizada.responsaveis).toEqual([{ nome: 'Marina Albuquerque', email: 'marina.albuquerque@itcbio.org' }])
+      expect(atualizada.responsaveis.map((r) => r.nome)).toEqual(['Marina Albuquerque'])
     })
   })
 })

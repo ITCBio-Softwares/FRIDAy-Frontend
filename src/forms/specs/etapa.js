@@ -19,11 +19,15 @@ export const etapa = {
     { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     { chave: 'acoes', rotulo: 'Ações previstas', tipo: 'area' },
     { chave: 'justificativaAtraso', rotulo: 'Justificativa de atraso', tipo: 'area' },
-    // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa),
-    // escolhidos entre as pessoas de Responsáveis.
-    // O PUT substitui a lista inteira pela enviada; por isso o campo manda sempre todos, não só os novos.
-    { chave: 'responsaveis', rotulo: 'Responsáveis', tipo: 'listaResponsaveis' },
+    // Responsáveis da etapa, escolhidos no cadastro global (N–N): vai `responsaveisIds` (ids). O `PUT` substitui a
+    // lista inteira (`[]` tira todos), por isso o campo manda sempre todos, não só os novos.
+    { chave: 'responsaveisIds', rotulo: 'Responsáveis', tipo: 'listaResponsaveis', requerListas: ['responsaveis'] },
   ],
+  // Ao editar, os responsáveis que a etapa já tem (objetos completos) voltam para o campo.
+  paraFormulario: (registro) => ({
+    ...registro,
+    responsaveisIds: (registro.responsaveis ?? []).map(({ id, nome, email }) => ({ id, nome, email: email ?? '' })),
+  }),
   validar: (d) => ({
     ...ordemDeDatas(d, 'dataInicioPrevista', 'dataFimPrevista', 'O término previsto não pode ser antes do início'),
     ...ordemDeDatas(d, 'dataInicioReal', 'dataFimReal', 'O término real não pode ser antes do início'),

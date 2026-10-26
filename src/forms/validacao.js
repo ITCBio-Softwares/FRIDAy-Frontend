@@ -1,3 +1,5 @@
+import { COORDENADOR_LEGADO } from './auxiliares'
+
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const REGEX_MES = /^\d{4}-(0[1-9]|1[0-2])$/
 
@@ -26,13 +28,7 @@ function validarCampo(campo, valor, emEdicao) {
   const exigido = campo.obrigatorio === true || (campo.obrigatorio === 'criacao' && !emEdicao)
 
   if (campo.tipo === 'booleano') return null
-  if (campo.tipo === 'listaResponsaveis') {
-    const linhas = (valor ?? []).filter((l) => l.nome?.trim() || l.email?.trim())
-    if (linhas.some((l) => !l.nome?.trim())) return 'Informe o nome de todos os responsáveis adicionados'
-    const comEmail = linhas.find((l) => l.email?.trim() && !REGEX_EMAIL.test(l.email.trim()))
-    if (comEmail) return `E-mail inválido: ${comEmail.email}`
-    return null
-  }
+  if (campo.tipo === 'listaResponsaveis') return null // só se escolhe quem já está no cadastro: não há texto a validar
   if (campo.tipo === 'limiares') {
     // Linha "começada" (algum campo preenchido) exige os 4; uma linha totalmente vazia é descartada em
     // silêncio (igual à listaResponsaveis) — é só o rascunho de quem clicou em "+" e desistiu.
@@ -134,12 +130,11 @@ export function montarPayload(spec, dados, emEdicao, listas = {}) {
     if (campo.tipo === 'booleano') {
       valor = !!bruto
     } else if (campo.tipo === 'listaResponsaveis') {
-      // Só nome e e-mail vão pro backend (ResponsavelCreate) — id/etapaId/timestamps, se vierem do registro
-      // carregado pra edição, ficam de fora. Linhas em branco (nenhum campo preenchido) são descartadas.
-      const linhas = (bruto ?? [])
-        .filter((l) => l.nome?.trim() || l.email?.trim())
-        .map((l) => ({ nome: l.nome.trim(), email: l.email?.trim() || null }))
-      valor = emEdicao || linhas.length > 0 ? linhas : undefined
+      // Só os ids dos responsáveis escolhidos vão para o backend (`responsaveis_ids`).
+      valor = (bruto ?? []).map((l) => l.id)
+      if (!emEdicao && valor.length === 0) valor = undefined
+    } else if (campo.tipo === 'responsavel' && bruto === COORDENADOR_LEGADO) {
+      valor = undefined // coordenador antigo só em texto, sem mexer: não manda `coordenadorId`
     } else if (campo.tipo === 'itensDeducao') {
       // Só tipo/descrição/valor vão pro backend; linhas em branco (ninguém preencheu nada) são descartadas.
       valor = (bruto ?? [])

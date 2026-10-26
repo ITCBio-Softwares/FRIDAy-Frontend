@@ -1,5 +1,5 @@
 import { statusProjetoOpcoes, instituicaoOpcoes } from '../../data/enums'
-import { ordemDeDatas, validarEtapasFinanceiro, linhasDasEtapas } from '../auxiliares'
+import { ordemDeDatas, validarEtapasFinanceiro, linhasDasEtapas, COORDENADOR_LEGADO } from '../auxiliares'
 
 export const projeto = {
   titulo: 'Novo Projeto',
@@ -12,7 +12,8 @@ export const projeto = {
   campos: [
     { chave: 'nome', rotulo: 'Nome oficial', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
     { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
-    { chave: 'coordenador', rotulo: 'Coordenador', tipo: 'responsavel', maxLen: 150 },
+    // Coordenador escolhido no cadastro de responsáveis (`coordenador_id`); o backend copia o nome para `coordenador`.
+    { chave: 'coordenadorId', rotulo: 'Coordenador', tipo: 'responsavel', opcoes: 'responsaveis' },
     { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
     { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas' },
     // Instituição executora (ITCBIO ou UFPE): também são as abas do Dashboard.
@@ -39,7 +40,11 @@ export const projeto = {
   }),
   // Ao editar, as etapas financeiras que o projeto já tem voltam para o campo (uma só "Etapa Única" automática,
   // que acompanha o valor orçado do projeto, fica de fora: o campo vazio significa "só a Etapa Única").
-  paraFormulario: (registro, listas) => ({ ...registro, etapasFinanceiro: linhasDasEtapas(registro, listas.etapasFinanceiro) }),
+  paraFormulario: (registro, listas) => ({
+    ...registro,
+    coordenadorId: registro.coordenadorId ?? (registro.coordenador ? COORDENADOR_LEGADO : ''),
+    etapasFinanceiro: linhasDasEtapas(registro, listas.etapasFinanceiro),
+  }),
   // Mexer nos valores das etapas redistribui as rubricas de todo o projeto; com etapa já encerrada (saldo
   // repassado), isso pede confirmação explícita — o aviso entra no diálogo de salvar.
   avisoAoSalvar: ({ dados, inicial, emEdicao, listas }) => {

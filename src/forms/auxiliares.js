@@ -83,3 +83,7 @@ export function desmarcarElemento(v) {
   const i = v.indexOf(':')
   return { tipo: v.slice(0, i), id: v.slice(i + 1) }
 }
+
+// Projeto antigo que só tem o `coordenador` em texto (sem `coordenadorId`): o campo mostra esse nome como opção e, se
+// ficar assim, a edição não manda `coordenadorId` (o backend limparia o texto ao receber `null`).
+export const COORDENADOR_LEGADO = '__coordenador_texto__'

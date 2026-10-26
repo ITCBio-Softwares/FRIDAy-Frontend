@@ -1,25 +1,23 @@
 import { Link } from 'react-router-dom'
-import { usePreferencias } from '../../../context/usePreferencias'
-import { chaveDoResponsavel } from '../../../data/responsaveis'
 import { CLASSE_INPUT } from './estilos'
 
-// Responsáveis de uma etapa, escolhidos entre as pessoas cadastradas em Responsáveis (usePreferencias). Cada
-// escolha vira um registro da tabela RESPONSAVEL no backend (1-N com a etapa): `valor` é sempre a lista inteira
-// de `{ nome, email }` e adicionar ou tirar alguém manda a lista inteira de novo pro aoMudar (o PUT da etapa
-// substitui todos os responsáveis pelos que vierem no campo). Quem já estava na etapa mas não está (mais) no
-// cadastro continua aparecendo e pode ser tirado.
-export function ListaResponsaveis({ campo, valor, desabilitado, aoMudar }) {
-  const { responsaveis } = usePreferencias()
+// Responsáveis de uma etapa, escolhidos no cadastro de Responsáveis (`opcoes.lista`, vinda de `GET /responsaveis`).
+// Cada pessoa é ligada à etapa (N–N) por id: `valor` é sempre a lista inteira de `{ id, nome, email }` e adicionar ou
+// tirar alguém manda a lista inteira de novo pro aoMudar (o PUT da etapa substitui os responsáveis pelos ids que
+// vierem no campo). Quem já estava na etapa mas não está (mais) na lista de ativos continua aparecendo e pode ser tirado.
+export function ListaResponsaveis({ campo, valor, desabilitado, opcoes, aoMudar }) {
   const linhas = valor ?? []
-  const escolhidos = new Set(linhas.map(chaveDoResponsavel))
-  const disponiveis = responsaveis.filter((r) => !escolhidos.has(chaveDoResponsavel(r)))
+  const todos = opcoes?.lista ?? []
+  const escolhidos = new Set(linhas.map((l) => l.id))
+  const disponiveis = todos.filter((r) => !escolhidos.has(r.id))
   const adicionar = (id) => {
-    const pessoa = responsaveis.find((r) => r.id === id)
-    if (pessoa) aoMudar([...linhas, { nome: pessoa.nome, email: pessoa.email }])
+    const pessoa = todos.find((r) => r.id === id)
+    if (pessoa) aoMudar([...linhas, pessoa])
   }
-  const remover = (i) => aoMudar(linhas.filter((_, idx) => idx !== i))
-  const mensagemVazia =
-    responsaveis.length === 0
+  const remover = (id) => aoMudar(linhas.filter((l) => l.id !== id))
+  const mensagemVazia = opcoes?.carregando
+    ? 'Carregando…'
+    : todos.length === 0
       ? 'Nenhum responsável cadastrado'
       : disponiveis.length === 0
         ? 'Todos já foram adicionados'
@@ -32,18 +30,15 @@ export function ListaResponsaveis({ campo, valor, desabilitado, aoMudar }) {
         <p className="mb-2 text-sm text-muted-4">Nenhum responsável adicionado.</p>
       ) : (
         <ul className="mb-2 flex flex-wrap gap-2">
-          {linhas.map((linha, i) => (
-            <li
-              key={chaveDoResponsavel(linha)}
-              className="flex items-center gap-2 rounded-full border border-border bg-accent-soft py-1 pr-1 pl-3 text-sm"
-            >
+          {linhas.map((linha) => (
+            <li key={linha.id} className="flex items-center gap-2 rounded-full border border-border bg-accent-soft py-1 pr-1 pl-3 text-sm">
               <span>
                 {linha.nome}
                 {linha.email && <span className="text-muted-3"> · {linha.email}</span>}
               </span>
               <button
                 type="button"
-                onClick={() => remover(i)}
+                onClick={() => remover(linha.id)}
                 disabled={desabilitado}
                 aria-label={`Remover responsável ${linha.nome}`}
                 className="flex h-6 w-6 items-center justify-center rounded-full text-critical hover:bg-red-50 disabled:opacity-50"
