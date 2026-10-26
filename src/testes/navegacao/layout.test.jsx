@@ -19,13 +19,6 @@ describe('Topbar', () => {
   })
 })
 
-describe('Topbar: configurações', () => {
-  it('não tem mais um botão de configurações solto: ficam no menu do usuário', async () => {
-    renderizarNaRota([<Route key="t" path="/" element={<Topbar />} />], '/')
-    expect(screen.queryByRole('button', { name: 'Configurações' })).not.toBeInTheDocument()
-  })
-})
-
 describe('Sidebar', () => {
   const rotas = [<Route key="s" path="*" element={<Sidebar />} />]
   const LINKS = [

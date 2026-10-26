@@ -24,7 +24,6 @@ const ConsultaRubricas = lazy(() => import('./pages/consulta/ConsultaRubricas'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
-const Configuracoes = lazy(() => import('./pages/Configuracoes'))
 const Responsaveis = lazy(() => import('./pages/Responsaveis'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
 const Login = lazy(() => import('./pages/Login'))
@@ -59,7 +58,6 @@ const router = createBrowserRouter(
       <Route element={<AppLayout />}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/usuarios" element={<Usuarios />} />
-        <Route path="/configuracoes" element={<Configuracoes />} />
         <Route path="/responsaveis" element={<Responsaveis />} />
         <Route path="/financiadores" element={<Financiadores />} />
         <Route path="/contas" element={<Contas />} />
@@ -84,7 +82,14 @@ const router = createBrowserRouter(
 
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
       {/* URL desconhecida: sem login, vai para /login como as demais; com login, mostra o 404 */}
-      <Route path="*" element={<ExigeLogin><NaoEncontrado /></ExigeLogin>} />
+      <Route
+        path="*"
+        element={
+          <ExigeLogin>
+            <NaoEncontrado />
+          </ExigeLogin>
+        }
+      />
     </Route>
   )
 )

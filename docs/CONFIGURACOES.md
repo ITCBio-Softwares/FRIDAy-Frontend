@@ -1,6 +1,6 @@
 # Rotas pedidas ao Backend: Responsáveis e Configurações
 
-Campos em `snake_case`. Hoje as telas `/responsaveis` e `/configuracoes` guardam tudo no navegador: a tabela `responsaveis` do Backend é por etapa (`etapa_id` obrigatório) e não há onde guardar a validade do token. Todo registro devolvido traz `id`, `criado_em` e `atualizado_em`.
+Campos em `snake_case`. Hoje a tela `/responsaveis` e os controles de tema e horas de sessão (menu do usuário) guardam tudo no navegador: a tabela `responsaveis` do Backend é por etapa (`etapa_id` obrigatório) e não há onde guardar a validade do token. Todo registro devolvido traz `id`, `criado_em` e `atualizado_em`.
 
 ## 1. Cadastro de responsáveis
 

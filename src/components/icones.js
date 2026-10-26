@@ -18,9 +18,11 @@ import usuarios from '../assets/icons/usuarios.png'
 
 import cronograma from '../assets/icons/cronograma.svg'
 import limiar from '../assets/icons/limiar.svg'
+import lua from '../assets/icons/lua.svg'
 import menu from '../assets/icons/menu.svg'
 import responsaveis from '../assets/icons/responsaveis.svg'
 import sino from '../assets/icons/sino.svg'
+import sol from '../assets/icons/sol.svg'
 import usuario from '../assets/icons/usuario.svg'
 
 // Todos os ícones ficam em `src/assets/icons`, com o nome do arquivo de origem, e são importados aqui: o build os
@@ -48,7 +50,7 @@ const PNG = {
   usuarios,
 }
 
-const SVG = { cronograma, limiar, menu, responsaveis, sino, usuario }
+const SVG = { cronograma, limiar, lua, menu, responsaveis, sino, sol, usuario }
 
 // Nome → URL de todos os ícones.
 export const ICONES = { ...PNG, ...SVG }

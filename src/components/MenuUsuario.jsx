@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import PerfilModal from './PerfilModal'
+import { BotaoTema, CampoHorasSessao } from './PreferenciasDoMenu'
 
-// Ícone do usuário na Topbar, perto do sino de alertas: abre um pop-up com "Editar informações", "Configurações" (tema e validade do token) e "Sair" —
+// Ícone do usuário na Topbar, perto do sino de alertas: abre um pop-up com "Editar informações", o tema (claro/escuro), as horas de sessão (validade do token) e "Sair" —
 // mesmo padrão de abrir/fechar (clique fora ou Esc) do FiltroDeProjetos.jsx do Dashboard.
 export default function MenuUsuario() {
   const { usuario, logout } = useAuth()
@@ -23,11 +24,6 @@ export default function MenuUsuario() {
       document.removeEventListener('keydown', aoTeclar)
     }
   }, [aberto])
-
-  const irParaConfiguracoes = () => {
-    setAberto(false)
-    navigate('/configuracoes')
-  }
 
   const irParaLogin = () => {
     setAberto(false)
@@ -95,13 +91,8 @@ export default function MenuUsuario() {
               >
                 Editar informações
               </button>
-              <button
-                type="button"
-                onClick={irParaConfiguracoes}
-                className="block w-full px-3 py-2 text-left text-sm hover:bg-[var(--color-app-bg)]"
-              >
-                Configurações
-              </button>
+              <BotaoTema />
+              <CampoHorasSessao />
               <button
                 type="button"
                 onClick={sair}
@@ -111,15 +102,9 @@ export default function MenuUsuario() {
               </button>
             </>
           ) : (
-            // Sem sessão (abriu o sistema direto pela URL): não há quem editar nem sair; dá para ajustar o tema e entrar.
+            // Sem sessão (abriu o sistema direto pela URL): não há quem editar nem sair; dá para trocar o tema e entrar.
             <>
-              <button
-                type="button"
-                onClick={irParaConfiguracoes}
-                className="block w-full px-3 py-2 text-left text-sm hover:bg-[var(--color-app-bg)]"
-              >
-                Configurações
-              </button>
+              <BotaoTema />
               <button
                 type="button"
                 onClick={irParaLogin}

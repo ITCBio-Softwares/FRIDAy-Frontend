@@ -1,6 +1,6 @@
 // Preferências da pessoa que usa o sistema, guardadas no navegador (localStorage): tema e validade do token.
-// O backend ainda não tem login nem onde guardar isso (ver docs/TODO.md); quando a autenticação entrar, a
-// validade vai junto no pedido de login e deixa de ser só local.
+// O backend ainda não tem onde guardar isso (ver docs/CONFIGURACOES.md); quando tiver, a validade deixa de ser
+// só local. Os controles ficam no menu do usuário (components/PreferenciasDoMenu.jsx).
 
 export const CHAVE_TEMA = 'sigpro:tema'
 export const CHAVE_HORAS_TOKEN = 'sigpro:horas-token'

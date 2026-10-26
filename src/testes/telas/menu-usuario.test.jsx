@@ -2,15 +2,12 @@ import { describe, expect, it } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import MenuUsuario from '../../components/MenuUsuario'
+import { ICONES } from '../../components/icones'
 import { servicos } from '../../api/servicos'
 import { gravarSessao } from '../../api/sessao'
 import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 
-const rotas = [
-  <Route key="m" path="/inicio" element={<MenuUsuario />} />,
-  <Route key="l" path="/login" element={<p>Tela de login</p>} />,
-  <Route key="c" path="/configuracoes" element={<p>Tela de configurações</p>} />,
-]
+const rotas = [<Route key="m" path="/inicio" element={<MenuUsuario />} />, <Route key="l" path="/login" element={<p>Tela de login</p>} />]
 
 // Simula quem já fez login (o AuthProvider lê a sessão do localStorage ao montar).
 const logarComo = (usuario) => gravarSessao({ token: `mock-token-${usuario.id}`, usuario })
@@ -22,7 +19,7 @@ async function abrirMenu(usuario) {
 }
 
 describe('menu do usuário (ícone ao lado do sino)', () => {
-  it('é um botão que abre um menu com "Editar informações", "Configurações" e "Sair", e mostra nome e e-mail de quem está logado', async () => {
+  it('é um botão que abre um menu com "Editar informações", o tema e "Sair", e mostra nome e e-mail de quem está logado', async () => {
     logarComo(GABRIELA)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const botao = await screen.findByRole('button', { name: 'Menu do usuário' })
@@ -33,7 +30,7 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
       within(menu)
         .getAllByRole('button')
         .map((b) => b.textContent)
-    ).toEqual(['Editar informações', 'Configurações', 'Sair'])
+    ).toEqual(['Editar informações', 'Tema: Claro', 'Sair'])
     expect(menu).toHaveTextContent('Gabriela Lima')
     expect(menu).toHaveTextContent('gabriela@exemplo.org')
   })
@@ -59,17 +56,47 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     expect(localStorage.getItem('sigpro_sessao')).toBeNull()
   })
 
-  it('"Configurações" (tema e token) leva para /configuracoes', async () => {
+  it('o botão de tema alterna claro e escuro, troca o ícone (sol/lua) e lembra a escolha', async () => {
     logarComo(GABRIELA)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const menu = await abrirMenu(usuario)
-    await usuario.click(within(menu).getByRole('button', { name: 'Configurações' }))
-    expect(await screen.findByText('Tela de configurações')).toBeInTheDocument()
-    expect(localAtual()).toBe('/configuracoes')
-    expect(screen.queryByRole('group', { name: 'Menu do usuário' })).not.toBeInTheDocument()
+    const botao = within(menu).getByRole('button', { name: 'Tema: Claro' })
+    expect(botao.querySelector('img')).toHaveAttribute('src', ICONES.sol)
+    await usuario.click(botao)
+    expect(document.documentElement.dataset.tema).toBe('escuro')
+    const escuro = within(menu).getByRole('button', { name: 'Tema: Escuro' })
+    expect(escuro.querySelector('img')).toHaveAttribute('src', ICONES.lua)
+    expect(localStorage.getItem('sigpro:tema')).toBe('escuro')
+    expect(screen.getByRole('group', { name: 'Menu do usuário' })).toBeInTheDocument() // o menu continua aberto
+    await usuario.click(escuro)
+    expect(document.documentElement.dataset.tema).toBe('claro')
   })
 
-  it('sem sessão (abriu pela URL), o menu oferece "Configurações" e "Entrar"', async () => {
+  it('"Horas de sessão" começa em 9 e grava um novo valor ao apertar Enter', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const menu = await abrirMenu(usuario)
+    const campo = within(menu).getByLabelText('Horas de sessão:')
+    expect(campo).toHaveValue(9)
+    await usuario.clear(campo)
+    await usuario.type(campo, '24{Enter}')
+    expect(await screen.findByRole('status')).toHaveTextContent('Horas de sessão salvas')
+    expect(localStorage.getItem('sigpro:horas-token')).toBe('24')
+  })
+
+  it('"Horas de sessão" recusa valor fora de 1 a 168 e não grava', async () => {
+    logarComo(GABRIELA)
+    const { usuario } = renderizarNaRota(rotas, '/inicio')
+    const menu = await abrirMenu(usuario)
+    const campo = within(menu).getByLabelText('Horas de sessão:')
+    await usuario.clear(campo)
+    await usuario.type(campo, '500{Enter}')
+    expect(await within(menu).findByText(/O máximo é 168 horas/)).toBeInTheDocument()
+    expect(campo).toHaveAttribute('aria-invalid', 'true')
+    expect(localStorage.getItem('sigpro:horas-token')).toBeNull()
+  })
+
+  it('sem sessão (abriu pela URL), o menu oferece o tema e "Entrar"', async () => {
     gravarSessao(null)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const menu = await abrirMenu(usuario)
@@ -77,7 +104,7 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
       within(menu)
         .getAllByRole('button')
         .map((b) => b.textContent)
-    ).toEqual(['Configurações', 'Entrar'])
+    ).toEqual(['Tema: Claro', 'Entrar'])
     await usuario.click(within(menu).getByRole('button', { name: 'Entrar' }))
     expect(localAtual()).toBe('/login')
   })
