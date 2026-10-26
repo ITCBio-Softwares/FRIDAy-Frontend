@@ -31,7 +31,7 @@ export default function Topbar() {
   const formulario = Object.values(FORM_SPECS).find((s) => s.recurso === partes[0])
   // Detalhe do projeto (/projetos/:id, sem /novo nem /editar): busca o projeto só pelo nome ao lado do
   // título. Mesma queryKey de ProjetoDetalhe.jsx (useProjeto), então lê do cache em vez de pedir de novo.
-  const idProjetoDetalhe = partes[0] === 'projetos' && partes.length === 2 ? partes[1] : null
+  const idProjetoDetalhe = partes[0] === 'projetos' && partes.length === 2 && partes[1] !== 'novo' ? partes[1] : null
   const projetoQ = useProjeto(idProjetoDetalhe)
   const titulo =
     formulario && partes.at(-1) === 'novo'
