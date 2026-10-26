@@ -1,6 +1,6 @@
 // Preferências da pessoa que usa o sistema: tema e validade do token. Quem manda é o Backend (`/usuarios/me/preferencias`
 // e `/configuracoes/sistema`, ver context/PreferenciasContext.jsx); o tema também fica copiado no localStorage só para
-// a tela de login e o primeiro desenho já saírem no tema certo. Os controles ficam no menu do usuário
+// o primeiro desenho de quem já está logado (F5) sair no tema certo. A tela de login (e as de quem ainda não entrou) é sempre clara. Os controles ficam no menu do usuário
 // (components/PreferenciasDoMenu.jsx).
 
 export const CHAVE_TEMA = 'sigpro:tema'

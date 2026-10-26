@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
 import { CHAVES } from '../api/chaves'
-import { gravarTema, lerTema, temaValido } from '../data/preferencias'
+import { TEMA_PADRAO, gravarTema, lerTema, temaValido } from '../data/preferencias'
 import { useAuth } from './useAuth'
 import { PreferenciasContext } from './usePreferencias'
 
@@ -24,14 +24,17 @@ export function PreferenciasProvider({ children }) {
     retry: false,
   })
   const temaDoServidor = preferencia.data?.tema
-  // Escolha de agora > preferência guardada no Backend > cópia local (tela de login e primeiro desenho).
-  const tema =
-    (escolhido && escolhido.usuarioId === usuario?.id ? escolhido.tema : null) ?? (temaValido(temaDoServidor) ? temaDoServidor : lerTema())
+  // Sem login (a tela de login, esqueci a senha etc.) o tema é sempre o claro. Depois de entrar vale a escolha de agora,
+  // senão a preferência guardada no Backend; até ela chegar, a cópia local do último tema evita um lampejo do claro.
+  const tema = !autenticado
+    ? TEMA_PADRAO
+    : ((escolhido && escolhido.usuarioId === usuario?.id ? escolhido.tema : null) ??
+      (temaValido(temaDoServidor) ? temaDoServidor : lerTema()))
 
   useEffect(() => {
     document.documentElement.dataset.tema = tema
-    gravarTema(tema)
-  }, [tema])
+    if (autenticado) gravarTema(tema) // a cópia só segue quem está logado; o claro forçado do login não a apaga
+  }, [tema, autenticado])
 
   const { mutate: enviarTema } = useMutation({
     mutationFn: servicos.preferencias.atualizar,
