@@ -102,8 +102,9 @@ function FilaDeAlertas({ candidatas, aoTerminar }) {
 
 // Alerta de notificação ao entrar no app: diz qual elemento atingiu qual limiar e de quê (prazo ou
 // orçamento), avisa que o sistema repete a notificação até o elemento ser concluído e mostra o intervalo.
-// Três botões, na cor do limiar (o foco do teclado também: anel interno na cor do limiar; no Ok, que já é sólido, na cor do texto): "Mudar intervalo" (abre `MudancaDeIntervalo`), "Ler depois" (guarda como
-// não lida, com selo no sino) e "Ok" (concorda com o intervalo). Sem Esc nem clique fora: a pessoa precisa escolher uma.
+// Dois botões, na cor do limiar (o foco do teclado também: anel interno na cor do limiar; no Ok, que já é sólido, na cor do texto): "Mudar intervalo" (abre `MudancaDeIntervalo`) e "Ok" (concorda com o
+// intervalo). "Ler depois" fica à parte, em cinza, no canto superior esquerdo, sempre à mão: guarda a notificação como
+// não lida (selo no sino). Sem Esc nem clique fora: a pessoa precisa escolher uma das três.
 function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo }) {
   const cor = alerta.cor ?? COR_PADRAO
 
@@ -112,9 +113,16 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo 
       role="alertdialog"
       ariaLabelledBy="titulo-alerta-notificacao"
       ariaDescribedBy="texto-alerta-notificacao"
-      className="w-full max-w-lg overflow-hidden border-2"
+      className="relative w-full max-w-lg overflow-hidden border-2"
       style={{ borderColor: cor, '--cor-alerta': cor }}
     >
+      <button
+        type="button"
+        onClick={aoLerDepois}
+        className="absolute left-3 top-3 rounded-md bg-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 outline-none hover:bg-gray-300 focus-visible:ring-2 focus-visible:ring-gray-500"
+      >
+        Ler depois
+      </button>
       <h2 id="titulo-alerta-notificacao" className="px-6 pt-5 text-center font-serif text-xl font-semibold">
         Alerta
       </h2>
@@ -124,7 +132,7 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo 
         enviará notificações periódicas até que <strong>{alerta.elemento}</strong> seja marcado como concluído. O intervalo entre as
         notificações é de <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
       </p>
-      <div className="grid grid-cols-3 border-t-2" style={{ borderColor: cor }}>
+      <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
         <button
           type="button"
           onClick={aoMudarIntervalo}
@@ -132,14 +140,6 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo 
           style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
         >
           Mudar intervalo
-        </button>
-        <button
-          type="button"
-          onClick={aoLerDepois}
-          className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
-          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, white)` }}
-        >
-          Ler depois
         </button>
         <button
           type="button"
