@@ -19,7 +19,7 @@ async function abrirMenu(usuario) {
 }
 
 describe('menu do usuário (ícone ao lado do sino)', () => {
-  it('é um botão que abre um menu com "Editar informações", o tema e "Sair", e mostra nome e e-mail de quem está logado', async () => {
+  it('é um botão que abre um menu com o tema, "Editar informações" e "Sair", e mostra nome e e-mail de quem está logado', async () => {
     logarComo(GABRIELA)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const botao = await screen.findByRole('button', { name: 'Menu do usuário' })
@@ -30,7 +30,7 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
       within(menu)
         .getAllByRole('button')
         .map((b) => b.textContent)
-    ).toEqual(['Editar informações', 'Tema: Claro', 'Sair'])
+    ).toEqual(['Tema: Claro', 'Editar informações', 'Sair'])
     expect(menu).toHaveTextContent('Gabriela Lima')
     expect(menu).toHaveTextContent('gabriela@exemplo.org')
   })

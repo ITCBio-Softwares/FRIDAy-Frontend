@@ -4,7 +4,7 @@ import { useAuth } from '../context/useAuth'
 import PerfilModal from './PerfilModal'
 import { BotaoTema, CampoHorasSessao } from './PreferenciasDoMenu'
 
-// Ícone do usuário na Topbar, perto do sino de alertas: abre um pop-up com "Editar informações", o tema (claro/escuro), as horas de sessão (validade do token) e "Sair" —
+// Ícone do usuário na Topbar, perto do sino de alertas: abre um pop-up com o tema (claro/escuro), "Editar informações", as horas de sessão (validade do token) e "Sair" —
 // mesmo padrão de abrir/fechar (clique fora ou Esc) do FiltroDeProjetos.jsx do Dashboard.
 export default function MenuUsuario() {
   const { usuario, logout } = useAuth()
@@ -79,6 +79,7 @@ export default function MenuUsuario() {
               {usuario.email}
             </div>
           )}
+          <BotaoTema />
           {usuario ? (
             <>
               <button
@@ -91,7 +92,6 @@ export default function MenuUsuario() {
               >
                 Editar informações
               </button>
-              <BotaoTema />
               <CampoHorasSessao />
               <button
                 type="button"
@@ -104,7 +104,6 @@ export default function MenuUsuario() {
           ) : (
             // Sem sessão (abriu o sistema direto pela URL): não há quem editar nem sair; dá para trocar o tema e entrar.
             <>
-              <BotaoTema />
               <button
                 type="button"
                 onClick={irParaLogin}
