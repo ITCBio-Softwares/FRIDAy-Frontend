@@ -1,4 +1,4 @@
-import logoCompleto from '../assets/logo/friday-logo.webp'
+import logoCompleto from '../assets/logo/friday-logo.png'
 
 // Moldura das telas fora do sistema (login, primeiro acesso, redefinição de senha). O título é opcional: o login
 // só mostra a logo.

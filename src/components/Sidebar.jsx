@@ -4,8 +4,8 @@ import Icon, { IconeColorido } from './Icon'
 import { temMascara } from './icones'
 import { RECURSOS } from '../config/recursos'
 import { coresModulo } from '../data/cores'
-import logoCompleto from '../assets/logo/friday-logo.webp'
-import logoMarca from '../assets/logo/friday-marca.webp'
+import logoCompleto from '../assets/logo/friday-logo.png'
+import logoMarca from '../assets/logo/friday-marca.png'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard Executivo', icon: 'dashboard' },
