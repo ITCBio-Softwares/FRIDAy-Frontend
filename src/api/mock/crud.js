@@ -149,7 +149,8 @@ function executadoDaRubrica(rubricaId) {
 // objeto. `rubricasEtapa`, e a rubrica geral com `gastoTodasEtapas`/`saldoGeral`, são específicos da aba
 // Orçamento nova (contam toda dedução lançada, não só paga — ver deduzidoDaRubricaEtapa acima).
 export function ler(tabela, item) {
-  const { senha: _senha, ...resto } = item
+  // A senha (e o hash dela) nunca voltam na resposta — UsuarioResponse do backend garante o mesmo.
+  const { senha: _senha, senhaHash: _senhaHash, ...resto } = item
   const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
   if (tabela === 'rubricasEtapa') {
     const deduzido = deduzidoDaRubricaEtapa(item.id)

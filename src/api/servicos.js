@@ -136,6 +136,15 @@ export const servicos = {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
   },
+  // Autenticação (autenticacao_router.py do backend). Públicas: /login, /auth/esqueci-senha e /auth/redefinir-senha;
+  // /usuarios/me e /auth/primeiro-acesso exigem o token (o client o envia sozinho).
+  auth: {
+    login: (email, senha) => api.post('/login', { email, senha }),
+    eu: () => api.get('/usuarios/me'),
+    esqueciSenha: (email) => api.post('/auth/esqueci-senha', { email }),
+    redefinirSenha: (token, novaSenha) => api.post('/auth/redefinir-senha', { token, novaSenha }),
+    primeiroAcesso: (novaSenha) => api.post('/auth/primeiro-acesso', { novaSenha }),
+  },
 
   dashboard: buscarDashboard,
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]

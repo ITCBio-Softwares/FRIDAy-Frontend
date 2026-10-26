@@ -3,6 +3,7 @@ import { cleanup } from '@testing-library/react'
 import { afterEach, beforeEach } from 'vitest'
 import { reiniciarMock } from '../../api/mock/handler'
 import { queryClient } from '../../api/queryClient'
+import { gravarSessao } from '../../api/sessao'
 
 // O jsdom não tem ResizeObserver (usado pelo Recharts) nem rolagem por script.
 globalThis.ResizeObserver ??= class {
@@ -28,6 +29,12 @@ if (typeof window !== 'undefined') {
 // cliente novo por teste).
 beforeEach(() => {
   queryClient.setDefaultOptions({ queries: { retry: false } })
+  // Como no backend real, toda rota (menos o login) exige o token: os testes começam com a Gabriela (u1) logada. Os
+  // testes de login e de acesso sem sessão limpam isto com `gravarSessao(null)`.
+  gravarSessao({
+    token: 'mock-token-u1',
+    usuario: { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00' },
+  })
 })
 
 afterEach(() => {

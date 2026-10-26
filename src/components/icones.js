@@ -8,6 +8,8 @@ import filtro from '../assets/icons/filtro.png'
 import financiadores from '../assets/icons/financiadores.png'
 import meta from '../assets/icons/meta.png'
 import novo from '../assets/icons/novo.png'
+import olho from '../assets/icons/olho.png'
+import olhoRiscado from '../assets/icons/olho-riscado.png'
 import prioridade from '../assets/icons/prioridade.png'
 import produtos from '../assets/icons/produtos.png'
 import projetos from '../assets/icons/projetos.png'
@@ -35,6 +37,8 @@ const PNG = {
   financiadores,
   meta,
   novo,
+  olho,
+  olhoRiscado,
   prioridade,
   produto: produtos, // atalho "novo produto" do Cronograma usa o mesmo ícone do módulo Produtos
   produtos,
