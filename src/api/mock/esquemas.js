@@ -95,7 +95,7 @@ export const CAMPOS = {
   ],
   usuarios: ['nome', 'email', 'status', 'senha'],
   notificacoes: ['limiarId', 'intervaloNotificacao', 'ultimoEnvio', 'resolvido', 'resolvidoEm'],
-  atividades: [], // somente leitura (log de atividades): só existe em VITE_MOCK_DADOS=demo e nos testes
+  logs: [], // somente leitura (trilha de auditoria, logs_auditoria do backend)
 }
 
 // Obrigatórios ao criar e tamanho mínimo do texto.
@@ -114,7 +114,7 @@ export const OBRIGATORIOS = {
   produtos: { projetoId: 0, titulo: 3 },
   usuarios: { nome: 2, email: 0, senha: 8 },
   notificacoes: { limiarId: 0, intervaloNotificacao: 0 },
-  atividades: {},
+  logs: {},
 }
 
 export const UNICOS = { financiadores: ['nome'], projetos: ['nome', 'apelido'], usuarios: ['email'] }
@@ -134,7 +134,7 @@ export const PADROES = {
   produtos: { metaId: null, etapaId: null, status: 'PLANEJADO', ativo: true },
   usuarios: { status: 'ATIVO' },
   notificacoes: { ultimoEnvio: null, resolvido: false, resolvidoEm: null },
-  atividades: {},
+  logs: {},
 }
 
 // --- Formato de saída do backend --------------------------------------------------------------

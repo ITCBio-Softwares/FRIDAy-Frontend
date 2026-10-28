@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { paginar } from '../data/paginacao'
-import { useAtividades, useUsuarios } from '../hooks/useDados'
+import { useLogs, useUsuarios } from '../hooks/useDados'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
 
@@ -12,6 +12,7 @@ const acoes = [
   { valor: 'INATIVOU', rotulo: 'Inativação', cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
   { valor: 'EXCLUIU', rotulo: 'Exclusão', cor: 'var(--color-accent-rose)', fundo: 'var(--color-accent-rose-soft)' },
   { valor: 'EXPORTOU', rotulo: 'Exportação', cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
+  { valor: 'DISPARAR_ALERTA', rotulo: 'Alerta', cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
 ]
 const acaoDe = (valor) =>
   acoes.find((a) => a.valor === valor) ?? { rotulo: valor, cor: 'var(--color-muted-3)', fundo: 'var(--color-app-bg)' }
@@ -27,18 +28,36 @@ const modulos = {
   metas: 'Metas',
   etapas: 'Etapas',
   produtos: 'Produtos',
+  NOTIFICACAO: 'Notificações',
 }
 
-const formatarDataHora = (iso) => {
-  const [data, hora = ''] = iso.split('T')
-  const [ano, mes, dia] = data.split('-')
-  return `${dia}/${mes}/${ano} ${hora.slice(0, 5)}`
+const doisDigitos = (n) => String(n).padStart(2, '0')
+
+// `ocorrido_em` vem com fuso (timestamptz do backend): mostra e filtra no horário local de quem olha a tela.
+const dataLocal = (iso) => {
+  const d = new Date(iso)
+  return `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}`
 }
+const formatarDataHora = (iso) => {
+  const d = new Date(iso)
+  const [ano, mes, dia] = dataLocal(iso).split('-')
+  return `${dia}/${mes}/${ano} ${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`
+}
+
+// O decorator `registrar_log` do backend monta "<acao> <entidade>: <nome>" com o nome do enum, e hoje a frase sai como
+// "Acaoauditoria.criou projetos: X". Mostra "Criou projetos: X" até o backend corrigir; outras descrições passam como estão.
+const descricaoDe = (log) => {
+  const texto = log.descricao ?? ''
+  return texto.replace(/^acaoauditoria\.(\p{L}+)/iu, (_, acao) => acao.charAt(0).toUpperCase() + acao.slice(1).toLowerCase())
+}
+
+// Quem fez: o nome guardado no log, senão o cadastro de usuários; sem usuário, foi o próprio sistema (ex.: alerta disparado).
+const autorDe = (log, nomes) => log.usuarioNome ?? nomes.get(log.usuarioId) ?? (log.usuarioId ? 'Usuário removido' : 'Sistema')
 
 const classeSelect = 'h-[34px] rounded-[9px] border border-border-soft bg-white px-2.5 text-sm'
 
 export default function Historico() {
-  const consulta = useAtividades()
+  const consulta = useLogs()
   const usuariosQ = useUsuarios()
   const [params, setParams] = useSearchParams()
   const usuarioFiltro = params.get('usuario') ?? ''
@@ -51,8 +70,8 @@ export default function Historico() {
     (a) =>
       (!usuarioFiltro || a.usuarioId === usuarioFiltro) &&
       (!acaoFiltro || a.acao === acaoFiltro) &&
-      (!de || a.ocorridoEm.slice(0, 10) >= de) &&
-      (!ate || a.ocorridoEm.slice(0, 10) <= ate)
+      (!de || dataLocal(a.ocorridoEm) >= de) &&
+      (!ate || dataLocal(a.ocorridoEm) <= ate)
   )
   const { pagina, totalPaginas, visiveis } = paginar(atividades, Number(params.get('pagina')) || 1)
 
@@ -147,7 +166,7 @@ export default function Historico() {
                   >
                     <td className="px-3.5 py-2.5 text-muted-1">{formatarDataHora(a.ocorridoEm)}</td>
                     <th scope="row" className="truncate px-3.5 py-2.5 font-normal">
-                      {nomes.get(a.usuarioId) ?? 'Usuário removido'}
+                      {autorDe(a, nomes)}
                     </th>
                     <td className="px-3.5 py-2.5">
                       <span
@@ -158,7 +177,7 @@ export default function Historico() {
                       </span>
                     </td>
                     <td className="truncate px-3.5 py-2.5 text-muted-1">{modulos[a.entidade] ?? a.entidade}</td>
-                    <td className="px-3.5 py-2.5">{a.descricao}</td>
+                    <td className="px-3.5 py-2.5">{descricaoDe(a)}</td>
                   </tr>
                 )
               })}

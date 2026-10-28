@@ -208,9 +208,9 @@ export const servicos = {
     primeiroAcesso: (novaSenha) => api.post('/auth/primeiro-acesso', { novaSenha }),
   },
 
-  // Log de atividades dos usuários (quem fez o quê e quando). Só o mock tem a rota /atividades por enquanto;
-  // o backend real tem GET /logs, com formato ainda a conferir (RECURSOS.historico).
-  atividades: { listar: () => listarTudo('/atividades') },
+  // Trilha de auditoria (quem fez o quê e quando): GET /logs do backend, mais recentes primeiro. Alimenta a tela
+  // Histórico de atividades (RECURSOS.historico).
+  logs: { listar: () => listarTudo('/logs') },
 
   dashboard: buscarDashboard,
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]

@@ -12,7 +12,7 @@ export const CHAVES = {
   etapas: 'etapas',
   produtos: 'produtos',
   usuarios: 'usuarios',
-  atividades: 'atividades',
+  logs: 'logs',
   responsaveis: 'responsaveis',
   configuracaoSistema: 'configuracao-sistema',
   preferencias: 'preferencias',

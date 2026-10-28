@@ -146,11 +146,20 @@ export async function tratar(metodo, caminho, corpo) {
     })
   }
 
-  if (recurso === 'atividades') {
-    if (metodo !== 'GET' || id) throw new ApiError(405, 'O log de atividades é somente leitura.')
-    // mais recentes primeiro, como um log
-    const recentes = [...tabelas.atividades].sort((a, b) => b.ocorridoEm.localeCompare(a.ocorridoEm))
-    return fatiar(recentes, params)
+  // GET /logs (logs_router do backend): filtros usuario_id, entidade, entidade_id e acao; mais recentes primeiro.
+  if (recurso === 'logs') {
+    if (metodo !== 'GET' || id) throw new ApiError(405, 'Method Not Allowed')
+    let lista = [...tabelas.logs]
+    for (const [param, campo] of [
+      ['usuario_id', 'usuarioId'],
+      ['entidade', 'entidade'],
+      ['entidade_id', 'entidadeId'],
+      ['acao', 'acao'],
+    ]) {
+      if (params.get(param)) lista = lista.filter((l) => l[campo] === params.get(param))
+    }
+    lista.sort((a, b) => b.ocorridoEm.localeCompare(a.ocorridoEm))
+    return fatiar(lista, params)
   }
 
   if (tabelas[recurso]) {

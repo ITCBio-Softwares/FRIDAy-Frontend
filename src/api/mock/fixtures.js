@@ -1545,22 +1545,28 @@ export const usuarios = [
   },
 ]
 
-// Log de atividades (página "Histórico de atividades"): só duas entradas, o bastante para os testes.
-export const atividades = [
+// Trilha de auditoria (GET /logs): só duas entradas, o bastante para os testes.
+export const logs = [
   {
-    id: 'ativ-1',
+    id: 'log-1',
     ocorridoEm: '2026-09-02T09:00:00',
     usuarioId: 'u1',
+    usuarioNome: 'Gabriela Lima',
     acao: 'CRIOU',
     entidade: 'projetos',
-    descricao: 'Cadastrou o projeto Alfa',
+    entidadeId: null,
+    descricao: 'Acaoauditoria.criou projetos: Alfa',
+    ipOrigem: null,
   },
   {
-    id: 'ativ-2',
+    id: 'log-2',
     ocorridoEm: '2026-09-03T14:30:00',
-    usuarioId: 'u3',
-    acao: 'EXPORTOU',
-    entidade: 'usuarios',
-    descricao: 'Exportou a relação de usuários',
+    usuarioId: null,
+    usuarioNome: null,
+    acao: 'DISPARAR_ALERTA',
+    entidade: 'NOTIFICACAO',
+    entidadeId: null,
+    descricao: 'Alerta disparado',
+    ipOrigem: null,
   },
 ]

@@ -1259,45 +1259,48 @@ export const configuracaoSistema = [{ tokenValidadeHoras: 9, atualizadoEm: '2026
 export const preferencias = []
 
 // ---------------------------------------------------------------------------------------------------------
-// Log de atividades dos usuários (página "Histórico de atividades", só no mock: GET /atividades)
+// Trilha de auditoria (GET /logs; página "Histórico de atividades")
 // ---------------------------------------------------------------------------------------------------------
-// acao: ENTROU | CRIOU | EDITOU | INATIVOU | EXCLUIU | EXPORTOU. `entidade` é o módulo afetado e `descricao` o
-// texto mostrado. Os usuários são os de `usuarios` acima (o nome vem do cadastro, pelo `usuarioId`).
-const A = (n, ocorridoEm, usuarioId, acao, entidade, descricao) => ({
-  id: `ativ-${pad(n)}`,
+// Mesmo formato de `logs_auditoria` no backend: `usuarioNome` guardado junto (não muda se o usuário for renomeado),
+// `usuarioId` nulo nas ações do sistema, `entidade` com o nome do módulo (ou "sistema"/"NOTIFICACAO"). Dois tipos de
+// descrição, como lá: as fixas do serviço ("Acessou o sistema") e as montadas pelo decorator `registrar_log`
+// ("<acao> <entidade>: <nome>"), que hoje saem como "Acaoauditoria.criou projetos: SMART-BNB".
+const nomeDe = (id) => usuarios.find((u) => u.id === id)?.nome ?? null
+const L = (n, ocorridoEm, usuarioId, acao, entidade, descricao, entidadeId = null) => ({
+  id: `log-${pad(n)}`,
   ocorridoEm,
   usuarioId,
+  usuarioNome: nomeDe(usuarioId),
   acao,
   entidade,
+  entidadeId,
   descricao,
+  ipOrigem: usuarioId ? '10.0.0.15' : null,
 })
-export const atividades = [
-  A(1, '2026-09-21T08:12:04', 'u-admin', 'CRIOU', 'usuarios', 'Cadastrou o usuário Lucas Albuquerque'),
-  A(2, '2026-09-21T09:40:31', 'u-gestora', 'CRIOU', 'projetos', 'Cadastrou o projeto SMART-BNB'),
-  A(3, '2026-09-23T14:05:12', 'u-lucas', 'CRIOU', 'rubricas', 'Cadastrou a rubrica "Sensores e estações IoT" em SMART-BNB'),
-  A(4, '2026-09-24T10:22:48', 'u-roberto', 'EDITOU', 'projetos', 'Atualizou o status de GENOMA-CNPQ para Pendente'),
-  A(5, '2026-09-28T16:31:09', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
-  A(6, '2026-09-29T11:03:27', 'u-juliana', 'EDITOU', 'metas', 'Atualizou a Meta 2 de NANOMAT-FADE'),
-  A(7, '2026-09-30T09:15:50', 'u-auditor', 'EXPORTOU', 'deducoes', 'Exportou a planilha de deduções de ROBO-FINEP'),
-  A(8, '2026-10-01T13:47:33', 'u-marcos', 'CRIOU', 'etapas', 'Cadastrou a Etapa 3 da Meta 2 de ROBO-FINEP'),
-  A(9, '2026-10-02T15:20:18', 'u-lucas', 'INATIVOU', 'produtos', 'Inativou o produto "Protótipo de estação meteorológica"'),
-  A(10, '2026-10-02T17:55:02', 'u-admin', 'EDITOU', 'usuarios', 'Inativou o usuário Lucas Albuquerque'),
-  A(11, '2026-10-05T08:30:41', 'u-gestora', 'CRIOU', 'deducoes', 'Lançou uma dedução de R$ 18.450,00 em CARCINI-BNB'),
-  A(12, '2026-10-05T10:12:09', 'u-gestora', 'EDITOU', 'deducoes', 'Marcou como paga a dedução de R$ 18.450,00 em CARCINI-BNB'),
-  A(13, '2026-10-06T14:44:55', 'u-camila', 'EDITOU', 'projetos', 'Atualizou o link da pasta de BIOTEC-FACEPE'),
-  A(14, '2026-10-07T09:02:13', 'u-marcelo', 'CRIOU', 'produtos', 'Cadastrou o produto "Relatório de qualidade da água" em HIDRO-AXIA'),
-  A(15, '2026-10-07T16:18:36', 'u-roberto', 'EDITOU', 'etapas', 'Marcou como concluída a Etapa 1 da Meta 1 de GENOMA-CNPQ'),
-  A(16, '2026-10-08T11:27:20', 'u-gestora', 'EDITOU', 'financiadores', 'Atualizou o site do financiador FACEPE'),
-  A(17, '2026-10-09T13:09:44', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
-  A(18, '2026-10-09T13:21:58', 'u-mariana', 'EXPORTOU', 'projetos', 'Exportou a listagem de projetos'),
-  A(19, '2026-10-12T08:48:07', 'u-admin', 'CRIOU', 'financiadores', 'Cadastrou o financiador FACEPE'),
-  A(20, '2026-10-12T10:35:29', 'u-gestora', 'EXCLUIU', 'metas', 'Excluiu a Meta 4 de COMUN-CAIXA'),
-  A(21, '2026-10-13T15:50:16', 'u-juliana', 'CRIOU', 'metas', 'Cadastrou a Meta 3 de NANOMAT-FADE'),
-  A(22, '2026-10-14T09:33:42', 'u-auditor', 'ENTROU', 'sistema', 'Acessou o sistema'),
-  A(23, '2026-10-14T09:41:05', 'u-auditor', 'EXPORTOU', 'usuarios', 'Exportou a relação de usuários'),
-  A(24, '2026-10-14T14:12:51', 'u-marcos', 'EDITOU', 'rubricas', 'Reduziu o valor orçado da rubrica "Drones e baterias" em ROBO-FINEP'),
-  A(25, '2026-10-15T08:05:23', 'u-gestora', 'ENTROU', 'sistema', 'Acessou o sistema'),
-  A(26, '2026-10-15T08:22:37', 'u-gestora', 'EDITOU', 'etapasFinanceiro', 'Encerrou a Etapa 1 de BIOTEC-FACEPE e repassou o saldo'),
-  A(27, '2026-10-15T11:46:10', 'u-camila', 'CRIOU', 'deducoes', 'Lançou uma dedução de R$ 7.320,00 em BIOTEC-FACEPE'),
-  A(28, '2026-10-15T16:59:48', 'u-marcelo', 'EDITOU', 'produtos', 'Marcou como entregue o produto "Planta piloto de dessalinização"'),
+const auto = (acao, entidade, nome) => `Acaoauditoria.${acao.toLowerCase()} ${entidade}: ${nome}`
+export const logs = [
+  L(1, '2026-09-21T08:12:04-03:00', 'u-admin', 'CRIOU', 'usuarios', auto('CRIOU', 'usuarios', 'Lucas Albuquerque'), 'u-lucas'),
+  L(2, '2026-09-21T09:40:31-03:00', 'u-gestora', 'CRIOU', 'projetos', auto('CRIOU', 'projetos', 'SMART-BNB'), 'prj-smart'),
+  L(3, '2026-09-23T14:05:12-03:00', 'u-lucas', 'CRIOU', 'rubricas', auto('CRIOU', 'rubricas', 'Sensores e estações IoT')),
+  L(4, '2026-09-24T10:22:48-03:00', 'u-roberto', 'EDITOU', 'projetos', auto('EDITOU', 'projetos', 'GENOMA-CNPQ'), 'prj-genoma'),
+  L(5, '2026-09-28T16:31:09-03:00', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(6, '2026-09-29T11:03:27-03:00', 'u-juliana', 'EDITOU', 'metas', auto('EDITOU', 'metas', 'Cultivo de nanomateriais')),
+  L(7, '2026-10-01T13:47:33-03:00', 'u-marcos', 'CRIOU', 'etapas', auto('CRIOU', 'etapas', 'Integração dos drones')),
+  L(8, '2026-10-02T15:20:18-03:00', 'u-lucas', 'INATIVOU', 'produtos', auto('INATIVOU', 'produtos', 'Protótipo de estação meteorológica')),
+  L(9, '2026-10-02T17:55:02-03:00', 'u-admin', 'INATIVOU', 'usuarios', auto('INATIVOU', 'usuarios', 'Lucas Albuquerque'), 'u-lucas'),
+  L(10, '2026-10-05T08:30:41-03:00', 'u-gestora', 'CRIOU', 'deducoes', auto('CRIOU', 'deducoes', 'Diárias de campo')),
+  L(11, '2026-10-05T10:12:09-03:00', 'u-gestora', 'EDITOU', 'deducoes', auto('EDITOU', 'deducoes', 'Diárias de campo')),
+  L(12, '2026-10-06T14:44:55-03:00', 'u-camila', 'EDITOU', 'projetos', auto('EDITOU', 'projetos', 'BIOTEC-FACEPE'), 'prj-biotec'),
+  L(13, '2026-10-07T09:02:13-03:00', 'u-marcelo', 'CRIOU', 'produtos', auto('CRIOU', 'produtos', 'Relatório de qualidade da água')),
+  L(14, '2026-10-08T11:27:20-03:00', 'u-gestora', 'EDITOU', 'financiadores', 'Atualizou logotipo do financiador', 'fin-facepe'),
+  L(15, '2026-10-09T13:09:44-03:00', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(16, '2026-10-12T08:48:07-03:00', 'u-admin', 'CRIOU', 'financiadores', auto('CRIOU', 'financiadores', 'FACEPE'), 'fin-facepe'),
+  L(17, '2026-10-12T10:35:29-03:00', 'u-gestora', 'INATIVOU', 'metas', auto('INATIVOU', 'metas', 'Monitoramento de qualidade')),
+  L(18, '2026-10-13T08:00:03-03:00', null, 'DISPARAR_ALERTA', 'NOTIFICACAO', 'Alerta disparado: Painéis: 85% do orçamento'),
+  L(19, '2026-10-14T09:33:42-03:00', 'u-auditor', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(20, '2026-10-14T14:12:51-03:00', 'u-marcos', 'EDITOU', 'rubricas', auto('EDITOU', 'rubricas', 'Drones e baterias')),
+  L(21, '2026-10-15T08:05:23-03:00', 'u-gestora', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(22, '2026-10-15T08:22:37-03:00', 'u-gestora', 'EDITOU', 'etapasFinanceiro', 'Encerrou etapa financeira'),
+  L(23, '2026-10-15T11:46:10-03:00', 'u-camila', 'CRIOU', 'deducoes', auto('CRIOU', 'deducoes', 'Reagentes')),
+  L(24, '2026-10-15T16:59:48-03:00', 'u-marcelo', 'EDITOU', 'produtos', auto('EDITOU', 'produtos', 'Planta piloto de dessalinização')),
 ]
