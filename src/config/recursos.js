@@ -16,7 +16,7 @@ export const RECURSOS = Object.freeze({
   gantt: ligado(import.meta.env.VITE_RECURSO_GANTT),
   // Atalho "Novo limiar de alerta" no hub /novo. O "+" do Painel de Risco do projeto não depende desta chave.
   limiares: ligado(import.meta.env.VITE_RECURSO_LIMIARES),
-  // Página "Histórico de atividades" (/historico) e o relógio na barra superior; lê GET /logs. Ligada em .env.mock,
-  // desligada no .env.
+  // Página "Histórico de atividades" (/historico) e o relógio na barra superior; lê GET /logs. Ligada em .env e .env.mock,
+  // desligue com VITE_RECURSO_HISTORICO=false.
   historico: ligado(import.meta.env.VITE_RECURSO_HISTORICO),
 })
