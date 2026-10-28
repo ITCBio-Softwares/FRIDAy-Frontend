@@ -162,7 +162,7 @@ export default function Historico() {
                   <tr
                     key={a.id}
                     className="border-b border-border-faint"
-                    style={{ background: i % 2 === 1 ? 'var(--color-app-bg)' : '#fff' }}
+                    style={{ background: i % 2 === 1 ? 'var(--color-app-bg)' : 'var(--color-surface)' }}
                   >
                     <td className="px-3.5 py-2.5 text-muted-1">{formatarDataHora(a.ocorridoEm)}</td>
                     <th scope="row" className="truncate px-3.5 py-2.5 font-normal">
