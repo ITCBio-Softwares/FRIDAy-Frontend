@@ -11,6 +11,8 @@ let ApiError
 let normalizarDatas
 let servicos
 let queryClient
+let gravarSessao
+let aoExpirarSessao
 
 beforeAll(async () => {
   servidor = http.createServer((req, res) => {
@@ -41,6 +43,7 @@ beforeAll(async () => {
   ;({ api, ApiError, normalizarDatas } = await import('../../api/client'))
   ;({ servicos } = await import('../../api/servicos'))
   ;({ queryClient } = await import('../../api/queryClient'))
+  ;({ gravarSessao, aoExpirarSessao } = await import('../../api/sessao'))
 })
 
 afterAll(async () => {
@@ -53,6 +56,7 @@ beforeEach(() => {
   queryClient.clear() // as listas cruas ficam no cache: cada teste começa sem elas
   pedidos = []
   rotas = new Map()
+  gravarSessao(null)
 })
 
 const json =
@@ -359,5 +363,67 @@ describe('serviços', () => {
     expect(pedidos[0].url).toBe('/projetos/exportar?formato=xlsx&busca=abc&financiador=2')
     expect(servicos.financiadores.exportar).toBeTypeOf('function')
     expect(servicos.deducoes.exportar).toBeTypeOf('function')
+  })
+})
+
+describe('autenticação (rotas do autenticacao_router.py)', () => {
+  const USUARIO = { id: 'u1', nome: 'Ana', email: 'ana@exemplo.org', status: 'ATIVO', ultimo_login_em: '01/09/2026 10:00:00' }
+
+  it('login: envia e-mail e senha sem token e devolve o JWT e o usuário em camelCase', async () => {
+    rotas.set('POST /login', json({ access_token: 'jwt', token: 'jwt', token_type: 'bearer', usuario: USUARIO }))
+    const resposta = await servicos.auth.login('ana@exemplo.org', 'Senha1234')
+    expect(pedidos[0].corpo).toEqual({ email: 'ana@exemplo.org', senha: 'Senha1234' })
+    expect(pedidos[0].autorizacao).toBeUndefined()
+    expect(resposta).toMatchObject({ accessToken: 'jwt', token: 'jwt', tokenType: 'bearer' })
+    expect(resposta.usuario.ultimoLoginEm).toBe('2026-09-01T10:00:00')
+  })
+
+  it('com sessão, toda chamada leva Authorization: Bearer', async () => {
+    gravarSessao({ token: 'jwt-da-ana', usuario: USUARIO })
+    rotas.set('GET /usuarios/me', json(USUARIO))
+    await servicos.auth.eu()
+    expect(pedidos[0].autorizacao).toBe('Bearer jwt-da-ana')
+  })
+
+  it('login com 403 (usuário inativo) mostra a mensagem do backend e não derruba nada', async () => {
+    const avisos = vi.fn()
+    const parar = aoExpirarSessao(avisos)
+    rotas.set('POST /login', json({ detail: 'Este usuário está inativo. Fale com um administrador.' }, 403))
+    const erro = await servicos.auth.login('ivo@exemplo.org', 'Senha1234').catch((e) => e)
+    expect(erro).toMatchObject({ status: 403, message: 'Este usuário está inativo. Fale com um administrador.' })
+    expect(avisos).not.toHaveBeenCalled()
+    parar()
+  })
+
+  it('401 no login é "senha errada", não sessão expirada', async () => {
+    const avisos = vi.fn()
+    const parar = aoExpirarSessao(avisos)
+    rotas.set('POST /login', json({ detail: 'E-mail ou senha incorretos.' }, 401))
+    const erro = await servicos.auth.login('ana@exemplo.org', 'errada').catch((e) => e)
+    expect(erro.status).toBe(401)
+    expect(avisos).not.toHaveBeenCalled()
+    parar()
+  })
+
+  it('401 numa rota protegida avisa que a sessão expirou', async () => {
+    const avisos = vi.fn()
+    const parar = aoExpirarSessao(avisos)
+    gravarSessao({ token: 'vencido', usuario: USUARIO })
+    rotas.set('GET /usuarios/me', json({ detail: 'Sessão expirada ou token inválido.' }, 401))
+    const erro = await servicos.auth.eu().catch((e) => e)
+    expect(erro).toMatchObject({ status: 401, message: 'Sessão expirada ou token inválido.' })
+    expect(avisos).toHaveBeenCalledTimes(1)
+    parar()
+  })
+
+  it('esqueci a senha, redefinir e primeiro acesso usam as rotas e os campos do backend (nova_senha)', async () => {
+    rotas.set('POST /auth/esqueci-senha', json({ mensagem: 'ok1' }))
+    rotas.set('POST /auth/redefinir-senha', json({ mensagem: 'ok2' }))
+    rotas.set('POST /auth/primeiro-acesso', json({ mensagem: 'ok3' }))
+    gravarSessao({ token: 'jwt', usuario: USUARIO })
+    expect(await servicos.auth.esqueciSenha('ana@exemplo.org')).toEqual({ mensagem: 'ok1' })
+    expect(await servicos.auth.redefinirSenha('tok', 'NovaSenha1')).toEqual({ mensagem: 'ok2' })
+    expect(await servicos.auth.primeiroAcesso('NovaSenha1')).toEqual({ mensagem: 'ok3' })
+    expect(pedidos.map((p) => p.corpo)).toEqual([{ email: 'ana@exemplo.org' }, { token: 'tok', nova_senha: 'NovaSenha1' }, { nova_senha: 'NovaSenha1' }])
   })
 })

@@ -22,12 +22,16 @@ function tituloDoElemento(escopo, escopoId, { rubricasPorId, metasPorId, etapasP
 // Uma linha editável de um limiar já existente: nome, valor e cor podem mudar (PUT ao clicar em Salvar);
 // caráter e escopo não (mesmo recorte do "Limiares de alerta" dos formulários — ver ListaLimiares em
 // CampoFormulario.jsx, mesmo padrão visual).
-function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
+function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro, somenteLeitura }) {
   const valores = edicao ?? { nome: limiar.nome, valor: String(limiar.valor), cor: limiar.cor }
   const sujo = Boolean(edicao)
+  const travado = salvando || somenteLeitura
 
   return (
     <div className="rounded-md border border-border p-3">
+      {somenteLeitura && (
+        <p className="mb-2 text-xs text-muted-3">O backend só grava limiares do projeto inteiro: este só pode ser consultado.</p>
+      )}
       {erro && (
         <p role="alert" className="mb-2 text-sm text-critical">
           {erro}
@@ -41,7 +45,7 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
           aceitaDecimal={limiar.carater !== 'CRONOGRAMA'}
           valor={valores.valor}
           aoMudar={(v) => aoMudar({ valor: v })}
-          disabled={salvando}
+          disabled={travado}
           aria-label={`Valor de ${limiar.nome}`}
           className={`${CLASSE_INPUT} !w-24 shrink-0`}
         />
@@ -50,7 +54,7 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
         type="text"
         value={valores.nome}
         onChange={(e) => aoMudar({ nome: e.target.value })}
-        disabled={salvando}
+        disabled={travado}
         aria-label="Nome do limiar"
         className={`${CLASSE_INPUT} mb-2`}
       />
@@ -64,7 +68,7 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
               aria-checked={valores.cor === o.valor}
               aria-label={o.rotulo}
               title={o.rotulo}
-              disabled={salvando}
+              disabled={travado}
               onClick={() => aoMudar({ cor: o.valor })}
               className="flex h-6 w-6 items-center justify-center rounded-full disabled:opacity-50"
               style={{
@@ -75,7 +79,7 @@ function LinhaLimiar({ limiar, edicao, aoMudar, aoSalvar, salvando, erro }) {
             />
           ))}
         </div>
-        {sujo && (
+        {sujo && !somenteLeitura && (
           <button
             type="button"
             onClick={aoSalvar}
@@ -103,7 +107,8 @@ const dadosIniciais = (spec, projeto) => ({
 
 function NovoLimiarInline({ projeto, listas }) {
   const spec = FORM_SPECS.limiar
-  const camposVisiveis = spec.campos.filter((c) => c.chave !== 'projetoId' && c.chave !== 'ativo')
+  // Sem os níveis de meta/etapa/produto (campos virtuais): o backend só grava limiares do projeto inteiro.
+  const camposVisiveis = spec.campos.filter((c) => c.chave !== 'projetoId' && c.chave !== 'ativo' && !c.virtual)
   const [dados, setDados] = useState(() => dadosIniciais(spec, projeto))
   const [erros, setErros] = useState({})
   const [erroGeral, setErroGeral] = useState('')
@@ -251,6 +256,7 @@ export default function GerenciarLimiaresModal({ projeto, listas, aoFechar }) {
                     aoSalvar={() => salvar(l)}
                     salvando={salvandoId === l.id}
                     erro={erroPorId[l.id]}
+                    somenteLeitura={l.escopo !== 'PROJETO'}
                   />
                 ))}
               </div>

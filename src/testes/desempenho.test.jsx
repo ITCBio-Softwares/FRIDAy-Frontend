@@ -24,7 +24,9 @@ beforeEach(() => {
   gets = []
   const original = handler.tratar
   vi.spyOn(handler, 'tratar').mockImplementation((metodo, caminho, corpo) => {
-    if (metodo === 'GET') gets.push(caminho)
+    // /usuarios/me é a revalidação da sessão (AuthProvider) e /usuarios/me/preferencias o tema de quem entrou
+    // (PreferenciasProvider): não são consultas de tela
+    if (metodo === 'GET' && !caminho.startsWith('/usuarios/me')) gets.push(caminho)
     return original(metodo, caminho, corpo)
   })
 })

@@ -7,7 +7,6 @@ export const etapa = {
   recurso: 'etapas',
   lista: RECURSOS.gantt ? '/cronograma' : '/projetos', // o Gantt está escondido (src/config/recursos.js)
   ajuda: 'Etapa operacional de uma meta, com prazos planejados e reais. Produtos ligados a ela ficam sem etapa se ela for excluída.',
-  escopoLimiar: 'ETAPA',
   campos: [
     { chave: 'metaId', rotulo: 'Meta', tipo: 'select', opcoes: 'metas', obrigatorio: true, editavelEmEdicao: false },
     { chave: 'numero', rotulo: 'Número (sequencial)', tipo: 'inteiro', min: 1 },
@@ -20,11 +19,15 @@ export const etapa = {
     { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
     { chave: 'acoes', rotulo: 'Ações previstas', tipo: 'area' },
     { chave: 'justificativaAtraso', rotulo: 'Justificativa de atraso', tipo: 'area' },
-    // Lista de responsáveis (nome + e-mail), tabela própria no backend (RESPONSAVEL, 1-N com a etapa).
-    // O PUT substitui a lista inteira pela enviada; por isso o campo manda sempre todos, não só os novos.
-    { chave: 'responsaveis', rotulo: 'Responsáveis', tipo: 'listaResponsaveis' },
-    { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
+    // Responsáveis da etapa, escolhidos no cadastro global (N–N): vai `responsaveisIds` (ids). O `PUT` substitui a
+    // lista inteira (`[]` tira todos), por isso o campo manda sempre todos, não só os novos.
+    { chave: 'responsaveisIds', rotulo: 'Responsáveis', tipo: 'listaResponsaveis', requerListas: ['responsaveis'] },
   ],
+  // Ao editar, os responsáveis que a etapa já tem (objetos completos) voltam para o campo.
+  paraFormulario: (registro) => ({
+    ...registro,
+    responsaveisIds: (registro.responsaveis ?? []).map(({ id, nome, email }) => ({ id, nome, email: email ?? '' })),
+  }),
   validar: (d) => ({
     ...ordemDeDatas(d, 'dataInicioPrevista', 'dataFimPrevista', 'O término previsto não pode ser antes do início'),
     ...ordemDeDatas(d, 'dataInicioReal', 'dataFimReal', 'O término real não pode ser antes do início'),

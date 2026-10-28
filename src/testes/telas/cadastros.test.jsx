@@ -116,12 +116,12 @@ describe('Usuarios', () => {
 
     it('clicar no switch de um usuário ativo inativa na hora, sem diálogo de confirmação', async () => {
       const { usuario } = renderizarNaRota(rotas, '/usuarios')
-      await usuario.click(await screen.findByRole('switch', { name: 'Inativar Gabriela Lima' }))
+      await usuario.click(await screen.findByRole('switch', { name: 'Inativar Rafael Tavares' }))
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-      await waitFor(async () => expect((await servicos.usuarios.obter('u1')).status).toBe('INATIVO'))
+      await waitFor(async () => expect((await servicos.usuarios.obter('u2')).status).toBe('INATIVO'))
       expect(await screen.findByRole('status')).toHaveTextContent(/inativado/)
-      expect(await screen.findByRole('switch', { name: 'Ativar Gabriela Lima' })).toHaveAttribute('aria-checked', 'false')
+      expect(await screen.findByRole('switch', { name: 'Ativar Rafael Tavares' })).toHaveAttribute('aria-checked', 'false')
     })
 
     it('clicar no switch de um usuário inativo reativa na hora', async () => {
@@ -137,8 +137,8 @@ describe('Usuarios', () => {
       const nomes = () => screen.getAllByRole('rowheader').map((th) => th.textContent)
       await waitFor(() => expect(nomes()).toEqual(['Gabriela Lima', 'Helena Costa', 'Rafael Tavares']))
 
-      await usuario.click(screen.getByRole('switch', { name: 'Inativar Gabriela Lima' }))
-      await waitFor(async () => expect((await servicos.usuarios.obter('u1')).status).toBe('INATIVO'))
+      await usuario.click(screen.getByRole('switch', { name: 'Inativar Rafael Tavares' }))
+      await waitFor(async () => expect((await servicos.usuarios.obter('u2')).status).toBe('INATIVO'))
       expect(nomes()).toEqual(['Gabriela Lima', 'Helena Costa', 'Rafael Tavares'])
     })
   })

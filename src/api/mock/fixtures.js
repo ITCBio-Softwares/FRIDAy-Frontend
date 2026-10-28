@@ -55,12 +55,27 @@ export const contas = [
   },
 ]
 
+// Cadastro global de responsáveis (tabela `responsaveis` do backend: nome, e-mail único, `ativo`). As etapas ligam a
+// eles por `responsaveisIds` (N–N) e os projetos por `coordenadorId`; a leitura devolve a lista `responsaveis` da etapa.
+export const responsaveis = [
+  { id: 'r1', nome: 'Marina Albuquerque', email: 'marina.albuquerque@itcbio.org', ativo: true },
+  { id: 'r2', nome: 'Dr. André Santos', email: null, ativo: true },
+  { id: 'r3', nome: 'Rafael Tavares', email: 'rafael.tavares@itcbio.org', ativo: true },
+  { id: 'r4', nome: 'Helena Costa', email: 'helena.costa@itcbio.org', ativo: true },
+  { id: 'r5', nome: 'Paulo Antigo', email: 'paulo.antigo@itcbio.org', ativo: false },
+]
+
+// Validade do token JWT (singleton `configuracoes_sistema` do backend) e tema de cada usuário (`/usuarios/me/preferencias`).
+export const configuracaoSistema = [{ tokenValidadeHoras: 9, atualizadoEm: '2026-09-01T10:00:00' }]
+export const preferencias = []
+
 export const projetos = [
   {
     id: 'p1',
     nome: 'Bioprospecção de Compostos Marinhos',
     apelido: 'PROJ-01',
     coordenador: 'Marina Albuquerque',
+    coordenadorId: 'r1',
     linkPasta: null,
     descricao: 'Triagem de extratos de organismos marinhos com potencial biotecnológico.',
     financiadorId: 'f1',
@@ -77,6 +92,7 @@ export const projetos = [
     nome: 'Biofábrica de Enzimas Industriais',
     apelido: 'PROJ-02',
     coordenador: 'Rafael Tavares',
+    coordenadorId: 'r3',
     linkPasta: null,
     descricao: 'Produção em escala piloto de enzimas para a indústria têxtil.',
     financiadorId: 'f2',
@@ -93,6 +109,7 @@ export const projetos = [
     nome: 'Plataforma Interna de Sequenciamento',
     apelido: 'PROJ-03',
     coordenador: 'Helena Costa',
+    coordenadorId: 'r4',
     linkPasta: null,
     descricao: null,
     financiadorId: 'f3',
@@ -1397,10 +1414,7 @@ export const etapas = [
     numero: 1,
     titulo: 'Expedições de coleta',
     responsavel: 'Marina Albuquerque',
-    responsaveis: [
-      { nome: 'Marina Albuquerque', email: 'marina.albuquerque@itcbio.org' },
-      { nome: 'Dr. André Santos', email: null },
-    ],
+    responsaveisIds: ['r1', 'r2'],
     dataInicioPrevista: '2025-03-01',
     dataFimPrevista: '2025-06-30',
     dataInicioReal: '2025-03-05',
@@ -1502,10 +1516,33 @@ export const produtos = [
   },
 ]
 
+// `senhaHash` = sha256(senha + ':' + pimenta) — ver hashSenha em src/api/mock/handler.js. As senhas em
+// texto claro (só pra login manual/testes) estão em docs/SENHAS_MOCK.md; nunca ficam aqui no código.
 export const usuarios = [
-  { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO' },
-  { id: 'u2', nome: 'Rafael Tavares', email: 'rafael@exemplo.org', status: 'ATIVO' },
-  { id: 'u3', nome: 'Helena Costa', email: 'helena@exemplo.org', status: 'INATIVO' },
+  {
+    id: 'u1',
+    nome: 'Gabriela Lima',
+    email: 'gabriela@exemplo.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '433d8c6b011fb0ee330a7310ea894c7530f269fb7ee09ddca54e43fc4188f992',
+  },
+  {
+    id: 'u2',
+    nome: 'Rafael Tavares',
+    email: 'rafael@exemplo.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'ccffdc294de4948d4eac3c44f264d61b4718b8125cd238058dc5dd79e0d1aba9',
+  },
+  {
+    id: 'u3',
+    nome: 'Helena Costa',
+    email: 'helena@exemplo.org',
+    status: 'INATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '0feb300e0e4bdd50e8acf7919910265ee8b19dc504b99f23af079230bfc65d26',
+  },
 ]
 
 // Log de atividades (página "Histórico de atividades"): só duas entradas, o bastante para os testes.

@@ -23,17 +23,89 @@ const pad = (n) => String(n).padStart(2, '0')
 // ---------------------------------------------------------------------------------------------------------
 // Usuários (os do seed do backend, sem senha)
 // ---------------------------------------------------------------------------------------------------------
+// `senhaHash` = sha256(senha + ':' + pimenta) — ver hashSenha em src/api/mock/handler.js. As senhas em
+// texto claro (pra login manual nesta base de demonstração) estão em docs/SENHAS_MOCK.md.
 export const usuarios = [
-  { id: 'u-admin', nome: 'Administrador Geral', email: 'admin@sigpro.org', status: 'ATIVO' },
-  { id: 'u-gestora', nome: 'Coordenadora de Projetos', email: 'gestora@sigpro.org', status: 'ATIVO' },
-  { id: 'u-auditor', nome: 'Auditor Financeiro', email: 'auditor@sigpro.org', status: 'ATIVO' },
-  { id: 'u-roberto', nome: 'Dr. Roberto Cavalcanti', email: 'roberto.cavalcanti@itcbio.org', status: 'ATIVO' },
-  { id: 'u-juliana', nome: 'Dra. Juliana Vasconcelos', email: 'juliana.vasconcelos@itcbio.org', status: 'ATIVO' },
-  { id: 'u-marcos', nome: 'Prof. Marcos Antônio Ferreira', email: 'marcos.ferreira@ufpe.br', status: 'ATIVO' },
-  { id: 'u-camila', nome: 'Dra. Camila Torres', email: 'camila.torres@ufpe.br', status: 'ATIVO' },
-  { id: 'u-marcelo', nome: 'Eng. Marcelo Cavalcanti', email: 'marcelo.cavalcanti@itcbio.org', status: 'ATIVO' },
-  { id: 'u-mariana', nome: 'Mariana Prado', email: 'mariana.prado@bnb.gov.br', status: 'ATIVO' },
-  { id: 'u-lucas', nome: 'Lucas Albuquerque', email: 'lucas.albuquerque@sigpro.org', status: 'INATIVO' },
+  {
+    id: 'u-admin',
+    nome: 'Administrador Geral',
+    email: 'admin@sigpro.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '2be1e25470f23a16a915962949117c5f53065757180f54346f43b88255ccce45',
+  },
+  {
+    id: 'u-gestora',
+    nome: 'Coordenadora de Projetos',
+    email: 'gestora@sigpro.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '6c70706839075a856e815ca870004ad84607cd1178af57fa911f488dce926500',
+  },
+  {
+    id: 'u-auditor',
+    nome: 'Auditor Financeiro',
+    email: 'auditor@sigpro.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'f74298f22209261a6dc4f3349953155d4540e367b8377d1afa92be1d553b884a',
+  },
+  {
+    id: 'u-roberto',
+    nome: 'Dr. Roberto Cavalcanti',
+    email: 'roberto.cavalcanti@itcbio.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '89bde25e67f39e6800e771f640ba8670116df16cbacc0f83d8f3d6fed99c14aa',
+  },
+  {
+    id: 'u-juliana',
+    nome: 'Dra. Juliana Vasconcelos',
+    email: 'juliana.vasconcelos@itcbio.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '0008567d451768c9134a11358da2a129078768929dbf2f53553a416775dd28cb',
+  },
+  {
+    id: 'u-marcos',
+    nome: 'Prof. Marcos Antônio Ferreira',
+    email: 'marcos.ferreira@ufpe.br',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'af919b0f6d739b4890279653da853ed84fcc6d2250c2ec465e9acf9d54820285',
+  },
+  {
+    id: 'u-camila',
+    nome: 'Dra. Camila Torres',
+    email: 'camila.torres@ufpe.br',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '110fde20a1987906395cdc6f854a99c66b48376f3fc4d5e51237d017259e297f',
+  },
+  {
+    id: 'u-marcelo',
+    nome: 'Eng. Marcelo Cavalcanti',
+    email: 'marcelo.cavalcanti@itcbio.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '6675f486fca40f3e59c772c64278e5455d5efb0831dd450ed85845b59e1ad1c7',
+  },
+  {
+    id: 'u-mariana',
+    nome: 'Mariana Prado',
+    email: 'mariana.prado@bnb.gov.br',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'af900ae09c00f14a0e00b8a7d0b42248389d62e716374198a9ae0e6d69fea557',
+  },
+  {
+    id: 'u-lucas',
+    nome: 'Lucas Albuquerque',
+    email: 'lucas.albuquerque@sigpro.org',
+    status: 'INATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'd85f665015059ec0ed9b8ff04f2b844183001b18ee3fa396ae14945ba66a49c2',
+  },
 ]
 
 // ---------------------------------------------------------------------------------------------------------
@@ -383,12 +455,20 @@ const PROJETOS = [
   },
 ]
 
+// Cadastro global de responsáveis: um por nome que aparece como coordenador de projeto ou responsável de etapa.
+const NOMES_RESPONSAVEIS = new Map()
+const idResponsavel = (nome) => {
+  if (!NOMES_RESPONSAVEIS.has(nome)) NOMES_RESPONSAVEIS.set(nome, `resp-${NOMES_RESPONSAVEIS.size + 1}`)
+  return NOMES_RESPONSAVEIS.get(nome)
+}
+
 const idProjeto = (p) => `prj-${p.chave}`
 export const projetos = PROJETOS.map((p) => ({
   id: idProjeto(p),
   nome: p.nome,
   apelido: p.apelido,
   coordenador: p.coordenador,
+  coordenadorId: idResponsavel(p.coordenador),
   linkPasta: `https://drive.google.com/drive/folders/${p.apelido.toLowerCase()}`,
   descricao: p.descricao,
   financiadorId: p.fin,
@@ -789,7 +869,7 @@ const E = (chave, meta, numero, titulo, status, resp, ini, fim, extra = {}) => (
   numero,
   titulo,
   responsavel: resp,
-  responsaveis: [{ nome: resp, email: null }],
+  responsaveisIds: [idResponsavel(resp)],
   dataInicioPrevista: ini,
   dataFimPrevista: fim,
   dataInicioReal: status === 'A_INICIAR' ? null : ini,
@@ -1169,6 +1249,14 @@ export const notificacoes = [
   N(13, 'robo-vants', 7, null),
   N(14, 'smart-critico', 7, null),
 ]
+
+// Cadastro global de responsáveis (tabela `responsaveis` do backend): quem coordena um projeto ou responde por uma etapa.
+// O e-mail é opcional: na base de demonstração ficam sem.
+export const responsaveis = [...NOMES_RESPONSAVEIS].map(([nome, id]) => ({ id, nome, email: null, ativo: true }))
+
+// Validade do token JWT (singleton `configuracoes_sistema` do backend) e tema de cada usuário (`/usuarios/me/preferencias`).
+export const configuracaoSistema = [{ tokenValidadeHoras: 9, atualizadoEm: '2026-09-01T10:00:00' }]
+export const preferencias = []
 
 // ---------------------------------------------------------------------------------------------------------
 // Log de atividades dos usuários (página "Histórico de atividades", só no mock: GET /atividades)

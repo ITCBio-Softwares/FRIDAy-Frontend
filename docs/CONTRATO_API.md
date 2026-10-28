@@ -55,7 +55,7 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 |---|---|---|---|---|---|
 | `nome` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
 | `apelido` | string | não | ≤ 50 caracteres | editável |  |
-| `coordenador` | string | não | ≤ 150 caracteres | editável |  |
+| `coordenador_id` | string (id) | não |  | editável | id de `responsaveis` |
 | `financiador_id` | string (id) | não |  | editável | id de `financiadores` |
 | `conta_id` | string (id) | não |  | editável | id de `contas` |
 | `instituicao` | string (enum) | sim |  | editável | `ITCBIO`, `UFPE` |
@@ -108,7 +108,6 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 | `gasto_anterior` | number | não | ≥ 0 | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
-| `novos_limiares` | undefined | não |  | editável |  |
 
 ## Dedução (`deducao`)
 
@@ -141,7 +140,6 @@ Telas do front: `/metas/novo` e `/metas/:id/editar`.
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
 | `objetivo` | string | não |  | editável |  |
 | `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA`, `PENDENTE` |
-| `novos_limiares` | undefined | não |  | editável |  |
 
 ## Etapa (`etapa`)
 
@@ -161,8 +159,7 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 | `descricao` | string | não |  | editável |  |
 | `acoes` | string | não |  | editável |  |
 | `justificativa_atraso` | string | não |  | editável |  |
-| `responsaveis` | array de objeto `{ nome, email }` | não |  | editável |  |
-| `novos_limiares` | undefined | não |  | editável |  |
+| `responsaveis_ids` | array de string (ids de responsáveis do cadastro) | não |  | editável |  |
 
 ## Produto (`produto`)
 
@@ -182,7 +179,6 @@ Telas do front: `/produtos/novo` e `/produtos/:id/editar`.
 | `data_entrega_real` | string `AAAA-MM-DD` | não |  | editável |  |
 | `link_pasta` | string (URL http/https) | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
-| `novos_limiares` | undefined | não |  | editável |  |
 
 ## Usuário (`usuario`)
 

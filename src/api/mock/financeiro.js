@@ -159,3 +159,28 @@ export function sincronizarEtapasFinanceiro(corpo = {}) {
       : crud('POST', 'etapasFinanceiro', undefined, { projetoId: projeto.id, ...dados })
   })
 }
+
+// PUT /limiares/projeto/{id}/sincronizar (LimiarProjetoService do backend): único jeito de gravar limiares, e só os do
+// projeto inteiro (escopo PROJETO). Itens com `id` atualizam; sem `id` criam. O que ficar de fora da lista não muda
+// (para inativar, mande o item com `ativo: false`). Valida o lote antes de gravar (422 para id repetido ou que não é
+// um limiar de escopo PROJETO deste projeto; 404 se o projeto não existe).
+export function sincronizarLimiaresDoProjeto(projetoId, corpo = {}) {
+  if (!achar('projetos', projetoId)) throw new ApiError(404, `Projeto com ID '${projetoId}' não encontrado.`)
+  const itens = corpo.limiares ?? []
+  const raiz = tabelas.limiares.filter((l) => l.projetoId === projetoId && l.escopo === 'PROJETO' && !l.escopoId)
+  const vistos = new Set()
+  for (const item of itens) {
+    if (!item.id) continue
+    if (vistos.has(item.id)) throw new ApiError(422, `ID de limiar duplicado no payload: '${item.id}'.`)
+    vistos.add(item.id)
+    if (!raiz.some((l) => l.id === item.id)) {
+      throw new ApiError(422, `Limiar com ID '${item.id}' não pertence ao escopo PROJETO deste projeto ou não existe.`)
+    }
+  }
+  return itens.map((item) => {
+    const dados = { nome: item.nome, valor: item.valor, carater: item.carater, cor: item.cor, ativo: item.ativo ?? true }
+    return item.id
+      ? crud('PUT', 'limiares', item.id, dados)
+      : crud('POST', 'limiares', undefined, { ...dados, projetoId, escopo: 'PROJETO', escopoId: null })
+  })
+}

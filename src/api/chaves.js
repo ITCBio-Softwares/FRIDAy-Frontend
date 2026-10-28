@@ -13,6 +13,9 @@ export const CHAVES = {
   produtos: 'produtos',
   usuarios: 'usuarios',
   atividades: 'atividades',
+  responsaveis: 'responsaveis',
+  configuracaoSistema: 'configuracao-sistema',
+  preferencias: 'preferencias',
   limiares: 'limiares',
   notificacoes: 'notificacoes',
   notificacoesEntregues: 'notificacoes-entregues',
@@ -65,6 +68,10 @@ export const AFETA = {
   limiares: [C.limiares, C.notificacoes, C.notificacoesEntregues],
   notificacoes: [C.notificacoes, C.notificacoesEntregues],
   usuarios: [C.usuarios],
+  // Renomear ou apagar um responsável mexe no nome de coordenador dos projetos e nas etapas em que ele atua.
+  responsaveis: [C.responsaveis, C.projetos, C.etapas, C.cronograma, CRONOGRAMA_DO_PROJETO],
+  configuracaoSistema: [C.configuracaoSistema],
+  preferencias: [C.preferencias],
   // Encerrar e reabrir mexem nas etapas e nas sobras repassadas às fatias; as deduções mostram o número da etapa.
   etapasFinanceiro: [C.etapasFinanceiro, C.rubricasEtapa, C.rubricas, C.deducoes, C.dashboard],
   rubricasEtapa: [C.rubricasEtapa, C.rubricas, C.deducoes, C.dashboard, C.projetos],

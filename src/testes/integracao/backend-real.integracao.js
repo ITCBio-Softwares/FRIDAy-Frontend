@@ -1,13 +1,23 @@
 // Fluxos de escrita contra o Backend de verdade (sem mock). Rodar com `npm run test:integracao`.
 // Tudo que é criado leva o prefixo abaixo e é inativado/removido no final (inativar mantém a linha no banco: use banco de desenvolvimento).
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { servicos } from '../../api/servicos'
 import { ApiError } from '../../api/client'
 import { listarTudo } from '../../api/colecoes'
+import { gravarSessao } from '../../api/sessao'
 
 const P = `ZZ-INTEG-${Date.now()}`
 const num = (v) => Number(v)
 const limpar = []
+
+// Todas as rotas de negócio exigem token: entra com um usuário do banco de desenvolvimento (o do `popular_banco.py` do
+// Backend, por padrão). Outro usuário: INTEGRACAO_EMAIL e INTEGRACAO_SENHA.
+beforeAll(async () => {
+  const email = process.env.INTEGRACAO_EMAIL ?? 'admin@sigpro.org'
+  const senha = process.env.INTEGRACAO_SENHA ?? 'Admin@2026'
+  const resposta = await servicos.auth.login(email, senha)
+  gravarSessao({ token: resposta.accessToken ?? resposta.token, usuario: resposta.usuario })
+})
 
 afterAll(async () => {
   for (const fn of limpar.reverse()) await fn().catch(() => {})
@@ -75,16 +85,22 @@ describe('Backend real', () => {
     expect((await servicos.etapasFinanceiro.sincronizar(ids.proj, sobreposta).catch((e) => e)).status).toBe(400)
 
     const salvas = await servicos.etapasFinanceiro.sincronizar(ids.proj, etapas)
-    const [e1, e2] = [...salvas].sort((a, b) => a.numero - b.numero)
+    const [e1] = [...salvas].sort((a, b) => a.numero - b.numero)
     // Registrada antes da rubrica/dedução: como `limpar` roda ao contrário, só roda depois de inativá-las.
     limpar.push(() => servicos.etapasFinanceiro.sincronizar(ids.proj, []))
 
     const r = await servicos.rubricas.criar({ projetoId: ids.proj, nome: `${P} Rub`, categoria: 'MATERIAL_CONSUMO', valorOrcado: 1000 })
     ids.rub = r.id
     limpar.push(() => servicos.rubricas.remover(r.id))
-    const f1 = await servicos.rubricasEtapa.criar({ rubricaId: r.id, etapaFinanceiroId: e1.id, valorBase: 600, ajustadoManualmente: false })
-    const f2 = await servicos.rubricasEtapa.criar({ rubricaId: r.id, etapaFinanceiroId: e2.id, valorBase: 400, ajustadoManualmente: false })
+    // O backend gera as fatias sozinho ao criar a rubrica (uma por etapa, proporcional ao valor distribuído).
+    const fatiasDaRubrica = (await listarTudo(`/rubricas-etapa?rubrica_id=${r.id}`)).sort((x, y) => num(y.valorBase) - num(x.valorBase))
+    expect(fatiasDaRubrica.map((f) => num(f.valorBase))).toEqual([600, 400])
+    const [f1, f2] = fatiasDaRubrica
     expect(f1.ajustadoManualmente).toBe(false)
+    // Mudar o valor orçado recalcula as fatias.
+    await servicos.rubricas.atualizar(r.id, { valorOrcado: 500 })
+    expect((await listarTudo(`/rubricas-etapa?rubrica_id=${r.id}`)).map((f) => num(f.valorBase)).sort((x, y) => y - x)).toEqual([300, 200])
+    await servicos.rubricas.atualizar(r.id, { valorOrcado: 1000 })
 
     const d = await servicos.deducoes.criar({
       rubricaId: r.id,
@@ -125,11 +141,110 @@ describe('Backend real', () => {
     expect((await servicos.produtos.listar()).some((x) => x.id === pr.id)).toBe(true)
   })
 
+  it('limiares do projeto: sincronizar cria, atualiza e inativa (PUT /limiares/projeto/{id}/sincronizar)', async () => {
+    const base = { carater: 'FINANCEIRO', cor: '#E2735F' }
+    const criados = await servicos.limiares.sincronizar(ids.proj, [{ ...base, nome: `${P} L1`, valor: 70, ativo: true }])
+    expect(criados.find((l) => l.nome === `${P} L1`)).toMatchObject({ escopo: 'PROJETO', projetoId: ids.proj })
+    const l1 = criados.find((l) => l.nome === `${P} L1`)
+    const editado = await servicos.limiares.atualizar(l1.id, { valor: 75 })
+    expect(num(editado.valor)).toBe(75)
+    const outro = await servicos.limiares.criar({ ...base, projetoId: ids.proj, nome: `${P} L2`, valor: 90 })
+    expect(outro.nome).toBe(`${P} L2`)
+    // sem POST/PUT soltos
+    const erro = await servicos.limiares.sincronizar('00000000-0000-0000-0000-000000000000', []).catch((e) => e)
+    expect(erro.status).toBe(404)
+    // inativa os dois ao final
+    await servicos.limiares.sincronizar(ids.proj, [
+      { id: l1.id, ...base, nome: l1.nome, valor: 75, ativo: false },
+      { id: outro.id, ...base, nome: outro.nome, valor: 90, ativo: false },
+    ])
+  })
+
   it('usuário: criar, trocar nome e inativar', async () => {
     const u = await servicos.usuarios.criar({ nome: `${P} User`, email: `${P.toLowerCase()}@teste.com`, senha: 'Senha123' })
     limpar.push(() => servicos.usuarios.remover(u.id))
     await servicos.usuarios.atualizar(u.id, { nome: `${P} User 2` })
     expect((await servicos.usuarios.obter(u.id)).nome).toBe(`${P} User 2`)
+  })
+})
+
+describe('Backend real: responsáveis, configurações e preferências', () => {
+  const ids = {}
+
+  it('responsáveis: criar (e-mail em minúsculas), recusar duplicado (400), editar e filtrar por busca', async () => {
+    const r = await servicos.responsaveis.criar({ nome: `${P} Pessoa`, email: `${P.toLowerCase()}@Exemplo.ORG` })
+    ids.resp = r.id
+    limpar.push(() => servicos.responsaveis.remover(r.id))
+    expect(r).toMatchObject({ ativo: true, email: `${P.toLowerCase()}@exemplo.org` })
+
+    const duplicado = await servicos.responsaveis.criar({ nome: 'Outro nome', email: r.email }).catch((e) => e)
+    expect(duplicado).toBeInstanceOf(ApiError)
+    expect(duplicado.status).toBe(400)
+
+    await servicos.responsaveis.atualizar(r.id, { nome: `${P} Pessoa Editada` })
+    expect((await servicos.responsaveis.obter(r.id)).nome).toBe(`${P} Pessoa Editada`)
+    const achados = await listarTudo(`/responsaveis?q=${encodeURIComponent(P)}`)
+    expect(achados.map((x) => x.id)).toContain(r.id)
+  })
+
+  it('coordenador do projeto: coordenador_id copia o nome e renomear a pessoa atualiza o projeto', async () => {
+    const p = await servicos.projetos.criar({ nome: `${P} ProjCoord`, instituicao: 'ITCBIO', coordenadorId: ids.resp })
+    limpar.push(() => servicos.projetos.remover(p.id))
+    expect(p).toMatchObject({ coordenadorId: ids.resp, coordenador: `${P} Pessoa Editada` })
+
+    await servicos.responsaveis.atualizar(ids.resp, { nome: `${P} Pessoa Renomeada` })
+    expect((await servicos.projetos.obter(p.id)).coordenador).toBe(`${P} Pessoa Renomeada`)
+
+    const recusa = await servicos.projetos.atualizar(p.id, { coordenadorId: '00000000-0000-0000-0000-000000000000' }).catch((e) => e)
+    expect(recusa.status).toBe(422)
+    const limpo = await servicos.projetos.atualizar(p.id, { coordenadorId: null })
+    expect(limpo.coordenadorId).toBeNull()
+  })
+
+  it('responsáveis da etapa: o PUT /etapas/{id}/responsaveis substitui o lote e ?projeto_id filtra', async () => {
+    const projeto = await servicos.projetos.criar({ nome: `${P} ProjEtapa`, instituicao: 'ITCBIO' })
+    limpar.push(() => servicos.projetos.remover(projeto.id))
+    const meta = await servicos.metas.criar({ projetoId: projeto.id, titulo: `${P} MetaResp` })
+    limpar.push(() => servicos.metas.remover(meta.id))
+    const etapa = await servicos.etapas.criar({ metaId: meta.id, titulo: `${P} EtapaResp`, responsaveisIds: [ids.resp] })
+    limpar.push(() => servicos.etapas.remover(etapa.id))
+    expect(etapa.responsaveis.map((x) => x.id)).toEqual([ids.resp])
+
+    expect((await listarTudo(`/responsaveis?projeto_id=${projeto.id}`)).map((x) => x.id)).toContain(ids.resp)
+    expect(await servicos.etapas.sincronizarResponsaveis(etapa.id, [])).toEqual([])
+    expect((await servicos.etapas.obter(etapa.id)).responsaveis).toEqual([])
+    const posta = await servicos.etapas.sincronizarResponsaveis(etapa.id, [ids.resp])
+    expect(posta.map((x) => x.id)).toEqual([ids.resp])
+
+    // inativado, o responsável some da lista padrão e não pode entrar em outra etapa (422), mas continua na etapa onde já estava
+    await servicos.responsaveis.atualizar(ids.resp, { ativo: false })
+    expect((await servicos.responsaveis.listar()).map((x) => x.id)).not.toContain(ids.resp)
+    expect((await servicos.responsaveis.listarInativos()).map((x) => x.id)).toContain(ids.resp)
+    const outra = await servicos.etapas.criar({ metaId: meta.id, titulo: `${P} EtapaOutra`, responsaveisIds: [ids.resp] }).catch((e) => e)
+    expect(outra.status).toBe(422)
+    await servicos.responsaveis.atualizar(ids.resp, { ativo: true })
+  })
+
+  it('configuração do sistema: validade do token de 1 a 168 horas', async () => {
+    const original = (await servicos.configuracoes.sistema()).tokenValidadeHoras
+    limpar.push(() => servicos.configuracoes.atualizarSistema(original))
+    const nova = original === 24 ? 25 : 24
+    expect((await servicos.configuracoes.atualizarSistema(nova)).tokenValidadeHoras).toBe(nova)
+    expect((await servicos.configuracoes.sistema()).tokenValidadeHoras).toBe(nova)
+    for (const invalido of [0, 169]) {
+      const erro = await servicos.configuracoes.atualizarSistema(invalido).catch((e) => e)
+      expect(erro.status).toBe(422)
+      expect(erro.campos).toHaveProperty('tokenValidadeHoras')
+    }
+  })
+
+  it('preferências do usuário: tema claro/escuro (e 422 para outro valor)', async () => {
+    const original = (await servicos.preferencias.obter()).tema
+    limpar.push(() => servicos.preferencias.atualizar(original))
+    const outro = original === 'escuro' ? 'claro' : 'escuro'
+    expect((await servicos.preferencias.atualizar(outro)).tema).toBe(outro)
+    expect((await servicos.preferencias.obter()).tema).toBe(outro)
+    expect((await servicos.preferencias.atualizar('roxo').catch((e) => e)).status).toBe(422)
   })
 })
 

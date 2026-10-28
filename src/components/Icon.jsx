@@ -8,7 +8,8 @@ export default function Icon({ name, size = 18, className = '' }) {
     if (import.meta.env.DEV) console.warn(`Ícone desconhecido: "${name}" (src/components/icones.js)`)
     return null
   }
-  return <img src={url} alt="" width={size} height={size} className={className} />
+  // A classe `icone-escuro` deixa o traço preto legível no tema escuro (ver index.css).
+  return <img src={url} alt="" width={size} height={size} className={`icone-escuro ${className}`.trim()} />
 }
 
 // O mesmo ícone pintado de outra cor (ex.: usuário ativo em verde, inativo em vermelho): o PNG serve de

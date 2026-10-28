@@ -10,7 +10,6 @@ import {
   redistribuirRubricasDoProjeto,
   sincronizarEtapasFinanceiro,
   sincronizarLimiares,
-  sincronizarRubricasEtapa,
 } from '../api/sincronizacao'
 import { useExcluirRegistro, useLimiaresDoProjeto, useRegistro, useSalvarRegistro } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
@@ -36,6 +35,7 @@ const LISTAS = {
   metas: servicos.metas.listar,
   etapas: servicos.etapas.listar,
   produtos: servicos.produtos.listar,
+  responsaveis: servicos.responsaveis.listar,
 }
 
 const NOME_DA_LISTA = {
@@ -171,9 +171,9 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
           const elementoId = emEdicao ? id : resposta?.id
           try {
             await sincronizarLimiares(spec, dados, elementoId, listas)
-            // Etapas primeiro, depois as fatias das rubricas (que dependem das etapas já salvas).
+            // As fatias de uma rubrica nova ou de valor alterado o backend gera sozinho; mudando as etapas do projeto,
+            // quem refaz a divisão das rubricas é o front (o sincronizar de etapas não redistribui).
             if (await sincronizarEtapasFinanceiro(spec, dados, elementoId)) await redistribuirRubricasDoProjeto(elementoId)
-            await sincronizarRubricasEtapa(spec, dados, elementoId)
             ui.showToast(`${nomeDoRegistro(spec)} — registro ${emEdicao ? 'atualizado' : 'salvo'}`)
           } catch (erro) {
             // O registro principal já salvou; só um efeito colateral (limiar, etapa financeira ou fatia

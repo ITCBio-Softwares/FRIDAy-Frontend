@@ -1,12 +1,14 @@
 import { CLASSE_INPUT } from './campos/estilos'
 import { InputNumerico } from './campos/InputNumerico'
+import InputSenha from './campos/InputSenha'
 import { ItensDeducao } from './campos/ItensDeducao'
 import { EtapasFinanceiroProjeto } from './campos/EtapasFinanceiroProjeto'
 import { ListaLimiares } from './campos/ListaLimiares'
 import { ListaResponsaveis } from './campos/ListaResponsaveis'
+import { SelecaoResponsavel } from './campos/SelecaoResponsavel'
 import { ListaSuspensaMultipla } from './campos/ListaSuspensaMultipla'
 
-const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', senha: 'password', data: 'date', mes: 'month' }
+const TIPO_DO_INPUT = { texto: 'text', email: 'email', url: 'url', data: 'date', mes: 'month' }
 const AUTOCOMPLETE = { email: 'email', senha: 'new-password' }
 
 // Um campo de formulário dirigido por uma entrada de FORM_SPECS (src/forms/formSpecs.js).
@@ -72,8 +74,10 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
         ))}
       </div>
     )
+  } else if (campo.tipo === 'responsavel') {
+    controle = <SelecaoResponsavel props={props} valor={valor} opcoes={opcoes} aoMudar={aoMudar} />
   } else if (campo.tipo === 'listaResponsaveis') {
-    controle = <ListaResponsaveis campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
+    controle = <ListaResponsaveis campo={campo} valor={valor} desabilitado={desabilitado} opcoes={opcoes} aoMudar={aoMudar} />
   } else if (campo.tipo === 'limiares') {
     controle = <ListaLimiares campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
   } else if (campo.tipo === 'itensDeducao') {
@@ -91,6 +95,8 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
     controle = (
       <InputNumerico {...props} aceitaDecimal={campo.tipo === 'float'} valor={valor ?? ''} aoMudar={aoMudar} className={CLASSE_INPUT} />
     )
+  } else if (campo.tipo === 'senha') {
+    controle = <InputSenha {...props} autoComplete={AUTOCOMPLETE.senha} value={valor ?? ''} onChange={texto} />
   } else {
     controle = (
       <input

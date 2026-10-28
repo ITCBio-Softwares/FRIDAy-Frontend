@@ -9,6 +9,7 @@ export const CAMPOS = {
     'nome',
     'apelido',
     'coordenador',
+    'coordenadorId',
     'linkPasta',
     'descricao',
     'financiadorId',
@@ -20,6 +21,7 @@ export const CAMPOS = {
     'status',
     'ativo',
   ],
+  responsaveis: ['nome', 'email', 'ativo'],
   limiares: ['projetoId', 'nome', 'valor', 'carater', 'escopo', 'escopoId', 'cor', 'ativo'],
   // Entidade nova "Etapa Financeiro" (parcela do financiador) — diferente de `etapas` (cronograma), mais abaixo.
   etapasFinanceiro: [
@@ -68,7 +70,7 @@ export const CAMPOS = {
     'numero',
     'titulo',
     'responsavel',
-    'responsaveis',
+    'responsaveisIds',
     'dataInicioPrevista',
     'dataFimPrevista',
     'dataInicioReal',
@@ -99,6 +101,7 @@ export const CAMPOS = {
 // Obrigatórios ao criar e tamanho mínimo do texto.
 export const OBRIGATORIOS = {
   financiadores: { nome: 2 },
+  responsaveis: { nome: 2 },
   contas: { financiadorId: 0, nome: 2 },
   projetos: { nome: 3 },
   limiares: { projetoId: 0, nome: 2, valor: 0, carater: 0 },
@@ -118,6 +121,7 @@ export const UNICOS = { financiadores: ['nome'], projetos: ['nome', 'apelido'], 
 
 export const PADROES = {
   financiadores: { ativo: true },
+  responsaveis: { email: null, ativo: true },
   contas: { ativo: true },
   projetos: { ativo: true, instituicao: 'ITCBIO', status: ['EM_PROCESSO'], valorOrcado: 0 },
   limiares: { escopo: 'PROJETO', ativo: true },
@@ -126,7 +130,7 @@ export const PADROES = {
   rubricas: { ativo: true, gastoAnterior: 0 },
   deducoes: { ativo: true, situacaoFinanceira: 'A_PAGAR', itens: [] },
   metas: { status: 'A_INICIAR', ativo: true },
-  etapas: { status: 'A_INICIAR', ativo: true },
+  etapas: { status: 'A_INICIAR', ativo: true, responsaveisIds: [] },
   produtos: { metaId: null, etapaId: null, status: 'PLANEJADO', ativo: true },
   usuarios: { status: 'ATIVO' },
   notificacoes: { ultimoEnvio: null, resolvido: false, resolvidoEm: null },

@@ -1,4 +1,4 @@
-import { api } from './client'
+import { api, ApiError } from './client'
 import { crud, gravando, listarTudo } from './colecoes'
 import {
   listarComProjeto,
@@ -31,7 +31,7 @@ import { buscarDashboard } from './dashboard'
 //   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
 //   rubricas, deduções, produtos, metas e etapas; em alertas é exclusão física.
-// O que ainda NÃO existe no backend: /dashboard e /usuarios/exportar (e as
+// O que ainda NÃO existe no backend: /usuarios/exportar (e as
 // exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e a planilha têm reserva
 // no próprio front.
 
@@ -42,6 +42,46 @@ const exportador =
   (recurso, nomePadrao) =>
   (consulta = '') =>
     api.baixar(`${recurso}/exportar?formato=xlsx${consulta ? `&${consulta}` : ''}`, nomePadrao)
+
+// O backend só grava limiares em lote e só os do projeto inteiro: `PUT /limiares/projeto/{id}/sincronizar` com
+// `{ limiares: [{ id?, nome, valor, carater, cor, ativo }] }` (com `id` atualiza, sem `id` cria; o que ficar de fora não
+// muda). Não há `POST`, `PUT` nem `DELETE` de um limiar. `criar` e `atualizar` abaixo montam esse lote por cima do que
+// o projeto já tem, para as telas continuarem chamando um limiar por vez; limiar de rubrica, meta, etapa ou produto
+// (que o backend ainda lê, mas não grava) é recusado aqui mesmo.
+function limiares() {
+  const base = crud('/limiares')
+  const itemDoLote = (l) => ({ id: l.id, nome: l.nome, valor: l.valor, carater: l.carater, cor: l.cor, ativo: l.ativo ?? true })
+  const doProjetoInteiro = (lista) => lista.filter((l) => l.escopo === 'PROJETO' && !l.escopoId)
+  const recusa = () => {
+    throw new ApiError(
+      400,
+      'O backend só grava limiares do projeto inteiro; os de rubrica, meta, etapa ou produto não podem ser alterados.'
+    )
+  }
+  const porProjeto = (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`)
+  const sincronizar = (projetoId, lote) => gravando(api.put(`/limiares/projeto/${projetoId}/sincronizar`, { limiares: lote }), '/limiares')
+  return {
+    listar: base.listar,
+    obter: base.obter,
+    // Todos os limiares de um projeto (qualquer escopo): usado no Painel de Risco e nos formulários.
+    porProjeto,
+    sincronizar,
+    criar: async (dados) => {
+      if ((dados.escopo ?? 'PROJETO') !== 'PROJETO') recusa()
+      const existentes = doProjetoInteiro(await porProjeto(dados.projetoId))
+      const novo = itemDoLote({ ...dados, id: undefined })
+      const salvos = await sincronizar(dados.projetoId, [...existentes.map(itemDoLote), novo])
+      return salvos[salvos.length - 1]
+    },
+    atualizar: async (id, dados) => {
+      const atual = await base.obter(id)
+      if (atual.escopo !== 'PROJETO') recusa()
+      const existentes = doProjetoInteiro(await porProjeto(atual.projetoId))
+      const lote = existentes.map((l) => itemDoLote(l.id === id ? { ...l, ...dados } : l))
+      return (await sincronizar(atual.projetoId, lote)).find((l) => l.id === id)
+    },
+  }
+}
 
 export const servicos = {
   saude: () => api.get('/health'),
@@ -64,6 +104,9 @@ export const servicos = {
   rubricas: {
     ...crud('/rubricas'),
     listar: listarRubricas,
+    // Criar a rubrica, ou mudar o valor orçado dela, faz o backend gerar e recalcular as fatias por etapa.
+    criar: (dados) => gravando(api.post('/rubricas', dados), '/rubricas', '/rubricas-etapa'),
+    atualizar: (id, dados) => gravando(api.put(`/rubricas/${id}`, dados), '/rubricas', '/rubricas-etapa'),
     exportar: exportador('/rubricas', 'rubricas.xlsx'),
     // Conciliação da rubrica: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/rubricas/${id}/dados-financeiros`),
@@ -105,17 +148,18 @@ export const servicos = {
   etapas: {
     ...crud('/etapas'),
     listar: listarEtapas,
+    // Responsáveis de uma etapa (N–N com o cadastro global): `GET` lista; `PUT { responsaveisIds }` sincroniza o lote
+    // inteiro (`[]` desassocia todos). O formulário da etapa grava o mesmo `responsaveisIds` junto com a etapa.
+    responsaveis: (id) => api.get(`/etapas/${id}/responsaveis`),
+    sincronizarResponsaveis: (id, responsaveisIds) =>
+      gravando(api.put(`/etapas/${id}/responsaveis`, { responsaveisIds }), '/etapas', '/responsaveis'),
     criar: async (dados) =>
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
   produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
   // Não há limiares padrão: valem só os cadastrados no banco. O atalho no hub de cadastro fica escondido por
   // RECURSOS.limiares (src/config/recursos.js); o botão do Painel de Risco do projeto não depende dela.
-  limiares: {
-    ...crud('/limiares'),
-    // Todos os limiares de um projeto (qualquer escopo): usado no Painel de Risco e nos formulários.
-    porProjeto: (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`),
-  },
+  limiares: limiares(),
   // Configuração de disparo de um limiar (intervalo em dias, último envio, resolvida). Só as pendentes.
   notificacoes: {
     ...crud('/notificacoes'),
@@ -132,9 +176,36 @@ export const servicos = {
       return (await listarTudo(`/notificacoes${texto ? `?${texto}` : ''}`)).filter((n) => n.ultimoEnvio)
     },
   },
+  // Cadastro global de pessoas (nome, e-mail único, `ativo`). `GET /responsaveis` sem `ativo` só traz as ativas;
+  // `?ativo=false` traz as inativas. Filtros: `q` (nome ou e-mail) e `projeto_id` (coordenador ou atuante em etapas).
+  // Renomear atualiza o coordenador dos projetos dele; excluir apaga o registro e desfaz as ligações.
+  responsaveis: {
+    ...crud('/responsaveis'),
+    listarInativos: () => listarTudo('/responsaveis?ativo=false'),
+  },
+  // Validade do token JWT (`GET`/`PUT /configuracoes/sistema`, `{ tokenValidadeHoras }`, 1 a 168). Vale para os
+  // tokens emitidos depois da mudança. Só quem está logado alcança a rota.
+  configuracoes: {
+    sistema: () => api.get('/configuracoes/sistema'),
+    atualizarSistema: (tokenValidadeHoras) => api.put('/configuracoes/sistema', { tokenValidadeHoras }),
+  },
+  // Tema da pessoa logada (`GET`/`PUT /usuarios/me/preferencias`, `{ tema: 'claro' | 'escuro' }`).
+  preferencias: {
+    obter: () => api.get('/usuarios/me/preferencias'),
+    atualizar: (tema) => api.put('/usuarios/me/preferencias', { tema }),
+  },
   usuarios: {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
+  },
+  // Autenticação (autenticacao_router.py do backend). Públicas: /login, /auth/esqueci-senha e /auth/redefinir-senha;
+  // /usuarios/me e /auth/primeiro-acesso exigem o token (o client o envia sozinho).
+  auth: {
+    login: (email, senha) => api.post('/login', { email, senha }),
+    eu: () => api.get('/usuarios/me'),
+    esqueciSenha: (email) => api.post('/auth/esqueci-senha', { email }),
+    redefinirSenha: (token, novaSenha) => api.post('/auth/redefinir-senha', { token, novaSenha }),
+    primeiroAcesso: (novaSenha) => api.post('/auth/primeiro-acesso', { novaSenha }),
   },
 
   // Log de atividades dos usuários (quem fez o quê e quando). Só o mock tem a rota /atividades por enquanto;
