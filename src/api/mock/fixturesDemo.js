@@ -1257,3 +1257,50 @@ export const responsaveis = [...NOMES_RESPONSAVEIS].map(([nome, id]) => ({ id, n
 // Validade do token JWT (singleton `configuracoes_sistema` do backend) e tema de cada usuário (`/usuarios/me/preferencias`).
 export const configuracaoSistema = [{ tokenValidadeHoras: 9, atualizadoEm: '2026-09-01T10:00:00' }]
 export const preferencias = []
+
+// ---------------------------------------------------------------------------------------------------------
+// Trilha de auditoria (GET /logs; página "Histórico de atividades")
+// ---------------------------------------------------------------------------------------------------------
+// Mesmo formato de `logs_auditoria` no backend: `usuarioNome` guardado junto (não muda se o usuário for renomeado),
+// `usuarioId` nulo nas ações do sistema, `entidade` com o nome do módulo (ou "sistema"/"NOTIFICACAO"). Dois tipos de
+// descrição, como lá: as fixas do serviço ("Acessou o sistema") e as montadas pelo decorator `registrar_log`
+// ("<acao> <entidade>: <nome>"), que hoje saem como "Acaoauditoria.criou projetos: SMART-BNB".
+const nomeDe = (id) => usuarios.find((u) => u.id === id)?.nome ?? null
+const L = (n, ocorridoEm, usuarioId, acao, entidade, descricao, entidadeId = null) => ({
+  id: `log-${pad(n)}`,
+  ocorridoEm,
+  usuarioId,
+  usuarioNome: nomeDe(usuarioId),
+  acao,
+  entidade,
+  entidadeId,
+  descricao,
+  ipOrigem: usuarioId ? '10.0.0.15' : null,
+})
+const auto = (acao, entidade, nome) => `Acaoauditoria.${acao.toLowerCase()} ${entidade}: ${nome}`
+export const logs = [
+  L(1, '2026-09-21T08:12:04-03:00', 'u-admin', 'CRIOU', 'usuarios', auto('CRIOU', 'usuarios', 'Lucas Albuquerque'), 'u-lucas'),
+  L(2, '2026-09-21T09:40:31-03:00', 'u-gestora', 'CRIOU', 'projetos', auto('CRIOU', 'projetos', 'SMART-BNB'), 'prj-smart'),
+  L(3, '2026-09-23T14:05:12-03:00', 'u-lucas', 'CRIOU', 'rubricas', auto('CRIOU', 'rubricas', 'Sensores e estações IoT')),
+  L(4, '2026-09-24T10:22:48-03:00', 'u-roberto', 'EDITOU', 'projetos', auto('EDITOU', 'projetos', 'GENOMA-CNPQ'), 'prj-genoma'),
+  L(5, '2026-09-28T16:31:09-03:00', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(6, '2026-09-29T11:03:27-03:00', 'u-juliana', 'EDITOU', 'metas', auto('EDITOU', 'metas', 'Cultivo de nanomateriais')),
+  L(7, '2026-10-01T13:47:33-03:00', 'u-marcos', 'CRIOU', 'etapas', auto('CRIOU', 'etapas', 'Integração dos drones')),
+  L(8, '2026-10-02T15:20:18-03:00', 'u-lucas', 'INATIVOU', 'produtos', auto('INATIVOU', 'produtos', 'Protótipo de estação meteorológica')),
+  L(9, '2026-10-02T17:55:02-03:00', 'u-admin', 'INATIVOU', 'usuarios', auto('INATIVOU', 'usuarios', 'Lucas Albuquerque'), 'u-lucas'),
+  L(10, '2026-10-05T08:30:41-03:00', 'u-gestora', 'CRIOU', 'deducoes', auto('CRIOU', 'deducoes', 'Diárias de campo')),
+  L(11, '2026-10-05T10:12:09-03:00', 'u-gestora', 'EDITOU', 'deducoes', auto('EDITOU', 'deducoes', 'Diárias de campo')),
+  L(12, '2026-10-06T14:44:55-03:00', 'u-camila', 'EDITOU', 'projetos', auto('EDITOU', 'projetos', 'BIOTEC-FACEPE'), 'prj-biotec'),
+  L(13, '2026-10-07T09:02:13-03:00', 'u-marcelo', 'CRIOU', 'produtos', auto('CRIOU', 'produtos', 'Relatório de qualidade da água')),
+  L(14, '2026-10-08T11:27:20-03:00', 'u-gestora', 'EDITOU', 'financiadores', 'Atualizou logotipo do financiador', 'fin-facepe'),
+  L(15, '2026-10-09T13:09:44-03:00', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(16, '2026-10-12T08:48:07-03:00', 'u-admin', 'CRIOU', 'financiadores', auto('CRIOU', 'financiadores', 'FACEPE'), 'fin-facepe'),
+  L(17, '2026-10-12T10:35:29-03:00', 'u-gestora', 'INATIVOU', 'metas', auto('INATIVOU', 'metas', 'Monitoramento de qualidade')),
+  L(18, '2026-10-13T08:00:03-03:00', null, 'DISPARAR_ALERTA', 'NOTIFICACAO', 'Alerta disparado: Painéis: 85% do orçamento'),
+  L(19, '2026-10-14T09:33:42-03:00', 'u-auditor', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(20, '2026-10-14T14:12:51-03:00', 'u-marcos', 'EDITOU', 'rubricas', auto('EDITOU', 'rubricas', 'Drones e baterias')),
+  L(21, '2026-10-15T08:05:23-03:00', 'u-gestora', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(22, '2026-10-15T08:22:37-03:00', 'u-gestora', 'EDITOU', 'etapasFinanceiro', 'Encerrou etapa financeira'),
+  L(23, '2026-10-15T11:46:10-03:00', 'u-camila', 'CRIOU', 'deducoes', auto('CRIOU', 'deducoes', 'Reagentes')),
+  L(24, '2026-10-15T16:59:48-03:00', 'u-marcelo', 'EDITOU', 'produtos', auto('EDITOU', 'produtos', 'Planta piloto de dessalinização')),
+]

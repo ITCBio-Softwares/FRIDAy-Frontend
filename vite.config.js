@@ -48,6 +48,7 @@ export default defineConfig(({ mode }) => ({
       VITE_MOCK_LATENCIA_MS: '0',
       VITE_RECURSO_GANTT: 'false',
       VITE_RECURSO_LIMIARES: 'false',
+      VITE_RECURSO_HISTORICO: 'false',
       VITE_API_CASE: 'snake',
     },
   },

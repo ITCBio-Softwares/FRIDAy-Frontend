@@ -20,6 +20,7 @@ export const useMetas = (opcoes) => useLista(CHAVES.metas, servicos.metas.listar
 export const useEtapas = (opcoes) => useLista(CHAVES.etapas, servicos.etapas.listar, opcoes)
 export const useProdutos = (opcoes) => useLista(CHAVES.produtos, servicos.produtos.listar, opcoes)
 export const useUsuarios = (opcoes) => useLista(CHAVES.usuarios, servicos.usuarios.listar, opcoes)
+export const useLogs = (opcoes) => useLista(CHAVES.logs, servicos.logs.listar, opcoes)
 // Cadastro global de responsáveis (só os ativos; `inativos` junta os inativos, para a tela Responsáveis).
 export const useResponsaveis = (opcoes) => useLista(CHAVES.responsaveis, servicos.responsaveis.listar, opcoes)
 export const useResponsaveisInativos = (opcoes) =>

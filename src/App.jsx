@@ -23,6 +23,7 @@ const ConsultaDeducoes = lazy(() => import('./pages/consulta/ConsultaDeducoes'))
 const ConsultaRubricas = lazy(() => import('./pages/consulta/ConsultaRubricas'))
 const Cronograma = lazy(() => import('./pages/Cronograma'))
 const NovoElemento = lazy(() => import('./pages/NovoElemento'))
+const Historico = lazy(() => import('./pages/Historico'))
 const Usuarios = lazy(() => import('./pages/Usuarios'))
 const Responsaveis = lazy(() => import('./pages/Responsaveis'))
 const PaginaFormulario = lazy(() => import('./pages/PaginaFormulario'))
@@ -72,6 +73,8 @@ const router = createBrowserRouter(
         <Route path="/deducoes" element={<RedirecionaDeducoes />} />
         {/* Gantt escondido por enquanto (src/config/recursos.js): a URL redireciona para o Dashboard */}
         <Route path="/cronograma" element={RECURSOS.gantt ? <Cronograma /> : <Navigate to="/dashboard" replace />} />
+        {/* Histórico de atividades: só com VITE_RECURSO_HISTORICO (hoje, .env.mock) */}
+        <Route path="/historico" element={RECURSOS.historico ? <Historico /> : <Navigate to="/dashboard" replace />} />
         <Route path="/novo" element={<NovoElemento />} />
 
         {/* Duas telas por formulário: /{recurso}/novo e /{recurso}/:id/editar (rotas estáticas

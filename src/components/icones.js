@@ -18,6 +18,7 @@ import status from '../assets/icons/status.png'
 import usuarios from '../assets/icons/usuarios.png'
 
 import cronograma from '../assets/icons/cronograma.svg'
+import historico from '../assets/icons/historico.svg'
 import limiar from '../assets/icons/limiar.svg'
 import lua from '../assets/icons/lua.svg'
 import menu from '../assets/icons/menu.svg'
@@ -51,7 +52,7 @@ const PNG = {
   usuarios,
 }
 
-const SVG = { cronograma, limiar, lua, menu, sino, sol, usuario }
+const SVG = { cronograma, historico, limiar, lua, menu, sino, sol, usuario }
 
 // Nome → URL de todos os ícones.
 export const ICONES = { ...PNG, ...SVG }

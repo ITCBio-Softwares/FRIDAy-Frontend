@@ -1,7 +1,7 @@
 import { hashSenha, verificarSenha } from './senhas'
 import { tokenAtual } from '../sessao'
 import { ApiError } from '../client'
-import { achar, agora, comoBackend, crud, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
+import { achar, agora, comoBackend, crud, fatiar, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
 import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro, sincronizarLimiaresDoProjeto } from './financeiro'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
@@ -144,6 +144,22 @@ export async function tratar(metodo, caminho, corpo) {
       saldo: orcado - executado,
       porcentagemExecutada: orcado > 0 ? Math.round((executado / orcado) * 10000) / 100 : 0,
     })
+  }
+
+  // GET /logs (logs_router do backend): filtros usuario_id, entidade, entidade_id e acao; mais recentes primeiro.
+  if (recurso === 'logs') {
+    if (metodo !== 'GET' || id) throw new ApiError(405, 'Method Not Allowed')
+    let lista = [...tabelas.logs]
+    for (const [param, campo] of [
+      ['usuario_id', 'usuarioId'],
+      ['entidade', 'entidade'],
+      ['entidade_id', 'entidadeId'],
+      ['acao', 'acao'],
+    ]) {
+      if (params.get(param)) lista = lista.filter((l) => l[campo] === params.get(param))
+    }
+    lista.sort((a, b) => b.ocorridoEm.localeCompare(a.ocorridoEm))
+    return fatiar(lista, params)
   }
 
   if (tabelas[recurso]) {

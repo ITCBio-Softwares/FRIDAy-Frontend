@@ -1544,3 +1544,29 @@ export const usuarios = [
     senhaHash: '0feb300e0e4bdd50e8acf7919910265ee8b19dc504b99f23af079230bfc65d26',
   },
 ]
+
+// Trilha de auditoria (GET /logs): só duas entradas, o bastante para os testes.
+export const logs = [
+  {
+    id: 'log-1',
+    ocorridoEm: '2026-09-02T09:00:00',
+    usuarioId: 'u1',
+    usuarioNome: 'Gabriela Lima',
+    acao: 'CRIOU',
+    entidade: 'projetos',
+    entidadeId: null,
+    descricao: 'Acaoauditoria.criou projetos: Alfa',
+    ipOrigem: null,
+  },
+  {
+    id: 'log-2',
+    ocorridoEm: '2026-09-03T14:30:00',
+    usuarioId: null,
+    usuarioNome: null,
+    acao: 'DISPARAR_ALERTA',
+    entidade: 'NOTIFICACAO',
+    entidadeId: null,
+    descricao: 'Alerta disparado',
+    ipOrigem: null,
+  },
+]

@@ -12,7 +12,7 @@ const fx = import.meta.env.VITE_MOCK_DADOS === 'demo' ? fixturesDemo : fixturesT
 
 // Além das tabelas de CAMPOS, o singleton das configurações do sistema e as preferências (tema) por usuário.
 const criarTabelas = () => ({
-  ...Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome])])),
+  ...Object.fromEntries(Object.keys(CAMPOS).map((nome) => [nome, structuredClone(fx[nome] ?? [])])),
   configuracaoSistema: structuredClone(fx.configuracaoSistema),
   preferencias: structuredClone(fx.preferencias),
 })
@@ -47,7 +47,7 @@ export function comoBackend(valor, chave = '') {
 }
 
 // As listas do backend são arrays paginados por skip/limit (limit máximo 500).
-function fatiar(itens, params, limitePadrao = 100) {
+export function fatiar(itens, params, limitePadrao = 100) {
   const skip = Number(params.get('skip')) || 0
   const limit = Math.min(Number(params.get('limit')) || limitePadrao, 500)
   return itens.slice(skip, skip + limit)

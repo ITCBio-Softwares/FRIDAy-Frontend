@@ -208,6 +208,10 @@ export const servicos = {
     primeiroAcesso: (novaSenha) => api.post('/auth/primeiro-acesso', { novaSenha }),
   },
 
+  // Trilha de auditoria (quem fez o quê e quando): GET /logs do backend, mais recentes primeiro. Alimenta a tela
+  // Histórico de atividades (RECURSOS.historico).
+  logs: { listar: () => listarTudo('/logs') },
+
   dashboard: buscarDashboard,
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]
   cronograma: tarefasGantt,
