@@ -15,11 +15,7 @@ function linhasDaSecao(titulo) {
   const inicio = doc.indexOf(titulo)
   const fim = doc.indexOf('\n## ', inicio + 1)
   const trecho = doc.slice(inicio, fim === -1 ? undefined : fim)
-  return [...trecho.matchAll(/^\| (\S+@\S+) \| `([^`]+)` \| ([^|]+) \|$/gm)].map(([, email, senha, status]) => ({
-    email,
-    senha,
-    status: status.trim(),
-  }))
+  return [...trecho.matchAll(/^\| (\S+@\S+) \| `([^`]+)` \| ([^|]+) \|$/gm)].map(([, email, senha, status]) => ({ email, senha, status: status.trim() }))
 }
 
 describe('hash de senha do mock', () => {

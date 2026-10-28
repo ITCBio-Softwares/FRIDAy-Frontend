@@ -6,9 +6,7 @@ const PIMENTA_MOCK = 'sigpro-mock-pimenta-v1'
 
 export async function hashSenha(senha) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${senha}:${PIMENTA_MOCK}`))
-  return Array.from(new Uint8Array(bytes))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('')
+  return Array.from(new Uint8Array(bytes)).map((b) => b.toString(16).padStart(2, '0')).join('')
 }
 
 export const verificarSenha = async (senha, hash) => hash != null && (await hashSenha(senha)) === hash
