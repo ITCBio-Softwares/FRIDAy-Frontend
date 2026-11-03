@@ -24,17 +24,21 @@ export function PreferenciasProvider({ children }) {
     retry: false,
   })
   const temaDoServidor = preferencia.data?.tema
-  // Sem login (a tela de login, esqueci a senha etc.) o tema é sempre o claro. Depois de entrar vale a escolha de agora,
-  // senão a preferência guardada no Backend; até ela chegar, a cópia local do último tema evita um lampejo do claro.
-  const tema = !autenticado
+  // Sem login (a tela de login, esqueci a senha etc.) o tema é sempre o claro, e também no primeiro acesso (já há
+  // sessão, mas a pessoa ainda não definiu a senha: `ultimo_login_em` vazio, ver pages/PrimeiroAcesso.jsx). Depois
+  // vale a escolha de agora, senão a preferência guardada no Backend; até ela chegar, a cópia local do último tema
+  // evita um lampejo do claro.
+  const primeiroAcesso = autenticado && !usuario?.ultimoLoginEm
+  const claroForcado = !autenticado || primeiroAcesso
+  const tema = claroForcado
     ? TEMA_PADRAO
     : ((escolhido && escolhido.usuarioId === usuario?.id ? escolhido.tema : null) ??
       (temaValido(temaDoServidor) ? temaDoServidor : lerTema()))
 
   useEffect(() => {
     document.documentElement.dataset.tema = tema
-    if (autenticado) gravarTema(tema) // a cópia só segue quem está logado; o claro forçado do login não a apaga
-  }, [tema, autenticado])
+    if (!claroForcado) gravarTema(tema) // a cópia só segue quem está no sistema; o claro forçado do login não a apaga
+  }, [tema, claroForcado])
 
   const { mutate: enviarTema } = useMutation({
     mutationFn: servicos.preferencias.atualizar,
