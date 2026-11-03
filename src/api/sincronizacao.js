@@ -1,9 +1,6 @@
 import { servicos } from './servicos'
-import { listarTudo } from './colecoes'
-import { dividirPorEtapas } from '../data/financeiro'
 
-// Regras de negócio que gravam na API depois que o formulário salva (limiares, etapas financeiras e fatias de
-// rubrica). Usadas por src/pages/PaginaFormulario.jsx; ficam aqui para poderem ser testadas sem a tela.
+// Regras de negócio que gravam na API depois que o formulário salva (limiares e etapas financeiras). Usadas por src/pages/PaginaFormulario.jsx; ficam aqui para poderem ser testadas sem a tela.
 
 // Mesmo nome de campo em todo formulário com `escopoLimiar` (ver formSpecs.js): projeto, rubrica, meta,
 // etapa e produto.
@@ -66,8 +63,8 @@ export async function sincronizarLimiares(spec, dados, elementoId) {
 // atômica (`POST /etapas-financeiro/sincronizar`), que atualiza as etapas com o mesmo `id` (ou número), cria as novas e
 // apaga as que saíram da lista (o servidor recusa se já têm deduções). Campo vazio = só a "Etapa Única" automática
 // (100%, vigência do projeto): é criada se o projeto ainda não tem etapa e, se for a única e ainda estiver aberta,
-// acompanha o valor orçado e a vigência do projeto. Devolve `true` quando mexeu nas etapas — aí as rubricas do projeto
-// precisam ser redistribuídas.
+// acompanha o valor orçado e a vigência do projeto. Devolve `true` quando mexeu nas etapas. As fatias das rubricas o
+// backend recalcula sozinho, na mesma transação (a divisão não é feita aqui: não há `POST`/`PUT` de fatia).
 export async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
   if (spec.recurso !== 'projetos' || !projetoId) return false
   const linhas = (dados.etapasFinanceiro ?? []).filter((l) => l.numero || l.dataInicio || l.dataFim || l.valorDistribuido)
@@ -102,45 +99,4 @@ export async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
     }))
   )
   return true
-}
-
-// Aplica a divisão proporcional do valor de UMA rubrica às etapas dadas: atualiza as fatias que existem e cria as que
-// faltam (a fatia nunca é editada à mão: o sistema sempre a recalcula) — a diferença de
-// centavos fica na última etapa (dividirPorEtapas, a mesma conta do preview DivisaoPorEtapa).
-export function operacoesDeDivisao(rubricaId, valorTotal, etapas, fatiasDaRubrica) {
-  const fatias = dividirPorEtapas(valorTotal, etapas)
-  const existentesPorEtapa = new Map(fatiasDaRubrica.map((re) => [re.etapaFinanceiroId, re]))
-  return fatias.map((f) => {
-    const existente = existentesPorEtapa.get(f.etapaFinanceiroId)
-    // `ajustadoManualmente: false` explícito: o backend marca a fatia como ajustada à mão sempre que o `valor_base` muda
-    // sem esse campo (RubricaEtapaService.atualizar), e uma redistribuição automática não é um ajuste manual.
-    if (existente) return servicos.rubricasEtapa.atualizar(existente.id, { valorBase: f.valorBase, ajustadoManualmente: false })
-    return servicos.rubricasEtapa.criar({
-      rubricaId,
-      etapaFinanceiroId: f.etapaFinanceiroId,
-      valorBase: f.valorBase,
-      sobraRecebida: 0,
-      ajustadoManualmente: false,
-    })
-  })
-}
-
-// Depois de mudar as etapas de um projeto (valores, número, novas ou removidas), TODAS as rubricas dele são
-// redistribuídas pelos novos valores — incluindo o caso da rubrica criada antes das etapas reais (que só tinha a
-// Etapa Única): ela passa a ter uma fatia em cada etapa nova.
-export async function redistribuirRubricasDoProjeto(projetoId) {
-  const [etapas, rubricas] = await Promise.all([servicos.etapasFinanceiro.porProjeto(projetoId), servicos.projetos.rubricas(projetoId)])
-  // As fatias do projeto são as das etapas dele: uma consulta por etapa, em paralelo (a divisão só usa id,
-  // rubricaId, etapaFinanceiroId e valorBase).
-  const todasAsFatias = (await Promise.all(etapas.map((e) => listarTudo(`/rubricas-etapa?etapa_financeiro_id=${e.id}`)))).flat()
-  await Promise.all(
-    rubricas.flatMap((r) =>
-      operacoesDeDivisao(
-        r.id,
-        Number(r.valorOrcado) || 0,
-        etapas,
-        todasAsFatias.filter((re) => re.rubricaId === r.id)
-      )
-    )
-  )
 }

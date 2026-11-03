@@ -133,9 +133,11 @@ export const servicos = {
   // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por
   // projeto na API (a fatia só tem rubricaId/etapaFinanceiroId): quem usa filtra no cliente pelas rubricas
   // do projeto já carregadas.
+  // Só leitura: o backend gera e recalcula as fatias sozinho (ao salvar a rubrica e ao sincronizar as etapas) e não tem
+  // `POST`, `PUT` nem `DELETE` de fatia.
   rubricasEtapa: {
-    ...crud('/rubricas-etapa'),
     listar: listarRubricasEtapa,
+    obter: (id) => api.get(`/rubricas-etapa/${id}`),
   },
   deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },
   metas: {

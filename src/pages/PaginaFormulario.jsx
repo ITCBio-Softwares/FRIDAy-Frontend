@@ -7,7 +7,6 @@ import {
   CAMPO_LIMIARES,
   limiaresExistentes,
   projetoIdParaLimiares,
-  redistribuirRubricasDoProjeto,
   sincronizarEtapasFinanceiro,
   sincronizarLimiares,
 } from '../api/sincronizacao'
@@ -171,9 +170,8 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
           const elementoId = emEdicao ? id : resposta?.id
           try {
             await sincronizarLimiares(spec, dados, elementoId, listas)
-            // As fatias de uma rubrica nova ou de valor alterado o backend gera sozinho; mudando as etapas do projeto,
-            // quem refaz a divisão das rubricas é o front (o sincronizar de etapas não redistribui).
-            if (await sincronizarEtapasFinanceiro(spec, dados, elementoId)) await redistribuirRubricasDoProjeto(elementoId)
+            // As fatias das rubricas o backend gera e recalcula sozinho (ao salvar a rubrica e ao sincronizar as etapas).
+            await sincronizarEtapasFinanceiro(spec, dados, elementoId)
             ui.showToast(`${nomeDoRegistro(spec)} — registro ${emEdicao ? 'atualizado' : 'salvo'}`)
           } catch (erro) {
             // O registro principal já salvou; só um efeito colateral (limiar, etapa financeira ou fatia
