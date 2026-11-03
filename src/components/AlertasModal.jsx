@@ -80,7 +80,11 @@ function CartaoAlerta({ a, naoLida }) {
   return (
     <li
       className={`rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed ${naoLida ? 'shadow-md ring-4 ring-offset-2' : ''}`}
-      style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} ${naoLida ? 24 : 12}%, white)`, '--tw-ring-color': cor }}
+      style={{
+        borderColor: cor,
+        background: `color-mix(in srgb, ${cor} ${naoLida ? 24 : 12}%, var(--color-surface))`,
+        '--tw-ring-color': cor,
+      }}
     >
       {naoLida && (
         <div className="mb-2 flex items-center justify-between gap-2">
@@ -88,7 +92,7 @@ function CartaoAlerta({ a, naoLida }) {
           <button
             type="button"
             onClick={() => darCiencia(a.id)}
-            className="rounded-md border border-border-soft bg-white px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
+            className="rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
           >
             Marcar como lida
           </button>

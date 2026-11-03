@@ -112,7 +112,7 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
         <>
           <ResponsiveContainer width="100%" height={280}>
             <LineChart data={dados} onClick={aoClicarNoMes} className="cursor-pointer">
-              <CartesianGrid stroke="#ececec" vertical={false} />
+              <CartesianGrid stroke="var(--color-border-faint)" vertical={false} />
               <XAxis dataKey="competencia" tick={{ fontSize: 12 }} tickMargin={12} height={40} />
               <YAxis tick={{ fontSize: 12 }} width={72} tickFormatter={formatarMoedaCompacta} />
               <Tooltip

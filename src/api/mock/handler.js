@@ -1,7 +1,7 @@
 import { hashSenha, verificarSenha } from './senhas'
 import { tokenAtual } from '../sessao'
 import { ApiError } from '../client'
-import { comoBackend, crud, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
+import { achar, agora, comoBackend, crud, fatiar, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
 import { encerrarEtapaFinanceiro, reabrirEtapaFinanceiro, sincronizarEtapasFinanceiro, sincronizarLimiaresDoProjeto } from './financeiro'
 
 // Backend falso em memória, com as mesmas regras visíveis nos schemas do backend
@@ -69,7 +69,54 @@ export async function tratar(metodo, caminho, corpo) {
     logado.ultimoLoginEm = '2026-09-01T10:00:00'
     return { mensagem: 'Nova senha cadastrada com sucesso! Seu primeiro acesso foi concluído.' }
   }
-  if (recurso === 'usuarios' && id === 'me' && metodo === 'GET') return comoBackend(ler('usuarios', logado))
+  if (recurso === 'usuarios' && id === 'me' && !acao && metodo === 'GET') return comoBackend(ler('usuarios', logado))
+
+  // Preferências do usuário logado (UsuarioPreferenciaService): `tema` claro (padrão) ou escuro; `extra="forbid"`.
+  if (recurso === 'usuarios' && id === 'me' && acao === 'preferencias') {
+    const guardada = () => tabelas.preferencias.find((p) => p.usuarioId === logado.id)
+    if (metodo === 'GET') return comoBackend({ tema: guardada()?.tema ?? 'claro', atualizadoEm: guardada()?.atualizadoEm ?? null })
+    if (metodo === 'PUT') {
+      const extras = Object.keys(corpo ?? {}).filter((k) => k !== 'tema')
+      if (extras.length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', { [extras[0]]: 'Extra inputs are not permitted' })
+      if (corpo?.tema != null && !['claro', 'escuro'].includes(corpo.tema))
+        throw new ApiError(422, 'Alguns campos estão inválidos.', { tema: "Input should be 'claro' or 'escuro'" })
+      if (corpo?.tema != null) {
+        const atual = guardada()
+        if (atual) Object.assign(atual, { tema: corpo.tema, atualizadoEm: agora() })
+        else tabelas.preferencias.push({ usuarioId: logado.id, tema: corpo.tema, atualizadoEm: agora() })
+      }
+      return comoBackend({ tema: guardada()?.tema ?? 'claro', atualizadoEm: guardada()?.atualizadoEm ?? null })
+    }
+  }
+
+  // Configurações do sistema (ConfiguracaoSistemaService): validade do token JWT, inteiro de 1 a 168 horas.
+  if (recurso === 'configuracoes' && id === 'sistema') {
+    const config = tabelas.configuracaoSistema[0]
+    if (metodo === 'GET') return comoBackend(config)
+    if (metodo === 'PUT') {
+      const horas = corpo?.tokenValidadeHoras
+      if (horas == null) throw new ApiError(422, 'Alguns campos estão inválidos.', { tokenValidadeHoras: 'Field required' })
+      if (!Number.isInteger(horas) || horas < 1 || horas > 168)
+        throw new ApiError(422, 'Alguns campos estão inválidos.', {
+          tokenValidadeHoras: horas < 1 ? 'Input should be greater than or equal to 1' : 'Input should be less than or equal to 168',
+        })
+      Object.assign(config, { tokenValidadeHoras: horas, atualizadoEm: agora() })
+      return comoBackend(config)
+    }
+  }
+
+  // Responsáveis da etapa (EtapaResponsavelService): GET lista; PUT sincroniza o lote inteiro (`[]` desassocia todos).
+  if (recurso === 'etapas' && id && acao === 'responsaveis') {
+    const etapa = achar('etapas', id)
+    if (!etapa) throw naoEncontrado()
+    if (metodo === 'GET') return comoBackend(ler('etapas', etapa).responsaveis)
+    if (metodo === 'PUT') {
+      if (!Array.isArray(corpo?.responsaveisIds))
+        throw new ApiError(422, 'Alguns campos estão inválidos.', { responsaveisIds: 'Field required' })
+      crud('PUT', 'etapas', id, { responsaveisIds: corpo.responsaveisIds }, new URLSearchParams())
+      return comoBackend(ler('etapas', etapa).responsaveis)
+    }
+  }
 
   // As etapas financeiras só se gravam em lote: o backend não tem POST, PUT nem DELETE de uma etapa só.
   if (recurso === 'etapasFinanceiro' && id === 'sincronizar' && metodo === 'POST') return comoBackend(sincronizarEtapasFinanceiro(corpo))
@@ -97,6 +144,22 @@ export async function tratar(metodo, caminho, corpo) {
       saldo: orcado - executado,
       porcentagemExecutada: orcado > 0 ? Math.round((executado / orcado) * 10000) / 100 : 0,
     })
+  }
+
+  // GET /logs (logs_router do backend): filtros usuario_id, entidade, entidade_id e acao; mais recentes primeiro.
+  if (recurso === 'logs') {
+    if (metodo !== 'GET' || id) throw new ApiError(405, 'Method Not Allowed')
+    let lista = [...tabelas.logs]
+    for (const [param, campo] of [
+      ['usuario_id', 'usuarioId'],
+      ['entidade', 'entidade'],
+      ['entidade_id', 'entidadeId'],
+      ['acao', 'acao'],
+    ]) {
+      if (params.get(param)) lista = lista.filter((l) => l[campo] === params.get(param))
+    }
+    lista.sort((a, b) => b.ocorridoEm.localeCompare(a.ocorridoEm))
+    return fatiar(lista, params)
   }
 
   if (tabelas[recurso]) {

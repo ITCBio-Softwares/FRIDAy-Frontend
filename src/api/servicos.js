@@ -31,7 +31,7 @@ import { buscarDashboard } from './dashboard'
 //   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
 //   rubricas, deduções, produtos, metas e etapas; em alertas é exclusão física.
-// O que ainda NÃO existe no backend: /dashboard e /usuarios/exportar (e as
+// O que ainda NÃO existe no backend: /usuarios/exportar (e as
 // exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e a planilha têm reserva
 // no próprio front.
 
@@ -148,6 +148,11 @@ export const servicos = {
   etapas: {
     ...crud('/etapas'),
     listar: listarEtapas,
+    // Responsáveis de uma etapa (N–N com o cadastro global): `GET` lista; `PUT { responsaveisIds }` sincroniza o lote
+    // inteiro (`[]` desassocia todos). O formulário da etapa grava o mesmo `responsaveisIds` junto com a etapa.
+    responsaveis: (id) => api.get(`/etapas/${id}/responsaveis`),
+    sincronizarResponsaveis: (id, responsaveisIds) =>
+      gravando(api.put(`/etapas/${id}/responsaveis`, { responsaveisIds }), '/etapas', '/responsaveis'),
     criar: async (dados) =>
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
@@ -171,6 +176,24 @@ export const servicos = {
       return (await listarTudo(`/notificacoes${texto ? `?${texto}` : ''}`)).filter((n) => n.ultimoEnvio)
     },
   },
+  // Cadastro global de pessoas (nome, e-mail único, `ativo`). `GET /responsaveis` sem `ativo` só traz as ativas;
+  // `?ativo=false` traz as inativas. Filtros: `q` (nome ou e-mail) e `projeto_id` (coordenador ou atuante em etapas).
+  // Renomear atualiza o coordenador dos projetos dele; excluir apaga o registro e desfaz as ligações.
+  responsaveis: {
+    ...crud('/responsaveis'),
+    listarInativos: () => listarTudo('/responsaveis?ativo=false'),
+  },
+  // Validade do token JWT (`GET`/`PUT /configuracoes/sistema`, `{ tokenValidadeHoras }`, 1 a 168). Vale para os
+  // tokens emitidos depois da mudança. Só quem está logado alcança a rota.
+  configuracoes: {
+    sistema: () => api.get('/configuracoes/sistema'),
+    atualizarSistema: (tokenValidadeHoras) => api.put('/configuracoes/sistema', { tokenValidadeHoras }),
+  },
+  // Tema da pessoa logada (`GET`/`PUT /usuarios/me/preferencias`, `{ tema: 'claro' | 'escuro' }`).
+  preferencias: {
+    obter: () => api.get('/usuarios/me/preferencias'),
+    atualizar: (tema) => api.put('/usuarios/me/preferencias', { tema }),
+  },
   usuarios: {
     ...crud('/usuarios'),
     exportar: exportador('/usuarios', 'usuarios.xlsx'),
@@ -184,6 +207,10 @@ export const servicos = {
     redefinirSenha: (token, novaSenha) => api.post('/auth/redefinir-senha', { token, novaSenha }),
     primeiroAcesso: (novaSenha) => api.post('/auth/primeiro-acesso', { novaSenha }),
   },
+
+  // Trilha de auditoria (quem fez o quê e quando): GET /logs do backend, mais recentes primeiro. Alimenta a tela
+  // Histórico de atividades (RECURSOS.historico).
+  logs: { listar: () => listarTudo('/logs') },
 
   dashboard: buscarDashboard,
   // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]

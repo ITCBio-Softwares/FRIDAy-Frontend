@@ -168,6 +168,86 @@ describe('Backend real', () => {
   })
 })
 
+describe('Backend real: responsáveis, configurações e preferências', () => {
+  const ids = {}
+
+  it('responsáveis: criar (e-mail em minúsculas), recusar duplicado (400), editar e filtrar por busca', async () => {
+    const r = await servicos.responsaveis.criar({ nome: `${P} Pessoa`, email: `${P.toLowerCase()}@Exemplo.ORG` })
+    ids.resp = r.id
+    limpar.push(() => servicos.responsaveis.remover(r.id))
+    expect(r).toMatchObject({ ativo: true, email: `${P.toLowerCase()}@exemplo.org` })
+
+    const duplicado = await servicos.responsaveis.criar({ nome: 'Outro nome', email: r.email }).catch((e) => e)
+    expect(duplicado).toBeInstanceOf(ApiError)
+    expect(duplicado.status).toBe(400)
+
+    await servicos.responsaveis.atualizar(r.id, { nome: `${P} Pessoa Editada` })
+    expect((await servicos.responsaveis.obter(r.id)).nome).toBe(`${P} Pessoa Editada`)
+    const achados = await listarTudo(`/responsaveis?q=${encodeURIComponent(P)}`)
+    expect(achados.map((x) => x.id)).toContain(r.id)
+  })
+
+  it('coordenador do projeto: coordenador_id copia o nome e renomear a pessoa atualiza o projeto', async () => {
+    const p = await servicos.projetos.criar({ nome: `${P} ProjCoord`, instituicao: 'ITCBIO', coordenadorId: ids.resp })
+    limpar.push(() => servicos.projetos.remover(p.id))
+    expect(p).toMatchObject({ coordenadorId: ids.resp, coordenador: `${P} Pessoa Editada` })
+
+    await servicos.responsaveis.atualizar(ids.resp, { nome: `${P} Pessoa Renomeada` })
+    expect((await servicos.projetos.obter(p.id)).coordenador).toBe(`${P} Pessoa Renomeada`)
+
+    const recusa = await servicos.projetos.atualizar(p.id, { coordenadorId: '00000000-0000-0000-0000-000000000000' }).catch((e) => e)
+    expect(recusa.status).toBe(422)
+    const limpo = await servicos.projetos.atualizar(p.id, { coordenadorId: null })
+    expect(limpo.coordenadorId).toBeNull()
+  })
+
+  it('responsáveis da etapa: o PUT /etapas/{id}/responsaveis substitui o lote e ?projeto_id filtra', async () => {
+    const projeto = await servicos.projetos.criar({ nome: `${P} ProjEtapa`, instituicao: 'ITCBIO' })
+    limpar.push(() => servicos.projetos.remover(projeto.id))
+    const meta = await servicos.metas.criar({ projetoId: projeto.id, titulo: `${P} MetaResp` })
+    limpar.push(() => servicos.metas.remover(meta.id))
+    const etapa = await servicos.etapas.criar({ metaId: meta.id, titulo: `${P} EtapaResp`, responsaveisIds: [ids.resp] })
+    limpar.push(() => servicos.etapas.remover(etapa.id))
+    expect(etapa.responsaveis.map((x) => x.id)).toEqual([ids.resp])
+
+    expect((await listarTudo(`/responsaveis?projeto_id=${projeto.id}`)).map((x) => x.id)).toContain(ids.resp)
+    expect(await servicos.etapas.sincronizarResponsaveis(etapa.id, [])).toEqual([])
+    expect((await servicos.etapas.obter(etapa.id)).responsaveis).toEqual([])
+    const posta = await servicos.etapas.sincronizarResponsaveis(etapa.id, [ids.resp])
+    expect(posta.map((x) => x.id)).toEqual([ids.resp])
+
+    // inativado, o responsável some da lista padrão e não pode entrar em outra etapa (422), mas continua na etapa onde já estava
+    await servicos.responsaveis.atualizar(ids.resp, { ativo: false })
+    expect((await servicos.responsaveis.listar()).map((x) => x.id)).not.toContain(ids.resp)
+    expect((await servicos.responsaveis.listarInativos()).map((x) => x.id)).toContain(ids.resp)
+    const outra = await servicos.etapas.criar({ metaId: meta.id, titulo: `${P} EtapaOutra`, responsaveisIds: [ids.resp] }).catch((e) => e)
+    expect(outra.status).toBe(422)
+    await servicos.responsaveis.atualizar(ids.resp, { ativo: true })
+  })
+
+  it('configuração do sistema: validade do token de 1 a 168 horas', async () => {
+    const original = (await servicos.configuracoes.sistema()).tokenValidadeHoras
+    limpar.push(() => servicos.configuracoes.atualizarSistema(original))
+    const nova = original === 24 ? 25 : 24
+    expect((await servicos.configuracoes.atualizarSistema(nova)).tokenValidadeHoras).toBe(nova)
+    expect((await servicos.configuracoes.sistema()).tokenValidadeHoras).toBe(nova)
+    for (const invalido of [0, 169]) {
+      const erro = await servicos.configuracoes.atualizarSistema(invalido).catch((e) => e)
+      expect(erro.status).toBe(422)
+      expect(erro.campos).toHaveProperty('tokenValidadeHoras')
+    }
+  })
+
+  it('preferências do usuário: tema claro/escuro (e 422 para outro valor)', async () => {
+    const original = (await servicos.preferencias.obter()).tema
+    limpar.push(() => servicos.preferencias.atualizar(original))
+    const outro = original === 'escuro' ? 'claro' : 'escuro'
+    expect((await servicos.preferencias.atualizar(outro)).tema).toBe(outro)
+    expect((await servicos.preferencias.obter()).tema).toBe(outro)
+    expect((await servicos.preferencias.atualizar('roxo').catch((e) => e)).status).toBe(422)
+  })
+})
+
 describe('Backend real: filtros de alertas', () => {
   it('aceita projeto, caráter e período e devolve só entregues coerentes', async () => {
     const todas = await servicos.notificacoes.listarEntregues()

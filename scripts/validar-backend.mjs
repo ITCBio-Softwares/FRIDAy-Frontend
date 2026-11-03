@@ -143,8 +143,9 @@ const SCHEMAS = {
   usuario: ['UsuarioCreate', 'UsuarioUpdate', 'Usuario', 'usuario.py'],
   conta: ['ContaCreate', 'ContaUpdate', 'Conta', 'conta.py'],
 }
-// Campos que o backend preenche sozinho ou que não vêm de formulário.
-const AUTOMATICOS = new Set(['senha'])
+// Campos que o backend preenche sozinho ou que não vêm de formulário. `responsaveis_ids` não é coluna: o serviço da etapa
+// o transforma em ligações N–N (tabela etapa_responsavel).
+const AUTOMATICOS = new Set(['senha', 'responsaveis_ids'])
 
 for (const [chave, [criar, atualizar, modelo, arquivoModelo]] of Object.entries(SCHEMAS)) {
   const create = camposDe(criar)

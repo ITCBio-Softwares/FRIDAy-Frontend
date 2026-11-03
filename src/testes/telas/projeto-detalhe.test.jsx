@@ -190,7 +190,7 @@ describe('Detalhe do projeto', () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
     await usuario.click(await screen.findByRole('button', { name: 'Etapa 1 — Expedições de coleta', expanded: false }))
     const painel = document.getElementById('detalhe-e1')
-    expect(within(painel).getByText('Marina Albuquerque')).toBeInTheDocument()
+    expect(within(painel).getByText('Marina Albuquerque, Dr. André Santos')).toBeInTheDocument()
     expect(within(painel).getByText('01/03/2025 a 30/06/2025')).toBeInTheDocument()
     expect(within(painel).getByText('05/03/2025 a 10/07/2025')).toBeInTheDocument()
     expect(within(painel).getByText(/Planejar rotas/)).toBeInTheDocument()

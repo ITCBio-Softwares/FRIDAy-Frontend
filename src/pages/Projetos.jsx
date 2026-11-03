@@ -131,7 +131,7 @@ export default function Projetos() {
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
             className="cursor-pointer rounded-xl border border-border p-[18px] hover:border-accent focus:outline-2 focus:outline-accent"
             // O card todo ganha a cor do projeto (a mesma usada na Consulta Financeira, por corPorPosicao), bem diluída em branco.
-            style={{ background: `color-mix(in srgb, ${corPorPosicao(projetos, p.id).cor} 14%, white)` }}
+            style={{ background: `color-mix(in srgb, ${corPorPosicao(projetos, p.id).cor} 14%, var(--color-surface))` }}
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2">

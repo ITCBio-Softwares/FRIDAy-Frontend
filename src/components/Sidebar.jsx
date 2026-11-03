@@ -6,6 +6,9 @@ import { RECURSOS } from '../config/recursos'
 import { coresModulo } from '../data/cores'
 import logoCompleto from '../assets/logo/friday-logo.png'
 import logoMarca from '../assets/logo/friday-marca.png'
+import logoCompletoEscuro from '../assets/logo/friday-logo-dm.png'
+import logoMarcaEscura from '../assets/logo/friday-marca-dm.png'
+import { usePreferencias } from '../context/usePreferencias'
 
 const links = [
   { to: '/dashboard', label: 'Dashboard Executivo', icon: 'dashboard' },
@@ -17,6 +20,7 @@ const links = [
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/consulta-financeira', label: 'Consulta Financeira', icon: 'filtro' },
   { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
+  { to: '/responsaveis', label: 'Responsáveis', icon: 'responsaveis' },
 ]
   .filter((link) => !link.recurso || RECURSOS[link.recurso])
   .map((link) => ({ ...link, ...coresModulo[link.corKey ?? link.icon] }))
@@ -34,6 +38,7 @@ function IconeDoLink({ link, size }) {
 
 export default function Sidebar() {
   const [aberto, setAberto] = useState(true)
+  const escuro = usePreferencias().tema === 'escuro'
   const location = useLocation()
 
   // O item da tela em que você está fica sem clique; nas subtelas (detalhe, formulários) o item continua clicável.
@@ -58,9 +63,15 @@ export default function Sidebar() {
 
       <div className="mb-2 flex justify-center">
         {aberto ? (
-          <img src={logoCompleto} alt="FRIDAy" className="h-auto w-[148px]" />
+          <img src={escuro ? logoCompletoEscuro : logoCompleto} alt="FRIDAy" className="h-auto w-[148px]" />
         ) : (
-          <img src={logoMarca} alt="FRIDAy" width={34} height={34} className="h-[34px] w-[34px] shrink-0 object-contain" />
+          <img
+            src={escuro ? logoMarcaEscura : logoMarca}
+            alt="FRIDAy"
+            width={34}
+            height={34}
+            className="h-[34px] w-[34px] shrink-0 object-contain"
+          />
         )}
       </div>
 

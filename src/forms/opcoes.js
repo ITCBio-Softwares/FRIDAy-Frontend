@@ -1,4 +1,5 @@
 // Opções dos campos e listas que um formulário precisa: montadas a partir das listas da API.
+import { COORDENADOR_LEGADO } from './auxiliares'
 
 // Transforma a lista da API em [{ valor, rotulo }] para um campo relacional.
 const MAPEADORES = {
@@ -8,6 +9,7 @@ const MAPEADORES = {
   rubricas: (r) => ({ valor: r.id, rotulo: r.projeto ? `${r.nome} (${r.projeto})` : r.nome }),
   fatias: (f) => ({ valor: f.id, rotulo: f.rotulo }),
   metas: (m) => ({ valor: m.id, rotulo: m.projeto ? `${m.rotulo ?? m.titulo} (${m.projeto})` : (m.rotulo ?? m.titulo) }),
+  responsaveis: (r) => ({ valor: r.id, rotulo: r.email ? `${r.nome} (${r.email})` : r.nome }),
   etapas: (e) => ({ valor: e.id, rotulo: e.meta ? `${e.rotulo ?? e.titulo} — ${e.meta}` : (e.rotulo ?? e.titulo) }),
 }
 
@@ -34,6 +36,18 @@ export function resolverOpcoes(campo, listas, valores = {}) {
 // (os únicos tipos que a usam). Extraído do laço de renderização de PaginaFormulario.jsx pra ser reaproveitado
 // por telas que montam um campo avulso fora do fluxo normal do formulário (ex.: o "Novo limiar" do Painel de Risco).
 export function montarOpcoesDoCampo(campo, dados, listas) {
+  if (campo.tipo === 'listaResponsaveis') {
+    // Todos os responsáveis ativos do cadastro, com o que o campo precisa para mostrar e para mandar o id.
+    const pessoas = (listas.responsaveis ?? []).map(({ id, nome, email }) => ({ id, nome, email: email ?? '' }))
+    return { opcoes: { lista: pessoas, carregando: listas.responsaveis === undefined }, semOpcoes: false }
+  }
+  if (campo.tipo === 'responsavel') {
+    const { opcoes: lista, carregando } = resolverOpcoes(campo, listas, dados)
+    // Coordenador antigo, só em texto: continua aparecendo como opção (ver COORDENADOR_LEGADO).
+    const legado =
+      dados[campo.chave] === COORDENADOR_LEGADO ? [{ valor: COORDENADOR_LEGADO, rotulo: `${dados.coordenador} (sem cadastro)` }] : []
+    return { opcoes: { lista: [...legado, ...lista], mensagemVazia: carregando ? 'Carregando…' : undefined, carregando }, semOpcoes: false }
+  }
   if (campo.tipo === 'select' || campo.tipo === 'multiSelect' || campo.tipo === 'corLimiar') {
     const { opcoes: lista, carregando } = resolverOpcoes(campo, listas, dados)
     const semOpcoes = lista.length === 0

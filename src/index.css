@@ -72,6 +72,8 @@
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
   --color-app-bg: #f5f4f2;
+  /* Fundo de cartões, tabelas, menus e diálogos (a classe bg-white usa esta cor no tema escuro). */
+  --color-surface: #ffffff;
   --color-ink: #5b5a5a;
 
   --color-accent: #488399;
@@ -124,6 +126,58 @@ h3 {
   font-family: var(--font-titulo);
 }
 
+/* Tema escuro: escolhido em Configurações, vira data-tema="escuro" na raiz do documento (PreferenciasContext).
+   Só troca os valores das variáveis acima; as telas continuam usando as mesmas classes. */
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+
+  --color-app-bg: #14171a;
+  --color-surface: #1e2226;
+  --color-ink: #e6e6e6;
+
+  --color-accent: #4f90a8;
+  --color-accent-hover: #6aa8bf;
+  --color-accent-soft: #1d3540;
+  --color-accent-tint: #3b6272;
+  --color-highlight-soft: #1f3319;
+
+  --color-accent-violet-soft: #2a2440;
+  --color-accent-coral-soft: #3d2420;
+  --color-accent-amber-soft: #3a2f18;
+  --color-accent-blue-soft: #1f2d42;
+  --color-accent-rose-soft: #3a2230;
+
+  --color-border: #3a3f44;
+  --color-border-soft: #31363b;
+  --color-border-faint: #272b2f;
+
+  --color-muted-1: #d2d2d2;
+  --color-muted-2: #bababa;
+  --color-muted-3: #9c9c9c;
+  --color-muted-4: #808080;
+  --color-muted-5: #626262;
+
+  --color-ok: #5cb877;
+  --color-ok-soft: #1d3324;
+  --color-warn: #dba22e;
+  --color-critical: #e5604f;
+  --color-info: #5aa0b8;
+}
+
+:root[data-tema="escuro"] .bg-white {
+  background-color: var(--color-surface);
+}
+
+:root[data-tema="escuro"] .bg-red-50,
+:root[data-tema="escuro"] .hover\:bg-red-50:hover {
+  background-color: #3b2220;
+}
+
+/* Os ícones são PNG/SVG de traço preto: no tema escuro viram brancos. */
+:root[data-tema="escuro"] .icone-escuro {
+  filter: invert(1);
+}
+
 /* O Preflight do Tailwind 4 não força mais cursor: pointer em botões (era cursor: default do navegador) —
    sem isso, <button> e cartões com role="button" ficam com o cursor de seta normal mesmo sendo clicáveis.
    Em @layer base, então qualquer utilitário cursor-* (ex.: disabled:cursor-not-allowed) continua ganhando. */
@@ -132,4 +186,11 @@ h3 {
   [role='button']:not([aria-disabled='true']) {
     cursor: pointer;
   }
+}
+
+/* Realce da barra ou do ponto sob o mouse nos gráficos (o cinza claro padrão do Recharts fica berrante no escuro). */
+:root[data-tema='escuro'] .recharts-tooltip-cursor {
+  fill: var(--color-border-soft);
+  fill-opacity: 0.6;
+  stroke: var(--color-border-soft);
 }

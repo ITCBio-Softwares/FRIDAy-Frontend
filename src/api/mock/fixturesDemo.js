@@ -26,16 +26,86 @@ const pad = (n) => String(n).padStart(2, '0')
 // `senhaHash` = sha256(senha + ':' + pimenta) — ver hashSenha em src/api/mock/handler.js. As senhas em
 // texto claro (pra login manual nesta base de demonstração) estão em docs/SENHAS_MOCK.md.
 export const usuarios = [
-  { id: 'u-admin', nome: 'Administrador Geral', email: 'admin@sigpro.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '2be1e25470f23a16a915962949117c5f53065757180f54346f43b88255ccce45' },
-  { id: 'u-gestora', nome: 'Coordenadora de Projetos', email: 'gestora@sigpro.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '6c70706839075a856e815ca870004ad84607cd1178af57fa911f488dce926500' },
-  { id: 'u-auditor', nome: 'Auditor Financeiro', email: 'auditor@sigpro.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: 'f74298f22209261a6dc4f3349953155d4540e367b8377d1afa92be1d553b884a' },
-  { id: 'u-roberto', nome: 'Dr. Roberto Cavalcanti', email: 'roberto.cavalcanti@itcbio.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '89bde25e67f39e6800e771f640ba8670116df16cbacc0f83d8f3d6fed99c14aa' },
-  { id: 'u-juliana', nome: 'Dra. Juliana Vasconcelos', email: 'juliana.vasconcelos@itcbio.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '0008567d451768c9134a11358da2a129078768929dbf2f53553a416775dd28cb' },
-  { id: 'u-marcos', nome: 'Prof. Marcos Antônio Ferreira', email: 'marcos.ferreira@ufpe.br', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: 'af919b0f6d739b4890279653da853ed84fcc6d2250c2ec465e9acf9d54820285' },
-  { id: 'u-camila', nome: 'Dra. Camila Torres', email: 'camila.torres@ufpe.br', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '110fde20a1987906395cdc6f854a99c66b48376f3fc4d5e51237d017259e297f' },
-  { id: 'u-marcelo', nome: 'Eng. Marcelo Cavalcanti', email: 'marcelo.cavalcanti@itcbio.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: '6675f486fca40f3e59c772c64278e5455d5efb0831dd450ed85845b59e1ad1c7' },
-  { id: 'u-mariana', nome: 'Mariana Prado', email: 'mariana.prado@bnb.gov.br', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: 'af900ae09c00f14a0e00b8a7d0b42248389d62e716374198a9ae0e6d69fea557' },
-  { id: 'u-lucas', nome: 'Lucas Albuquerque', email: 'lucas.albuquerque@sigpro.org', status: 'INATIVO', ultimoLoginEm: '2026-09-01T10:00:00', senhaHash: 'd85f665015059ec0ed9b8ff04f2b844183001b18ee3fa396ae14945ba66a49c2' },
+  {
+    id: 'u-admin',
+    nome: 'Administrador Geral',
+    email: 'admin@sigpro.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '2be1e25470f23a16a915962949117c5f53065757180f54346f43b88255ccce45',
+  },
+  {
+    id: 'u-gestora',
+    nome: 'Coordenadora de Projetos',
+    email: 'gestora@sigpro.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '6c70706839075a856e815ca870004ad84607cd1178af57fa911f488dce926500',
+  },
+  {
+    id: 'u-auditor',
+    nome: 'Auditor Financeiro',
+    email: 'auditor@sigpro.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'f74298f22209261a6dc4f3349953155d4540e367b8377d1afa92be1d553b884a',
+  },
+  {
+    id: 'u-roberto',
+    nome: 'Dr. Roberto Cavalcanti',
+    email: 'roberto.cavalcanti@itcbio.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '89bde25e67f39e6800e771f640ba8670116df16cbacc0f83d8f3d6fed99c14aa',
+  },
+  {
+    id: 'u-juliana',
+    nome: 'Dra. Juliana Vasconcelos',
+    email: 'juliana.vasconcelos@itcbio.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '0008567d451768c9134a11358da2a129078768929dbf2f53553a416775dd28cb',
+  },
+  {
+    id: 'u-marcos',
+    nome: 'Prof. Marcos Antônio Ferreira',
+    email: 'marcos.ferreira@ufpe.br',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'af919b0f6d739b4890279653da853ed84fcc6d2250c2ec465e9acf9d54820285',
+  },
+  {
+    id: 'u-camila',
+    nome: 'Dra. Camila Torres',
+    email: 'camila.torres@ufpe.br',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '110fde20a1987906395cdc6f854a99c66b48376f3fc4d5e51237d017259e297f',
+  },
+  {
+    id: 'u-marcelo',
+    nome: 'Eng. Marcelo Cavalcanti',
+    email: 'marcelo.cavalcanti@itcbio.org',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '6675f486fca40f3e59c772c64278e5455d5efb0831dd450ed85845b59e1ad1c7',
+  },
+  {
+    id: 'u-mariana',
+    nome: 'Mariana Prado',
+    email: 'mariana.prado@bnb.gov.br',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'af900ae09c00f14a0e00b8a7d0b42248389d62e716374198a9ae0e6d69fea557',
+  },
+  {
+    id: 'u-lucas',
+    nome: 'Lucas Albuquerque',
+    email: 'lucas.albuquerque@sigpro.org',
+    status: 'INATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: 'd85f665015059ec0ed9b8ff04f2b844183001b18ee3fa396ae14945ba66a49c2',
+  },
 ]
 
 // ---------------------------------------------------------------------------------------------------------
@@ -385,12 +455,20 @@ const PROJETOS = [
   },
 ]
 
+// Cadastro global de responsáveis: um por nome que aparece como coordenador de projeto ou responsável de etapa.
+const NOMES_RESPONSAVEIS = new Map()
+const idResponsavel = (nome) => {
+  if (!NOMES_RESPONSAVEIS.has(nome)) NOMES_RESPONSAVEIS.set(nome, `resp-${NOMES_RESPONSAVEIS.size + 1}`)
+  return NOMES_RESPONSAVEIS.get(nome)
+}
+
 const idProjeto = (p) => `prj-${p.chave}`
 export const projetos = PROJETOS.map((p) => ({
   id: idProjeto(p),
   nome: p.nome,
   apelido: p.apelido,
   coordenador: p.coordenador,
+  coordenadorId: idResponsavel(p.coordenador),
   linkPasta: `https://drive.google.com/drive/folders/${p.apelido.toLowerCase()}`,
   descricao: p.descricao,
   financiadorId: p.fin,
@@ -791,7 +869,7 @@ const E = (chave, meta, numero, titulo, status, resp, ini, fim, extra = {}) => (
   numero,
   titulo,
   responsavel: resp,
-  responsaveis: [{ nome: resp, email: null }],
+  responsaveisIds: [idResponsavel(resp)],
   dataInicioPrevista: ini,
   dataFimPrevista: fim,
   dataInicioReal: status === 'A_INICIAR' ? null : ini,
@@ -1170,4 +1248,59 @@ export const notificacoes = [
   // configuradas, mas o limiar ainda não foi atingido
   N(13, 'robo-vants', 7, null),
   N(14, 'smart-critico', 7, null),
+]
+
+// Cadastro global de responsáveis (tabela `responsaveis` do backend): quem coordena um projeto ou responde por uma etapa.
+// O e-mail é opcional: na base de demonstração ficam sem.
+export const responsaveis = [...NOMES_RESPONSAVEIS].map(([nome, id]) => ({ id, nome, email: null, ativo: true }))
+
+// Validade do token JWT (singleton `configuracoes_sistema` do backend) e tema de cada usuário (`/usuarios/me/preferencias`).
+export const configuracaoSistema = [{ tokenValidadeHoras: 9, atualizadoEm: '2026-09-01T10:00:00' }]
+export const preferencias = []
+
+// ---------------------------------------------------------------------------------------------------------
+// Trilha de auditoria (GET /logs; página "Histórico de atividades")
+// ---------------------------------------------------------------------------------------------------------
+// Mesmo formato de `logs_auditoria` no backend: `usuarioNome` guardado junto (não muda se o usuário for renomeado),
+// `usuarioId` nulo nas ações do sistema, `entidade` com o nome do módulo (ou "sistema"/"NOTIFICACAO"). Dois tipos de
+// descrição, como lá: as fixas do serviço ("Acessou o sistema") e as montadas pelo decorator `registrar_log`
+// ("<acao> <entidade>: <nome>"), que hoje saem como "Acaoauditoria.criou projetos: SMART-BNB".
+const nomeDe = (id) => usuarios.find((u) => u.id === id)?.nome ?? null
+const L = (n, ocorridoEm, usuarioId, acao, entidade, descricao, entidadeId = null) => ({
+  id: `log-${pad(n)}`,
+  ocorridoEm,
+  usuarioId,
+  usuarioNome: nomeDe(usuarioId),
+  acao,
+  entidade,
+  entidadeId,
+  descricao,
+  ipOrigem: usuarioId ? '10.0.0.15' : null,
+})
+const auto = (acao, entidade, nome) => `Acaoauditoria.${acao.toLowerCase()} ${entidade}: ${nome}`
+export const logs = [
+  L(1, '2026-09-21T08:12:04-03:00', 'u-admin', 'CRIOU', 'usuarios', auto('CRIOU', 'usuarios', 'Lucas Albuquerque'), 'u-lucas'),
+  L(2, '2026-09-21T09:40:31-03:00', 'u-gestora', 'CRIOU', 'projetos', auto('CRIOU', 'projetos', 'SMART-BNB'), 'prj-smart'),
+  L(3, '2026-09-23T14:05:12-03:00', 'u-lucas', 'CRIOU', 'rubricas', auto('CRIOU', 'rubricas', 'Sensores e estações IoT')),
+  L(4, '2026-09-24T10:22:48-03:00', 'u-roberto', 'EDITOU', 'projetos', auto('EDITOU', 'projetos', 'GENOMA-CNPQ'), 'prj-genoma'),
+  L(5, '2026-09-28T16:31:09-03:00', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(6, '2026-09-29T11:03:27-03:00', 'u-juliana', 'EDITOU', 'metas', auto('EDITOU', 'metas', 'Cultivo de nanomateriais')),
+  L(7, '2026-10-01T13:47:33-03:00', 'u-marcos', 'CRIOU', 'etapas', auto('CRIOU', 'etapas', 'Integração dos drones')),
+  L(8, '2026-10-02T15:20:18-03:00', 'u-lucas', 'INATIVOU', 'produtos', auto('INATIVOU', 'produtos', 'Protótipo de estação meteorológica')),
+  L(9, '2026-10-02T17:55:02-03:00', 'u-admin', 'INATIVOU', 'usuarios', auto('INATIVOU', 'usuarios', 'Lucas Albuquerque'), 'u-lucas'),
+  L(10, '2026-10-05T08:30:41-03:00', 'u-gestora', 'CRIOU', 'deducoes', auto('CRIOU', 'deducoes', 'Diárias de campo')),
+  L(11, '2026-10-05T10:12:09-03:00', 'u-gestora', 'EDITOU', 'deducoes', auto('EDITOU', 'deducoes', 'Diárias de campo')),
+  L(12, '2026-10-06T14:44:55-03:00', 'u-camila', 'EDITOU', 'projetos', auto('EDITOU', 'projetos', 'BIOTEC-FACEPE'), 'prj-biotec'),
+  L(13, '2026-10-07T09:02:13-03:00', 'u-marcelo', 'CRIOU', 'produtos', auto('CRIOU', 'produtos', 'Relatório de qualidade da água')),
+  L(14, '2026-10-08T11:27:20-03:00', 'u-gestora', 'EDITOU', 'financiadores', 'Atualizou logotipo do financiador', 'fin-facepe'),
+  L(15, '2026-10-09T13:09:44-03:00', 'u-mariana', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(16, '2026-10-12T08:48:07-03:00', 'u-admin', 'CRIOU', 'financiadores', auto('CRIOU', 'financiadores', 'FACEPE'), 'fin-facepe'),
+  L(17, '2026-10-12T10:35:29-03:00', 'u-gestora', 'INATIVOU', 'metas', auto('INATIVOU', 'metas', 'Monitoramento de qualidade')),
+  L(18, '2026-10-13T08:00:03-03:00', null, 'DISPARAR_ALERTA', 'NOTIFICACAO', 'Alerta disparado: Painéis: 85% do orçamento'),
+  L(19, '2026-10-14T09:33:42-03:00', 'u-auditor', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(20, '2026-10-14T14:12:51-03:00', 'u-marcos', 'EDITOU', 'rubricas', auto('EDITOU', 'rubricas', 'Drones e baterias')),
+  L(21, '2026-10-15T08:05:23-03:00', 'u-gestora', 'ENTROU', 'sistema', 'Acessou o sistema'),
+  L(22, '2026-10-15T08:22:37-03:00', 'u-gestora', 'EDITOU', 'etapasFinanceiro', 'Encerrou etapa financeira'),
+  L(23, '2026-10-15T11:46:10-03:00', 'u-camila', 'CRIOU', 'deducoes', auto('CRIOU', 'deducoes', 'Reagentes')),
+  L(24, '2026-10-15T16:59:48-03:00', 'u-marcelo', 'EDITOU', 'produtos', auto('EDITOU', 'produtos', 'Planta piloto de dessalinização')),
 ]
