@@ -2,34 +2,7 @@
 
 Campos em `snake_case`. Valores monetários como o Backend já devolve (decimal).
 
-## 1. Dividir as rubricas ao sincronizar as etapas
-
-O Backend já gera e recalcula as fatias quando a rubrica é criada ou muda o `valor_orcado`. Falta o mesmo quando as
-etapas do projeto mudam: `POST /etapas-financeiro/sincronizar` não mexe nas fatias, e o Front refaz a divisão de todas
-as rubricas do projeto, uma fatia por vez.
-
-`POST /rubricas/{id}/dividir-por-etapas` (ou o próprio `sincronizar` chamando a mesma divisão para todas as rubricas do projeto)
-
-**Recebe:** nada (sem corpo). Usa o `valor_orcado` já salvo da rubrica.
-
-**Devolve** `200`: as fatias da rubrica, em ordem de etapa.
-
-```json
-[
-  {
-    "id": "uuid",
-    "rubrica_id": "uuid",
-    "etapa_financeiro_id": "uuid",
-    "valor_base": 600.0,
-    "sobra_recebida": 0.0,
-    "ajustado_manualmente": false
-  }
-]
-```
-
-Erro: `404` se a rubrica não existe.
-
-## 2. Filtros em deduções
+## 1. Filtros em deduções
 
 `GET /deducoes?projeto_id=&etapa_financeiro_id=&conta_id=` (somados a `rubrica_id`, `rubrica_etapa_id`, `competencia`,
 `situacao_financeira`, `apenas_ativas`, `skip`, `limit`)
@@ -60,7 +33,7 @@ Erro: `404` se a rubrica não existe.
 ]
 ```
 
-## 3. Encerrar etapa
+## 2. Encerrar etapa
 
 `POST /etapas-financeiro/{id}/encerrar` (a rota já existe; faltam as validações e o `saldo_final`)
 
@@ -99,7 +72,7 @@ Faltam no Backend hoje:
 - `400` se existe etapa anterior aberta ou se a etapa já está encerrada;
 - aceitar `valor` negativo em `distribuicao`.
 
-## 4. Resumo da etapa
+## 3. Resumo da etapa
 
 `GET /etapas-financeiro/{id}/resumo`
 
@@ -147,7 +120,7 @@ Faltam no Backend hoje:
 
 Erro: `404` se a etapa não existe.
 
-## 5. Prévia da divisão
+## 4. Prévia da divisão
 
 `POST /rubricas/previa-divisao` (calcula, não grava nada)
 
