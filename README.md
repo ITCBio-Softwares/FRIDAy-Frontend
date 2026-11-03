@@ -1,19 +1,29 @@
 # FRIDAy (Front-end)
 
-Front-end do FRIDAy, sistema de gestão física e financeira de convênios/TEDs de pesquisa. Construído com React + Vite + Tailwind CSS + TanStack Query; testado com Vitest e Testing Library.
+Front-end do FRIDAy, sistema de gestão física e financeira de convênios/TEDs de pesquisa. Construído com React 19 + Vite + React Router + Tailwind CSS + TanStack Query + Recharts; testado com Vitest e Testing Library.
+
+O que o sistema tem hoje: login (com primeiro acesso e recuperação de senha), Dashboard por instituição, cadastros (financiadores, contas, responsáveis, usuários, projetos), detalhe do projeto (visão geral com painel de risco, orçamento por etapa financeira com encerramento e reabertura, cronograma físico com metas, etapas e produtos), consulta financeira de deduções e rubricas, histórico de atividades, alertas de limiares (com "Ler depois") e tema claro/escuro.
 
 Novo no projeto? Veja [ESTRUTURA.md](./docs/ESTRUTURA.md) para um guia de cada pasta e arquivo do repositório.
 
 ## Rodando localmente
 
+Precisa de **Node 22.22.2 ou mais novo** (o `.nvmrc` fixa a versão: com o [nvm](https://github.com/nvm-sh/nvm), `nvm use`; no Mac, `brew install node@22` também serve).
+
 ```bash
 npm install
-npm run dev:mock   # sem backend, com dados fictícios (usa o .env.mock)
+npm run dev:mock   # sem backend, com dados fictícios de demonstração (usa o .env.mock)
 # ou, com o backend de pé em http://localhost:8080 (o .env já aponta para ele):
 npm run dev
 ```
 
-Abre em `http://localhost:3000`. O `.env` é versionado (sem segredos); ajustes só da sua máquina vão em `.env.local`, que o Git ignora. Com `npm run dev:mock` (ou `VITE_USE_MOCKS=true`) o app roda **sem backend**, com dados fictícios em memória; não há login: o app abre direto na tela inicial (autenticação será implementada depois).
+Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha). O `.env` é versionado (sem segredos); ajustes só da sua máquina vão em `.env.local`, que o Git ignora.
+
+**Todas as telas exigem login.** A primeira página é o login; sem sessão, qualquer rota leva até ele, e uma sessão expirada (401) volta para ele.
+
+- Com `npm run dev:mock` (ou `VITE_USE_MOCKS=true`) o app roda **sem backend**, com dados fictícios em memória: o que você cria, edita ou exclui vale até recarregar a página. Entre com `admin@sigpro.org` / `Admin@2026` (as demais contas de demonstração estão em [`docs/SENHAS_MOCK.md`](./docs/SENHAS_MOCK.md)).
+- Com o backend real, os usuários vêm do seed dele (`uv run python scripts/popular_banco.py`, no repositório do backend). No **primeiro login** de cada usuário o sistema pede para definir uma senha nova (tela de primeiro acesso); a senha da tabela deixa de valer para ele.
+- "Esqueci a senha" envia um link por e-mail (o backend monta `FRONTEND_URL/redefinir-senha?token=...`). O tema (claro/escuro) e as horas de sessão ficam no menu do usuário, no canto superior direito.
 
 ## Variáveis de ambiente
 
@@ -25,17 +35,24 @@ Abre em `http://localhost:3000`. O `.env` é versionado (sem segredos); ajustes 
 | `VITE_API_CASE` | `snake` (padrão) ou `camel`: formato das chaves JSON da API. O front usa camelCase e converte sozinho. |
 | `VITE_RECURSO_LIMIARES` | `true` mostra o atalho "Novo limiar de alerta" no hub de cadastro (`/novo`), escondido por padrão. O "+" do Painel de Risco do projeto não depende dela. Precisa de novo build. |
 | `VITE_RECURSO_GANTT` | `true` reativa a página Cronograma Gantt, que está **escondida por enquanto** (some do menu e `/cronograma` redireciona para o início). Precisa de novo build. |
+| `VITE_RECURSO_HISTORICO` | `true` (padrão no `.env`) mostra a página "Histórico de atividades" (ícone de relógio na barra superior, lê `GET /logs`). `false` a esconde. Precisa de novo build. |
 | `VITE_PERMITIR_MOCKS_EM_PRODUCAO` | `npm run build` **falha** se `VITE_USE_MOCKS=true`, para não publicar dados fictícios sem querer. Defina `true` só para uma demonstração de propósito. |
 | `VITE_MOCK_LATENCIA_MS` | Só para o backend falso: atraso simulado das respostas (padrão 300 ms). |
 
 ## Conectando ao backend
 
-1. Coloque `VITE_USE_MOCKS=false` e a `VITE_API_URL` da API no `.env`.
-2. Suba o backend (`uv run alembic upgrade head` e `uv run uvicorn src.main:app --reload --port 8080`) e rode `npm run validar-backend`: ele lê o repositório do backend (pasta vizinha `../SIGPRO---Backend`, ou `BACKEND_PATH`) e confere enums, campos, obrigatoriedade e limites de cada formulário contra os schemas Pydantic. Deve dar **0 erros**.
-3. Confira as rotas em [`src/api/servicos.js`](./src/api/servicos.js), o único arquivo que conhece as URLs. O backend **já tem** routers para `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `contas`, `limiares`, `usuarios`, `alertas` e `logs` (`GET/POST /x`, `GET/PUT/DELETE /x/{id}`; as listas são arrays com `?skip=&limit=`; excluir **inativa** projetos, financiadores, rubricas, deduções, produtos, metas e etapas). **Ainda não existem**: `GET /dashboard` (o front calcula os números) e `GET /usuarios/exportar` (o front gera o CSV). As abas do Dashboard são a **instituição** do projeto (`ITCBIO` ou `UFPE`).
+1. Coloque `VITE_USE_MOCKS=false` e a `VITE_API_URL` da API no `.env` (ou em `.env.local`).
+2. Suba o backend (`uv run alembic upgrade head`, `uv run python scripts/popular_banco.py` para os dados de desenvolvimento e `uv run uvicorn src.main:app --reload --port 8080`) e rode `npm run validar-backend`: ele lê o repositório do backend (pasta vizinha `../SIGPRO---Backend`, ou `BACKEND_PATH`) e confere enums, campos, obrigatoriedade e limites de cada formulário contra os schemas Pydantic. Deve dar **0 erros**.
+3. Confira as rotas em [`src/api/servicos.js`](./src/api/servicos.js), o único arquivo que conhece as URLs. O que vale hoje:
+   - **Token em toda rota de negócio.** O front entra por `POST /login` e manda o token (`Bearer`) em toda chamada; um `401` derruba a sessão. Há também `GET /usuarios/me`, `/auth/esqueci-senha`, `/auth/redefinir-senha` e `/auth/primeiro-acesso`.
+   - **CRUD** de `financiadores`, `projetos`, `rubricas`, `deducoes`, `metas`, `etapas`, `produtos`, `contas`, `responsaveis` e `usuarios` (`GET/POST /x`, `GET/PUT/DELETE /x/{id}`; listas são arrays com `?skip=&limit=`). Excluir **inativa** o registro (o front esconde os inativos).
+   - **Gravação em lote:** as etapas financeiras só se gravam em `POST /etapas-financeiro/sincronizar` e os limiares do projeto em `PUT /limiares/projeto/{id}/sincronizar`. Não há `POST`/`PUT`/`DELETE` soltos de etapa financeira, de limiar nem de fatia de rubrica (`/rubricas-etapa` só tem `GET`).
+   - **Fatias das rubricas:** o backend as gera e recalcula sozinho ao criar a rubrica, mudar o valor orçado e sincronizar as etapas. O front não grava fatia.
+   - **Outras rotas usadas:** `GET /dashboard`, `GET /logs` (histórico), `GET/PUT /usuarios/me/preferencias` (tema), `GET/PUT /configuracoes/sistema` (horas de sessão), `/notificacoes` e `/limiares` (alertas), `.../encerrar` e `.../reabrir` da etapa financeira.
+   - **Ainda não existem no backend:** `GET /usuarios/exportar` (o front gera o CSV) e as rotas listadas em [`docs/ROTAS.md`](./docs/ROTAS.md) (filtros de dedução por conta/etapa/projeto, validações do encerrar, resumo da etapa e prévia da divisão). As abas do Dashboard são a **instituição** do projeto (`ITCBIO` ou `UFPE`).
 4. Erros de validação no formato do FastAPI (`422` com `detail: [{ loc, msg }]`) aparecem sob o campo certo do formulário; recusas de exclusão (`409`) aparecem no diálogo de confirmação.
-5. O CORS do backend precisa liberar a origem do front (o `.env.example` dele já libera `localhost:3000`, `5173` e `8080`; ao publicar, inclua a origem de produção) e expor o header `Content-Disposition` para o download de arquivos.
-6. Enquanto a autenticação não volta, o backend não pode exigir token nas rotas usadas pelo front, e a API fica aberta a quem a alcançar: não publique assim.
+5. O CORS do backend precisa liberar a origem do front (o `.env.example` dele já libera `localhost:3000`, `5173` e `8080`; ao publicar, inclua a origem de produção) e expor o header `Content-Disposition` para o download de arquivos. O `FRONTEND_URL` do backend deve apontar para o endereço do front, para o link de recuperação de senha funcionar.
+6. `npm run test:integracao` roda fluxos de **escrita** contra o backend real (sem mock; `INTEGRACAO_API_URL`, padrão `http://localhost:8080`). Ele entra com `admin@sigpro.org` (ou `INTEGRACAO_EMAIL` e `INTEGRACAO_SENHA`) e **grava no banco**: use só um banco de desenvolvimento, nunca o de produção.
 
 ## Deploy
 
@@ -56,7 +73,8 @@ Passos: `npm run build` (com `VITE_API_URL` da API de produção e `VITE_USE_MOC
 
 - `npm run build` — gera a versão de produção em `dist/`
 - `npm run preview` — serve a versão de produção localmente, para conferir antes de publicar
-- `npm run lint` — roda o linter (`oxlint`)
+- `npm run lint` — roda o linter (`oxlint`); `npm run format` e `npm run format:check` aplicam e conferem a formatação (Prettier) em `src/`, `scripts/` e nos arquivos de configuração
 - `npm test` — roda os testes automatizados (Vitest + Testing Library); `npm run test:watch` roda em modo contínuo. Usam o backend falso e não precisam de rede nem do backend.
+- `npm run test:integracao` — fluxos de escrita contra o backend real (ver "Conectando ao backend", item 6)
 - `npm run validar-backend` — confere o front contra os enums, schemas e modelos do repositório do backend (só leitura) e lista o que diverge
 - `npm run contrato` — regenera [`docs/CONTRATO_API.md`](./docs/CONTRATO_API.md), com o que cada formulário envia ao backend (campos, tipos, obrigatoriedade, valores de enum). Entregue esse arquivo à equipe do backend e rode de novo sempre que mudar um formulário.
