@@ -26,36 +26,45 @@ const rotas = [
 const alerta = () => screen.findByRole('alertdialog')
 const sino = (nome) => screen.getByRole('button', { name: nome })
 
-async function adiarAsDuas(usuario) {
+// Um clique em "Ler depois" leva a pilha inteira (as duas notificações das fixtures) para a central de alertas.
+async function adiarAPilha(usuario) {
   await alerta()
-  await usuario.click(screen.getByRole('button', { name: 'Ler depois' }))
-  await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('Meta 2'))
   await usuario.click(screen.getByRole('button', { name: 'Ler depois' }))
   await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
 }
 
 describe('Ler depois', () => {
-  it('o alerta de entrada ganha o botão e ele passa para o próximo sem dar ciência', async () => {
+  it('o alerta de entrada ganha o botão e ele leva a pilha inteira, não só o alerta aberto, sem dar ciência', async () => {
     const { usuario } = renderizarNaRota(rotas, '/')
-    expect(await alerta()).toHaveTextContent('PROJ-01')
+    expect(await alerta()).toHaveTextContent('PROJ-01') // n1 é o primeiro; a n2 (Meta 2) é a seguinte da pilha
     expect(screen.getByRole('button', { name: 'Ler depois' })).toBeInTheDocument()
     await usuario.click(screen.getByRole('button', { name: 'Ler depois' }))
-    await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('Meta 2'))
-    expect(lerAdiadas()).toEqual(['n1'])
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(lerAdiadas()).toEqual(['n1', 'n2'])
     expect(localStorage.getItem('integrabio_notificacoes_vistas')).toBeNull()
+  })
+
+  it('o "Ler depois" também vale com o alerta já avançado na pilha: leva só o que falta', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/')
+    await alerta()
+    await usuario.click(screen.getByRole('button', { name: 'Ok' })) // dá ciência da n1
+    await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('Meta 2'))
+    await usuario.click(screen.getByRole('button', { name: 'Ler depois' }))
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(lerAdiadas()).toEqual(['n2'])
   })
 
   it('o sino mostra quantas ficaram não lidas', async () => {
     const { usuario } = renderizarNaRota(rotas, '/')
     expect(sino('Alertas')).toBeInTheDocument()
-    await adiarAsDuas(usuario)
+    await adiarAPilha(usuario)
     const botao = await screen.findByRole('button', { name: 'Alertas (2 não lidos)' })
     expect(botao).toHaveTextContent('2')
   })
 
   it('ao entrar de novo, as adiadas não voltam sozinhas: só o sino as traz', async () => {
     const primeira = renderizarNaRota(rotas, '/')
-    await adiarAsDuas(primeira.usuario)
+    await adiarAPilha(primeira.usuario)
     primeira.unmount()
 
     renderizarNaRota(rotas, '/')
@@ -66,7 +75,7 @@ describe('Ler depois', () => {
 
   it('clicar no sino traz as não lidas de volta para o centro da tela; ao terminar, abre a janela de alertas', async () => {
     const { usuario } = renderizarNaRota(rotas, '/')
-    await adiarAsDuas(usuario)
+    await adiarAPilha(usuario)
 
     await usuario.click(await screen.findByRole('button', { name: 'Alertas (2 não lidos)' }))
     expect(await alerta()).toHaveTextContent('PROJ-01')
@@ -80,17 +89,15 @@ describe('Ler depois', () => {
     expect(localStorage.getItem('integrabio_notificacoes_vistas')).toContain('n1')
   })
 
-  it('"Ler depois" de novo na revisão mantém a notificação como não lida', async () => {
+  it('"Ler depois" na revisão mantém toda a pilha como não lida e abre a janela de alertas', async () => {
     const { usuario } = renderizarNaRota(rotas, '/')
-    await adiarAsDuas(usuario)
+    await adiarAPilha(usuario)
     await usuario.click(await screen.findByRole('button', { name: 'Alertas (2 não lidos)' }))
     await alerta()
     await usuario.click(screen.getByRole('button', { name: 'Ler depois' }))
-    await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('Meta 2'))
-    await usuario.click(screen.getByRole('button', { name: 'Ok' }))
     await screen.findByRole('dialog', { name: 'Alertas' })
-    expect(lerAdiadas()).toEqual(['n1'])
-    expect(await screen.findByRole('button', { name: 'Alertas (1 não lido)' })).toBeInTheDocument()
+    expect(lerAdiadas()).toEqual(['n1', 'n2'])
+    expect(await screen.findByRole('button', { name: 'Alertas (2 não lidos)' })).toBeInTheDocument()
   })
 
   it('clicar no sino com não lidas leva à página inicial, com a pilha de alertas na tela', async () => {

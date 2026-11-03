@@ -62,9 +62,12 @@ function FilaDeAlertas({ candidatas, aoTerminar }) {
     darCiencia(atual.id)
     proxima()
   }
+  // "Ler depois" leva a pilha inteira (esta e as que ainda faltam) para a central de alertas: ficam todas como não lidas.
   const lerDepois = () => {
-    adiar(atual.id)
-    proxima()
+    fila.forEach((alerta) => adiar(alerta.id))
+    setMudando(false)
+    setErro(null)
+    setFila([])
   }
   const salvarIntervalo = (dias) => {
     setErro(null)
@@ -103,8 +106,8 @@ function FilaDeAlertas({ candidatas, aoTerminar }) {
 // Alerta de notificação ao entrar no app: diz qual elemento atingiu qual limiar e de quê (prazo ou
 // orçamento), avisa que o sistema repete a notificação até o elemento ser concluído e mostra o intervalo.
 // Dois botões, na cor do limiar (o foco do teclado também: anel interno na cor do limiar; no Ok, que já é sólido, na cor do texto): "Mudar intervalo" (abre `MudancaDeIntervalo`) e "Ok" (concorda com o
-// intervalo). "Ler depois" fica à parte, em cinza, no canto superior esquerdo, sempre à mão: guarda a notificação como
-// não lida (selo no sino). Sem Esc nem clique fora: a pessoa precisa escolher uma das três.
+// intervalo). "Ler depois" fica à parte, em cinza, no canto superior esquerdo, sempre à mão: leva para a central de alertas, como
+// não lidos (selo no sino), este alerta e todos os que ainda faltam na pilha. Sem Esc nem clique fora: a pessoa precisa escolher uma das três.
 function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo }) {
   const cor = alerta.cor ?? COR_PADRAO
 
