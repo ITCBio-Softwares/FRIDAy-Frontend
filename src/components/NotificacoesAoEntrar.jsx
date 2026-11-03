@@ -119,7 +119,7 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo 
       <button
         type="button"
         onClick={aoLerDepois}
-        className="absolute left-3 top-3 rounded-md bg-gray-200 px-2.5 py-1 text-xs font-medium text-gray-600 outline-none hover:bg-gray-300 focus-visible:ring-2 focus-visible:ring-gray-500"
+        className="absolute left-3 top-3 rounded-md border border-border bg-app-bg px-2.5 py-1 text-xs font-medium text-muted-1 outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-muted-3"
       >
         Ler depois
       </button>
