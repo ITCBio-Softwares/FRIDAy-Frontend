@@ -125,6 +125,9 @@ export async function tratar(metodo, caminho, corpo) {
     return comoBackend(encerrarEtapaFinanceiro(id, corpo))
   if (recurso === 'etapasFinanceiro' && id && acao === 'reabrir' && metodo === 'POST') return comoBackend(reabrirEtapaFinanceiro(id))
 
+  // As fatias só se leem: o backend as gera e recalcula sozinho (não há POST, PUT nem DELETE de fatia).
+  if (recurso === 'rubricasEtapa' && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
+
   // Os limiares só se gravam em lote, por projeto (e só os do projeto inteiro): não há POST, PUT nem DELETE de um limiar.
   if (recurso === 'limiares' && id === 'projeto' && rota.split('/').filter(Boolean)[3] === 'sincronizar' && metodo === 'PUT')
     return comoBackend(sincronizarLimiaresDoProjeto(acao, corpo))

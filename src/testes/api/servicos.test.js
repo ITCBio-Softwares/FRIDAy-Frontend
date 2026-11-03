@@ -310,20 +310,6 @@ describe('fatia de rubrica: deduzido/saldo recalculados no front (contorno do bu
   })
 })
 
-describe('fatia de rubrica (como o RubricaEtapaService do backend)', () => {
-  it('mudar o valor-base sem dizer ajustadoManualmente marca a fatia como ajustada à mão', async () => {
-    const [fatia] = await servicos.rubricasEtapa.listar()
-    const depois = await servicos.rubricasEtapa.atualizar(fatia.id, { valorBase: 1000 })
-    expect(depois.ajustadoManualmente).toBe(true)
-  })
-
-  it('com ajustadoManualmente: false explícito, a fatia continua automática', async () => {
-    const [fatia] = await servicos.rubricasEtapa.listar()
-    const depois = await servicos.rubricasEtapa.atualizar(fatia.id, { valorBase: 1000, ajustadoManualmente: false })
-    expect(depois.ajustadoManualmente).toBe(false)
-  })
-})
-
 describe('contas: campos do backend', () => {
   it('guarda e devolve banco, agência, conta e observação (e descarta o que o schema não tem)', async () => {
     const criada = await servicos.contas.criar({

@@ -6,9 +6,7 @@ import { servicos } from '../../api/servicos'
 import {
   CAMPO_LIMIARES,
   limiaresExistentes,
-  operacoesDeDivisao,
   projetoIdParaLimiares,
-  redistribuirRubricasDoProjeto,
   resolverProjetoId,
   sincronizarEtapasFinanceiro,
   sincronizarLimiares,
@@ -147,29 +145,6 @@ describe('etapas financeiras do projeto', () => {
 })
 
 describe('fatias das rubricas', () => {
-  it('operacoesDeDivisao atualiza a fatia existente e cria a que falta, sem marcar ajuste manual', async () => {
-    const etapas = await servicos.etapasFinanceiro.porProjeto('p1')
-    await sincronizarEtapasFinanceiro(
-      { recurso: 'projetos' },
-      {
-        etapasFinanceiro: [
-          { numero: 1, dataInicio: '2025-03-01', dataFim: '2025-12-31', valorDistribuido: 600000 },
-          { numero: 2, dataInicio: '2026-01-01', dataFim: '2027-02-28', valorDistribuido: 600000 },
-        ],
-      },
-      'p1'
-    )
-    const novas = await servicos.etapasFinanceiro.porProjeto('p1')
-    expect(novas).toHaveLength(2)
-    const fatias = (await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === 'r1')
-    await Promise.all(operacoesDeDivisao('r1', 400000, novas, fatias))
-    const depois = (await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === 'r1')
-    expect(depois).toHaveLength(2)
-    expect(depois.map((re) => num(re.valorBase))).toEqual([200000, 200000])
-    for (const re of depois) expect(re.ajustadoManualmente).toBe(false)
-    expect(etapas).toHaveLength(1)
-  })
-
   it('criar a rubrica já gera as fatias pelas etapas do projeto, como o backend; mudar o valor as recalcula', async () => {
     const r = await servicos.rubricas.criar({ projetoId: 'prj-exemplo', nome: 'Nova', categoria: 'MATERIAL_CONSUMO', valorOrcado: 100000 })
     const fatias = () => servicos.rubricasEtapa.listar().then((l) => l.filter((re) => re.rubricaId === r.id))
@@ -182,14 +157,32 @@ describe('fatias das rubricas', () => {
     expect(await fatias()).toHaveLength(3)
   })
 
-  it('redistribuirRubricasDoProjeto recalcula todas as rubricas do projeto pelos valores novos das etapas', async () => {
+  it('sincronizar as etapas do projeto recalcula as fatias de todas as rubricas, como o backend', async () => {
     await servicos.etapasFinanceiro.sincronizar('p1', [
       { id: 'efu-p1', numero: 1, dataInicio: '2025-03-01', dataFim: '2027-02-28', valorDistribuido: 1200000 },
     ])
-    await redistribuirRubricasDoProjeto('p1')
     const fatias = (await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === 'r1')
     expect(fatias).toHaveLength(1)
     expect(num(fatias[0].valorBase)).toBe(400000)
+
+    // etapas novas: cada rubrica ganha uma fatia por etapa, proporcional ao valor distribuído, sem tocar no resto
+    await servicos.etapasFinanceiro.sincronizar('p1', [
+      { id: 'efu-p1', numero: 1, dataInicio: '2025-03-01', dataFim: '2025-12-31', valorDistribuido: 300000 },
+      { numero: 2, dataInicio: '2026-01-01', dataFim: '2027-02-28', valorDistribuido: 900000 },
+    ])
+    const depois = (await servicos.rubricasEtapa.listar()).filter((re) => re.rubricaId === 'r1')
+    expect(depois.map((re) => num(re.valorBase)).sort((a, b) => a - b)).toEqual([100000, 300000])
+    for (const re of depois) expect(re.ajustadoManualmente).toBe(false)
+  })
+
+  it('fatia só se lê: POST, PUT e DELETE em /rubricas-etapa dão 405 e o serviço não tem criar nem atualizar', async () => {
+    const [fatia] = await servicos.rubricasEtapa.listar()
+    const erro = (pedido) => pedido.catch((e) => e)
+    expect((await erro(api.post('/rubricas-etapa', { rubricaId: 'r1', etapaFinanceiroId: 'efu-p1' }))).status).toBe(405)
+    expect((await erro(api.put(`/rubricas-etapa/${fatia.id}`, { valorBase: 1 }))).status).toBe(405)
+    expect((await erro(api.del(`/rubricas-etapa/${fatia.id}`))).status).toBe(405)
+    expect(Object.keys(servicos.rubricasEtapa).sort()).toEqual(['listar', 'obter'])
+    expect((await servicos.rubricasEtapa.obter(fatia.id)).id).toBe(fatia.id)
   })
 })
 

@@ -1,7 +1,19 @@
 import { ApiError } from '../client'
 import { arredondarCentavos, somarValores } from '../../data/financeiro'
 import { formatarData } from '../../data/formatadores'
-import { achar, agora, crud, deduzidoDaRubricaEtapa, excluir, fatiasDaEtapa, ler, naoEncontrado, tabelas, temDeducoes } from './crud'
+import {
+  achar,
+  agora,
+  crud,
+  deduzidoDaRubricaEtapa,
+  dividirRubricaPorEtapas,
+  excluir,
+  fatiasDaEtapa,
+  ler,
+  naoEncontrado,
+  tabelas,
+  temDeducoes,
+} from './crud'
 
 // Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico. Repassa o saldo ATUAL de cada rubrica (orçado da etapa − deduzido,
 // pode ser negativo — reduz a etapa seguinte, estouro de uma rubrica reduz a mesma rubrica) pra `sobraRecebida` da fatia
@@ -151,13 +163,16 @@ export function sincronizarEtapasFinanceiro(corpo = {}) {
     excluir('etapasFinanceiro', etapa)
   }
 
-  return lote.map((e) => {
+  const salvas = lote.map((e) => {
     const dados = { numero: e.numero, dataInicio: e.dataInicio ?? null, dataFim: e.dataFim ?? null, valorDistribuido: e.valorDistribuido }
     const atual = existentes.find((x) => x.id === e.id) ?? existentes.find((x) => x.numero === e.numero)
     return atual
       ? crud('PUT', 'etapasFinanceiro', atual.id, dados)
       : crud('POST', 'etapasFinanceiro', undefined, { projetoId: projeto.id, ...dados })
   })
+  // Como o EtapaFinanceiroSincronizador: depois de gravar o lote, recalcula as fatias de todas as rubricas ativas do projeto.
+  for (const rubrica of tabelas.rubricas.filter((r) => r.projetoId === projeto.id && r.ativo !== false)) dividirRubricaPorEtapas(rubrica)
+  return salvas
 }
 
 // PUT /limiares/projeto/{id}/sincronizar (LimiarProjetoService do backend): único jeito de gravar limiares, e só os do
