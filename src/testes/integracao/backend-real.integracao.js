@@ -2,7 +2,7 @@
 // Tudo que é criado leva o prefixo abaixo e é inativado/removido no final (inativar mantém a linha no banco: use banco de desenvolvimento).
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { servicos } from '../../api/servicos'
-import { ApiError } from '../../api/client'
+import { api, ApiError } from '../../api/client'
 import { listarTudo } from '../../api/colecoes'
 import { gravarSessao } from '../../api/sessao'
 
@@ -128,6 +128,47 @@ describe('Backend real', () => {
     await servicos.etapasFinanceiro.reabrir(e1.id)
     const depois = (await servicos.etapasFinanceiro.porProjeto(ids.proj)).map((x) => x.status)
     expect(depois.every((s) => String(s).toLowerCase() === 'aberta')).toBe(true)
+  })
+
+  it('sincronizar as etapas do projeto redistribui as fatias das rubricas no backend (o front não grava fatia)', async () => {
+    const proj = await servicos.projetos.criar({
+      nome: `${P} Proj Fatias`,
+      financiadorId: ids.fin,
+      contaId: ids.conta,
+      instituicao: 'ITCBIO',
+      dataInicio: '2026-01-01',
+      dataFim: '2026-12-31',
+      valorOrcado: 1000,
+    })
+    limpar.push(() => servicos.projetos.remover(proj.id))
+    const lote = (a, b) => [
+      { numero: 1, dataInicio: '2026-01-01', dataFim: '2026-06-30', valorDistribuido: a },
+      { numero: 2, dataInicio: '2026-07-01', dataFim: '2026-12-31', valorDistribuido: b },
+    ]
+    const etapas = await servicos.etapasFinanceiro.sincronizar(proj.id, lote(600, 400))
+    limpar.push(() => servicos.etapasFinanceiro.sincronizar(proj.id, []))
+    const rub = await servicos.rubricas.criar({
+      projetoId: proj.id,
+      nome: `${P} Rub Fatias`,
+      categoria: 'MATERIAL_CONSUMO',
+      valorOrcado: 1000,
+    })
+    limpar.push(() => servicos.rubricas.remover(rub.id))
+    const valores = async () =>
+      (await listarTudo(`/rubricas-etapa?rubrica_id=${rub.id}`)).map((f) => num(f.valorBase)).sort((x, y) => x - y)
+    expect(await valores()).toEqual([400, 600])
+
+    // mudar a divisão das etapas: as fatias seguem, sem nenhuma chamada do front a /rubricas-etapa
+    await servicos.etapasFinanceiro.sincronizar(proj.id, [
+      { id: etapas[0].id, ...lote(250, 750)[0] },
+      { id: etapas[1].id, ...lote(250, 750)[1] },
+    ])
+    expect(await valores()).toEqual([250, 750])
+
+    // fatia só se lê: sem POST nem PUT soltos
+    const [fatia] = await listarTudo(`/rubricas-etapa?rubrica_id=${rub.id}`)
+    expect(Object.keys(servicos.rubricasEtapa).sort()).toEqual(['listar', 'obter'])
+    expect((await api.put(`/rubricas-etapa/${fatia.id}`, { valorBase: 1 }).catch((e) => e)).status).toBe(405)
   })
 
   it('metas, etapas e produtos (numero automático)', async () => {
