@@ -9,11 +9,11 @@ import Modal from './Modal'
 
 const COR_PADRAO = '#488399'
 
-// Ao entrar no app (uma vez por carregamento da página), mostra um alerta por notificação de limiar que
-// precisa da atenção da pessoa (ver `deveMostrar` em data/notificacoes.js), um de cada vez. As que a pessoa deixou
-// para "ler depois" não entram aqui: ficam como não lidas no sino, e cada clique nele leva à página inicial e traz
-// as de volta para o centro da tela (`ui.revisao`); quando a fila acaba, abre a janela de alertas. Falhas ao carregar não atrapalham quem
-// entra: o alerta simplesmente não aparece.
+// Ao entrar no app (uma vez por carregamento da página), mostra UMA janela-resumo com todas as notificações de limiar
+// que precisam da atenção da pessoa (ver `deveMostrar` em data/notificacoes.js). As que a pessoa deixou para "ler
+// depois" não entram aqui: ficam como não lidas no sino, e cada clique nele leva à página inicial e traz o resumo delas
+// de volta (`ui.revisao`); quando o resumo acaba, abre a central de alertas. Falhas ao carregar não atrapalham quem
+// entra: o resumo simplesmente não aparece.
 export default function NotificacoesAoEntrar() {
   const ui = useUi()
   const notificacoesQ = useNotificacoes()
@@ -24,59 +24,65 @@ export default function NotificacoesAoEntrar() {
 
   return (
     <>
-      <FilaDeAlertas candidatas={candidatas} />
-      {ui.revisao > 0 && <FilaDeAlertas key={ui.revisao} candidatas={naoLidas} aoTerminar={ui.openAlertas} />}
+      <ResumoDeAlertas candidatas={candidatas} />
+      {ui.revisao > 0 && <ResumoDeAlertas key={ui.revisao} candidatas={naoLidas} aoTerminar={ui.openAlertas} />}
     </>
   )
 }
 
-// Uma fila de alertas, um de cada vez. Monta a fila uma única vez (dar ciência, adiar ou salvar não a reembaralha)
-// e chama `aoTerminar` quando ela esvazia.
-function FilaDeAlertas({ candidatas, aoTerminar }) {
+// Janela-resumo: uma lista com um cartão por alerta (na cor do limiar) e três saídas:
+//  - "Ok" em cada cartão: dá ciência só daquele alerta; "Mudar intervalo" em cada cartão: abre `MudancaDeIntervalo`;
+//  - "Marcar todos como lidos": dá ciência de tudo o que resta;
+//  - "Ler depois" (cinza, no canto superior esquerdo, sempre à mão): leva tudo o que resta para a central de alertas,
+//    como não lido (selo no sino).
+// Sem Esc nem clique fora: a pessoa precisa escolher. A lista é montada uma única vez (dar ciência ou salvar um
+// intervalo não a reembaralha) e `aoTerminar` é chamado quando ela esvazia.
+function ResumoDeAlertas({ candidatas, aoTerminar }) {
   const ui = useUi()
 
   // Só busca o resto (limiar e nome do elemento) quando há algo a mostrar.
   const precisa = candidatas.length > 0
   const { pronto, limiares, dados } = useElementosDeAlerta(precisa)
 
-  const [fila, setFila] = useState(null) // montada uma única vez: dar ciência ou salvar não a reembaralha
-  if (pronto && fila === null) setFila(candidatas.map((n) => montarAlerta(n, limiares, dados)).filter(Boolean))
+  const [lista, setLista] = useState(null)
+  if (pronto && lista === null) setLista(candidatas.map((n) => montarAlerta(n, limiares, dados)).filter(Boolean))
 
-  const [mudando, setMudando] = useState(false)
+  const [mudandoId, setMudandoId] = useState(null)
   const [erro, setErro] = useState(null)
   const salvar = useSalvarRegistro()
 
-  const atual = fila?.[0]
-  const terminou = fila !== null && fila.length === 0
+  const terminou = lista !== null && lista.length === 0
   useEffect(() => {
     if (terminou) aoTerminar?.()
   }, [terminou]) // eslint-disable-line react-hooks/exhaustive-deps
-  if (!atual) return null
+  if (!lista || lista.length === 0) return null
 
-  const proxima = () => {
-    setMudando(false)
+  const mudando = lista.find((a) => a.id === mudandoId)
+  const fecharMudanca = () => {
+    setMudandoId(null)
     setErro(null)
-    setFila((f) => f.slice(1))
   }
-  const confirmar = () => {
-    darCiencia(atual.id)
-    proxima()
+  const darCienciaDe = (alerta) => {
+    darCiencia(alerta.id)
+    setLista((l) => l.filter((a) => a.id !== alerta.id))
   }
-  // "Ler depois" leva a pilha inteira (esta e as que ainda faltam) para a central de alertas: ficam todas como não lidas.
+  const marcarTodos = () => {
+    lista.forEach((alerta) => darCiencia(alerta.id))
+    setLista([])
+  }
   const lerDepois = () => {
-    fila.forEach((alerta) => adiar(alerta.id))
-    setMudando(false)
-    setErro(null)
-    setFila([])
+    lista.forEach((alerta) => adiar(alerta.id))
+    fecharMudanca()
+    setLista([])
   }
   const salvarIntervalo = (dias) => {
     setErro(null)
     salvar.mutate(
-      { recurso: 'notificacoes', id: atual.id, dados: { intervaloNotificacao: dias } },
+      { recurso: 'notificacoes', id: mudandoId, dados: { intervaloNotificacao: dias } },
       {
         onSuccess: () => {
-          setFila((f) => [{ ...f[0], intervalo: dias }, ...f.slice(1)]) // volta ao alerta já com o novo intervalo
-          setMudando(false)
+          setLista((l) => l.map((a) => (a.id === mudandoId ? { ...a, intervalo: dias } : a)))
+          fecharMudanca()
           ui.showToast(`Intervalo alterado para ${dias} ${dias === 1 ? 'dia' : 'dias'}.`)
         },
         onError: (e) => setErro(e.campos?.intervaloNotificacao ?? e.message),
@@ -86,74 +92,95 @@ function FilaDeAlertas({ candidatas, aoTerminar }) {
 
   return (
     <>
-      <AlertaNotificacao alerta={atual} aoConfirmar={confirmar} aoLerDepois={lerDepois} aoMudarIntervalo={() => setMudando(true)} />
+      <Modal
+        role="alertdialog"
+        ariaLabelledBy="titulo-resumo-alertas"
+        ariaDescribedBy="texto-resumo-alertas"
+        className="relative flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden"
+      >
+        <button
+          type="button"
+          onClick={lerDepois}
+          className="absolute left-3 top-3 rounded-md border border-border bg-app-bg px-2.5 py-1 text-xs font-medium text-muted-1 outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-muted-3"
+        >
+          Ler depois
+        </button>
+        <div className="px-6 pt-5 text-center">
+          <h2 id="titulo-resumo-alertas" className="font-serif text-xl font-semibold">
+            {lista.length === 1 ? 'Você tem 1 alerta' : `Você tem ${lista.length} alertas`}
+          </h2>
+          <p id="texto-resumo-alertas" className="mt-1 text-sm text-muted-3">
+            O sistema avisa de novo conforme o intervalo de cada um, até o elemento ser marcado como concluído.
+          </p>
+        </div>
+        <ul aria-label="Alertas pendentes" className="flex min-h-0 flex-col gap-2.5 overflow-y-auto px-6 py-4">
+          {lista.map((alerta) => (
+            <CartaoDoResumo
+              key={alerta.id}
+              alerta={alerta}
+              aoDarCiencia={() => darCienciaDe(alerta)}
+              aoMudarIntervalo={() => setMudandoId(alerta.id)}
+            />
+          ))}
+        </ul>
+        <div className="border-t border-border p-4">
+          <button
+            type="button"
+            onClick={marcarTodos}
+            className="w-full rounded-md bg-accent px-4 py-2.5 font-semibold text-white outline-none hover:bg-accent-hover focus-visible:ring-4 focus-visible:ring-accent-soft"
+          >
+            Marcar todos como lidos
+          </button>
+        </div>
+      </Modal>
       {mudando && (
         <MudancaDeIntervalo
-          alerta={atual}
+          alerta={mudando}
           salvando={salvar.isPending}
           erro={erro}
           aoSalvar={salvarIntervalo}
-          aoCancelar={() => {
-            setMudando(false)
-            setErro(null)
-          }}
+          aoCancelar={fecharMudanca}
         />
       )}
     </>
   )
 }
 
-// Alerta de notificação ao entrar no app: diz qual elemento atingiu qual limiar e de quê (prazo ou
-// orçamento), avisa que o sistema repete a notificação até o elemento ser concluído e mostra o intervalo.
-// Dois botões, na cor do limiar (o foco do teclado também: anel interno na cor do limiar; no Ok, que já é sólido, na cor do texto): "Mudar intervalo" (abre `MudancaDeIntervalo`) e "Ok" (concorda com o
-// intervalo). "Ler depois" fica à parte, em cinza, no canto superior esquerdo, sempre à mão: leva para a central de alertas, como
-// não lidos (selo no sino), este alerta e todos os que ainda faltam na pilha. Sem Esc nem clique fora: a pessoa precisa escolher uma das três.
-function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo }) {
+// Um alerta da janela-resumo: borda e fundo na cor do limiar (como os cartões da central de alertas), o que foi
+// atingido, o intervalo e os botões do próprio alerta.
+function CartaoDoResumo({ alerta, aoDarCiencia, aoMudarIntervalo }) {
   const cor = alerta.cor ?? COR_PADRAO
-
   return (
-    <Modal
-      role="alertdialog"
-      ariaLabelledBy="titulo-alerta-notificacao"
-      ariaDescribedBy="texto-alerta-notificacao"
-      className="relative w-full max-w-lg overflow-hidden border-2"
-      style={{ borderColor: cor, '--cor-alerta': cor }}
+    <li
+      className="rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed"
+      style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 12%, var(--color-surface))`, '--cor-alerta': cor }}
     >
-      <button
-        type="button"
-        onClick={aoLerDepois}
-        className="absolute left-3 top-3 rounded-md border border-border bg-app-bg px-2.5 py-1 text-xs font-medium text-muted-1 outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-muted-3"
-      >
-        Ler depois
-      </button>
-      <h2 id="titulo-alerta-notificacao" className="px-6 pt-5 text-center font-serif text-xl font-semibold">
-        Alerta
-      </h2>
-      <p id="texto-alerta-notificacao" className="px-6 py-5 text-center text-[15px] leading-relaxed text-ink">
-        {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu seu limiar{' '}
-        <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{alerta.limiar}</strong> de seu {alerta.metrica}. O sistema
-        enviará notificações periódicas até que <strong>{alerta.elemento}</strong> seja marcado como concluído. O intervalo entre as
-        notificações é de <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
+      <p>
+        {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu o limiar{' '}
+        <strong style={{ color: `color-mix(in srgb, ${cor} 62%, var(--color-ink))` }}>{alerta.limiar}</strong> de seu {alerta.metrica}. Novo
+        aviso a cada <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
       </p>
-      <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
+      <div className="mt-2.5 flex justify-end gap-2">
         <button
           type="button"
           onClick={aoMudarIntervalo}
-          className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
+          aria-label={`Mudar intervalo de ${alerta.elemento}`}
+          className="rounded-md border px-3 py-1 text-sm font-medium outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[var(--cor-alerta)]"
           style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, var(--color-surface))` }}
         >
           Mudar intervalo
         </button>
         <button
           type="button"
-          onClick={aoConfirmar}
-          className="px-4 py-3 font-semibold outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--foco)]"
-          style={{ background: cor, color: textoSobre(cor), '--foco': textoSobre(cor) }}
+          onClick={aoDarCiencia}
+          aria-label={`Ok, ciente do alerta de ${alerta.elemento}`}
+          className="rounded-md px-4 py-1 text-sm font-semibold outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[var(--cor-alerta)]"
+          style={{ background: cor, color: textoSobre(cor) }}
         >
           Ok
         </button>
       </div>
-    </Modal>
+    </li>
   )
 }
 
