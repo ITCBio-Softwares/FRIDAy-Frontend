@@ -6,6 +6,7 @@ import { useUi } from '../context/useUi'
 import { adiar, darCiencia, deveMostrar, lerVistas, montarAlerta, rotuloIntervalo, textoSobre } from '../data/notificacoes'
 import { InputNumerico } from './formulario/campos/InputNumerico'
 import Modal from './Modal'
+import { EtiquetaDoLimiar } from './EtiquetaDoLimiar'
 
 const COR_PADRAO = '#488399'
 
@@ -129,6 +130,9 @@ function AlertaNotificacao({ alerta, aoConfirmar, aoLerDepois, aoMudarIntervalo 
       <h2 id="titulo-alerta-notificacao" className="px-6 pt-5 text-center font-serif text-xl font-semibold">
         Alerta
       </h2>
+      <div className="mt-2 flex justify-center px-6">
+        <EtiquetaDoLimiar nome={alerta.limiar} cor={cor} />
+      </div>
       <p id="texto-alerta-notificacao" className="px-6 py-5 text-center text-[15px] leading-relaxed text-ink">
         {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu seu limiar{' '}
         <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{alerta.limiar}</strong> de seu {alerta.metrica}. O sistema
