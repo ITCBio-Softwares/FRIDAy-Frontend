@@ -6,7 +6,7 @@ export const etapa = {
   titulo: 'Nova Etapa',
   recurso: 'etapas',
   lista: RECURSOS.gantt ? '/cronograma' : '/projetos', // o Gantt está escondido (src/config/recursos.js)
-  ajuda: 'Etapa operacional de uma meta, com prazos planejados e reais. Produtos ligados a ela ficam sem etapa se ela for excluída.',
+  ajuda: 'Etapa operacional de uma meta, com prazos planejados e reais. Produtos ligados a ela ficam sem etapa se ela for inativada.',
   campos: [
     { chave: 'metaId', rotulo: 'Meta', tipo: 'select', opcoes: 'metas', obrigatorio: true, editavelEmEdicao: false },
     { chave: 'numero', rotulo: 'Número (sequencial)', tipo: 'inteiro', min: 1 },

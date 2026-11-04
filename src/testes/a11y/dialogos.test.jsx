@@ -72,10 +72,10 @@ describe('peek da rubrica (role dialog)', () => {
 describe('confirmação de exclusão (role alertdialog)', () => {
   async function abrirConfirmacao() {
     const resultado = renderizarNaRota([], '/financiadores/f1/editar')
-    const excluir = await screen.findByRole('button', { name: 'Excluir' })
-    await resultado.usuario.click(excluir)
+    const inativar = await screen.findByRole('button', { name: 'Inativar' })
+    await resultado.usuario.click(inativar)
     const dialogo = await screen.findByRole('alertdialog')
-    return { ...resultado, excluir, dialogo }
+    return { ...resultado, inativar, dialogo }
   }
 
   it('é um alertdialog modal com nome (título) e descrição (mensagem)', async () => {
@@ -94,11 +94,11 @@ describe('confirmação de exclusão (role alertdialog)', () => {
     }
   })
 
-  it('Esc cancela e o foco volta ao botão Excluir, sem excluir nada', async () => {
-    const { usuario, excluir } = await abrirConfirmacao()
+  it('Esc cancela e o foco volta ao botão Inativar, sem inativar nada', async () => {
+    const { usuario, inativar } = await abrirConfirmacao()
     await usuario.keyboard('{Escape}')
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-    expect(document.activeElement).toBe(excluir)
+    expect(document.activeElement).toBe(inativar)
     // continua na tela de edição, com o formulário intacto
     expect(screen.getByRole('form', { name: 'Editar Financiador' })).toBeInTheDocument()
   })

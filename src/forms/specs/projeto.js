@@ -6,7 +6,7 @@ export const projeto = {
   recurso: 'projetos',
   lista: '/projetos',
   ajuda:
-    'Dados contratuais do convênio. Rubricas, metas e limiares de alerta são cadastrados na tela do projeto. Um projeto com execução financeira não pode ser excluído.',
+    'Dados contratuais do convênio. Rubricas, metas e limiares de alerta são cadastrados na tela do projeto. Um projeto com execução financeira não pode ser inativado.',
   voltarPara: (d, id) => (id ? `/projetos/${id}` : '/projetos'),
   escopoLimiar: 'PROJETO', // pra onde "+ Adicionar limiar" manda os limiares novos (ver criarLimiaresNovos)
   campos: [

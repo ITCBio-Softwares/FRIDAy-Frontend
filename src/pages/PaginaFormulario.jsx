@@ -82,6 +82,9 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const titulo = emEdicao ? nomeDoRegistro(spec, 'Editar ') : spec.titulo
   const sujo = JSON.stringify(dados) !== JSON.stringify(baseline)
   const enviando = salvar.isPending
+  // Excluir, no backend, quase sempre só INATIVA o registro (ativo=false): para a pessoa, o botão é "Inativar" e um
+  // registro já inativo se "Reativa". Formulários com `excluir: false` (usuário) não têm nenhum dos dois.
+  const inativo = emEdicao && inicial.ativo === false
   const podeExcluir = emEdicao && spec.excluir !== false
 
   // Avisa ao fechar/recarregar a aba com alterações não salvas.
@@ -193,12 +196,26 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     )
   }
 
+  const reativar = () => {
+    salvar.mutate(
+      { recurso: spec.recurso, id, dados: { ativo: true } },
+      {
+        onSuccess: () => {
+          invalidarRecurso(queryClient, spec.recurso)
+          ui.showToast(`${nomeDoRegistro(spec)} reativado`)
+          ir(location.state?.voltar ?? spec.voltarPara?.(dados, id) ?? spec.lista)
+        },
+        onError: (erro) => setErroGeral(erro.message),
+      }
+    )
+  }
+
   const confirmarExclusao = () => {
     excluir.mutate(
       { recurso: spec.recurso, id },
       {
         onSuccess: () => {
-          ui.showToast(`${nomeDoRegistro(spec)} excluído`)
+          ui.showToast(`${nomeDoRegistro(spec)} inativado`)
           // A tela de origem pode ser a do próprio registro apagado: volta para o "pai" ou para a lista.
           ir(spec.voltarPara?.(dados) ?? spec.lista)
         },
@@ -221,6 +238,20 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
         {titulo}
       </h2>
       {spec.ajuda && <p className="mb-5 mt-1 text-sm text-muted-2">{spec.ajuda}</p>}
+      {inativo && (
+        <div
+          role="status"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-app-bg px-4 py-3 text-sm"
+        >
+          <span>
+            <strong>Este registro está inativo.</strong> Ele não aparece nas listas nem nas escolhas dos formulários. O histórico foi
+            mantido.
+          </span>
+          <BotaoPrimario onClick={reativar} disabled={enviando}>
+            Reativar
+          </BotaoPrimario>
+        </div>
+      )}
 
       <form noValidate onSubmit={enviar} aria-labelledby="titulo-formulario" className="rounded-xl border border-border bg-white p-6">
         {(erroGeral || falhaAoCarregar) && (
@@ -272,14 +303,14 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
           <div>
-            {podeExcluir && (
+            {podeExcluir && !inativo && (
               <button
                 type="button"
                 onClick={() => setDialogo('excluir')}
                 disabled={enviando}
-                className="rounded-md border border-critical px-4 py-2 text-sm font-medium text-critical hover:bg-red-50 disabled:opacity-50"
+                className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-1 hover:bg-app-bg disabled:opacity-50"
               >
-                Excluir
+                Inativar
               </button>
             )}
           </div>
@@ -319,10 +350,11 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
       )}
       {dialogo === 'excluir' && (
         <DialogoConfirmacao
-          titulo={`Excluir ${nomeDoRegistro(spec).toLowerCase()}?`}
-          mensagem="Esta ação não pode ser desfeita. Se houver registros dependentes, o sistema pode recusar a exclusão."
-          rotuloConfirmar="Excluir"
-          perigo
+          titulo={`Inativar ${nomeDoRegistro(spec).toLowerCase()}?`}
+          mensagem={
+            'O registro deixa de aparecer nas listas e nas escolhas dos formulários, mas não é apagado: o histórico é mantido e você pode reativá-lo depois (em "Mostrar inativos", na lista). Se houver registros dependentes, o sistema pode recusar.'
+          }
+          rotuloConfirmar="Inativar"
           ocupado={excluir.isPending}
           aoConfirmar={confirmarExclusao}
           aoCancelar={() => {
@@ -333,7 +365,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
       )}
       {dialogo === 'recusada' && excluir.isError && (
         <DialogoAviso
-          titulo={`Não foi possível excluir ${nomeDoRegistro(spec).toLowerCase()}`}
+          titulo={`Não foi possível inativar ${nomeDoRegistro(spec).toLowerCase()}`}
           mensagem={excluir.error.message}
           aoFechar={() => {
             excluir.reset()
@@ -382,7 +414,7 @@ export default function PaginaFormulario({ formKey }) {
         return (
           <div className="mx-auto max-w-[600px] py-10 text-center">
             <h2 className="mb-2 font-serif text-2xl font-semibold">Registro não encontrado</h2>
-            <p className="mb-4 text-muted-2">Ele pode ter sido excluído ou o endereço está incorreto.</p>
+            <p className="mb-4 text-muted-2">Ele pode ter sido removido ou o endereço está incorreto.</p>
             <Link to={spec.lista} className="font-medium text-accent hover:underline">
               Voltar
             </Link>

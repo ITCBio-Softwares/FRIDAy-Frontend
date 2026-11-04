@@ -53,12 +53,12 @@ describe('formulário de dedução: rubrica, etapa e saldo', () => {
 })
 
 describe('tela de criação', () => {
-  it('é um formulário com nome acessível, título, ajuda e sem botão Excluir', async () => {
+  it('é um formulário com nome acessível, título, ajuda e sem botão Inativar', async () => {
     renderizarNaRota(destinos, '/financiadores/novo')
     expect(screen.getByRole('form', { name: 'Novo Financiador' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Novo Financiador' })).toBeInTheDocument()
-    expect(screen.getByText(/não pode ser excluído/)).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
+    expect(screen.getByText(/não pode ser inativado/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Inativar' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Financiadores' })).toHaveAttribute('href', '/financiadores')
   })
 
@@ -314,7 +314,7 @@ describe('tela de edição', () => {
     expect(await screen.findByRole('textbox', { name: /Nome do financiador/ })).toHaveValue('Banco do Nordeste do Brasil')
     expect(screen.getByRole('form', { name: 'Editar Financiador' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Sigla' })).toHaveValue('BNB')
-    expect(screen.getByRole('button', { name: 'Excluir' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Inativar' })).toBeInTheDocument()
   })
 
   it('grava só o que a edição permite e volta', async () => {
@@ -341,10 +341,10 @@ describe('tela de edição', () => {
     expect(screen.getByRole('link', { name: 'Voltar' })).toHaveAttribute('href', '/financiadores')
   })
 
-  it('usuário: sem Excluir e sem campo de senha', async () => {
+  it('usuário: sem Inativar e sem campo de senha', async () => {
     renderizarNaRota(destinos, '/usuarios/u1/editar')
     expect(await screen.findByRole('textbox', { name: /Nome/ })).toHaveValue('Gabriela Lima')
-    expect(screen.queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Inativar' })).not.toBeInTheDocument()
     expect(screen.queryByLabelText(/Senha/)).not.toBeInTheDocument()
   })
 
@@ -398,39 +398,39 @@ describe('tela de edição', () => {
     })
   })
 })
-describe('excluir', () => {
-  it('pede confirmação, exclui e volta para a tela da entidade', async () => {
+describe('inativar', () => {
+  it('pede confirmação, inativa e volta para a tela da entidade', async () => {
     const criado = await servicos.financiadores.criar({ nome: 'Para excluir' })
     const { usuario } = renderizarNaRota(destinos, `/financiadores/${criado.id}/editar`)
-    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Inativar' }))
     const dialogo = await screen.findByRole('alertdialog')
-    expect(within(dialogo).getByText('Excluir financiador?')).toBeInTheDocument()
+    expect(within(dialogo).getByText('Inativar financiador?')).toBeInTheDocument()
     expect((await servicos.financiadores.listar()).some((f) => f.id === criado.id)).toBe(true)
 
-    await usuario.click(within(dialogo).getByRole('button', { name: 'Excluir' }))
+    await usuario.click(within(dialogo).getByRole('button', { name: 'Inativar' }))
     expect(await screen.findByText('Tela de financiadores')).toBeInTheDocument()
     expect((await servicos.financiadores.listar()).some((f) => f.id === criado.id)).toBe(false)
-    expect(screen.getByRole('status')).toHaveTextContent('excluído')
+    expect(screen.getByRole('status')).toHaveTextContent('inativado')
   })
 
-  it('cancelar a exclusão não apaga nada', async () => {
+  it('cancelar a inativação não muda nada', async () => {
     const { usuario } = renderizarNaRota(destinos, '/financiadores/f3/editar')
-    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Inativar' }))
     await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Cancelar' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect((await servicos.financiadores.listar()).some((f) => f.id === 'f3')).toBe(true)
   })
 
-  it('mostra a recusa do servidor (financiador com projetos) num alerta e não exclui', async () => {
+  it('mostra a recusa do servidor (financiador com projetos) num alerta e não inativa', async () => {
     const { usuario } = renderizarNaRota(destinos, '/financiadores/f1/editar')
-    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
-    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Inativar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Inativar' }))
 
     // a confirmação some e dá lugar a um alerta com o título e o motivo dado pelo servidor
-    const alerta = await screen.findByRole('alertdialog', { name: /Não foi possível excluir financiador/ })
+    const alerta = await screen.findByRole('alertdialog', { name: /Não foi possível inativar financiador/ })
     // f1 (BNB) agora tem 3 projetos vinculados (p1 + EXEMPLO-3ETAPAS + CARCINI-POLOS do seed_financeiro_mock).
     expect(alerta).toHaveTextContent(/existem 3 projeto/)
-    expect(within(alerta).queryByRole('button', { name: 'Excluir' })).not.toBeInTheDocument()
+    expect(within(alerta).queryByRole('button', { name: 'Inativar' })).not.toBeInTheDocument()
     expect(localAtual()).toBe('/financiadores/f1/editar')
     expect((await servicos.financiadores.listar()).some((f) => f.id === 'f1')).toBe(true)
 
@@ -441,18 +441,18 @@ describe('excluir', () => {
 
   it('Esc também fecha o alerta de recusa', async () => {
     const { usuario } = renderizarNaRota(destinos, '/financiadores/f1/editar')
-    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
-    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
-    await screen.findByRole('alertdialog', { name: /Não foi possível excluir/ })
+    await usuario.click(await screen.findByRole('button', { name: 'Inativar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Inativar' }))
+    await screen.findByRole('alertdialog', { name: /Não foi possível inativar/ })
     await usuario.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
   })
 
-  it('excluir uma rubrica volta para o projeto, na aba financeira', async () => {
+  it('inativar uma rubrica volta para o projeto, na aba financeira', async () => {
     const rubrica = await servicos.rubricas.criar({ projetoId: 'p1', nome: 'Rubrica temporária' })
     const { usuario } = renderizarNaRota(destinos, `/rubricas/${rubrica.id}/editar`)
-    await usuario.click(await screen.findByRole('button', { name: 'Excluir' }))
-    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Excluir' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Inativar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Inativar' }))
     expect(await screen.findByText('Detalhe do projeto')).toBeInTheDocument()
     expect(localAtual()).toBe('/projetos/p1?aba=financeiro')
   })

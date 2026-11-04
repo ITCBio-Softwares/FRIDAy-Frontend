@@ -86,13 +86,25 @@ function limiares() {
 export const servicos = {
   saude: () => api.get('/health'),
 
-  financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
+  // `listar` não passa os argumentos direto: o React Query chama a função da consulta com um objeto de contexto.
+  financiadores: {
+    ...crud('/financiadores'),
+    listar: () => listarFinanciadores(),
+    listarComInativos: () => listarFinanciadores(true),
+    exportar: exportador('/financiadores', 'financiadores.xlsx'),
+  },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
   // contas próprias).
-  contas: { ...crud('/contas'), listar: listarContas, exportar: exportador('/contas', 'contas.xlsx') },
+  contas: {
+    ...crud('/contas'),
+    listar: () => listarContas(),
+    listarComInativos: () => listarContas(true),
+    exportar: exportador('/contas', 'contas.xlsx'),
+  },
   projetos: {
     ...crud('/projetos'),
-    listar: listarProjetos,
+    listar: () => listarProjetos(),
+    listarComInativos: () => listarProjetos(true),
     exportar: exportador('/projetos', 'projetos.xlsx'),
     obter: obterProjeto,
     // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).

@@ -3,7 +3,8 @@ import { filtrarContas } from '../data/filtros'
 import { linhasExportacaoContas } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
-import { useContas, useFinanciadores } from '../hooks/useDados'
+import { useContas, useContasComInativos, useFinanciadores } from '../hooks/useDados'
+import { FiltroInativos } from '../components/FiltroInativos'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
@@ -58,7 +59,10 @@ export default function Contas() {
   const { params, definir, definirPagina } = useFiltrosNaUrl()
   const busca = params.get('q') ?? ''
   const ui = useUi()
-  const consulta = useContas()
+  const mostrarInativos = params.get('inativos') === '1'
+  const ativasQ = useContas()
+  const comInativasQ = useContasComInativos({ enabled: mostrarInativos })
+  const consulta = mostrarInativos ? comInativasQ : ativasQ
   const financiadores = useFinanciadores().data ?? []
   const contas = consulta.data ?? []
   const filtradas = filtrarContas(contas, busca)
@@ -81,6 +85,7 @@ export default function Contas() {
           rotuloInput="Buscar conta por nome, banco, conta ou financiador"
           className="min-w-[240px] sm:max-w-md"
         />
+        <FiltroInativos marcado={mostrarInativos} aoMudar={(v) => definir('inativos', v ? '1' : '')} />
         <BotaoIcone icone="adicionar" rotulo="Nova conta" onClick={() => ui.openForm('conta')} />
         <BotaoIcone
           contorno

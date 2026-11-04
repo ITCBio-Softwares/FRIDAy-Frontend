@@ -66,13 +66,7 @@ export default function Login() {
           <label htmlFor="login-senha" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
             Senha
           </label>
-          <InputSenha
-            id="login-senha"
-            autoComplete="current-password"
-            required
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-          />
+          <InputSenha id="login-senha" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} />
         </div>
 
         <button

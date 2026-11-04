@@ -6,7 +6,7 @@ export const deducao = {
   titulo: 'Nova Dedução',
   recurso: 'deducoes',
   lista: '/projetos',
-  ajuda: 'Lançamento financeiro (pagamento) descontado do valor orçado de uma rubrica. Excluir estorna o valor para o saldo da rubrica.',
+  ajuda: 'Lançamento financeiro (pagamento) descontado do valor orçado de uma rubrica. Inativar estorna o valor para o saldo da rubrica.',
   campos: [
     // A dedução se aplica a uma FATIA da rubrica (rubrica-etapa): a pessoa escolhe a rubrica e a etapa numa
     // lista só ("Equipamentos — Etapa 2"). O saldo mostrado ao lado é o dessa fatia. `fatias` é uma lista

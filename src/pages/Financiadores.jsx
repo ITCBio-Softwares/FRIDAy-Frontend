@@ -7,7 +7,8 @@ import { filtrarFinanciadores } from '../data/filtros'
 import { linhasExportacaoFinanciadores } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
-import { useFinanciadores, useProjetos } from '../hooks/useDados'
+import { useFinanciadores, useFinanciadoresComInativos, useProjetos } from '../hooks/useDados'
+import { FiltroInativos } from '../components/FiltroInativos'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
@@ -95,7 +96,10 @@ export default function Financiadores() {
   const { params, definir, definirPagina } = useFiltrosNaUrl()
   const busca = params.get('q') ?? ''
   const ui = useUi()
-  const consulta = useFinanciadores()
+  const mostrarInativos = params.get('inativos') === '1'
+  const ativosQ = useFinanciadores()
+  const comInativosQ = useFinanciadoresComInativos({ enabled: mostrarInativos })
+  const consulta = mostrarInativos ? comInativosQ : ativosQ
   const projetosQ = useProjetos()
   const financiadores = consulta.data ?? []
   const projetos = projetosQ.data ?? []
@@ -119,6 +123,7 @@ export default function Financiadores() {
           rotuloInput="Buscar financiador por nome, sigla ou site"
           className="min-w-[240px] sm:max-w-md"
         />
+        <FiltroInativos marcado={mostrarInativos} aoMudar={(v) => definir('inativos', v ? '1' : '')} />
         <BotaoIcone icone="adicionar" rotulo="Novo financiador" onClick={() => ui.openForm('financiador')} />
         <BotaoIcone
           contorno
