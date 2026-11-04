@@ -275,7 +275,7 @@ function TabelaResponsaveis() {
       </label>
 
       {ativos.isPending ? (
-        <Carregando texto="Carregando responsáveis…" />
+        <Carregando texto="Carregando responsáveis…" forma="lista" />
       ) : ativos.isError ? (
         <ErroCarga erro={ativos.error} aoTentarNovamente={ativos.refetch} />
       ) : mostrarInativos && inativos.isError ? (

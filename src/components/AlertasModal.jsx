@@ -132,7 +132,7 @@ export function AlertasPeek() {
   const filtrando = Object.values(filtro).some(Boolean)
 
   const corpo = () => {
-    if (entreguesQ.isPending) return <Carregando texto="Carregando alertas…" />
+    if (entreguesQ.isPending) return <Carregando texto="Carregando alertas…" forma="lista" />
     if (entreguesQ.isError) return <ErroCarga erro={entreguesQ.error} aoTentarNovamente={entreguesQ.refetch} />
     if (entregues.length === 0) {
       return (
@@ -142,7 +142,7 @@ export function AlertasPeek() {
       )
     }
     if (elementos.erro) return <ErroCarga erro={elementos.erro} aoTentarNovamente={elementos.refazer} />
-    if (!elementos.pronto) return <Carregando texto="Carregando alertas…" />
+    if (!elementos.pronto) return <Carregando texto="Carregando alertas…" forma="lista" />
 
     const naoLida = (a) => adiadas.includes(a.id) && !a.resolvido
     const alertas = entregues

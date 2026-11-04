@@ -137,7 +137,7 @@ export default function ConsultaRubricas() {
         </div>
       )}
 
-      {rubricasQ.isPending && <Carregando texto="Carregando rubricas…" />}
+      {rubricasQ.isPending && <Carregando texto="Carregando rubricas…" forma="cartoes" />}
       {rubricasQ.isError && <ErroCarga erro={rubricasQ.error} aoTentarNovamente={rubricasQ.refetch} />}
 
       {rubricasQ.isSuccess && (

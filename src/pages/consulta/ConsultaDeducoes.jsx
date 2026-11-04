@@ -204,7 +204,7 @@ export default function ConsultaDeducoes() {
         </div>
       )}
 
-      {deducoesQ.isPending && <Carregando texto="Carregando lançamentos…" />}
+      {deducoesQ.isPending && <Carregando texto="Carregando lançamentos…" forma="cartoes" />}
       {deducoesQ.isError && <ErroCarga erro={deducoesQ.error} aoTentarNovamente={deducoesQ.refetch} />}
 
       {deducoesQ.isSuccess && (

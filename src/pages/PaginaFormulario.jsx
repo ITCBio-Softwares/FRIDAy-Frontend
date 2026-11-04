@@ -474,7 +474,7 @@ export default function PaginaFormulario({ formKey }) {
   const limiaresQ = useLimiaresDoProjeto(limiaresProjetoId)
 
   if (id) {
-    if (registroQ.isPending) return <Carregando texto="Carregando registro…" />
+    if (registroQ.isPending) return <Carregando texto="Carregando registro…" forma="formulario" />
     if (registroQ.isError) {
       if (registroQ.error.status === 404) {
         return (
@@ -491,10 +491,10 @@ export default function PaginaFormulario({ formKey }) {
     }
     // `paraFormulario` (ex.: limiar) reconstrói campos a partir das listas: espera elas carregarem antes de
     // montar o formulário, senão a reconstrução rodaria com listas vazias.
-    if (spec.paraFormulario && consultas.some((c) => c.isPending)) return <Carregando texto="Carregando registro…" />
+    if (spec.paraFormulario && consultas.some((c) => c.isPending)) return <Carregando texto="Carregando registro…" forma="formulario" />
     // Mesma lógica pros limiares já existentes: sem isso, "novosLimiares" nasceria vazio e, ao salvar,
     // sincronizarLimiares não teria como saber que já existiam (criaria duplicados em vez de atualizar).
-    if (spec.escopoLimiar && !falhaAoCarregar && limiaresQ.isPending) return <Carregando texto="Carregando registro…" />
+    if (spec.escopoLimiar && !falhaAoCarregar && limiaresQ.isPending) return <Carregando texto="Carregando registro…" forma="formulario" />
   }
 
   // Criar: valores padrão + o que veio na URL (ex.: ?projetoId=p1). Editar: o registro da API (ou, com

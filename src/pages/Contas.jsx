@@ -97,7 +97,7 @@ export default function Contas() {
       </div>
 
       {consulta.isPending ? (
-        <Carregando texto="Carregando contas…" />
+        <Carregando texto="Carregando contas…" forma="cartoes" />
       ) : consulta.isError ? (
         <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />
       ) : contas.length === 0 ? (

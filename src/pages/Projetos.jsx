@@ -116,7 +116,7 @@ export default function Projetos() {
         </div>
       )}
 
-      {projetosQ.isPending && <Carregando texto="Carregando projetos…" />}
+      {projetosQ.isPending && <Carregando texto="Carregando projetos…" forma="cartoes" />}
       {projetosQ.isError && <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />}
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">

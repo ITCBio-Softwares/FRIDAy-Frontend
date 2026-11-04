@@ -157,7 +157,7 @@ export default function Financiadores() {
       </div>
 
       {consulta.isPending ? (
-        <Carregando texto="Carregando financiadores…" />
+        <Carregando texto="Carregando financiadores…" forma="cartoes" />
       ) : consulta.isError ? (
         <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />
       ) : financiadores.length === 0 ? (

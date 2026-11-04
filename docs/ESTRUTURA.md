@@ -163,7 +163,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 | `projeto/ModalEncerrarEtapa.jsx` | Encerrar uma etapa financeira: mostra o saldo restante e, havendo próxima etapa, pergunta se repassa e como (igualmente entre as rubricas ou editando à mão, soma tem que fechar). Na última etapa só marca como concluída. |
 | `projeto/execucao/` | Peças da aba Orçamento (`projeto/ExecucaoFinanceira.jsx` fica com o estado e a escolha da aba): `KpisTotal.jsx` (aba Total, com o `CartaoKpi`: orçado, deduzido e pago de todas as etapas e saldo geral; o deduzido é a soma do "Deduzido" das fatias, calculada no Front porque o backend não manda o total), `AbaEtapa.jsx` (uma etapa financeira), `CartaoFatiaRubrica.jsx` (rubrica numa etapa) e `CartaoRubrica.jsx` (rubrica geral, com Orçado, Deduzido, Pago e Saldo = orçado − deduzido). |
 | `AlertasModal.jsx` (exporta também `AlertasPeek`, o conteúdo da janela) | O sino da barra superior: modal com o histórico das notificações **já entregues** (`ultimoEnvio`), um card de texto por notificação, da mais recente à mais antiga (10 por vez, com "Ver mais" para o resto; o sino não tem selo numérico). Esc e clique fora fecham. As não lidas sobem para o topo da lista, em destaque (selo "Não lida" e botão "Marcar como lida"). |
-| `Estados.jsx` | `Carregando` e `ErroCarga` (com "Tentar novamente"). |
+| `Estados.jsx` | `Carregando` (esqueleto cinza no formato da tela, por `forma`: `cartoes`, `lista`, `formulario`, `bloco`; texto só para leitores de tela) e `ErroCarga` (com "Tentar novamente"). |
 | `ErrorBoundary.jsx` | Evita a tela em branco quando algo lança erro ao renderizar. |
 
 ### Responsáveis, tema e horas de sessão (Backend)
