@@ -6,6 +6,7 @@ import { situacaoDaEtapa, somarValores } from '../../data/financeiro'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
+import { BotaoIcone } from '../../components/Botoes'
 import PainelDeRisco from './PainelDeRisco'
 
 const hoje = hojeLocal
@@ -151,7 +152,11 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
         </div>
 
         <div>
-          <div className="mb-3 text-lg font-semibold">Rubricas</div>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <div className="text-lg font-semibold">Rubricas</div>
+            {/* criar a rubrica já a partir do projeto (o formulário abre com ele preenchido) */}
+            <BotaoIcone icone="adicionar" rotulo="Nova rubrica" onClick={() => ui.openForm('rubrica', { projetoId: projeto.id })} />
+          </div>
           {rubricasQ.isPending ? (
             <Carregando />
           ) : rubricasQ.isError ? (
