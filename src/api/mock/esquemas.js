@@ -150,8 +150,6 @@ export const CHAVES_DECIMAL = new Set([
   'saldoFinal',
   'sobraRecebida',
   'valorBase',
-  'gastoTodasEtapas',
-  'saldoGeral',
   'orcado',
   'deduzido',
   'saldo',

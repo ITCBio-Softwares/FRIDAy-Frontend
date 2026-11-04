@@ -204,13 +204,10 @@ export function ler(tabela, item) {
   }
   if (tabela === 'rubricas') {
     const valorExecutado = executadoDaRubrica(item.id)
-    const gastoTodasEtapas = rubricasEtapaDaRubrica(item.id).reduce((s, re) => s + deduzidoDaRubricaEtapa(re.id), 0)
     return {
       ...base,
       valorExecutado,
       saldoDisponivel: Number(item.valorOrcado ?? 0) - valorExecutado,
-      gastoTodasEtapas,
-      saldoGeral: Number(item.valorOrcado ?? 0) - gastoTodasEtapas,
     }
   }
   if (tabela === 'projetos') {

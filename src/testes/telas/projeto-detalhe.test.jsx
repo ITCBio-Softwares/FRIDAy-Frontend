@@ -90,7 +90,8 @@ describe('Detalhe do projeto', () => {
     const cartao = await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' })
     expect(within(cartao).getByText('Material de Consumo')).toBeInTheDocument()
     await waitFor(() => expect(cartao).toHaveTextContent(/Orçado\s*R\$\s*250\.000,00/))
-    expect(cartao).toHaveTextContent(/Gasto\s*R\$\s*48\.500,00/)
+    expect(cartao).toHaveTextContent(/Deduzido\s*R\$\s*48\.500,00/)
+    expect(cartao).toHaveTextContent(/Pago\s*R\$\s*48\.500,00/)
     expect(cartao).toHaveTextContent(/Saldo\s*R\$\s*201\.500,00/)
     // as deduções e o "Nova dedução" ficam dentro da rubrica (peek), não no cartão
     expect(within(cartao).queryByText('NF 1234')).not.toBeInTheDocument()

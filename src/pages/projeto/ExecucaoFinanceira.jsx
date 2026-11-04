@@ -55,6 +55,11 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   const etapas = (etapasFinanceiroQ.data ?? []).filter((e) => e.projetoId === projeto.id).sort((a, b) => a.numero - b.numero)
   const idsRubricas = new Set(rubricas.map((r) => r.id))
   const rubricasEtapaDoProjeto = (rubricasEtapaQ.data ?? []).filter((re) => idsRubricas.has(re.rubricaId))
+  // Deduzido de cada rubrica em todas as etapas: a soma das fatias dela (o "Deduzido" das abas das etapas).
+  const deduzidoPorRubrica = new Map()
+  for (const re of rubricasEtapaDoProjeto)
+    deduzidoPorRubrica.set(re.rubricaId, (deduzidoPorRubrica.get(re.rubricaId) ?? 0) + Number(re.deduzido ?? 0))
+  const carregandoFatias = !rubricasQ.isSuccess || !rubricasEtapaQ.isSuccess
   const deducoesDaRubricaDetalhada = deducoes.filter((d) => d.rubricaId === detalheId)
   const rubricaDetalhada = rubricas.find((r) => r.id === detalheId)
   // Ao lançar uma dedução a partir de uma rubrica geral, sugere a fatia da etapa em que estamos hoje.
@@ -132,7 +137,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
 
       {!abaAtual ? (
         <>
-          {mostrarAbas && <KpisTotal projeto={projeto} rubricas={rubricas} carregando={!rubricasQ.isSuccess} />}
+          {mostrarAbas && <KpisTotal projeto={projeto} rubricas={rubricas} fatias={rubricasEtapaDoProjeto} carregando={carregandoFatias} />}
           <div className="mb-4 rounded-[9px] border border-border bg-white p-3 text-center font-medium">
             Saldo a alocar:{' '}
             <span
@@ -190,6 +195,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
                   key={r.id}
                   rubrica={r}
                   conta={contaDaRubrica(r)}
+                  deduzido={rubricasEtapaQ.isSuccess ? (deduzidoPorRubrica.get(r.id) ?? 0) : undefined}
                   destacada={r.id === rubricaDestaque}
                   aoAbrir={() => setDetalheId(r.id)}
                 />

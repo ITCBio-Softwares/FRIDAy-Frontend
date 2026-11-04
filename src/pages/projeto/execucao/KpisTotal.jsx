@@ -1,16 +1,19 @@
 import { formatarMoeda } from '../../../data/formatadores'
 import { somarValores } from '../../../data/financeiro'
 
-// Linha de KPIs do "Total", só quando o projeto tem mais de uma etapa financeira (senão a tela de sempre
-// já basta): orçado do projeto, gasto em todas as etapas e saldo geral (campos agregados calculados no
-// back/mock a partir de todas as RubricaEtapa — ver `ler('rubricas', ...)` em src/api/mock/handler.js).
-export function KpisTotal({ projeto, rubricas, carregando }) {
-  const gastoTotal = somarValores(rubricas, 'gastoTodasEtapas')
-  const saldoGeral = Number(projeto.valorOrcado ?? 0) - gastoTotal
+// Linha de KPIs do "Total", só quando o projeto tem mais de uma etapa financeira (senão a tela de sempre já basta):
+// orçado do projeto, deduzido em todas as etapas (a soma do "Deduzido" de todas as fatias, pago ou não, igual ao das
+// abas das etapas), o que já foi pago (`valorExecutado` das rubricas) e o saldo geral (orçado − deduzido). O backend
+// não manda o total de todas as etapas, por isso a soma é feita aqui, a partir das fatias.
+export function KpisTotal({ projeto, rubricas, fatias, carregando }) {
+  const deduzidoTotal = somarValores(fatias, 'deduzido')
+  const pagoTotal = somarValores(rubricas, 'valorExecutado')
+  const saldoGeral = Number(projeto.valorOrcado ?? 0) - deduzidoTotal
   return (
-    <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
+    <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
       <CartaoKpi rotulo="Valor orçado do projeto" valor={projeto.valorOrcado} carregando={carregando} />
-      <CartaoKpi rotulo="Gasto (todas as etapas)" valor={gastoTotal} carregando={carregando} />
+      <CartaoKpi rotulo="Deduzido (todas as etapas)" valor={deduzidoTotal} carregando={carregando} />
+      <CartaoKpi rotulo="Pago (todas as etapas)" valor={pagoTotal} carregando={carregando} />
       <CartaoKpi rotulo="Saldo geral" valor={saldoGeral} negativoEmCritico carregando={carregando} />
     </div>
   )

@@ -113,6 +113,53 @@ describe('Aba Orçamento: etapas financeiras', () => {
   })
 })
 
+describe('Aba Orçamento: visão Total', () => {
+  const reais = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+  it('os KPIs somam o deduzido de todas as etapas (pago ou não) e mostram também o pago; o saldo geral é orçado − deduzido', async () => {
+    // uma dedução "a pagar": entra no deduzido, mas não no pago
+    await servicos.deducoes.criar({
+      rubricaEtapaId: 'rub-equip-e2',
+      dataLancamento: '2026-02-01',
+      competencia: '2026-02',
+      situacaoFinanceira: 'A_PAGAR',
+      valor: 1000,
+      itens: [{ tipo: 'beneficiario', descricao: 'Fulano', valor: 1000 }],
+    })
+    const rubricas = await servicos.projetos.rubricas('prj-exemplo')
+    const idsRubricas = new Set(rubricas.map((r) => r.id))
+    const fatias = (await servicos.rubricasEtapa.listar()).filter((f) => idsRubricas.has(f.rubricaId))
+    const deduzido = fatias.reduce((s, f) => s + Number(f.deduzido), 0)
+    const pago = rubricas.reduce((s, r) => s + Number(r.valorExecutado), 0)
+    const orcado = Number((await servicos.projetos.listar()).find((p) => p.id === 'prj-exemplo').valorOrcado)
+    expect(deduzido).toBeGreaterThan(pago) // a dedução a pagar faz os dois números diferirem
+
+    abrirOrcamento()
+    expect((await screen.findByText('Deduzido (todas as etapas)')).previousElementSibling).toHaveTextContent(reais(deduzido))
+    expect(screen.getByText('Pago (todas as etapas)').previousElementSibling).toHaveTextContent(reais(pago))
+    expect(screen.getByText('Saldo geral').previousElementSibling).toHaveTextContent(reais(orcado - deduzido))
+  })
+
+  it('cada cartão de rubrica mostra o deduzido (soma das etapas) e o pago, com o saldo calculado sobre o deduzido', async () => {
+    await servicos.deducoes.criar({
+      rubricaEtapaId: 'rub-equip-e2',
+      dataLancamento: '2026-02-01',
+      competencia: '2026-02',
+      situacaoFinanceira: 'A_PAGAR',
+      valor: 1000,
+      itens: [{ tipo: 'beneficiario', descricao: 'Fulano', valor: 1000 }],
+    })
+    const equip = (await servicos.projetos.rubricas('prj-exemplo')).find((r) => r.id === 'rub-equip')
+    const fatias = (await servicos.rubricasEtapa.listar()).filter((f) => f.rubricaId === 'rub-equip')
+    const deduzido = fatias.reduce((s, f) => s + Number(f.deduzido), 0)
+    abrirOrcamento()
+    const cartao = await screen.findByRole('button', { name: /Ver detalhes da rubrica Equipamentos/ })
+    await waitFor(() => expect(cartao).toHaveTextContent(new RegExp(`Deduzido\\s*R\\$\\s*${reais(deduzido).replace(/\./g, '\\.')}`)))
+    expect(cartao).toHaveTextContent(new RegExp(`Pago\\s*R\\$\\s*${reais(Number(equip.valorExecutado)).replace(/\./g, '\\.')}`))
+    expect(cartao).toHaveTextContent(new RegExp(`Saldo\\s*R\\$\\s*${reais(Number(equip.valorOrcado) - deduzido).replace(/\./g, '\\.')}`))
+  })
+})
+
 describe('Reabrir etapa', () => {
   it('desfaz o repasse feito à etapa seguinte', async () => {
     await servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {})

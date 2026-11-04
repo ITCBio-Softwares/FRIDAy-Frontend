@@ -7,15 +7,18 @@ import { ResumoFinanceiro } from '../../../components/ResumoFinanceiro'
 
 // Cartão da rubrica geral (aba Total): só o nome, a categoria, a conta e os dados financeiros, no mesmo formato
 // do cartão da Consulta de Rubricas. As deduções e o "Nova dedução" ficam no center peek (DetalheRubrica), que
-// abre ao clicar no cartão. Orçado, gasto e saldo vêm de GET /rubricas/{id}/dados-financeiros (gasto = só o
-// executado pago e ativo); enquanto carrega, ou se falhar, saem da mesma conta com os campos da rubrica.
-export function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
+// abre ao clicar no cartão. Orçado e "Pago" vêm de GET /rubricas/{id}/dados-financeiros (pago = só o executado pago
+// e ativo); enquanto carrega, ou se falhar, saem da mesma conta com os campos da rubrica. "Deduzido" (`deduzido`) é
+// tudo que foi lançado nas etapas, pago ou não, somando as fatias da rubrica (o mesmo "Deduzido" das abas das
+// etapas); o saldo é orçado − deduzido, para a aba Total acompanhar as etapas.
+export function CartaoRubrica({ rubrica: r, conta, deduzido, destacada, aoAbrir }) {
   const ui = useUi()
   const dadosQ = useDadosFinanceirosRubrica(r.id)
   const dados = dadosQ.data
   const orcado = dados ? Number(dados.valorOrcado) : r.valorOrcado != null ? Number(r.valorOrcado) : null
   const gasto = dados ? Number(dados.totalExecutado) : Number(r.valorExecutado ?? 0)
-  const saldo = dados ? Number(dados.saldo) : r.saldoDisponivel != null ? Number(r.saldoDisponivel) : null
+  const saldoPago = dados ? Number(dados.saldo) : r.saldoDisponivel != null ? Number(r.saldoDisponivel) : null
+  const saldo = deduzido != null && orcado != null ? orcado - deduzido : saldoPago
 
   return (
     <div
@@ -54,7 +57,7 @@ export function CartaoRubrica({ rubrica: r, conta, destacada, aoAbrir }) {
       </div>
       <div className="mb-2 text-xs font-semibold text-accent">{rotuloDe(categoriaRubricaOpcoes, r.categoria)}</div>
       <div className="mb-2 text-sm text-muted-3">{conta ?? 'Sem conta'}</div>
-      <ResumoFinanceiro orcado={orcado} gasto={gasto} saldo={saldo} className="mt-auto" />
+      <ResumoFinanceiro orcado={orcado} gasto={gasto} deduzido={deduzido} saldo={saldo} className="mt-auto" />
     </div>
   )
 }
