@@ -8,31 +8,47 @@ export const projeto = {
   ajuda:
     'Dados contratuais do convênio. Rubricas, metas e limiares de alerta são cadastrados na tela do projeto. Um projeto com execução financeira não pode ser inativado.',
   voltarPara: (d, id) => (id ? `/projetos/${id}` : '/projetos'),
+  // O formulário é longo: três seções, com um índice fixo no topo que mostra quantos erros cada uma tem (ver
+  // IndiceDeSecoes em pages/PaginaFormulario.jsx). Cada campo diz a sua em `secao`.
+  secoes: [
+    { id: 'dados', titulo: 'Dados do projeto' },
+    { id: 'etapas', titulo: 'Etapas financeiras' },
+    { id: 'alertas', titulo: 'Limiares de alerta' },
+  ],
   escopoLimiar: 'PROJETO', // pra onde "+ Adicionar limiar" manda os limiares novos (ver criarLimiaresNovos)
   campos: [
-    { chave: 'nome', rotulo: 'Nome oficial', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
-    { chave: 'apelido', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
+    { chave: 'nome', secao: 'dados', rotulo: 'Nome oficial', tipo: 'texto', obrigatorio: true, minLen: 3, maxLen: 200 },
+    { chave: 'apelido', secao: 'dados', rotulo: 'Apelido (identificador curto)', tipo: 'texto', maxLen: 50 },
     // Coordenador escolhido no cadastro de responsáveis (`coordenador_id`); o backend copia o nome para `coordenador`.
-    { chave: 'coordenadorId', rotulo: 'Coordenador', tipo: 'responsavel', opcoes: 'responsaveis' },
-    { chave: 'financiadorId', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
-    { chave: 'contaId', rotulo: 'Conta', tipo: 'select', opcoes: 'contas' },
+    { chave: 'coordenadorId', secao: 'dados', rotulo: 'Coordenador', tipo: 'responsavel', opcoes: 'responsaveis' },
+    { chave: 'financiadorId', secao: 'dados', rotulo: 'Financiador', tipo: 'select', opcoes: 'financiadores' },
+    { chave: 'contaId', secao: 'dados', rotulo: 'Conta', tipo: 'select', opcoes: 'contas' },
     // Instituição executora (ITCBIO ou UFPE): também são as abas do Dashboard.
-    { chave: 'instituicao', rotulo: 'Instituição', tipo: 'select', opcoes: instituicaoOpcoes, obrigatorio: true, padrao: 'ITCBIO' },
-    { chave: 'dataInicio', rotulo: 'Início da vigência', tipo: 'data' },
-    { chave: 'dataFim', rotulo: 'Término da vigência', tipo: 'data' },
-    { chave: 'valorOrcado', rotulo: 'Valor orçado (R$)', tipo: 'float', min: 0 },
-    { chave: 'status', rotulo: 'Status', tipo: 'multiSelect', opcoes: statusProjetoOpcoes, padrao: ['EM_PROCESSO'] },
-    { chave: 'linkPasta', rotulo: 'Link da pasta compartilhada', tipo: 'url' },
-    { chave: 'descricao', rotulo: 'Descrição', tipo: 'area' },
-    { chave: 'ativo', rotulo: 'Projeto ativo', tipo: 'booleano', padrao: true },
+    {
+      chave: 'instituicao',
+      secao: 'dados',
+      rotulo: 'Instituição',
+      tipo: 'select',
+      opcoes: instituicaoOpcoes,
+      obrigatorio: true,
+      padrao: 'ITCBIO',
+    },
+    { chave: 'dataInicio', secao: 'dados', rotulo: 'Início da vigência', tipo: 'data' },
+    { chave: 'dataFim', secao: 'dados', rotulo: 'Término da vigência', tipo: 'data' },
+    { chave: 'valorOrcado', secao: 'dados', rotulo: 'Valor orçado (R$)', tipo: 'float', min: 0 },
+    { chave: 'status', secao: 'dados', rotulo: 'Status', tipo: 'multiSelect', opcoes: statusProjetoOpcoes, padrao: ['EM_PROCESSO'] },
+    { chave: 'linkPasta', secao: 'dados', rotulo: 'Link da pasta compartilhada', tipo: 'url' },
+    { chave: 'descricao', secao: 'dados', rotulo: 'Descrição', tipo: 'area' },
+    { chave: 'ativo', secao: 'dados', rotulo: 'Projeto ativo', tipo: 'booleano', padrao: true },
     {
       chave: 'etapasFinanceiro',
+      secao: 'etapas',
       rotulo: 'Etapas financeiras (parcelas do financiador)',
       tipo: 'etapasFinanceiroProjeto',
       virtual: true,
       requerListas: ['etapasFinanceiro'],
     },
-    { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
+    { chave: 'novosLimiares', secao: 'alertas', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
   ],
   validar: (d) => ({
     ...ordemDeDatas(d, 'dataInicio', 'dataFim', 'O término não pode ser antes do início'),

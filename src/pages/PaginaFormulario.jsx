@@ -60,6 +60,43 @@ const DialogoDescartar = ({ aoConfirmar, aoCancelar }) => (
   />
 )
 
+// Campos de lista (várias linhas): não são validados ao sair do foco, só ao salvar (ver `validarAoSair`).
+const TIPOS_DE_LISTA = ['etapasFinanceiroProjeto', 'limiares', 'itensDeducao']
+
+// Índice das seções de um formulário longo: um botão por seção que rola até ela, com o número de erros que ela tem.
+function IndiceDeSecoes({ secoes, campos, erros }) {
+  const erradosDe = (secao) => campos.filter((c) => c.secao === secao.id && erros[c.chave]).length
+  return (
+    <nav
+      aria-label="Seções do formulário"
+      className="sticky top-0 z-10 -mx-6 mb-5 flex flex-wrap gap-2 border-b border-border bg-white px-6 py-2.5"
+    >
+      {secoes.map((secao) => {
+        const n = erradosDe(secao)
+        return (
+          <button
+            key={secao.id}
+            type="button"
+            onClick={() => document.getElementById(`secao-${secao.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            aria-label={n > 0 ? `${secao.titulo}: ${n} ${n === 1 ? 'erro' : 'erros'}` : secao.titulo}
+            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm hover:bg-app-bg"
+          >
+            {secao.titulo}
+            {n > 0 && (
+              <span
+                aria-hidden="true"
+                className="flex h-5 min-w-5 items-center justify-center rounded-full bg-critical px-1 text-xs font-bold text-white"
+              >
+                {n}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
 function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const emEdicao = id != null
   const navigate = useNavigate()
@@ -225,6 +262,58 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     )
   }
 
+  // Validação ao sair do campo (e não só ao salvar): o erro aparece logo abaixo dele, sem esperar o envio. Só olha este
+  // campo (os outros continuam como estavam) e ignora os campos de lista (etapas, limiares, itens), que ainda podem
+  // estar sendo preenchidos linha a linha.
+  const validarAoSair = (campo, e) => {
+    if (TIPOS_DE_LISTA.includes(campo.tipo) || e.currentTarget.contains(e.relatedTarget)) return
+    const invalidos = validarFormulario(spec, dados, emEdicao, listas)
+    setErros((atual) => (atual[campo.chave] === invalidos[campo.chave] ? atual : { ...atual, [campo.chave]: invalidos[campo.chave] }))
+  }
+  const envolver = (campo, controle) => (
+    <div key={campo.chave} className="min-w-0" onBlur={(e) => validarAoSair(campo, e)}>
+      {controle}
+    </div>
+  )
+
+  const camposVisiveis = spec.campos.filter((campo) => campoVisivel(campo, dados, emEdicao, listas))
+  const renderizarCampo = (campo) => {
+    const { opcoes, semOpcoes } = montarOpcoesDoCampo(campo, dados, listas)
+    const controle = (
+      <CampoFormulario
+        key={campo.chave}
+        campo={campo}
+        valor={dados[campo.chave]}
+        erro={erros[campo.chave]}
+        desabilitado={semOpcoes || !campoEditavel(campo, emEdicao)}
+        opcoes={opcoes}
+        aoMudar={alterar(campo.chave)}
+      />
+    )
+    // `mostrarSaldo`: o saldo restante da rubrica escolhida aparece ao lado do select (dedução).
+    if (campo.mostrarSaldo) {
+      const fatia = (listas.fatias ?? []).find((f) => f.id === dados[campo.chave])
+      return (
+        <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start" onBlur={(e) => validarAoSair(campo, e)}>
+          <div className="min-w-0 flex-1">{controle}</div>
+          <SaldoDaRubrica fatia={fatia} />
+        </div>
+      )
+    }
+    // `mostrarDivisaoEtapas`: preview de como o valor total da rubrica se divide pelas etapas
+    // financeiras do projeto escolhido (DivisaoPorEtapa) — logo abaixo do campo de valor.
+    if (campo.mostrarDivisaoEtapas) {
+      const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === dados.projetoId)
+      return (
+        <div key={campo.chave} className="min-w-0" onBlur={(e) => validarAoSair(campo, e)}>
+          {controle}
+          <DivisaoPorEtapa valorOrcado={Number(dados[campo.chave]) || 0} etapasFinanceiro={etapasDoProjeto} />
+        </div>
+      )
+    }
+    return envolver(campo, controle)
+  }
+
   return (
     <div className="mx-auto max-w-2xl">
       <nav aria-label="Você está em" className="mb-3 text-sm text-muted-3">
@@ -260,46 +349,23 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
           </p>
         )}
 
-        <div className="flex flex-col gap-4">
-          {spec.campos
-            .filter((campo) => campoVisivel(campo, dados, emEdicao, listas))
-            .map((campo) => {
-              const { opcoes, semOpcoes } = montarOpcoesDoCampo(campo, dados, listas)
-              const controle = (
-                <CampoFormulario
-                  key={campo.chave}
-                  campo={campo}
-                  valor={dados[campo.chave]}
-                  erro={erros[campo.chave]}
-                  desabilitado={semOpcoes || !campoEditavel(campo, emEdicao)}
-                  opcoes={opcoes}
-                  aoMudar={alterar(campo.chave)}
-                />
-              )
-              // `mostrarSaldo`: o saldo restante da rubrica escolhida aparece ao lado do select (dedução).
-              if (campo.mostrarSaldo) {
-                const fatia = (listas.fatias ?? []).find((f) => f.id === dados[campo.chave])
-                return (
-                  <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                    <div className="min-w-0 flex-1">{controle}</div>
-                    <SaldoDaRubrica fatia={fatia} />
-                  </div>
-                )
-              }
-              // `mostrarDivisaoEtapas`: preview de como o valor total da rubrica se divide pelas etapas
-              // financeiras do projeto escolhido (DivisaoPorEtapa) — logo abaixo do campo de valor.
-              if (campo.mostrarDivisaoEtapas) {
-                const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === dados.projetoId)
-                return (
-                  <div key={campo.chave} className="min-w-0">
-                    {controle}
-                    <DivisaoPorEtapa valorOrcado={Number(dados[campo.chave]) || 0} etapasFinanceiro={etapasDoProjeto} />
-                  </div>
-                )
-              }
-              return controle
-            })}
-        </div>
+        {spec.secoes ? (
+          <>
+            <IndiceDeSecoes secoes={spec.secoes} campos={spec.campos} erros={erros} />
+            <div className="flex flex-col gap-8">
+              {spec.secoes.map((secao) => (
+                <section key={secao.id} id={`secao-${secao.id}`} aria-labelledby={`titulo-secao-${secao.id}`} className="scroll-mt-20">
+                  <h3 id={`titulo-secao-${secao.id}`} className="mb-3 border-b border-border pb-1.5 font-serif text-lg font-semibold">
+                    {secao.titulo}
+                  </h3>
+                  <div className="flex flex-col gap-4">{camposVisiveis.filter((c) => c.secao === secao.id).map(renderizarCampo)}</div>
+                </section>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col gap-4">{camposVisiveis.map(renderizarCampo)}</div>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
           <div>
