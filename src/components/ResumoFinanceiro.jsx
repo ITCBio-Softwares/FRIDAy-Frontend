@@ -1,4 +1,5 @@
 import { formatarMoeda } from '../data/formatadores'
+import { DICA_DEDUZIDO, DICA_PAGO } from '../data/dicasFinanceiras'
 
 // Orçado/Gasto/Saldo de um projeto ou de uma rubrica, no mesmo formato nos dois lugares que mostram isso
 // (Projetos.jsx e CartaoRubrica.jsx — GET /projetos/{id}/dados-financeiros e /rubricas/{id}/dados-financeiros).
@@ -12,11 +13,15 @@ export function ResumoFinanceiro({ orcado, gasto, deduzido, saldo, className = '
       <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
       {deduzido !== undefined && (
         <>
-          <dt className="text-muted-3">Deduzido</dt>
+          <dt className="text-muted-3" title={DICA_DEDUZIDO}>
+            Deduzido
+          </dt>
           <dd className="text-right font-mono">{deduzido != null ? formatarMoeda(deduzido) : '—'}</dd>
         </>
       )}
-      <dt className="text-muted-3">{deduzido !== undefined ? 'Pago' : 'Gasto'}</dt>
+      <dt className="text-muted-3" title={deduzido !== undefined ? DICA_PAGO : undefined}>
+        {deduzido !== undefined ? 'Pago' : 'Gasto'}
+      </dt>
       <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
       <dt className="text-muted-3">Saldo</dt>
       <dd

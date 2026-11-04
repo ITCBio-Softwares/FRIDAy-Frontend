@@ -158,6 +158,22 @@ describe('Aba Orçamento: visão Total', () => {
     expect(cartao).toHaveTextContent(new RegExp(`Pago\\s*R\\$\\s*${reais(Number(equip.valorExecutado)).replace(/\./g, '\\.')}`))
     expect(cartao).toHaveTextContent(new RegExp(`Saldo\\s*R\\$\\s*${reais(Number(equip.valorOrcado) - deduzido).replace(/\./g, '\\.')}`))
   })
+  it('os cartões de deduzido e pago têm uma dica que explica a diferença (nos KPIs e nos cartões das rubricas)', async () => {
+    abrirOrcamento()
+    const kpiDeduzido = (await screen.findByText('Deduzido (todas as etapas)')).parentElement
+    expect(kpiDeduzido).toHaveAttribute('title', expect.stringMatching(/pago ou ainda a pagar/))
+    expect(screen.getByText('Pago (todas as etapas)').parentElement).toHaveAttribute(
+      'title',
+      expect.stringMatching(/dinheiro que efetivamente saiu/)
+    )
+    expect(screen.getByText('Saldo geral').parentElement).toHaveAttribute('title', expect.stringMatching(/orçado menos o deduzido/))
+
+    const cartao = await screen.findByRole('button', { name: /Ver detalhes da rubrica Equipamentos/ })
+    await waitFor(() =>
+      expect(within(cartao).getByText('Deduzido')).toHaveAttribute('title', expect.stringMatching(/pago ou ainda a pagar/))
+    )
+    expect(within(cartao).getByText('Pago')).toHaveAttribute('title', expect.stringMatching(/dinheiro que efetivamente saiu/))
+  })
 })
 
 describe('Reabrir etapa', () => {
