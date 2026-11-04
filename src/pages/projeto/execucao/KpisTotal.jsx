@@ -13,7 +13,7 @@ export function KpisTotal({ projeto, rubricas, fatias, carregando }) {
   return (
     <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
       <CartaoKpi rotulo="Valor orçado do projeto" valor={projeto.valorOrcado} carregando={carregando} />
-      <CartaoKpi rotulo="Deduzido (todas as etapas)" valor={deduzidoTotal} dica={DICA_DEDUZIDO} carregando={carregando} />
+      <CartaoKpi rotulo="Lançado (todas as etapas)" valor={deduzidoTotal} dica={DICA_DEDUZIDO} carregando={carregando} />
       <CartaoKpi rotulo="Pago (todas as etapas)" valor={pagoTotal} dica={DICA_PAGO} carregando={carregando} />
       <CartaoKpi rotulo="Saldo geral" valor={saldoGeral} dica={DICA_SALDO_GERAL} negativoEmCritico carregando={carregando} />
     </div>

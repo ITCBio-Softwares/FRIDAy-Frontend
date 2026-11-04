@@ -56,7 +56,7 @@ const TELAS = [
     'consulta de deduções',
     <Route key="g" path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />,
     '/consulta-financeira/deducoes',
-    () => screen.findByRole('search', { name: 'Buscar e filtrar deduções' }),
+    () => screen.findByRole('search', { name: 'Buscar e filtrar lançamentos' }),
   ],
   [
     'projeto: visão geral',

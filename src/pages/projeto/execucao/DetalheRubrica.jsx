@@ -50,19 +50,19 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
 
         <div className="mt-4">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-2">Deduções ({deducoes.length})</span>
+            <span className="text-xs font-semibold text-muted-2">Lançamentos ({deducoes.length})</span>
             <button
               type="button"
               onClick={aoNovaDeducao}
-              title="Nova dedução"
-              aria-label="Nova dedução"
+              title="Novo lançamento"
+              aria-label="Novo lançamento"
               className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-ok-soft"
             >
               <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />
             </button>
           </div>
           {deducoes.length === 0 ? (
-            <p className="text-sm text-muted-4">Nenhuma dedução lançada.</p>
+            <p className="text-sm text-muted-4">Nenhum lançamento feito.</p>
           ) : (
             <ul className="flex flex-col gap-1.5">
               {deducoes.map((d) => (
@@ -78,7 +78,7 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
                   <button
                     type="button"
                     onClick={() => aoEditarDeducao(d)}
-                    aria-label={`Editar dedução de ${formatarMoeda(d.valor)} em ${r.nome}`}
+                    aria-label={`Editar lançamento de ${formatarMoeda(d.valor)} em ${r.nome}`}
                     className="text-accent"
                   >
                     <Icon name="editar" size={16} />

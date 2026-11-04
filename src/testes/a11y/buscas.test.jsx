@@ -63,8 +63,8 @@ describe('formulários de busca (role search)', () => {
       [<Route key="d" path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />],
       '/consulta-financeira/deducoes'
     )
-    const busca = await screen.findByRole('search', { name: 'Buscar e filtrar deduções' })
-    expect(within(busca).getByRole('searchbox', { name: 'Buscar dedução' })).toBeInTheDocument()
+    const busca = await screen.findByRole('search', { name: 'Buscar e filtrar lançamentos' })
+    expect(within(busca).getByRole('searchbox', { name: 'Buscar lançamento' })).toBeInTheDocument()
     for (const combo of within(busca).getAllByRole('combobox')) expect(combo).toHaveAccessibleName()
   })
 })

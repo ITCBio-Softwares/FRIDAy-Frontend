@@ -1,7 +1,7 @@
 import writeExcelFile from 'write-excel-file/browser'
 
 // Geração e download de XLSX no cliente, usado pelas telas que exportam a lista filtrada (Usuários,
-// Financiadores, Projetos, Consulta de Deduções). Sem dependência de backend.
+// Financiadores, Projetos, Consulta de Lançamentos). Sem dependência de backend.
 export function gerarPlanilha(linhas) {
   return writeExcelFile(linhas).toBlob()
 }

@@ -28,7 +28,7 @@ function adaptarDashboard(r = {}) {
       orcado: Number(t.orcado),
       executado: Number(t.executado),
     })),
-    // Deduções por mês e por categoria da rubrica (gráfico Deduções ocorridas por mês): visão geral do
+    // Deduções por mês e por categoria da rubrica (gráfico Lançamentos por mês): visão geral do
     // recorte e uma por projeto, para o toggle da tela.
     deducoesPorMes: {
       dados: r.deducoesPorMes?.dados ?? [],
@@ -68,7 +68,7 @@ async function dashboardLocal(instituicao) {
   const deducoesDoRecorte = deducoes.filter((d) => idsRubricas.has(rubricaIdDaDeducao(d)))
 
   // `valorExecutado` já vem calculado pelo backend em cada rubrica (RubricaService; o `gastoAnterior` não entra): não
-  // precisa mais somar as deduções no front pra saber o executado — só as "Deduções ocorridas por mês" (com
+  // precisa mais somar as deduções no front pra saber o executado — só as "Lançamentos por mês" (com
   // quebra por mês e natureza) ainda precisam da lista crua.
   const totalExecutado = somarValores(rubricasDoRecorte, 'valorExecutado')
   const totalOrcado = somarValores(projetos, 'valorOrcado')
@@ -83,7 +83,7 @@ async function dashboardLocal(instituicao) {
 
   // Deduções por mês (competência) e por categoria da rubrica a que pertencem, para o gráfico Evolução
   // Financeira (uma linha por categoria; o hover mostra a quebra por natureza daquele mês/categoria; ao
-  // clicar num ponto, abre a Consulta de Deduções filtrada no mês). Uma visão geral do recorte e uma por
+  // clicar num ponto, abre a Consulta de Lançamentos filtrada no mês). Uma visão geral do recorte e uma por
   // projeto (toggle da tela), com a mesma função.
   const rubricaPorId = porId(rubricasDoRecorte)
   const ORDEM_CATEGORIAS = categoriaRubricaOpcoes.map((c) => c.valor)

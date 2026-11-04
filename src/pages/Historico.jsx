@@ -23,7 +23,7 @@ const modulos = {
   financiadores: 'Financiadores',
   projetos: 'Projetos',
   rubricas: 'Rubricas',
-  deducoes: 'Deduções',
+  deducoes: 'Lançamentos',
   etapasFinanceiro: 'Etapas financeiras',
   metas: 'Metas',
   etapas: 'Etapas',

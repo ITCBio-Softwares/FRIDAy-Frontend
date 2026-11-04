@@ -77,7 +77,7 @@ function infoDoElemento(escopo, escopoId, carater, ctx) {
     }
   }
   if (escopo === 'DEDUCAO') {
-    return { titulo: 'Dedução', progresso: null }
+    return { titulo: 'Lançamento', progresso: null }
   }
   return { titulo: 'Elemento', progresso: null }
 }

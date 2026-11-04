@@ -64,8 +64,8 @@ describe('peek da rubrica (role dialog)', () => {
 
   it('a lista de deduções do diálogo tem botões com nome que diz de qual dedução são', async () => {
     const { dialogo } = await abrirPeekDaRubrica()
-    expect(within(dialogo).getByRole('button', { name: 'Nova dedução' })).toBeInTheDocument()
-    for (const b of within(dialogo).getAllByRole('button', { name: /Editar dedução de/ })) expect(b).toHaveAccessibleName(/em Reagentes$/)
+    expect(within(dialogo).getByRole('button', { name: 'Novo lançamento' })).toBeInTheDocument()
+    for (const b of within(dialogo).getAllByRole('button', { name: /Editar lançamento de/ })) expect(b).toHaveAccessibleName(/em Reagentes$/)
   })
 })
 

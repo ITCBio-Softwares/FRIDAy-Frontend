@@ -202,7 +202,7 @@ function CartaoRubrica({ r, cor, aoEditar }) {
       <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
         <dt className="text-muted-3">Orçado</dt>
         <dd className="text-right font-mono">{formatarMoeda(r.valorOrcado)}</dd>
-        <dt className="text-muted-3">Gasto</dt>
+        <dt className="text-muted-3">Pago</dt>
         <dd className="text-right font-mono">{formatarMoeda(r.gasto)}</dd>
         <dt className="text-muted-3">Saldo</dt>
         <dd

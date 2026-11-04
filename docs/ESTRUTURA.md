@@ -229,3 +229,21 @@ Vitest + Testing Library + jsdom. Usam o backend falso (sem latência) e são re
 | `integracao/backend-real.integracao.js` | Fluxos de escrita contra o Backend de verdade (sem mock), por `npm run test:integracao` (`vitest.integracao.config.js`). Grava no banco: só em desenvolvimento. |
 
 - **Testes**: mudou um comportamento? Rode `npm test` e atualize/adicione o teste no arquivo do tema em `src/testes/<tema>/`. Novo formulário ou tela: acrescente-o aos testes de `formularios/especificacoes` e de `a11y/`. Tela nova com tabela ou busca: use `<table>` e `<form role="search">`.
+
+
+## Vocabulário da interface
+
+As mesmas palavras em todas as telas (o nome técnico fica só no código, na API e nos testes de contrato):
+
+| Na tela | No código / API | Quer dizer |
+|---|---|---|
+| **Lançamento** | dedução (`deducoes`, `deducao`) | Um gasto lançado em uma rubrica, formado por itens (produto ou beneficiário) |
+| **Lançado** | `deduzido` | Tudo o que foi lançado e está ativo, pago ou ainda a pagar (o saldo das etapas e da aba Total é orçado − lançado) |
+| **Pago** | `executado` (`valorExecutado`, `totalExecutado`) | Só o que foi lançado como pago: o dinheiro que efetivamente saiu (Dashboard, Consulta de Rubricas, lista de projetos) |
+| **Orçado** | `valorOrcado` | Valor reservado para o projeto, a rubrica ou a etapa |
+| **Saldo** | `saldo` | O que resta: orçado − lançado nas etapas e na aba Total; orçado − pago no Dashboard e nas consultas |
+| **Etapa** | `etapas` | Fase do cronograma físico (filha de uma meta) |
+| **Etapa financeira** | `etapasFinanceiro` | Parcela do dinheiro liberada pelo financiador; nas abas do Orçamento aparece como "Etapa 1, 2…" |
+| **Inativar / Reativar** | `ativo=false` / `ativo=true` (o `DELETE` do backend só inativa) | Tirar das listas e das escolhas sem apagar o histórico |
+
+"Gasto anterior ao sistema" (campo da rubrica) é outro conceito: o que já tinha sido gasto antes de o projeto entrar no FRIDAy.

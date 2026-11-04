@@ -6,7 +6,7 @@ import Icon from '../../../components/Icon'
 import { ResumoFinanceiro } from '../../../components/ResumoFinanceiro'
 
 // Cartão da rubrica geral (aba Total): só o nome, a categoria, a conta e os dados financeiros, no mesmo formato
-// do cartão da Consulta de Rubricas. As deduções e o "Nova dedução" ficam no center peek (DetalheRubrica), que
+// do cartão da Consulta de Rubricas. As deduções e o "Novo lançamento" ficam no center peek (DetalheRubrica), que
 // abre ao clicar no cartão. Orçado e "Pago" vêm de GET /rubricas/{id}/dados-financeiros (pago = só o executado pago
 // e ativo); enquanto carrega, ou se falhar, saem da mesma conta com os campos da rubrica. "Deduzido" (`deduzido`) é
 // tudo que foi lançado nas etapas, pago ou não, somando as fatias da rubrica (o mesmo "Deduzido" das abas das

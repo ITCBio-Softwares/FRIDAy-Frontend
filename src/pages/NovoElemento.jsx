@@ -10,7 +10,7 @@ const opcoes = [
   ['conta', 'Nova conta', { icone: 'contas' }],
   ['projeto', 'Novo projeto', { icone: 'projetos' }],
   ['rubrica', 'Nova rubrica', { icone: 'dashboard' }],
-  ['deducao', 'Nova dedução', { icone: 'exportar' }],
+  ['deducao', 'Novo lançamento', { icone: 'exportar' }],
   ['meta', 'Nova meta', { elemento: 'meta' }],
   ['etapa', 'Nova etapa', { elemento: 'etapa' }],
   ['produto', 'Novo produto', { elemento: 'produto' }],

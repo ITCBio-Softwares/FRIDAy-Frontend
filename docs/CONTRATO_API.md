@@ -109,7 +109,7 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
 
-## Dedução (`deducao`)
+## Lançamento (`deducao`)
 
 `POST /deducoes` · `GET /deducoes/{id}` · `PUT /deducoes/{id}` · `DELETE /deducoes/{id}`
 Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.

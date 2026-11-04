@@ -1,7 +1,7 @@
 // Contagem de requisições GET ao backend falso ao carregar as telas mais pesadas. Os tetos acusam regressões:
 // subir um deles é uma decisão a justificar (nova consulta, cache perdido, filtro que deixou de ir ao servidor).
 // Antes das otimizações de cache e de filtro no servidor eram: Dashboard 9, Visão Geral 15, Orçamento 18,
-// Consulta de Deduções 14, Nova dedução 5 e Salvar rubrica 40. Para ver o que cada tela pede:
+// Consulta de Lançamentos 14, Novo lançamento 5 e Salvar rubrica 40. Para ver o que cada tela pede:
 // `LISTAR_GETS=1 npx vitest run src/testes/desempenho.test.jsx`.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, screen, waitFor, within } from '@testing-library/react'
@@ -50,8 +50,8 @@ const TETOS = {
   Dashboard: 7,
   'Projeto / Visão Geral': 11,
   'Projeto / Orçamento': 12,
-  'Consulta de Deduções': 7,
-  'Nova dedução': 5,
+  'Consulta de Lançamentos': 7,
+  'Novo lançamento': 5,
   'Salvar rubrica': 14,
 }
 
@@ -80,17 +80,17 @@ describe('requisições GET por tela', () => {
     relatar('Projeto / Orçamento', await esperarQuieto())
   })
 
-  it('Consulta de Deduções', async () => {
+  it('Consulta de Lançamentos', async () => {
     renderizarNaRota(rotas, '/consulta-financeira/deducoes')
     await waitFor(() => screen.getAllByRole('article'))
-    relatar('Consulta de Deduções', await esperarQuieto())
+    relatar('Consulta de Lançamentos', await esperarQuieto())
   })
 
   it('formulário de nova dedução', async () => {
     renderizarNaRota(rotas, '/deducoes/novo')
     const campo = await screen.findByRole('combobox', { name: 'Rubrica e etapa' })
     await waitFor(() => expectOpcoes(campo))
-    relatar('Nova dedução', await esperarQuieto())
+    relatar('Novo lançamento', await esperarQuieto())
   })
 
   it('salvar uma rubrica (valor total alterado)', async () => {

@@ -3,7 +3,7 @@ import { somarValores } from '../../data/financeiro'
 import { hoje } from '../auxiliares'
 
 export const deducao = {
-  titulo: 'Nova Dedução',
+  titulo: 'Novo Lançamento',
   recurso: 'deducoes',
   lista: '/projetos',
   ajuda: 'Lançamento financeiro (pagamento) descontado do valor orçado de uma rubrica. Inativar estorna o valor para o saldo da rubrica.',

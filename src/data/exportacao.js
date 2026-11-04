@@ -58,7 +58,7 @@ export function linhasExportacaoProjetos(projetos) {
 
 export function linhasExportacaoRubricas(rubricas) {
   return [
-    ['Rubrica', 'Projeto', 'Financiador', 'Conta', 'Categoria', 'Valor orçado', 'Gasto', 'Saldo'],
+    ['Rubrica', 'Projeto', 'Financiador', 'Conta', 'Categoria', 'Valor orçado', 'Pago', 'Saldo'],
     ...rubricas.map((r) => [
       r.nome,
       r.projeto ?? '',

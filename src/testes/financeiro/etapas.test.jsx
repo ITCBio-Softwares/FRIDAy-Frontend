@@ -135,7 +135,7 @@ describe('Aba Orçamento: visão Total', () => {
     expect(deduzido).toBeGreaterThan(pago) // a dedução a pagar faz os dois números diferirem
 
     abrirOrcamento()
-    expect((await screen.findByText('Deduzido (todas as etapas)')).previousElementSibling).toHaveTextContent(reais(deduzido))
+    expect((await screen.findByText('Lançado (todas as etapas)')).previousElementSibling).toHaveTextContent(reais(deduzido))
     expect(screen.getByText('Pago (todas as etapas)').previousElementSibling).toHaveTextContent(reais(pago))
     expect(screen.getByText('Saldo geral').previousElementSibling).toHaveTextContent(reais(orcado - deduzido))
   })
@@ -154,23 +154,23 @@ describe('Aba Orçamento: visão Total', () => {
     const deduzido = fatias.reduce((s, f) => s + Number(f.deduzido), 0)
     abrirOrcamento()
     const cartao = await screen.findByRole('button', { name: /Ver detalhes da rubrica Equipamentos/ })
-    await waitFor(() => expect(cartao).toHaveTextContent(new RegExp(`Deduzido\\s*R\\$\\s*${reais(deduzido).replace(/\./g, '\\.')}`)))
+    await waitFor(() => expect(cartao).toHaveTextContent(new RegExp(`Lançado\\s*R\\$\\s*${reais(deduzido).replace(/\./g, '\\.')}`)))
     expect(cartao).toHaveTextContent(new RegExp(`Pago\\s*R\\$\\s*${reais(Number(equip.valorExecutado)).replace(/\./g, '\\.')}`))
     expect(cartao).toHaveTextContent(new RegExp(`Saldo\\s*R\\$\\s*${reais(Number(equip.valorOrcado) - deduzido).replace(/\./g, '\\.')}`))
   })
   it('os cartões de deduzido e pago têm uma dica que explica a diferença (nos KPIs e nos cartões das rubricas)', async () => {
     abrirOrcamento()
-    const kpiDeduzido = (await screen.findByText('Deduzido (todas as etapas)')).parentElement
+    const kpiDeduzido = (await screen.findByText('Lançado (todas as etapas)')).parentElement
     expect(kpiDeduzido).toHaveAttribute('title', expect.stringMatching(/pago ou ainda a pagar/))
     expect(screen.getByText('Pago (todas as etapas)').parentElement).toHaveAttribute(
       'title',
       expect.stringMatching(/dinheiro que efetivamente saiu/)
     )
-    expect(screen.getByText('Saldo geral').parentElement).toHaveAttribute('title', expect.stringMatching(/orçado menos o deduzido/))
+    expect(screen.getByText('Saldo geral').parentElement).toHaveAttribute('title', expect.stringMatching(/orçado menos o lançado/))
 
     const cartao = await screen.findByRole('button', { name: /Ver detalhes da rubrica Equipamentos/ })
     await waitFor(() =>
-      expect(within(cartao).getByText('Deduzido')).toHaveAttribute('title', expect.stringMatching(/pago ou ainda a pagar/))
+      expect(within(cartao).getByText('Lançado')).toHaveAttribute('title', expect.stringMatching(/pago ou ainda a pagar/))
     )
     expect(within(cartao).getByText('Pago')).toHaveAttribute('title', expect.stringMatching(/dinheiro que efetivamente saiu/))
   })

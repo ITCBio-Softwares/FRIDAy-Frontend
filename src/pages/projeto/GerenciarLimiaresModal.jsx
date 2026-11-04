@@ -15,7 +15,7 @@ function tituloDoElemento(escopo, escopoId, { rubricasPorId, metasPorId, etapasP
   if (escopo === 'META') return metasPorId.get(escopoId)?.titulo ?? 'Meta'
   if (escopo === 'ETAPA') return etapasPorId.get(escopoId)?.titulo ?? 'Etapa'
   if (escopo === 'PRODUTO') return produtosPorId.get(escopoId)?.titulo ?? 'Produto'
-  if (escopo === 'DEDUCAO') return 'Dedução'
+  if (escopo === 'DEDUCAO') return 'Lançamento'
   return 'Elemento'
 }
 
