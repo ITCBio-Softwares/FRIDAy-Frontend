@@ -44,7 +44,6 @@ export default function Projetos() {
 
   const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'projetos',
     nome: 'projetos.xlsx',
     linhas: () => linhasExportacaoProjetos(filtrados),
   })
@@ -98,7 +97,7 @@ export default function Projetos() {
           contorno
           icone="download"
           rotulo="Exportar projetos filtrados"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtrados.length === 0 || exportando}
         />
       </div>

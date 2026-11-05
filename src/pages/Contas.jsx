@@ -67,7 +67,6 @@ export default function Contas() {
   const contas = consulta.data ?? []
   const filtradas = filtrarContas(contas, busca)
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'contas',
     nome: 'contas.xlsx',
     linhas: () => linhasExportacaoContas(filtradas),
   })
@@ -91,7 +90,7 @@ export default function Contas() {
           contorno
           icone="download"
           rotulo="Exportar contas filtradas"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtradas.length === 0 || exportando}
         />
       </div>

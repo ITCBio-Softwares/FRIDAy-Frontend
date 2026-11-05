@@ -22,7 +22,6 @@ export default function Usuarios() {
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
 
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'usuarios',
     nome: 'usuarios.xlsx',
     linhas: () => linhasExportacaoUsuarios(usuarios),
   })

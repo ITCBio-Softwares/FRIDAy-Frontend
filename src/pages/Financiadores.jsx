@@ -127,7 +127,6 @@ export default function Financiadores() {
   const projetos = projetosQ.data ?? []
   const filtrados = filtrarFinanciadores(financiadores, busca)
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'financiadores',
     nome: 'financiadores.xlsx',
     linhas: () => linhasExportacaoFinanciadores(filtrados, projetos),
   })
@@ -151,7 +150,7 @@ export default function Financiadores() {
           contorno
           icone="download"
           rotulo="Exportar financiadores filtrados"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtrados.length === 0 || exportando}
         />
       </div>

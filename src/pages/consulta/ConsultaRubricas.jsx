@@ -39,7 +39,6 @@ export default function ConsultaRubricas() {
 
   const filtradas = ordenarRubricas(filtrarRubricas(rubricas, filtro), ordenacao)
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'rubricas',
     nome: 'rubricas.xlsx',
     linhas: () => linhasExportacaoRubricas(filtradas),
   })
@@ -64,7 +63,7 @@ export default function ConsultaRubricas() {
           contorno
           icone="download"
           rotulo="Exportar rubricas filtradas"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtradas.length === 0 || exportando}
         />
       </div>

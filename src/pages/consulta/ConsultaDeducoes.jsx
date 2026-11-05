@@ -52,7 +52,6 @@ export default function ConsultaDeducoes() {
 
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'deducoes',
     nome: 'deducoes.xlsx',
     linhas: () => linhasExportacaoDeducoes(filtrados),
   })
@@ -77,7 +76,7 @@ export default function ConsultaDeducoes() {
           contorno
           icone="download"
           rotulo="Exportar lançamentos filtrados"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtrados.length === 0 || exportando}
         />
       </div>
