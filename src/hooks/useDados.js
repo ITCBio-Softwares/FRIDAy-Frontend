@@ -69,7 +69,6 @@ export const useDadosFinanceirosRubrica = (id) =>
 export const useCronogramaDoProjeto = (id) =>
   useQuery({ queryKey: [CHAVES.projetos, id, 'cronograma'], queryFn: () => servicos.projetos.cronograma(id) })
 
-export const useSaudeDaApi = () => useQuery({ queryKey: [CHAVES.saude], queryFn: servicos.saude, retry: false, refetchInterval: 60000 })
 
 // Criar (sem id) ou atualizar (com id) um registro de qualquer recurso de servicos.js. Depois de gravar,
 // invalida só o que esse recurso afeta (AFETA em api/chaves.js): várias telas mostram o mesmo dado (um projeto

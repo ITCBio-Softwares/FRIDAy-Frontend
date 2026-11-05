@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { instituicaoOpcoes } from '../../data/enums'
 import { useDashboard, useProjetos } from '../../hooks/useDados'
 import { ErroCarga } from '../../components/Estados'
-import StatusBackend from './StatusBackend'
 import CartaoValor from './CartaoValor'
 import GraficoFinanciadores from './GraficoFinanciadores'
 import GraficoSaldoRestante from './GraficoSaldoRestante'
@@ -43,7 +42,6 @@ export default function Dashboard() {
             )
           })}
         </div>
-        <StatusBackend />
       </div>
 
       {dashQ.isError && <ErroCarga erro={dashQ.error} aoTentarNovamente={dashQ.refetch} />}

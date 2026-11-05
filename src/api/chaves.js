@@ -22,7 +22,6 @@ export const CHAVES = {
   deducoes: 'deducoes',
   dashboard: 'dashboard',
   cronograma: 'cronograma',
-  saude: 'saude',
 }
 
 // Marca, em AFETA, a árvore meta/etapa que a aba Cronograma do projeto guarda sob `['projetos', id, 'cronograma']`:
