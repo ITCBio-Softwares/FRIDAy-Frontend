@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { situacaoNotaFiscalOpcoes, statusProdutoOpcoes } from '../../data/enums'
-import { formatarData, formatarMoeda, rotuloDe, rotuloEtapa, rotuloMeta, rotuloProjeto } from '../../data/formatadores'
+import { formatarData, formatarMoeda, rotuloDe, rotuloEtapa, rotuloMeta, rotuloDoModulo, rotuloProjeto } from '../../data/formatadores'
 import { corPorcentagem } from '../../data/cores'
 import { FILTRO_SEM_FINANCIADOR, filtrarFinanciadores, filtrarProjetos, normalizar } from '../../data/filtros'
 
@@ -62,5 +62,20 @@ describe('filtros', () => {
     expect(filtrarFinanciadores(fins, 'agencia').map((f) => f.id)).toEqual(['f2'])
     expect(filtrarFinanciadores(fins, 'banco agencia')).toEqual([])
     expect(filtrarFinanciadores(fins, '  ')).toHaveLength(2)
+  })
+})
+
+describe('rotuloDoModulo (Histórico)', () => {
+  it('traduz a entidade do log, em plural minúsculo (logs reais) ou singular em maiúsculas (carga inicial)', () => {
+    expect(rotuloDoModulo('projetos')).toBe('Projetos')
+    expect(rotuloDoModulo('PROJETO')).toBe('Projetos')
+    expect(rotuloDoModulo('DEDUCAO')).toBe('Lançamentos')
+    expect(rotuloDoModulo('etapasFinanceiro')).toBe('Etapas financeiras')
+    expect(rotuloDoModulo('NOTIFICACAO')).toBe('Notificações')
+  })
+
+  it('entidade desconhecida aparece só com a primeira letra maiúscula, sem gritar', () => {
+    expect(rotuloDoModulo('CONTRATO')).toBe('Contrato')
+    expect(rotuloDoModulo(null)).toBe('')
   })
 })

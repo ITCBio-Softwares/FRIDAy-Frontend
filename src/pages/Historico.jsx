@@ -4,6 +4,7 @@ import { paginar } from '../data/paginacao'
 import { useLogs, useUsuarios } from '../hooks/useDados'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
+import { rotuloDoModulo } from '../data/formatadores'
 
 const acoes = [
   { valor: 'ENTROU', rotulo: 'Acesso', cor: 'var(--color-muted-3)', fundo: 'var(--color-app-bg)' },
@@ -16,20 +17,6 @@ const acoes = [
 ]
 const acaoDe = (valor) =>
   acoes.find((a) => a.valor === valor) ?? { rotulo: valor, cor: 'var(--color-muted-3)', fundo: 'var(--color-app-bg)' }
-
-const modulos = {
-  sistema: 'Sistema',
-  usuarios: 'Usuários',
-  financiadores: 'Financiadores',
-  projetos: 'Projetos',
-  rubricas: 'Rubricas',
-  deducoes: 'Lançamentos',
-  etapasFinanceiro: 'Etapas financeiras',
-  metas: 'Metas',
-  etapas: 'Etapas',
-  produtos: 'Produtos',
-  NOTIFICACAO: 'Notificações',
-}
 
 const doisDigitos = (n) => String(n).padStart(2, '0')
 
@@ -176,7 +163,7 @@ export default function Historico() {
                         {acao.rotulo}
                       </span>
                     </td>
-                    <td className="truncate px-3.5 py-2.5 text-muted-1">{modulos[a.entidade] ?? a.entidade}</td>
+                    <td className="truncate px-3.5 py-2.5 text-muted-1">{rotuloDoModulo(a.entidade)}</td>
                     <td className="px-3.5 py-2.5">{descricaoDe(a)}</td>
                   </tr>
                 )

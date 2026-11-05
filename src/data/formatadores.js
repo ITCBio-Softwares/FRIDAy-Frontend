@@ -38,3 +38,36 @@ export const rotuloEtapa = (e) => (e?.numero != null ? `Etapa ${e.numero} — ${
 
 // "Etapa 2" (etapa financeira), diferente da etapa de cronograma acima.
 export const rotuloEtapaFinanceiro = (ef) => (ef?.numero != null ? `Etapa ${ef.numero}` : '—')
+
+// Módulo (entidade do log de atividades) como aparece no Histórico.
+const MODULOS = {
+  sistema: 'Sistema',
+  usuarios: 'Usuários',
+  financiadores: 'Financiadores',
+  projetos: 'Projetos',
+  rubricas: 'Rubricas',
+  deducoes: 'Lançamentos',
+  etapasfinanceiro: 'Etapas financeiras',
+  metas: 'Metas',
+  etapas: 'Etapas',
+  produtos: 'Produtos',
+  notificacao: 'Notificações',
+  // Singular, como a carga inicial do backend grava (em maiúsculas): "PROJETO", "DEDUCAO"...
+  usuario: 'Usuários',
+  financiador: 'Financiadores',
+  projeto: 'Projetos',
+  rubrica: 'Rubricas',
+  deducao: 'Lançamentos',
+  etapafinanceiro: 'Etapas financeiras',
+  meta: 'Metas',
+  etapa: 'Etapas',
+  produto: 'Produtos',
+}
+
+// O backend não padroniza a caixa da entidade ("projetos" nos logs reais, "PROJETO" na carga inicial): procura sem
+// diferenciar maiúsculas e, se for um nome desconhecido, mostra só com a primeira letra maiúscula.
+export const rotuloDoModulo = (entidade) => {
+  const texto = String(entidade ?? '')
+  return MODULOS[texto.toLowerCase()] ?? texto.charAt(0).toUpperCase() + texto.slice(1).toLowerCase()
+}
+
