@@ -134,31 +134,45 @@ describe('NotificacoesAoEntrar', () => {
   const rotas = [<Route key="n" path="/" element={<NotificacoesAoEntrar />} />]
   const alerta = () => screen.findByRole('alertdialog')
 
-  describe('Alerta de notificação ao entrar', () => {
-    it('mostra, um de cada vez, as notificações disparadas e ainda não vistas (não as resolvidas nem as não disparadas)', async () => {
-      const { usuario } = renderizarNaRota(rotas, '/')
-      const primeiro = await alerta()
-      expect(primeiro).toHaveTextContent('O projeto PROJ-01 atingiu seu limiar Crítico Orçamentário de seu orçamento')
-      expect(primeiro).toHaveTextContent('O intervalo entre as notificações é de 7 dias')
-
-      await usuario.click(screen.getByRole('button', { name: 'Ok' }))
-      await waitFor(() =>
-        expect(screen.getByRole('alertdialog')).toHaveTextContent(
-          'A meta Meta 2 — Caracterização dos compostos atingiu seu limiar Meta em risco de atraso de seu prazo'
-        )
+  describe('Janela-resumo de alertas ao entrar', () => {
+    it('mostra uma só janela com todas as notificações disparadas e ainda não vistas (não as resolvidas nem as não disparadas)', async () => {
+      renderizarNaRota(rotas, '/')
+      const janela = await alerta()
+      expect(within(janela).getByRole('heading', { name: 'Você tem 2 alertas' })).toBeInTheDocument()
+      const cartoes = within(screen.getByRole('list', { name: 'Alertas pendentes' })).getAllByRole('listitem')
+      expect(cartoes).toHaveLength(2)
+      expect(cartoes[0]).toHaveTextContent('O projeto PROJ-01 atingiu o limiar Crítico Orçamentário de seu orçamento')
+      expect(cartoes[0]).toHaveTextContent('Novo aviso a cada 7 dias')
+      expect(cartoes[1]).toHaveTextContent(
+        'A meta Meta 2 — Caracterização dos compostos atingiu o limiar Meta em risco de atraso de seu prazo'
       )
-      expect(screen.getByRole('alertdialog')).toHaveTextContent('é de 3 dias')
+      expect(cartoes[1]).toHaveTextContent('Novo aviso a cada 3 dias')
+    })
 
-      await usuario.click(screen.getByRole('button', { name: 'Ok' }))
+    it('cada alerta tem o seu Ok, que dá ciência só dele; no último, a janela se fecha', async () => {
+      const { usuario } = renderizarNaRota(rotas, '/')
+      await alerta()
+      await usuario.click(screen.getByRole('button', { name: 'Ok, ciente do alerta de PROJ-01' }))
+      expect(await screen.findByRole('heading', { name: 'Você tem 1 alerta' })).toBeInTheDocument()
+      expect(screen.queryByText(/PROJ-01/)).not.toBeInTheDocument()
+
+      await usuario.click(screen.getByRole('button', { name: /^Ok, ciente do alerta de Meta 2/ }))
       await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     })
 
-    it('o Ok guarda a ciência: ao entrar de novo, a notificação só volta depois do intervalo', async () => {
+    it('"Marcar todos como lidos" dá ciência de tudo de uma vez', async () => {
+      const { usuario } = renderizarNaRota(rotas, '/')
+      await alerta()
+      await usuario.click(screen.getByRole('button', { name: 'Marcar todos como lidos' }))
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+      expect(Object.keys(JSON.parse(localStorage.getItem('integrabio_notificacoes_vistas'))).sort()).toEqual(['n1', 'n2'])
+    })
+
+    it('a ciência guarda: ao entrar de novo, a notificação só volta depois do intervalo', async () => {
       const primeira = renderizarNaRota(rotas, '/')
       await alerta()
-      await primeira.usuario.click(screen.getByRole('button', { name: 'Ok' }))
-      await waitFor(() => expect(screen.getByRole('alertdialog')).toHaveTextContent('Meta 2'))
-      await primeira.usuario.click(screen.getByRole('button', { name: 'Ok' }))
+      await primeira.usuario.click(screen.getByRole('button', { name: 'Marcar todos como lidos' }))
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
       primeira.unmount()
 
       renderizarNaRota(rotas, '/')
@@ -167,10 +181,10 @@ describe('NotificacoesAoEntrar', () => {
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     })
 
-    it('Mudar intervalo grava o novo intervalo na notificação e volta ao alerta com ele', async () => {
+    it('Mudar intervalo grava o novo intervalo na notificação e volta à janela com ele', async () => {
       const { usuario } = renderizarNaRota(rotas, '/')
       await alerta()
-      await usuario.click(screen.getByRole('button', { name: 'Mudar intervalo' }))
+      await usuario.click(screen.getByRole('button', { name: 'Mudar intervalo de PROJ-01' }))
 
       const dialogo = await screen.findByRole('dialog', { name: 'Mudança de Intervalo' })
       expect(dialogo).toHaveTextContent('Intervalo atual: 7 dias')
@@ -179,14 +193,15 @@ describe('NotificacoesAoEntrar', () => {
       await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
 
       await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Mudança de Intervalo' })).not.toBeInTheDocument())
-      expect(screen.getByRole('alertdialog')).toHaveTextContent('é de 14 dias')
+      expect(screen.getByRole('alertdialog')).toHaveTextContent('Novo aviso a cada 14 dias')
+      expect(screen.getByRole('heading', { name: 'Você tem 2 alertas' })).toBeInTheDocument() // ninguém saiu da lista
       expect((await servicos.notificacoes.obter('n1')).intervaloNotificacao).toBe(14)
     })
 
     it('rejeita intervalo que não seja um inteiro de 1 dia ou mais', async () => {
       const { usuario } = renderizarNaRota(rotas, '/')
       await alerta()
-      await usuario.click(screen.getByRole('button', { name: 'Mudar intervalo' }))
+      await usuario.click(screen.getByRole('button', { name: 'Mudar intervalo de PROJ-01' }))
       await usuario.type(await screen.findByLabelText(/Novo intervalo/), '0')
       expect(screen.getByRole('alert')).toHaveTextContent('número inteiro')
       expect(screen.getByRole('button', { name: 'Salvar' })).toBeDisabled()

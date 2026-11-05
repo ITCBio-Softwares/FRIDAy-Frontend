@@ -7,10 +7,10 @@ import { renderizarNaRota } from '../suporte/utilitarios'
 
 // A cor sozinha não basta: o nome do limiar aparece como texto (uma etiqueta com a cor) no alerta e na central.
 describe('nome do limiar como informação', () => {
-  it('o alerta de entrada mostra a etiqueta com o nome do limiar, além da cor', async () => {
+  it('cada cartão da janela de resumo mostra a etiqueta com o nome do limiar, além da cor', async () => {
     renderizarNaRota([<Route key="n" path="/" element={<NotificacoesAoEntrar />} />], '/')
     const alerta = await screen.findByRole('alertdialog')
-    const etiqueta = within(alerta).getByText('Limiar:').parentElement
+    const etiqueta = within(alerta).getAllByText('Limiar:')[0].parentElement
     expect(etiqueta).toHaveTextContent('Crítico Orçamentário')
     expect(etiqueta.style.borderColor).not.toBe('') // a cor do limiar continua na etiqueta
   })
