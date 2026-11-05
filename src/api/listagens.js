@@ -19,19 +19,25 @@ const comProjeto = (itens, projetos) => {
   return itens.map((i) => ({ ...i, projeto: rotuloProjeto(mapa.get(i.projetoId)) ?? null }))
 }
 
-export async function listarProjetos() {
+// `inativos`: inclui também os registros inativos (excluir só inativa), para o "Mostrar inativos" das listas.
+const filtrarAtivos = (lista, inativos) => (inativos ? lista : soAtivos(lista))
+
+export async function listarProjetos(inativos = false) {
   const [projetos, financiadores] = await Promise.all([colecaoCrua('/projetos'), colecaoCrua('/financiadores')])
-  return comFinanciador(soAtivos(projetos), financiadores)
+  return comFinanciador(filtrarAtivos(projetos, inativos), financiadores)
 }
 
-export async function listarFinanciadores() {
-  return soAtivos(await colecaoCrua('/financiadores'))
+export async function listarFinanciadores(inativos = false) {
+  return filtrarAtivos(await colecaoCrua('/financiadores'), inativos)
 }
 
-export async function listarContas() {
+export async function listarContas(inativos = false) {
   const [contas, financiadores] = await Promise.all([colecaoCrua('/contas'), colecaoCrua('/financiadores')])
   const mapa = porId(financiadores)
-  return soAtivos(contas).map((c) => ({ ...c, financiador: mapa.get(c.financiadorId)?.sigla ?? mapa.get(c.financiadorId)?.nome ?? null }))
+  return filtrarAtivos(contas, inativos).map((c) => ({
+    ...c,
+    financiador: mapa.get(c.financiadorId)?.sigla ?? mapa.get(c.financiadorId)?.nome ?? null,
+  }))
 }
 
 // `base` pode trazer filtro do servidor (`/rubricas?projeto_id=…`): aí a lista vem filtrada e não passa pelo

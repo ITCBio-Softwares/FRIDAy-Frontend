@@ -30,7 +30,7 @@ export function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoA
       <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <CartaoKpi rotulo="Distribuído inicialmente" valor={distribuidoEtapa} />
         <CartaoKpi rotulo="Recebido da etapa anterior" valor={recebidoEtapa} negativoEmCritico />
-        <CartaoKpi rotulo="Deduzido" valor={deduzidoEtapa} />
+        <CartaoKpi rotulo="Lançado" valor={deduzidoEtapa} />
         <CartaoKpi rotulo="Saldo da etapa" valor={saldoEtapa} negativoEmCritico />
         <div className="flex flex-col items-center justify-center gap-1 rounded-[9px] border border-border bg-white p-3 text-center">
           <span

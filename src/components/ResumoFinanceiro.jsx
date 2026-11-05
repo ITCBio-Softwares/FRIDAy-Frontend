@@ -1,9 +1,10 @@
 import { formatarMoeda } from '../data/formatadores'
+import { DICA_DEDUZIDO, DICA_PAGO } from '../data/dicasFinanceiras'
 
 // Orçado/Gasto/Saldo de um projeto ou de uma rubrica, no mesmo formato nos dois lugares que mostram isso
 // (Projetos.jsx e CartaoRubrica.jsx — GET /projetos/{id}/dados-financeiros e /rubricas/{id}/dados-financeiros).
 // `null` em qualquer um mostra "—" (dados ainda carregando, ou a rota falhou e não há fallback).
-// Com `deduzido` (tudo que foi lançado, pago ou não, somando as etapas), mostra os dois valores: "Deduzido" e "Pago"
+// Com `deduzido` (tudo que foi lançado, pago ou não, somando as etapas), mostra os dois valores: "Lançado" e "Pago"
 // (`gasto`, só o que já foi pago); aí o saldo deve ser orçado − deduzido, como nas abas das etapas.
 export function ResumoFinanceiro({ orcado, gasto, deduzido, saldo, className = '' }) {
   return (
@@ -12,11 +13,15 @@ export function ResumoFinanceiro({ orcado, gasto, deduzido, saldo, className = '
       <dd className="text-right font-mono">{orcado != null ? formatarMoeda(orcado) : '—'}</dd>
       {deduzido !== undefined && (
         <>
-          <dt className="text-muted-3">Deduzido</dt>
+          <dt className="text-muted-3" title={DICA_DEDUZIDO}>
+            Lançado
+          </dt>
           <dd className="text-right font-mono">{deduzido != null ? formatarMoeda(deduzido) : '—'}</dd>
         </>
       )}
-      <dt className="text-muted-3">{deduzido !== undefined ? 'Pago' : 'Gasto'}</dt>
+      <dt className="text-muted-3" title={deduzido !== undefined ? DICA_PAGO : undefined}>
+        {'Pago'}
+      </dt>
       <dd className="text-right font-mono">{orcado != null ? formatarMoeda(gasto) : '—'}</dd>
       <dt className="text-muted-3">Saldo</dt>
       <dd

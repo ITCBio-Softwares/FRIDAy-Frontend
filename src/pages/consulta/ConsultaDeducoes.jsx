@@ -16,7 +16,7 @@ import { CampoDeFiltro, CLASSE_FILTRO, SelectDeFiltro } from '../../components/C
 import { CartaoDeducao } from './CartaoDeducao'
 import { linhasExportacaoDeducoes } from '../../data/exportacao'
 
-// Consulta de Deduções: todos os lançamentos financeiros do sistema (não só os de uma rubrica), com busca,
+// Consulta de Lançamentos: todos os lançamentos financeiros do sistema (não só os de uma rubrica), com busca,
 // filtros (projeto, financiador, período, faixa de valor) e ordenação. Tudo fica na URL, como em Projetos.
 // `servicos.deducoes.listar` (src/api/listagens.js) já junta rubrica → projeto → financiador.
 export default function ConsultaDeducoes() {
@@ -52,7 +52,6 @@ export default function ConsultaDeducoes() {
 
   const filtrados = ordenarDeducoes(filtrarDeducoes(deducoes, filtro), ordenacao)
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'deducoes',
     nome: 'deducoes.xlsx',
     linhas: () => linhasExportacaoDeducoes(filtrados),
   })
@@ -68,27 +67,32 @@ export default function ConsultaDeducoes() {
               Consulta Financeira
             </Link>
             <span aria-hidden="true"> › </span>
-            <span>Deduções</span>
+            <span>Lançamentos</span>
           </nav>
-          <h2 className="font-serif text-[26px] font-semibold">Consulta de Deduções</h2>
+          <h2 className="font-serif text-[26px] font-semibold">Consulta de Lançamentos</h2>
         </div>
-        <BotaoIcone icone="adicionar" rotulo="Nova dedução" onClick={() => ui.openForm('deducao')} />
+        <BotaoIcone icone="adicionar" rotulo="Novo lançamento" onClick={() => ui.openForm('deducao')} />
         <BotaoIcone
           contorno
           icone="download"
-          rotulo="Exportar deduções filtradas"
-          onClick={() => exportar(params)}
+          rotulo="Exportar lançamentos filtrados"
+          onClick={() => exportar()}
           disabled={filtrados.length === 0 || exportando}
         />
       </div>
 
-      <form role="search" aria-label="Buscar e filtrar deduções" onSubmit={(e) => e.preventDefault()} className="mb-4 flex flex-col gap-3">
+      <form
+        role="search"
+        aria-label="Buscar e filtrar lançamentos"
+        onSubmit={(e) => e.preventDefault()}
+        className="mb-4 flex flex-col gap-3"
+      >
         <div className="flex flex-wrap items-end gap-3">
           <CampoDeBusca
             valor={filtro.busca}
             aoMudar={(v) => definir('q', v)}
             placeholder="buscar por rubrica, nota fiscal ou observação"
-            rotuloInput="Buscar dedução"
+            rotuloInput="Buscar lançamento"
             className="min-w-[320px]"
           />
 
@@ -189,7 +193,7 @@ export default function ConsultaDeducoes() {
       {deducoesQ.isSuccess && (
         <div className="mb-4 flex items-center gap-3 text-sm text-muted-3" aria-live="polite">
           <span>
-            {filtrados.length} de {deducoes.length} deduções
+            {filtrados.length} de {deducoes.length} lançamentos
           </span>
           {filtroAtivo && (
             <button onClick={() => redefinir({ ordenar: ordenacao })} className="font-medium text-accent hover:underline">
@@ -199,7 +203,7 @@ export default function ConsultaDeducoes() {
         </div>
       )}
 
-      {deducoesQ.isPending && <Carregando texto="Carregando deduções…" />}
+      {deducoesQ.isPending && <Carregando texto="Carregando lançamentos…" forma="cartoes" />}
       {deducoesQ.isError && <ErroCarga erro={deducoesQ.error} aoTentarNovamente={deducoesQ.refetch} />}
 
       {deducoesQ.isSuccess && (
@@ -211,7 +215,7 @@ export default function ConsultaDeducoes() {
       )}
       {deducoesQ.isSuccess && filtrados.length === 0 && (
         <p className="p-[18px] text-muted-3">
-          {deducoes.length === 0 ? 'Nenhuma dedução lançada ainda.' : 'Nenhuma dedução corresponde ao filtro.'}
+          {deducoes.length === 0 ? 'Nenhum lançamento feito ainda.' : 'Nenhum lançamento corresponde ao filtro.'}
         </p>
       )}
       <Paginacao pagina={pagina} totalPaginas={totalPaginas} aoMudar={definirPagina} />

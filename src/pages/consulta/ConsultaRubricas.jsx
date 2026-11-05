@@ -39,7 +39,6 @@ export default function ConsultaRubricas() {
 
   const filtradas = ordenarRubricas(filtrarRubricas(rubricas, filtro), ordenacao)
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'rubricas',
     nome: 'rubricas.xlsx',
     linhas: () => linhasExportacaoRubricas(filtradas),
   })
@@ -64,7 +63,7 @@ export default function ConsultaRubricas() {
           contorno
           icone="download"
           rotulo="Exportar rubricas filtradas"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtradas.length === 0 || exportando}
         />
       </div>
@@ -137,7 +136,7 @@ export default function ConsultaRubricas() {
         </div>
       )}
 
-      {rubricasQ.isPending && <Carregando texto="Carregando rubricas…" />}
+      {rubricasQ.isPending && <Carregando texto="Carregando rubricas…" forma="cartoes" />}
       {rubricasQ.isError && <ErroCarga erro={rubricasQ.error} aoTentarNovamente={rubricasQ.refetch} />}
 
       {rubricasQ.isSuccess && (
@@ -202,7 +201,7 @@ function CartaoRubrica({ r, cor, aoEditar }) {
       <dl className="mt-auto grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
         <dt className="text-muted-3">Orçado</dt>
         <dd className="text-right font-mono">{formatarMoeda(r.valorOrcado)}</dd>
-        <dt className="text-muted-3">Gasto</dt>
+        <dt className="text-muted-3">Pago</dt>
         <dd className="text-right font-mono">{formatarMoeda(r.gasto)}</dd>
         <dt className="text-muted-3">Saldo</dt>
         <dd

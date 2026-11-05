@@ -81,10 +81,6 @@ describe('leitura e adaptadores', () => {
     expect(geral.saldoGlobal).toBe(6900000 - 2133000)
     expect(geral.distribuicaoFinanciadores.map((f) => f.nome)).toEqual(['BNB', 'FACEPE', 'FINEP', 'EPESA', 'ITCBio'])
   })
-
-  it('exportação de usuários: sem rota no mock, 404 (a tela gera a planilha local)', async () => {
-    expect((await erroDe(servicos.usuarios.exportar())).status).toBe(404)
-  })
 })
 
 describe('criação e edição', () => {

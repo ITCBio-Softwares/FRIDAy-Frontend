@@ -60,6 +60,43 @@ const DialogoDescartar = ({ aoConfirmar, aoCancelar }) => (
   />
 )
 
+// Campos de lista (várias linhas): não são validados ao sair do foco, só ao salvar (ver `validarAoSair`).
+const TIPOS_DE_LISTA = ['etapasFinanceiroProjeto', 'limiares', 'itensDeducao']
+
+// Índice das seções de um formulário longo: um botão por seção que rola até ela, com o número de erros que ela tem.
+function IndiceDeSecoes({ secoes, campos, erros }) {
+  const erradosDe = (secao) => campos.filter((c) => c.secao === secao.id && erros[c.chave]).length
+  return (
+    <nav
+      aria-label="Seções do formulário"
+      className="sticky top-0 z-10 -mx-6 mb-5 flex flex-wrap gap-2 border-b border-border bg-white px-6 py-2.5"
+    >
+      {secoes.map((secao) => {
+        const n = erradosDe(secao)
+        return (
+          <button
+            key={secao.id}
+            type="button"
+            onClick={() => document.getElementById(`secao-${secao.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+            aria-label={n > 0 ? `${secao.titulo}: ${n} ${n === 1 ? 'erro' : 'erros'}` : secao.titulo}
+            className="flex items-center gap-1.5 rounded-full border border-border px-3 py-1 text-sm hover:bg-app-bg"
+          >
+            {secao.titulo}
+            {n > 0 && (
+              <span
+                aria-hidden="true"
+                className="flex h-5 min-w-5 items-center justify-center rounded-full bg-critical px-1 text-xs font-bold text-white"
+              >
+                {n}
+              </span>
+            )}
+          </button>
+        )
+      })}
+    </nav>
+  )
+}
+
 function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const emEdicao = id != null
   const navigate = useNavigate()
@@ -82,6 +119,9 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   const titulo = emEdicao ? nomeDoRegistro(spec, 'Editar ') : spec.titulo
   const sujo = JSON.stringify(dados) !== JSON.stringify(baseline)
   const enviando = salvar.isPending
+  // Excluir, no backend, quase sempre só INATIVA o registro (ativo=false): para a pessoa, o botão é "Inativar" e um
+  // registro já inativo se "Reativa". Formulários com `excluir: false` (usuário) não têm nenhum dos dois.
+  const inativo = emEdicao && inicial.ativo === false
   const podeExcluir = emEdicao && spec.excluir !== false
 
   // Avisa ao fechar/recarregar a aba com alterações não salvas.
@@ -193,12 +233,26 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     )
   }
 
+  const reativar = () => {
+    salvar.mutate(
+      { recurso: spec.recurso, id, dados: { ativo: true } },
+      {
+        onSuccess: () => {
+          invalidarRecurso(queryClient, spec.recurso)
+          ui.showToast(`${nomeDoRegistro(spec)} reativado`)
+          ir(location.state?.voltar ?? spec.voltarPara?.(dados, id) ?? spec.lista)
+        },
+        onError: (erro) => setErroGeral(erro.message),
+      }
+    )
+  }
+
   const confirmarExclusao = () => {
     excluir.mutate(
       { recurso: spec.recurso, id },
       {
         onSuccess: () => {
-          ui.showToast(`${nomeDoRegistro(spec)} excluído`)
+          ui.showToast(`${nomeDoRegistro(spec)} inativado`)
           // A tela de origem pode ser a do próprio registro apagado: volta para o "pai" ou para a lista.
           ir(spec.voltarPara?.(dados) ?? spec.lista)
         },
@@ -206,6 +260,58 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
         onError: () => setDialogo('recusada'),
       }
     )
+  }
+
+  // Validação ao sair do campo (e não só ao salvar): o erro aparece logo abaixo dele, sem esperar o envio. Só olha este
+  // campo (os outros continuam como estavam) e ignora os campos de lista (etapas, limiares, itens), que ainda podem
+  // estar sendo preenchidos linha a linha.
+  const validarAoSair = (campo, e) => {
+    if (TIPOS_DE_LISTA.includes(campo.tipo) || e.currentTarget.contains(e.relatedTarget)) return
+    const invalidos = validarFormulario(spec, dados, emEdicao, listas)
+    setErros((atual) => (atual[campo.chave] === invalidos[campo.chave] ? atual : { ...atual, [campo.chave]: invalidos[campo.chave] }))
+  }
+  const envolver = (campo, controle) => (
+    <div key={campo.chave} className="min-w-0" onBlur={(e) => validarAoSair(campo, e)}>
+      {controle}
+    </div>
+  )
+
+  const camposVisiveis = spec.campos.filter((campo) => campoVisivel(campo, dados, emEdicao, listas))
+  const renderizarCampo = (campo) => {
+    const { opcoes, semOpcoes } = montarOpcoesDoCampo(campo, dados, listas)
+    const controle = (
+      <CampoFormulario
+        key={campo.chave}
+        campo={campo}
+        valor={dados[campo.chave]}
+        erro={erros[campo.chave]}
+        desabilitado={semOpcoes || !campoEditavel(campo, emEdicao)}
+        opcoes={opcoes}
+        aoMudar={alterar(campo.chave)}
+      />
+    )
+    // `mostrarSaldo`: o saldo restante da rubrica escolhida aparece ao lado do select (dedução).
+    if (campo.mostrarSaldo) {
+      const fatia = (listas.fatias ?? []).find((f) => f.id === dados[campo.chave])
+      return (
+        <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start" onBlur={(e) => validarAoSair(campo, e)}>
+          <div className="min-w-0 flex-1">{controle}</div>
+          <SaldoDaRubrica fatia={fatia} />
+        </div>
+      )
+    }
+    // `mostrarDivisaoEtapas`: preview de como o valor total da rubrica se divide pelas etapas
+    // financeiras do projeto escolhido (DivisaoPorEtapa) — logo abaixo do campo de valor.
+    if (campo.mostrarDivisaoEtapas) {
+      const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === dados.projetoId)
+      return (
+        <div key={campo.chave} className="min-w-0" onBlur={(e) => validarAoSair(campo, e)}>
+          {controle}
+          <DivisaoPorEtapa valorOrcado={Number(dados[campo.chave]) || 0} etapasFinanceiro={etapasDoProjeto} />
+        </div>
+      )
+    }
+    return envolver(campo, controle)
   }
 
   return (
@@ -221,6 +327,20 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
         {titulo}
       </h2>
       {spec.ajuda && <p className="mb-5 mt-1 text-sm text-muted-2">{spec.ajuda}</p>}
+      {inativo && (
+        <div
+          role="status"
+          className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-border bg-app-bg px-4 py-3 text-sm"
+        >
+          <span>
+            <strong>Este registro está inativo.</strong> Ele não aparece nas listas nem nas escolhas dos formulários. O histórico foi
+            mantido.
+          </span>
+          <BotaoPrimario onClick={reativar} disabled={enviando}>
+            Reativar
+          </BotaoPrimario>
+        </div>
+      )}
 
       <form noValidate onSubmit={enviar} aria-labelledby="titulo-formulario" className="rounded-xl border border-border bg-white p-6">
         {(erroGeral || falhaAoCarregar) && (
@@ -229,57 +349,34 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
           </p>
         )}
 
-        <div className="flex flex-col gap-4">
-          {spec.campos
-            .filter((campo) => campoVisivel(campo, dados, emEdicao, listas))
-            .map((campo) => {
-              const { opcoes, semOpcoes } = montarOpcoesDoCampo(campo, dados, listas)
-              const controle = (
-                <CampoFormulario
-                  key={campo.chave}
-                  campo={campo}
-                  valor={dados[campo.chave]}
-                  erro={erros[campo.chave]}
-                  desabilitado={semOpcoes || !campoEditavel(campo, emEdicao)}
-                  opcoes={opcoes}
-                  aoMudar={alterar(campo.chave)}
-                />
-              )
-              // `mostrarSaldo`: o saldo restante da rubrica escolhida aparece ao lado do select (dedução).
-              if (campo.mostrarSaldo) {
-                const fatia = (listas.fatias ?? []).find((f) => f.id === dados[campo.chave])
-                return (
-                  <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start">
-                    <div className="min-w-0 flex-1">{controle}</div>
-                    <SaldoDaRubrica fatia={fatia} />
-                  </div>
-                )
-              }
-              // `mostrarDivisaoEtapas`: preview de como o valor total da rubrica se divide pelas etapas
-              // financeiras do projeto escolhido (DivisaoPorEtapa) — logo abaixo do campo de valor.
-              if (campo.mostrarDivisaoEtapas) {
-                const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === dados.projetoId)
-                return (
-                  <div key={campo.chave} className="min-w-0">
-                    {controle}
-                    <DivisaoPorEtapa valorOrcado={Number(dados[campo.chave]) || 0} etapasFinanceiro={etapasDoProjeto} />
-                  </div>
-                )
-              }
-              return controle
-            })}
-        </div>
+        {spec.secoes ? (
+          <>
+            <IndiceDeSecoes secoes={spec.secoes} campos={spec.campos} erros={erros} />
+            <div className="flex flex-col gap-8">
+              {spec.secoes.map((secao) => (
+                <section key={secao.id} id={`secao-${secao.id}`} aria-labelledby={`titulo-secao-${secao.id}`} className="scroll-mt-20">
+                  <h3 id={`titulo-secao-${secao.id}`} className="mb-3 border-b border-border pb-1.5 font-serif text-lg font-semibold">
+                    {secao.titulo}
+                  </h3>
+                  <div className="flex flex-col gap-4">{camposVisiveis.filter((c) => c.secao === secao.id).map(renderizarCampo)}</div>
+                </section>
+              ))}
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col gap-4">{camposVisiveis.map(renderizarCampo)}</div>
+        )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
           <div>
-            {podeExcluir && (
+            {podeExcluir && !inativo && (
               <button
                 type="button"
                 onClick={() => setDialogo('excluir')}
                 disabled={enviando}
-                className="rounded-md border border-critical px-4 py-2 text-sm font-medium text-critical hover:bg-red-50 disabled:opacity-50"
+                className="rounded-md border border-border px-4 py-2 text-sm font-medium text-muted-1 hover:bg-app-bg disabled:opacity-50"
               >
-                Excluir
+                Inativar
               </button>
             )}
           </div>
@@ -319,10 +416,11 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
       )}
       {dialogo === 'excluir' && (
         <DialogoConfirmacao
-          titulo={`Excluir ${nomeDoRegistro(spec).toLowerCase()}?`}
-          mensagem="Esta ação não pode ser desfeita. Se houver registros dependentes, o sistema pode recusar a exclusão."
-          rotuloConfirmar="Excluir"
-          perigo
+          titulo={`Inativar ${nomeDoRegistro(spec).toLowerCase()}?`}
+          mensagem={
+            'O registro deixa de aparecer nas listas e nas escolhas dos formulários, mas não é apagado: o histórico é mantido e você pode reativá-lo depois (em "Mostrar inativos", na lista). Se houver registros dependentes, o sistema pode recusar.'
+          }
+          rotuloConfirmar="Inativar"
           ocupado={excluir.isPending}
           aoConfirmar={confirmarExclusao}
           aoCancelar={() => {
@@ -333,7 +431,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
       )}
       {dialogo === 'recusada' && excluir.isError && (
         <DialogoAviso
-          titulo={`Não foi possível excluir ${nomeDoRegistro(spec).toLowerCase()}`}
+          titulo={`Não foi possível inativar ${nomeDoRegistro(spec).toLowerCase()}`}
           mensagem={excluir.error.message}
           aoFechar={() => {
             excluir.reset()
@@ -376,13 +474,13 @@ export default function PaginaFormulario({ formKey }) {
   const limiaresQ = useLimiaresDoProjeto(limiaresProjetoId)
 
   if (id) {
-    if (registroQ.isPending) return <Carregando texto="Carregando registro…" />
+    if (registroQ.isPending) return <Carregando texto="Carregando registro…" forma="formulario" />
     if (registroQ.isError) {
       if (registroQ.error.status === 404) {
         return (
           <div className="mx-auto max-w-[600px] py-10 text-center">
             <h2 className="mb-2 font-serif text-2xl font-semibold">Registro não encontrado</h2>
-            <p className="mb-4 text-muted-2">Ele pode ter sido excluído ou o endereço está incorreto.</p>
+            <p className="mb-4 text-muted-2">Ele pode ter sido removido ou o endereço está incorreto.</p>
             <Link to={spec.lista} className="font-medium text-accent hover:underline">
               Voltar
             </Link>
@@ -393,10 +491,10 @@ export default function PaginaFormulario({ formKey }) {
     }
     // `paraFormulario` (ex.: limiar) reconstrói campos a partir das listas: espera elas carregarem antes de
     // montar o formulário, senão a reconstrução rodaria com listas vazias.
-    if (spec.paraFormulario && consultas.some((c) => c.isPending)) return <Carregando texto="Carregando registro…" />
+    if (spec.paraFormulario && consultas.some((c) => c.isPending)) return <Carregando texto="Carregando registro…" forma="formulario" />
     // Mesma lógica pros limiares já existentes: sem isso, "novosLimiares" nasceria vazio e, ao salvar,
     // sincronizarLimiares não teria como saber que já existiam (criaria duplicados em vez de atualizar).
-    if (spec.escopoLimiar && !falhaAoCarregar && limiaresQ.isPending) return <Carregando texto="Carregando registro…" />
+    if (spec.escopoLimiar && !falhaAoCarregar && limiaresQ.isPending) return <Carregando texto="Carregando registro…" forma="formulario" />
   }
 
   // Criar: valores padrão + o que veio na URL (ex.: ?projetoId=p1). Editar: o registro da API (ou, com

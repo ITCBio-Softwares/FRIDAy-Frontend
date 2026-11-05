@@ -50,7 +50,7 @@ export default function Dashboard() {
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
         <CartaoValor valor={dash?.saldoGlobal} rotulo="Saldo global" />
-        <CartaoValor valor={dash?.totalExecutado} rotulo="Total executado" />
+        <CartaoValor valor={dash?.totalExecutado} rotulo="Total pago" />
       </div>
 
       <div className="grid grid-cols-1 gap-[18px] lg:grid-cols-[310px_1fr]">

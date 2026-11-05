@@ -42,7 +42,7 @@ export function filtrarContas(contas, busca = '') {
   })
 }
 
-// Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Deduções: projeto, financiador, conta, etapa
+// Busca (rubrica, nota fiscal, observação) e filtros da Consulta de Lançamentos: projeto, financiador, conta, etapa
 // (número da etapa financeira), rubrica, situação financeira, período de lançamento (dataDe/dataAte, AAAA-MM-DD) e faixa de valor (valorMin/valorMax).
 export function filtrarDeducoes(
   deducoes,
@@ -77,7 +77,7 @@ export function filtrarDeducoes(
   })
 }
 
-// Critério de ordenação da Consulta de Deduções; 'data_desc' (mais recentes primeiro) é o padrão.
+// Critério de ordenação da Consulta de Lançamentos; 'data_desc' (mais recentes primeiro) é o padrão.
 export const ordenacaoDeducoesOpcoes = [
   { valor: 'data_desc', rotulo: 'Mais recentes' },
   { valor: 'data_asc', rotulo: 'Mais antigas' },
@@ -97,7 +97,7 @@ export function ordenarDeducoes(deducoes, criterio = 'data_desc') {
 }
 
 // Primeiro e último dia de um mês "AAAA-MM" (ex.: "2025-06" -> { de: '2025-06-01', ate: '2025-06-30' }),
-// nos nomes de parâmetro que a Consulta de Deduções espera (`de`/`ate`). Usado pelo gráfico Evolução
+// nos nomes de parâmetro que a Consulta de Lançamentos espera (`de`/`ate`). Usado pelo gráfico Evolução
 // Financeira do Dashboard: clicar num mês abre /deducoes já filtrada nesse período.
 export function periodoDoMes(competencia) {
   const [ano, mes] = competencia.split('-').map(Number)

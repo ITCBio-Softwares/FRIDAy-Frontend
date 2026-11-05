@@ -1,7 +1,8 @@
 import { useNavigate } from 'react-router-dom'
 import { formatarData, rotuloProjeto } from '../data/formatadores'
 import { corPorPosicao } from '../data/cores'
-import { useDadosFinanceirosProjeto, useFinanciadores, useProjetos } from '../hooks/useDados'
+import { useDadosFinanceirosProjeto, useFinanciadores, useProjetos, useProjetosComInativos } from '../hooks/useDados'
+import { FiltroInativos } from '../components/FiltroInativos'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import { FILTRO_SEM_FINANCIADOR, filtrarProjetos } from '../data/filtros'
@@ -33,14 +34,16 @@ export default function Projetos() {
   const filtroFinanciador = params.get('financiador') ?? ''
   const navigate = useNavigate()
   const ui = useUi()
-  const projetosQ = useProjetos()
+  const mostrarInativos = params.get('inativos') === '1'
+  const ativosQ = useProjetos()
+  const comInativosQ = useProjetosComInativos({ enabled: mostrarInativos })
+  const projetosQ = mostrarInativos ? comInativosQ : ativosQ
   const financiadoresQ = useFinanciadores()
   const projetos = projetosQ.data ?? []
   const financiadores = financiadoresQ.data ?? []
 
   const filtrados = filtrarProjetos(projetos, { busca, financiadorId: filtroFinanciador })
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'projetos',
     nome: 'projetos.xlsx',
     linhas: () => linhasExportacaoProjetos(filtrados),
   })
@@ -88,12 +91,13 @@ export default function Projetos() {
           </div>
         </form>
 
+        <FiltroInativos marcado={mostrarInativos} aoMudar={(v) => definir('inativos', v ? '1' : '')} />
         <BotaoIcone icone="adicionar" rotulo="Novo projeto" onClick={() => ui.openForm('projeto')} />
         <BotaoIcone
           contorno
           icone="download"
           rotulo="Exportar projetos filtrados"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtrados.length === 0 || exportando}
         />
       </div>
@@ -111,7 +115,7 @@ export default function Projetos() {
         </div>
       )}
 
-      {projetosQ.isPending && <Carregando texto="Carregando projetos…" />}
+      {projetosQ.isPending && <Carregando texto="Carregando projetos…" forma="cartoes" />}
       {projetosQ.isError && <ErroCarga erro={projetosQ.error} aoTentarNovamente={projetosQ.refetch} />}
 
       <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
@@ -131,11 +135,17 @@ export default function Projetos() {
             aria-label={`Ver detalhes do projeto ${rotuloProjeto(p)}`}
             className="cursor-pointer rounded-xl border border-border p-[18px] hover:border-accent focus:outline-2 focus:outline-accent"
             // O card todo ganha a cor do projeto (a mesma usada na Consulta Financeira, por corPorPosicao), bem diluída em branco.
-            style={{ background: `color-mix(in srgb, ${corPorPosicao(projetos, p.id).cor} 14%, var(--color-surface))` }}
+            style={{
+              background: `color-mix(in srgb, ${corPorPosicao(projetos, p.id).cor} 14%, var(--color-surface))`,
+              opacity: p.ativo === false ? 0.7 : 1,
+            }}
           >
             <div className="mb-1 flex items-start justify-between gap-2.5">
               <div className="flex min-w-0 items-center gap-2">
                 <div className="min-w-0 truncate text-2xl font-semibold">{rotuloProjeto(p)}</div>
+                {p.ativo === false && (
+                  <span className="shrink-0 rounded-full bg-app-bg px-2 py-0.5 text-[11px] font-semibold text-muted-3">Inativo</span>
+                )}
                 {p.instituicao && (
                   <span className="shrink-0 rounded-full bg-app-bg px-2 py-0.5 font-mono text-[11px] font-semibold text-muted-3">
                     {p.instituicao}

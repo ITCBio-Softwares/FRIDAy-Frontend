@@ -4,7 +4,7 @@ export const meta = {
   titulo: 'Nova Meta',
   recurso: 'metas',
   lista: '/projetos',
-  ajuda: 'Meta física do convênio. Excluir uma meta remove também as suas etapas.',
+  ajuda: 'Meta física do convênio. Inativar uma meta inativa também as suas etapas e os seus produtos.',
   voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}?aba=plano` : '/projetos'),
   campos: [
     { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true, editavelEmEdicao: false },

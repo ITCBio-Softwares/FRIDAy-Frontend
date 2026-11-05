@@ -22,7 +22,6 @@ export default function Usuarios() {
   const { pagina, totalPaginas, visiveis } = paginar(usuarios, Number(params.get('pagina')) || 1)
 
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'usuarios',
     nome: 'usuarios.xlsx',
     linhas: () => linhasExportacaoUsuarios(usuarios),
   })
@@ -51,7 +50,7 @@ export default function Usuarios() {
         />
       </div>
 
-      {consulta.isPending && <Carregando texto="Carregando usuários…" />}
+      {consulta.isPending && <Carregando texto="Carregando usuários…" forma="lista" />}
       {consulta.isError && <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />}
       {consulta.isSuccess && usuarios.length === 0 && (
         <p className="rounded-xl border border-border bg-white px-3.5 py-6 text-sm text-muted-4">Nenhum usuário cadastrado ainda.</p>

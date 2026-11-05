@@ -22,6 +22,12 @@ export const useProdutos = (opcoes) => useLista(CHAVES.produtos, servicos.produt
 export const useUsuarios = (opcoes) => useLista(CHAVES.usuarios, servicos.usuarios.listar, opcoes)
 export const useLogs = (opcoes) => useLista(CHAVES.logs, servicos.logs.listar, opcoes)
 // Cadastro global de responsáveis (só os ativos; `inativos` junta os inativos, para a tela Responsáveis).
+// Com os inativos incluídos (o "Mostrar inativos" das listas): a mesma lista crua em cache, sem esconder o `ativo: false`.
+const useListaComInativos = (chave, fn, opcoes) => useQuery({ queryKey: [chave, 'comInativos'], queryFn: fn, ...opcoes })
+export const useFinanciadoresComInativos = (opcoes) =>
+  useListaComInativos(CHAVES.financiadores, servicos.financiadores.listarComInativos, opcoes)
+export const useContasComInativos = (opcoes) => useListaComInativos(CHAVES.contas, servicos.contas.listarComInativos, opcoes)
+export const useProjetosComInativos = (opcoes) => useListaComInativos(CHAVES.projetos, servicos.projetos.listarComInativos, opcoes)
 export const useResponsaveis = (opcoes) => useLista(CHAVES.responsaveis, servicos.responsaveis.listar, opcoes)
 export const useResponsaveisInativos = (opcoes) =>
   useQuery({ queryKey: [CHAVES.responsaveis, 'inativos'], queryFn: servicos.responsaveis.listarInativos, ...opcoes })

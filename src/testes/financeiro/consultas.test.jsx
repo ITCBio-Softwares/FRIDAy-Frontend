@@ -23,21 +23,21 @@ describe('ConsultaFinanceira', () => {
     it('a página oferece as duas consultas', async () => {
       renderizarNaRota(rotas, '/consulta-financeira')
       expect(screen.getByRole('heading', { name: 'Consulta Financeira' })).toBeInTheDocument()
-      expect(screen.getByRole('link', { name: /Deduções/ })).toHaveAttribute('href', '/consulta-financeira/deducoes')
+      expect(screen.getByRole('link', { name: /Lançamentos/ })).toHaveAttribute('href', '/consulta-financeira/deducoes')
       expect(screen.getByRole('link', { name: /Rubricas/ })).toHaveAttribute('href', '/consulta-financeira/rubricas')
     })
 
-    it('escolher "Deduções" abre a consulta de deduções, com o caminho de volta', async () => {
+    it('escolher "Lançamentos" abre a consulta de lançamentos, com o caminho de volta', async () => {
       const { usuario } = renderizarNaRota(rotas, '/consulta-financeira')
-      await usuario.click(screen.getByRole('link', { name: /Deduções/ }))
-      expect(await screen.findByRole('heading', { name: 'Consulta de Deduções' })).toBeInTheDocument()
+      await usuario.click(screen.getByRole('link', { name: /Lançamentos/ }))
+      expect(await screen.findByRole('heading', { name: 'Consulta de Lançamentos' })).toBeInTheDocument()
       await usuario.click(screen.getByRole('link', { name: 'Consulta Financeira' }))
       expect(localAtual()).toBe('/consulta-financeira')
     })
 
     it('a URL antiga /deducoes leva à nova, mantendo os filtros', async () => {
       renderizarNaRota(rotas, '/deducoes?de=2026-03-01&ate=2026-03-31')
-      expect(await screen.findByRole('heading', { name: 'Consulta de Deduções' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Consulta de Lançamentos' })).toBeInTheDocument()
       expect(localAtual()).toBe('/consulta-financeira/deducoes?de=2026-03-01&ate=2026-03-31')
     })
   })
@@ -79,12 +79,12 @@ describe('ConsultaDeducoes', () => {
   //                                      d2 = Insumos de fermentação/PROJ-02/FACEPE, R$ 90.000, 15/07/2025, "NF 2210".
   // + 26 deduções do seed_financeiro_mock (ded-001..ded-026, todas de 2026 — depois de d1/d2 na ordenação por
   // data): 28 deduções no total agora. A mais recente é ded-026 (08/10/2026) e a segunda é ded-018 (30/09/2026).
-  describe('Consulta de Deduções', () => {
+  describe('Consulta de Lançamentos', () => {
     it('mostra um cartão por dedução, com rubrica, projeto, financiador e NF; ordenado por mais recente', async () => {
       renderizarNaRota(rotas, '/deducoes')
       const cartoes = await screen.findAllByRole('article')
       expect(cartoes).toHaveLength(28)
-      expect(screen.getByText('28 de 28 deduções')).toBeInTheDocument()
+      expect(screen.getByText('28 de 28 lançamentos')).toBeInTheDocument()
 
       // mais recente (08/10/2026) primeiro
       expect(within(cartoes[0]).getByText(/40\.000,00/)).toBeInTheDocument()
@@ -100,9 +100,9 @@ describe('ConsultaDeducoes', () => {
     it('a busca encontra pela nota fiscal, pela rubrica ou pela observação', async () => {
       const { usuario } = renderizarNaRota(rotas, '/deducoes')
       await screen.findAllByRole('article')
-      await usuario.type(screen.getByRole('searchbox', { name: 'Buscar dedução' }), 'NF 1234')
+      await usuario.type(screen.getByRole('searchbox', { name: 'Buscar lançamento' }), 'NF 1234')
       expect(await screen.findAllByRole('article')).toHaveLength(1)
-      expect(screen.getByText('1 de 28 deduções')).toBeInTheDocument()
+      expect(screen.getByText('1 de 28 lançamentos')).toBeInTheDocument()
       expect(localAtual()).toBe('/deducoes?q=NF+1234')
     })
 
@@ -188,7 +188,7 @@ describe('ConsultaDeducoes', () => {
       const { usuario } = renderizarNaRota(rotas, '/deducoes')
       await screen.findAllByRole('article')
       await usuario.selectOptions(screen.getByLabelText('Ordenar por'), 'valor_asc')
-      await usuario.type(screen.getByRole('searchbox', { name: 'Buscar dedução' }), 'NF 1234')
+      await usuario.type(screen.getByRole('searchbox', { name: 'Buscar lançamento' }), 'NF 1234')
       expect(await screen.findAllByRole('article')).toHaveLength(1)
 
       await usuario.click(screen.getByRole('button', { name: 'Limpar filtros' }))
@@ -202,14 +202,14 @@ describe('ConsultaDeducoes', () => {
       // Filtra por PROJ-02 pra isolar d2 (há outra dedução de R$ 90.000 — ded-015 — entre as 28 agora).
       await usuario.selectOptions(screen.getByLabelText('Projeto'), 'p2')
       await screen.findAllByRole('article')
-      await usuario.click(screen.getByRole('button', { name: /Editar dedução de.*90\.000,00/ }))
+      await usuario.click(screen.getByRole('button', { name: /Editar lançamento de.*90\.000,00/ }))
       expect(localAtual()).toBe('/deducoes/d2/editar')
     })
 
-    it('"Nova dedução" abre o formulário de criação', async () => {
+    it('"Novo lançamento" abre o formulário de criação', async () => {
       const { usuario } = renderizarNaRota(rotas, '/deducoes')
       await screen.findAllByRole('article')
-      await usuario.click(screen.getByRole('button', { name: 'Nova dedução' }))
+      await usuario.click(screen.getByRole('button', { name: 'Novo lançamento' }))
       expect(localAtual()).toBe('/deducoes/novo')
     })
 
@@ -232,7 +232,7 @@ describe('ConsultaDeducoes', () => {
         return 'blob:teste'
       }
       try {
-        await usuario.click(screen.getByRole('button', { name: 'Exportar deduções filtradas' }))
+        await usuario.click(screen.getByRole('button', { name: 'Exportar lançamentos filtrados' }))
         await waitFor(() => expect(blobs).toHaveLength(1))
         const texto = await textoDaPlanilha(blobs[0])
         expect(texto).toContain('NF 1234') // d1, da rubrica Reagentes (PROJ-01)

@@ -26,10 +26,10 @@ describe('Dashboard: abas por instituição executora', () => {
     // 6.900.000 - executado 2.133.000; ITCBIO (PROJ-03 + EXEMPLO-3ETAPAS + CARCINI-POLOS +
     // TESTE-ARREDONDAMENTO) orçado 3.750.000 - executado 1.473.250.
     await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/4\.767\.000/))
-    expect(valorDe('Total executado')).toHaveTextContent(/2\.133\.000/)
+    expect(valorDe('Total pago')).toHaveTextContent(/2\.133\.000/)
     await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))
     await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/2\.276\.750/))
-    expect(valorDe('Total executado')).toHaveTextContent(/1\.473\.250/)
+    expect(valorDe('Total pago')).toHaveTextContent(/1\.473\.250/)
   })
 
   it('Saldo Restante por Projeto mostra o gráfico (um saldo por projeto), não o aviso de vazio', async () => {
@@ -97,25 +97,25 @@ describe('Dashboard: abas por instituição executora', () => {
     expect(screen.queryByRole('button', { name: /Novo escopo|Nova instituição/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Editar o escopo/ })).not.toBeInTheDocument()
   })
-  it('Deduções ocorridas por mês mostra uma linha por categoria, com um convite a clicar', async () => {
+  it('Lançamentos por mês mostra uma linha por categoria, com um convite a clicar', async () => {
     renderizarNaRota(rotas, '/dashboard')
-    await screen.findByText('Deduções ocorridas por mês')
-    const secao = () => secaoDoGrafico('Deduções ocorridas por mês')
-    await waitFor(() => expect(within(secao()).queryByText(/Sem deduções suficientes/)).not.toBeInTheDocument())
+    await screen.findByText('Lançamentos por mês')
+    const secao = () => secaoDoGrafico('Lançamentos por mês')
+    await waitFor(() => expect(within(secao()).queryByText(/Sem lançamentos suficientes/)).not.toBeInTheDocument())
     // d1 (10/06/2025) e d2 (15/07/2025) são da mesma categoria (Material de Consumo) em meses diferentes
     expect(within(secao()).getByText('Material de Consumo')).toBeInTheDocument()
     expect(
       within(secao()).getByText(
-        'Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver as deduções daquele período.'
+        'Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver os lançamentos daquele período.'
       )
     ).toBeInTheDocument()
   })
 
-  it('Deduções ocorridas por mês: o toggle troca entre a visão geral e um projeto específico', async () => {
+  it('Lançamentos por mês: o toggle troca entre a visão geral e um projeto específico', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
-    await screen.findByText('Deduções ocorridas por mês')
-    const secao = () => secaoDoGrafico('Deduções ocorridas por mês')
-    const seletor = within(secao()).getByRole('combobox', { name: 'Projeto do gráfico Deduções ocorridas por mês' })
+    await screen.findByText('Lançamentos por mês')
+    const secao = () => secaoDoGrafico('Lançamentos por mês')
+    const seletor = within(secao()).getByRole('combobox', { name: 'Projeto do gráfico Lançamentos por mês' })
     expect(seletor).toHaveValue('')
     await waitFor(() => expect(within(seletor).getAllByRole('option').length).toBeGreaterThan(1))
 

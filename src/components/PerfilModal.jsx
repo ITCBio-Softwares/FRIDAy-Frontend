@@ -67,7 +67,13 @@ export default function PerfilModal({ aoFechar }) {
         }
       }}
     >
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="titulo-perfil" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-perfil"
+        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+      >
         <h2 id="titulo-perfil" className="mb-4 font-serif text-lg font-semibold">
           Editar informações
         </h2>
@@ -83,7 +89,13 @@ export default function PerfilModal({ aoFechar }) {
             <label htmlFor="perfil-nome" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
               Nome
             </label>
-            <input id="perfil-nome" value={nome} onChange={(e) => setNome(e.target.value)} aria-invalid={!!erros.nome} className={CLASSE_INPUT} />
+            <input
+              id="perfil-nome"
+              value={nome}
+              onChange={(e) => setNome(e.target.value)}
+              aria-invalid={!!erros.nome}
+              className={CLASSE_INPUT}
+            />
             {erros.nome && <p className="mt-1 text-xs text-[var(--color-critical)]">{erros.nome}</p>}
           </div>
 
@@ -91,7 +103,14 @@ export default function PerfilModal({ aoFechar }) {
             <label htmlFor="perfil-email" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
               E-mail
             </label>
-            <input id="perfil-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!erros.email} className={CLASSE_INPUT} />
+            <input
+              id="perfil-email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              aria-invalid={!!erros.email}
+              className={CLASSE_INPUT}
+            />
             {erros.email && <p className="mt-1 text-xs text-[var(--color-critical)]">{erros.email}</p>}
           </div>
 

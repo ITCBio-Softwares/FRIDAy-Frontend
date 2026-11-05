@@ -39,24 +39,14 @@ export default function FormularioNovaSenha({ rotulo, rotuloBotao, rotuloEnviand
         <label htmlFor="nova-senha" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
           Nova senha
         </label>
-        <InputSenha
-          id="nova-senha"
-          autoComplete="new-password"
-          value={senha}
-          onChange={(e) => setSenha(e.target.value)}
-        />
+        <InputSenha id="nova-senha" autoComplete="new-password" value={senha} onChange={(e) => setSenha(e.target.value)} />
         <p className="mt-1 text-xs text-[var(--color-muted-3)]">8+ caracteres, com maiúscula, minúscula e número.</p>
       </div>
       <div>
         <label htmlFor="confirmar-senha" className="mb-1.5 block text-sm text-[var(--color-muted-1)]">
           Confirmar a nova senha
         </label>
-        <InputSenha
-          id="confirmar-senha"
-          autoComplete="new-password"
-          value={confirmacao}
-          onChange={(e) => setConfirmacao(e.target.value)}
-        />
+        <InputSenha id="confirmar-senha" autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />
       </div>
       <button
         type="submit"

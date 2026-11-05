@@ -1,5 +1,6 @@
 import { formatarMoeda } from '../../../data/formatadores'
 import { somarValores } from '../../../data/financeiro'
+import { DICA_DEDUZIDO, DICA_PAGO, DICA_SALDO_GERAL } from '../../../data/dicasFinanceiras'
 
 // Linha de KPIs do "Total", só quando o projeto tem mais de uma etapa financeira (senão a tela de sempre já basta):
 // orçado do projeto, deduzido em todas as etapas (a soma do "Deduzido" de todas as fatias, pago ou não, igual ao das
@@ -12,16 +13,16 @@ export function KpisTotal({ projeto, rubricas, fatias, carregando }) {
   return (
     <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
       <CartaoKpi rotulo="Valor orçado do projeto" valor={projeto.valorOrcado} carregando={carregando} />
-      <CartaoKpi rotulo="Deduzido (todas as etapas)" valor={deduzidoTotal} carregando={carregando} />
-      <CartaoKpi rotulo="Pago (todas as etapas)" valor={pagoTotal} carregando={carregando} />
-      <CartaoKpi rotulo="Saldo geral" valor={saldoGeral} negativoEmCritico carregando={carregando} />
+      <CartaoKpi rotulo="Lançado (todas as etapas)" valor={deduzidoTotal} dica={DICA_DEDUZIDO} carregando={carregando} />
+      <CartaoKpi rotulo="Pago (todas as etapas)" valor={pagoTotal} dica={DICA_PAGO} carregando={carregando} />
+      <CartaoKpi rotulo="Saldo geral" valor={saldoGeral} dica={DICA_SALDO_GERAL} negativoEmCritico carregando={carregando} />
     </div>
   )
 }
 
-export function CartaoKpi({ rotulo, valor, negativoEmCritico, carregando }) {
+export function CartaoKpi({ rotulo, valor, dica, negativoEmCritico, carregando }) {
   return (
-    <div className="rounded-[9px] border border-border bg-white p-3 text-center">
+    <div title={dica} className="rounded-[9px] border border-border bg-white p-3 text-center">
       <div
         className="font-mono text-lg font-medium"
         style={{ color: negativoEmCritico && valor < 0 ? 'var(--color-critical)' : undefined }}

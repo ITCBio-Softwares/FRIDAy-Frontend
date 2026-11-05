@@ -90,12 +90,12 @@ describe('Detalhe do projeto', () => {
     const cartao = await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' })
     expect(within(cartao).getByText('Material de Consumo')).toBeInTheDocument()
     await waitFor(() => expect(cartao).toHaveTextContent(/Orçado\s*R\$\s*250\.000,00/))
-    expect(cartao).toHaveTextContent(/Deduzido\s*R\$\s*48\.500,00/)
+    expect(cartao).toHaveTextContent(/Lançado\s*R\$\s*48\.500,00/)
     expect(cartao).toHaveTextContent(/Pago\s*R\$\s*48\.500,00/)
     expect(cartao).toHaveTextContent(/Saldo\s*R\$\s*201\.500,00/)
-    // as deduções e o "Nova dedução" ficam dentro da rubrica (peek), não no cartão
+    // as deduções e o "Novo lançamento" ficam dentro da rubrica (peek), não no cartão
     expect(within(cartao).queryByText('NF 1234')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Nova dedução em Reagentes' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Novo lançamento em Reagentes' })).not.toBeInTheDocument()
   })
 
   it('clicar no cartão (fora dos botões) abre o detalhe da rubrica em center peek', async () => {
@@ -107,7 +107,7 @@ describe('Detalhe do projeto', () => {
     expect(within(peek).getByText('Insumos Laboratoriais')).toBeInTheDocument()
     expect(within(peek).getByText(/12\.000,00/)).toBeInTheDocument() // gasto anterior
     expect(within(peek).getByText(/Compras acima de R\$ 5\.000/)).toBeInTheDocument()
-    expect(within(peek).getByText('Deduções (1)')).toBeInTheDocument()
+    expect(within(peek).getByText('Lançamentos (1)')).toBeInTheDocument()
     expect(within(peek).getByText('NF 1234')).toBeInTheDocument()
     expect(within(peek).getByText(/48\.500,00/)).toBeInTheDocument()
   })
@@ -140,7 +140,7 @@ describe('Detalhe do projeto', () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
     await usuario.click(await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' }))
     const peek = await screen.findByRole('dialog', { name: 'Reagentes' })
-    await usuario.click(within(peek).getByRole('button', { name: /Editar dedução de/ }))
+    await usuario.click(within(peek).getByRole('button', { name: /Editar lançamento de/ }))
     expect(localAtual()).toBe('/deducoes/d1/editar')
   })
 
@@ -271,8 +271,8 @@ describe('Detalhe do projeto', () => {
   it('visão geral: executado, saldo e porcentagem vêm da rota de dados financeiros do projeto', async () => {
     renderizarNaRota(rotas, '/projetos/p1')
     // só a dedução paga de Reagentes (48.500) conta como executado; orçado 1.200.000
-    expect(await screen.findByText('Executado:')).toBeInTheDocument()
-    expect(screen.getByText('Executado:').parentElement).toHaveTextContent(/48\.500,00 \(4,04%\)/)
+    expect(await screen.findByText('Pago:')).toBeInTheDocument()
+    expect(screen.getByText('Pago:').parentElement).toHaveTextContent(/48\.500,00 \(4,04%\)/)
     expect(screen.getByText('Saldo:').parentElement).toHaveTextContent(/1\.151\.500,00/)
   })
 })

@@ -114,7 +114,7 @@ const TIPO_DO_ESCOPO = {
   META: ['A', 'meta'],
   ETAPA: ['A', 'etapa'],
   PRODUTO: ['O', 'produto'],
-  DEDUCAO: ['A', 'dedução'],
+  DEDUCAO: ['O', 'lançamento'],
 }
 
 // Nome legível do elemento a que o limiar se aplica (escopo polimórfico). Sem `escopoId`, é o projeto do limiar.

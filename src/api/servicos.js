@@ -31,17 +31,7 @@ import { buscarDashboard } from './dashboard'
 //   Editar é PUT (o corpo é parcial: os schemas *Update têm todos os campos opcionais), as listas são arrays
 //   paginados por `skip`/`limit` (máx. 500), e excluir é `inativar` (ativo=false) em projetos, financiadores,
 //   rubricas, deduções, produtos, metas e etapas; em alertas é exclusão física.
-// O que ainda NÃO existe no backend: /usuarios/exportar (e as
-// exportações de financiadores, projetos e deduções, mesmo padrão). O dashboard e a planilha têm reserva
-// no próprio front.
-
-// XLSX gerado pelo backend e devolvido como anexo: GET {recurso}/exportar?formato=xlsx, mais a query string dos
-// filtros da tela (`consulta`). Só /usuarios/exportar foi desenhado; os demais seguem o mesmo padrão e, se o
-// backend não tiver a rota, a tela gera a planilha local (useExportarPlanilha).
-const exportador =
-  (recurso, nomePadrao) =>
-  (consulta = '') =>
-    api.baixar(`${recurso}/exportar?formato=xlsx${consulta ? `&${consulta}` : ''}`, nomePadrao)
+// O dashboard e as planilhas (XLSX) têm reserva no próprio front: as planilhas são geradas no navegador (data/planilha.js).
 
 // O backend só grava limiares em lote e só os do projeto inteiro: `PUT /limiares/projeto/{id}/sincronizar` com
 // `{ limiares: [{ id?, nome, valor, carater, cor, ativo }] }` (com `id` atualiza, sem `id` cria; o que ficar de fora não
@@ -86,14 +76,23 @@ function limiares() {
 export const servicos = {
   saude: () => api.get('/health'),
 
-  financiadores: { ...crud('/financiadores'), listar: listarFinanciadores, exportar: exportador('/financiadores', 'financiadores.xlsx') },
+  // `listar` não passa os argumentos direto: o React Query chama a função da consulta com um objeto de contexto.
+  financiadores: {
+    ...crud('/financiadores'),
+    listar: () => listarFinanciadores(),
+    listarComInativos: () => listarFinanciadores(true),
+  },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
   // contas próprias).
-  contas: { ...crud('/contas'), listar: listarContas, exportar: exportador('/contas', 'contas.xlsx') },
+  contas: {
+    ...crud('/contas'),
+    listar: () => listarContas(),
+    listarComInativos: () => listarContas(true),
+  },
   projetos: {
     ...crud('/projetos'),
-    listar: listarProjetos,
-    exportar: exportador('/projetos', 'projetos.xlsx'),
+    listar: () => listarProjetos(),
+    listarComInativos: () => listarProjetos(true),
     obter: obterProjeto,
     // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/projetos/${id}/dados-financeiros`),
@@ -107,7 +106,6 @@ export const servicos = {
     // Criar a rubrica, ou mudar o valor orçado dela, faz o backend gerar e recalcular as fatias por etapa.
     criar: (dados) => gravando(api.post('/rubricas', dados), '/rubricas', '/rubricas-etapa'),
     atualizar: (id, dados) => gravando(api.put(`/rubricas/${id}`, dados), '/rubricas', '/rubricas-etapa'),
-    exportar: exportador('/rubricas', 'rubricas.xlsx'),
     // Conciliação da rubrica: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/rubricas/${id}/dados-financeiros`),
   },
@@ -139,7 +137,7 @@ export const servicos = {
     listar: listarRubricasEtapa,
     obter: (id) => api.get(`/rubricas-etapa/${id}`),
   },
-  deducoes: { ...crud('/deducoes'), listar: listarDeducoes, exportar: exportador('/deducoes', 'deducoes.xlsx') },
+  deducoes: { ...crud('/deducoes'), listar: listarDeducoes },
   metas: {
     ...crud('/metas'),
     listar: listarMetas,
@@ -158,7 +156,7 @@ export const servicos = {
     criar: async (dados) =>
       api.post('/etapas', { ...dados, numero: dados.numero ?? (await proximoNumero(`/etapas?meta_id=${dados.metaId}`)) }),
   },
-  produtos: { ...crud('/produtos'), listar: listarProdutos, exportar: exportador('/produtos', 'produtos.xlsx') },
+  produtos: { ...crud('/produtos'), listar: listarProdutos },
   // Não há limiares padrão: valem só os cadastrados no banco. O atalho no hub de cadastro fica escondido por
   // RECURSOS.limiares (src/config/recursos.js); o botão do Painel de Risco do projeto não depende dela.
   limiares: limiares(),
@@ -198,7 +196,6 @@ export const servicos = {
   },
   usuarios: {
     ...crud('/usuarios'),
-    exportar: exportador('/usuarios', 'usuarios.xlsx'),
   },
   // Autenticação (autenticacao_router.py do backend). Públicas: /login, /auth/esqueci-senha e /auth/redefinir-senha;
   // /usuarios/me e /auth/primeiro-acesso exigem o token (o client o envia sozinho).

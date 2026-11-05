@@ -154,31 +154,7 @@ async function request(method, path, body) {
   return corpo
 }
 
-// Baixa um arquivo (XLSX, PDF...) gerado pelo backend. Devolve { blob, nome }; o nome vem do
-// header Content-Disposition (o CORS do backend precisa expor esse header) ou de `nomePadrao`.
-async function baixar(path, nomePadrao = 'arquivo') {
-  if (USAR_MOCKS) {
-    const r = await requestMock('GET', path)
-    return { blob: new Blob([r.conteudo], { type: r.tipo }), nome: r.nome ?? nomePadrao }
-  }
-
-  const res = await enviar('GET', path, undefined, '*/*')
-  if (!res.ok) {
-    let corpo = null
-    try {
-      corpo = await res.json()
-    } catch {
-      corpo = null
-    }
-    verificarSessao(res.status, path)
-    throw interpretarErro(res.status, corpo)
-  }
-  const nome = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(res.headers.get('Content-Disposition') ?? '')?.[1]
-  return { blob: await res.blob(), nome: nome ? decodeURIComponent(nome) : nomePadrao }
-}
-
 export const api = {
-  baixar,
   get: (path) => request('GET', path),
   post: (path, body) => request('POST', path, body ?? {}),
   put: (path, body) => request('PUT', path, body ?? {}),

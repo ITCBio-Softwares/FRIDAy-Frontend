@@ -58,10 +58,10 @@ function TooltipCategoria({ active, payload, categoriaAtiva, categorias, limiarS
   )
 }
 
-// Deduções ocorridas por mês: deduções lançadas por mês, uma linha por categoria da rubrica (só as categorias com
+// Lançamentos por mês: deduções lançadas por mês, uma linha por categoria da rubrica (só as categorias com
 // alguma dedução no recorte). O toggle no canto troca entre a visão geral (todos os projetos da instituição
 // ativa) e a de um projeto específico. Passar o mouse numa linha mostra, no tooltip, o total do mês naquela
-// categoria e a lista das deduções por natureza; clicar num ponto abre a Consulta de Deduções filtrada
+// categoria e a lista das deduções por natureza; clicar num ponto abre a Consulta de Lançamentos filtrada
 // naquele período (`visaoGeral`/`porProjeto` vêm de src/api/dashboard.js, deducoesPorMes).
 export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
   const navigate = useNavigate()
@@ -89,11 +89,11 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
   return (
     <section className="rounded-xl border border-border bg-white p-5">
       <div className="mb-3.5 flex items-center justify-between gap-3">
-        <div className="font-serif font-semibold">Deduções ocorridas por mês</div>
+        <div className="font-serif font-semibold">Lançamentos por mês</div>
         <select
           value={projetoId}
           onChange={(e) => setProjetoId(e.target.value)}
-          aria-label="Projeto do gráfico Deduções ocorridas por mês"
+          aria-label="Projeto do gráfico Lançamentos por mês"
           className="rounded-full border border-border bg-white px-3 py-1 text-xs"
         >
           <option value="">Visão geral</option>
@@ -106,7 +106,7 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
       </div>
       {dados.length === 0 || categorias.length === 0 ? (
         <div className="flex items-center justify-center text-sm text-muted-4" style={{ height: 280 }}>
-          Sem deduções suficientes para exibir o gráfico.
+          Sem lançamentos suficientes para exibir o gráfico.
         </div>
       ) : (
         <>
@@ -144,7 +144,7 @@ export default function GraficoEvolucao({ visaoGeral, porProjeto, projetos }) {
             </LineChart>
           </ResponsiveContainer>
           <p className="mt-1 text-center text-xs text-muted-4">
-            Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver as deduções daquele
+            Passe o mouse num ponto da linha para ver a quebra por natureza; clique em qualquer lugar do mês para ver os lançamentos daquele
             período.
           </p>
           <div className="mt-1.5 flex flex-wrap justify-center gap-x-5 gap-y-1.5 text-sm text-muted-2">

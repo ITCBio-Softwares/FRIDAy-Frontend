@@ -25,8 +25,11 @@ import { usuario } from './specs/usuario'
 //   padrao           valor inicial ao CRIAR (valor ou função); o registro passado a openForm() tem precedência
 //   editavelEmEdicao false = travado ao editar; esses campos também não vão no payload de atualização
 //   mostrarSe        (dados, emEdicao, listas) => boolean: campo condicional (`listas` = listas da API já carregadas)
+//   secao            id de uma das `secoes` do formulário em que o campo aparece (só quando o formulário tem `secoes`)
 //   obrigatorioNoServico  true = o schema do backend o marca opcional, mas o service recusa sem ele (o validar-backend não avisa)
 //   pendenteBackend  campo/formulário proposto que o backend ainda não tem (vira "adiantado" no validar-backend)
+// Formulário longo: `secoes: [{ id, titulo }]` agrupa os campos (cada um com `secao`) e mostra um índice fixo no topo, com o
+// número de erros de cada seção. Todo formulário valida o campo ao sair do foco, e não só ao salvar.
 // Propriedades do formulário: `lista` (tela de origem, destino padrão ao salvar/excluir), `ajuda`
 // (texto no topo da página), `voltarPara(dados, id)` (destino mais específico, ex.: o projeto da
 // rubrica), `excluir: false` (sem botão de excluir). Cada formulário tem duas telas, em

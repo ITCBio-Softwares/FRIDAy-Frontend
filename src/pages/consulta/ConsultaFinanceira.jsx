@@ -5,17 +5,17 @@ import Icon from '../../components/Icon'
 const opcoes = [
   {
     to: '/consulta-financeira/deducoes',
-    titulo: 'Deduções',
+    titulo: 'Lançamentos',
     descricao: 'Os lançamentos financeiros (pagamentos) de todos os projetos: busca, filtros por conta, etapa, rubrica, projeto e período.',
   },
   {
     to: '/consulta-financeira/rubricas',
     titulo: 'Rubricas',
-    descricao: 'As rubricas de todos os projetos, com valor orçado, gasto e saldo: filtros por conta, projeto, financiador e categoria.',
+    descricao: 'As rubricas de todos os projetos, com valor orçado, pago e saldo: filtros por conta, projeto, financiador e categoria.',
   },
 ]
 
-// Consulta Financeira: primeiro a pessoa escolhe o que quer consultar — deduções ou rubricas.
+// Consulta Financeira: primeiro a pessoa escolhe o que quer consultar — lançamentos ou rubricas.
 export default function ConsultaFinanceira() {
   const cor = coresModulo.filtro
   return (

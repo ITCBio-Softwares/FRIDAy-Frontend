@@ -23,7 +23,7 @@ const modulos = {
   financiadores: 'Financiadores',
   projetos: 'Projetos',
   rubricas: 'Rubricas',
-  deducoes: 'Deduções',
+  deducoes: 'Lançamentos',
   etapasFinanceiro: 'Etapas financeiras',
   metas: 'Metas',
   etapas: 'Etapas',
@@ -119,7 +119,7 @@ export default function Historico() {
         </select>
       </div>
 
-      {consulta.isPending && <Carregando texto="Carregando histórico…" />}
+      {consulta.isPending && <Carregando texto="Carregando histórico…" forma="lista" />}
       {consulta.isError && <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />}
       {consulta.isSuccess && atividades.length === 0 && (
         <p className="rounded-xl border border-border bg-white px-3.5 py-6 text-sm text-muted-4">Nenhuma atividade encontrada.</p>

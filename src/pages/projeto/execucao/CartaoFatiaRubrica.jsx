@@ -40,7 +40,7 @@ export function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoA
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
         <dt className="text-muted-3">Orçado nesta etapa</dt>
         <dd className="text-right font-mono">{formatarMoeda(re.orcado)}</dd>
-        <dt className="text-muted-3">Deduzido</dt>
+        <dt className="text-muted-3">Lançado</dt>
         <dd className="text-right font-mono">{formatarMoeda(re.deduzido)}</dd>
         <dt className="text-muted-3">Saldo</dt>
         <dd
@@ -78,8 +78,8 @@ export function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoA
           e.stopPropagation()
           ui.openForm('deducao', { rubricaEtapaId: re.id })
         }}
-        title="Nova dedução nesta etapa"
-        aria-label={`Nova dedução em ${r.nome}, nesta etapa`}
+        title="Novo lançamento nesta etapa"
+        aria-label={`Novo lançamento em ${r.nome}, nesta etapa`}
         className="mt-3 flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-ok-soft"
       >
         <IconeColorido name="adicionar" cor="var(--color-ok)" size={20} />

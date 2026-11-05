@@ -7,7 +7,8 @@ import { filtrarFinanciadores } from '../data/filtros'
 import { linhasExportacaoFinanciadores } from '../data/exportacao'
 import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
-import { useFinanciadores, useProjetos } from '../hooks/useDados'
+import { useFinanciadores, useFinanciadoresComInativos, useProjetos } from '../hooks/useDados'
+import { FiltroInativos } from '../components/FiltroInativos'
 import { useUi } from '../context/useUi'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
@@ -15,7 +16,9 @@ import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
 import { CaixaDeBusca } from '../components/CaixaDeBusca'
 
-function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
+// `aoNovaConta`/`aoNovoProjeto`: criar já a partir do financiador (o formulário abre com ele preenchido), em vez de ir ao
+// "+" geral e escolher o financiador de novo. Só para financiadores ativos.
+function CartaoFinanciador({ financiador: f, projetos, aoEditar, aoNovaConta, aoNovoProjeto, cor }) {
   const orcado = somarValores(projetos, 'valorOrcado')
   const iniciais = (f.sigla || f.nome).slice(0, 3).toUpperCase()
   const [logoQuebrada, setLogoQuebrada] = useState(false) // URL da logo inválida: volta para as iniciais
@@ -85,6 +88,26 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, cor }) {
         <div className="mt-1 truncate font-mono text-xs text-muted-4">
           {projetos.length > 0 ? `${formatarMoeda(orcado)} orçados` : 'Nenhum projeto vinculado'}
         </div>
+        {f.ativo !== false && (
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+            <button
+              type="button"
+              onClick={aoNovaConta}
+              aria-label={`Nova conta de ${f.sigla || f.nome}`}
+              className="font-medium text-accent hover:underline"
+            >
+              + Nova conta
+            </button>
+            <button
+              type="button"
+              onClick={aoNovoProjeto}
+              aria-label={`Novo projeto de ${f.sigla || f.nome}`}
+              className="font-medium text-accent hover:underline"
+            >
+              + Novo projeto
+            </button>
+          </div>
+        )}
       </div>
     </article>
   )
@@ -95,13 +118,15 @@ export default function Financiadores() {
   const { params, definir, definirPagina } = useFiltrosNaUrl()
   const busca = params.get('q') ?? ''
   const ui = useUi()
-  const consulta = useFinanciadores()
+  const mostrarInativos = params.get('inativos') === '1'
+  const ativosQ = useFinanciadores()
+  const comInativosQ = useFinanciadoresComInativos({ enabled: mostrarInativos })
+  const consulta = mostrarInativos ? comInativosQ : ativosQ
   const projetosQ = useProjetos()
   const financiadores = consulta.data ?? []
   const projetos = projetosQ.data ?? []
   const filtrados = filtrarFinanciadores(financiadores, busca)
   const { exportar, exportando } = useExportarPlanilha({
-    recurso: 'financiadores',
     nome: 'financiadores.xlsx',
     linhas: () => linhasExportacaoFinanciadores(filtrados, projetos),
   })
@@ -119,18 +144,19 @@ export default function Financiadores() {
           rotuloInput="Buscar financiador por nome, sigla ou site"
           className="min-w-[240px] sm:max-w-md"
         />
+        <FiltroInativos marcado={mostrarInativos} aoMudar={(v) => definir('inativos', v ? '1' : '')} />
         <BotaoIcone icone="adicionar" rotulo="Novo financiador" onClick={() => ui.openForm('financiador')} />
         <BotaoIcone
           contorno
           icone="download"
           rotulo="Exportar financiadores filtrados"
-          onClick={() => exportar(params)}
+          onClick={() => exportar()}
           disabled={filtrados.length === 0 || exportando}
         />
       </div>
 
       {consulta.isPending ? (
-        <Carregando texto="Carregando financiadores…" />
+        <Carregando texto="Carregando financiadores…" forma="cartoes" />
       ) : consulta.isError ? (
         <ErroCarga erro={consulta.error} aoTentarNovamente={consulta.refetch} />
       ) : financiadores.length === 0 ? (
@@ -159,6 +185,8 @@ export default function Financiadores() {
                     financiador={f}
                     projetos={projetos.filter((p) => p.financiadorId === f.id)}
                     aoEditar={() => ui.openForm('financiador', f)}
+                    aoNovaConta={() => ui.openForm('conta', { financiadorId: f.id })}
+                    aoNovoProjeto={() => ui.openForm('projeto', { financiadorId: f.id })}
                     cor={corPorPosicao(financiadores, f.id)}
                   />
                 ))}

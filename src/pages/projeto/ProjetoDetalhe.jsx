@@ -20,7 +20,7 @@ export default function ProjetoDetalhe() {
   const aba = ABAS.some(([chave]) => chave === params.get('aba')) ? params.get('aba') : 'geral'
   const projetoQ = useProjeto(id)
 
-  if (projetoQ.isPending) return <Carregando texto="Carregando projeto…" />
+  if (projetoQ.isPending) return <Carregando texto="Carregando projeto…" forma="cartoes" />
   if (projetoQ.isError) {
     if (projetoQ.error.status === 404) {
       return (

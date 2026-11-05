@@ -38,7 +38,13 @@ export default function EsqueciSenhaModal({ emailInicial = '', aoFechar }) {
         }
       }}
     >
-      <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="titulo-esqueci" className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl">
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="titulo-esqueci"
+        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl"
+      >
         <h2 id="titulo-esqueci" className="mb-4 font-serif text-lg font-semibold">
           Esqueci a senha
         </h2>
@@ -60,7 +66,9 @@ export default function EsqueciSenhaModal({ emailInicial = '', aoFechar }) {
           </>
         ) : (
           <form onSubmit={enviar} aria-label="Recuperar a senha" className="flex flex-col gap-4">
-            <p className="text-sm text-[var(--color-muted-1)]">Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha.</p>
+            <p className="text-sm text-[var(--color-muted-1)]">
+              Informe o e-mail da sua conta. Enviaremos um link para criar uma nova senha.
+            </p>
             {erro && (
               <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-[var(--color-critical)]">
                 {erro}

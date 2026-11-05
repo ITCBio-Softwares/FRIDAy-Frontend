@@ -6,6 +6,7 @@ import { useAdiadas } from '../hooks/useAdiadas'
 import { useNotificacoesEntregues, useProjetos } from '../hooks/useDados'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { Carregando, ErroCarga } from './Estados'
+import { EtiquetaDoLimiar } from './EtiquetaDoLimiar'
 import Modal from './Modal'
 import { CampoDeFiltro, CLASSE_FILTRO, SelectDeFiltro } from './CampoDeFiltro'
 
@@ -86,9 +87,14 @@ function CartaoAlerta({ a, naoLida }) {
         '--tw-ring-color': cor,
       }}
     >
-      {naoLida && (
-        <div className="mb-2 flex items-center justify-between gap-2">
-          <span className="rounded-full bg-critical px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Não lida</span>
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          {naoLida && (
+            <span className="rounded-full bg-critical px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Não lida</span>
+          )}
+          <EtiquetaDoLimiar nome={a.limiar} cor={cor} />
+        </div>
+        {naoLida && (
           <button
             type="button"
             onClick={() => darCiencia(a.id)}
@@ -96,8 +102,8 @@ function CartaoAlerta({ a, naoLida }) {
           >
             Marcar como lida
           </button>
-        </div>
-      )}
+        )}
+      </div>
       {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de
       seu {caraterRotulo} no dia <strong>{formatarData(a.ultimoEnvio)}</strong>.{' '}
       {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
@@ -126,7 +132,7 @@ export function AlertasPeek() {
   const filtrando = Object.values(filtro).some(Boolean)
 
   const corpo = () => {
-    if (entreguesQ.isPending) return <Carregando texto="Carregando alertas…" />
+    if (entreguesQ.isPending) return <Carregando texto="Carregando alertas…" forma="lista" />
     if (entreguesQ.isError) return <ErroCarga erro={entreguesQ.error} aoTentarNovamente={entreguesQ.refetch} />
     if (entregues.length === 0) {
       return (
@@ -136,7 +142,7 @@ export function AlertasPeek() {
       )
     }
     if (elementos.erro) return <ErroCarga erro={elementos.erro} aoTentarNovamente={elementos.refazer} />
-    if (!elementos.pronto) return <Carregando texto="Carregando alertas…" />
+    if (!elementos.pronto) return <Carregando texto="Carregando alertas…" forma="lista" />
 
     const naoLida = (a) => adiadas.includes(a.id) && !a.resolvido
     const alertas = entregues

@@ -5,6 +5,7 @@ import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { useUi } from '../context/useUi'
 import { adiar, darCiencia, deveMostrar, lerVistas, montarAlerta, rotuloIntervalo, textoSobre } from '../data/notificacoes'
 import { InputNumerico } from './formulario/campos/InputNumerico'
+import { EtiquetaDoLimiar } from './EtiquetaDoLimiar'
 import Modal from './Modal'
 
 const COR_PADRAO = '#488399'
@@ -155,6 +156,9 @@ function CartaoDoResumo({ alerta, aoDarCiencia, aoMudarIntervalo }) {
       className="rounded-[9px] border-2 p-3.5 text-[15px] leading-relaxed"
       style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 12%, var(--color-surface))`, '--cor-alerta': cor }}
     >
+      <div className="mb-1.5">
+        <EtiquetaDoLimiar nome={alerta.limiar} cor={cor} />
+      </div>
       <p>
         {alerta.artigoElemento} {alerta.tipoElemento} <strong>{alerta.elemento}</strong> atingiu o limiar{' '}
         <strong style={{ color: `color-mix(in srgb, ${cor} 62%, var(--color-ink))` }}>{alerta.limiar}</strong> de seu {alerta.metrica}. Novo
