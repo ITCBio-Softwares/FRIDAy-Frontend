@@ -35,7 +35,9 @@ const formatarDataHora = (iso) => {
 // "Acaoauditoria.criou projetos: X". Mostra "Criou projetos: X" até o backend corrigir; outras descrições passam como estão.
 const descricaoDe = (log) => {
   const texto = log.descricao ?? ''
-  return texto.replace(/^acaoauditoria\.(\p{L}+)/iu, (_, acao) => acao.charAt(0).toUpperCase() + acao.slice(1).toLowerCase())
+  return texto
+    .replace(/^acaoauditoria\.(\p{L}+)/iu, (_, acao) => acao.charAt(0).toUpperCase() + acao.slice(1).toLowerCase())
+    .replace(/\bdeducoes\b/gi, 'lançamentos') // o decorator do backend escreve o nome técnico da entidade
 }
 
 // Quem fez: o nome guardado no log, senão o cadastro de usuários; sem usuário, foi o próprio sistema (ex.: alerta disparado).

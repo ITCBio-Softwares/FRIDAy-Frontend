@@ -388,12 +388,12 @@ export function excluir(tabela, item) {
     if (tabelas.deducoes.some((d) => d.ativo !== false && idsEtapaDaRubrica.has(d.rubricaEtapaId))) {
       throw new ApiError(
         409,
-        'Não é possível excluir uma rubrica que já possui pagamentos deduzidos. Remova ou transfira as deduções primeiro.'
+        'Não é possível excluir uma rubrica que já possui pagamentos lançados. Remova ou transfira os lançamentos primeiro.'
       )
     }
   }
   if (tabela === 'etapasFinanceiro') {
-    if (temDeducoes(item.id)) throw new ApiError(409, 'Não é possível excluir uma etapa que já tem deduções lançadas.')
+    if (temDeducoes(item.id)) throw new ApiError(409, 'Não é possível excluir uma etapa que já tem lançamentos.')
     remover('rubricasEtapa', (re) => re.etapaFinanceiroId === item.id) // as fatias das rubricas nessa etapa vão junto
   }
   // Meta e etapa agora são inativadas (ativo=false, como todo o resto), não mais apagadas de verdade — o

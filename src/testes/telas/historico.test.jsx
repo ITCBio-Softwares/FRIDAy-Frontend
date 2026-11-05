@@ -3,6 +3,7 @@ import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Historico from '../../pages/Historico'
 import { renderizarNaRota } from '../suporte/utilitarios'
+import { tabelas } from '../../api/mock/crud'
 
 const rotas = [<Route key="h" path="/historico" element={<Historico />} />]
 
@@ -23,6 +24,15 @@ describe('Histórico de atividades', () => {
   it('mostra "Criou projetos: Alfa" no lugar do nome do enum que o decorator do backend deixa na frase', async () => {
     renderizarNaRota(rotas, '/historico')
     expect(await screen.findByText('Criou projetos: Alfa')).toBeInTheDocument()
+  })
+
+  it('mostra "lançamentos" no lugar do nome técnico "deducoes" que o backend escreve na descrição', async () => {
+    tabelas.logs.push({
+      id: 'log-3', ocorridoEm: '2026-09-02T09:00:00', usuarioId: 'u1', usuarioNome: 'Gabriela Lima', acao: 'CRIOU',
+      entidade: 'deducoes', entidadeId: null, descricao: 'Acaoauditoria.criou deducoes: Folha de bolsistas', ipOrigem: null,
+    })
+    renderizarNaRota(rotas, '/historico')
+    expect(await screen.findByText('Criou lançamentos: Folha de bolsistas')).toBeInTheDocument()
   })
 
   it('filtra por usuário e por ação', async () => {
