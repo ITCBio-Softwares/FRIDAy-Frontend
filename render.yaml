@@ -1,0 +1,27 @@
+# Deploy do Frontend (FRIDAy) no Render como Static Site.
+# Passo a passo e variáveis: docs/DEPLOY.md.
+services:
+  - type: web
+    runtime: static
+    name: friday-frontend # o endereço fica https://friday-frontend.onrender.com (se o nome estiver livre)
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    autoDeploy: true
+    envVars:
+      # Endereço do Backend (sem barra no final). É lido NA HORA DO BUILD: mudou, faça um novo deploy.
+      - key: VITE_API_URL
+        sync: false # pedido no painel na criação do serviço
+      - key: VITE_USE_MOCKS
+        value: "false"
+    routes:
+      # O React Router cuida das rotas: sem isto, recarregar /projetos devolveria 404.
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
