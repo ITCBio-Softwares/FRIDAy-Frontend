@@ -58,7 +58,7 @@ export default function PlanejamentoFisico({ projeto }) {
       <div className="mb-3 flex justify-end gap-2">
         {[
           ['meta', 'Nova meta', { projetoId: projeto.id }],
-          ['etapa', 'Nova etapa', {}],
+          ['etapa', 'Nova etapa', { projetoId: projeto.id }], // o projeto só filtra a lista de metas do formulário
           ['produto', 'Novo produto', { projetoId: projeto.id }],
         ].map(([form, rotulo, prefill]) => (
           <button

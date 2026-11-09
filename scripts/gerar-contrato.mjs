@@ -84,7 +84,14 @@ for (const [chave, spec] of Object.entries(FORM_SPECS)) {
   for (const c of spec.campos) {
     const obrigatorio = c.obrigatorio === true ? 'sim' : c.obrigatorio === 'criacao' ? 'só ao criar' : 'não'
     const condicional = c.mostrarSe && chave === 'limiar' ? ' (conforme o tipo)' : c.pendenteBackend ? ' (proposto)' : ''
-    const edicao = c.mostrarSe && chave === 'usuario' ? 'não enviado' : c.editavelEmEdicao === false ? 'travado' : 'editável'
+    // `virtual`: campo só do formulário (filtro de cascata, lista que vira outra chamada...): nunca vai no corpo do recurso.
+    const edicao = c.virtual
+      ? 'só do front (não enviado)'
+      : c.mostrarSe && chave === 'usuario'
+        ? 'não enviado'
+        : c.editavelEmEdicao === false
+          ? 'travado'
+          : 'editável'
     const tipo = typeof c.opcoes === 'string' ? 'string (id)' : TIPO_JSON[c.tipo]
     linhas.push(`| \`${snake(c.chave)}\` | ${tipo} | ${obrigatorio}${condicional} | ${limites(c)} | ${edicao} | ${valoresPermitidos(c)} |`)
   }

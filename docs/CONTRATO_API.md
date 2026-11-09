@@ -66,8 +66,8 @@ Telas do front: `/projetos/novo` e `/projetos/:id/editar`.
 | `link_pasta` | string (URL http/https) | não |  | editável |  |
 | `descricao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
-| `etapas_financeiro` | undefined | não |  | editável |  |
-| `novos_limiares` | undefined | não |  | editável |  |
+| `etapas_financeiro` | undefined | não |  | só do front (não enviado) |  |
+| `novos_limiares` | undefined | não |  | só do front (não enviado) |  |
 
 ## Limiar de Alerta (`limiar`)
 
@@ -80,12 +80,12 @@ Telas do front: `/limiares/novo` e `/limiares/:id/editar`.
 |---|---|---|---|---|---|
 | `carater` | string (enum) | sim |  | editável | `FINANCEIRO`, `CRONOGRAMA`, `PAGAMENTO` |
 | `projeto_id` | string (id) | sim |  | travado | id de `projetos` |
-| `meta_relacionada` | undefined | não (conforme o tipo) |  | editável |  |
-| `etapa_relacionada` | undefined | não (conforme o tipo) |  | editável |  |
-| `produto_relacionado` | undefined | não (conforme o tipo) |  | editável |  |
-| `rubrica_selecionada` | string (id) | não (conforme o tipo) |  | editável | id de `rubricas` |
-| `valor_dias` | integer | sim (conforme o tipo) | ≥ 1 | editável |  |
-| `valor_percentual` | number | sim (conforme o tipo) | ≥ 0, ≤ 100 | editável |  |
+| `meta_relacionada` | undefined | não (conforme o tipo) |  | só do front (não enviado) |  |
+| `etapa_relacionada` | undefined | não (conforme o tipo) |  | só do front (não enviado) |  |
+| `produto_relacionado` | undefined | não (conforme o tipo) |  | só do front (não enviado) |  |
+| `rubrica_selecionada` | string (id) | não (conforme o tipo) |  | só do front (não enviado) | id de `rubricas` |
+| `valor_dias` | integer | sim (conforme o tipo) | ≥ 1 | só do front (não enviado) |  |
+| `valor_percentual` | number | sim (conforme o tipo) | ≥ 0, ≤ 100 | só do front (não enviado) |  |
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 200 caracteres | editável |  |
 | `cor` | undefined | não |  | editável | `#488399`, `#8366C9`, `#E2735F`, `#D9A441`, `#4F7FBF`, `#7ED957`, `#C45B8A`, `#9ABAC6` |
 | `ativo` | boolean | não |  | editável |  |
@@ -150,6 +150,7 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 
 | Campo | Tipo | Obrigatório | Limites | Na edição | Valores permitidos |
 |---|---|---|---|---|---|
+| `projeto_id` | string (id) | não |  | só do front (não enviado) | id de `projetos` |
 | `meta_id` | string (id) | sim |  | travado | id de `metas` |
 | `numero` | integer | não | ≥ 1 | editável |  |
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
