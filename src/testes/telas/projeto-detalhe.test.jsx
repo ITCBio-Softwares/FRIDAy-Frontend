@@ -202,7 +202,7 @@ describe('Detalhe do projeto', () => {
     expect(within(document.getElementById('detalhe-e3')).getByText('Relatório de bioprospecção')).toBeInTheDocument()
   })
 
-  it('os "+" do canto abrem os formulários de meta (do projeto), etapa e produto', async () => {
+  it('os "+" do canto abrem os formulários de meta e produto (do projeto) e de etapa', async () => {
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1?aba=plano')
     await usuario.click(await screen.findByRole('button', { name: 'Nova meta' }))
     expect(localAtual()).toBe('/metas/novo?projetoId=p1')
@@ -211,7 +211,7 @@ describe('Detalhe do projeto', () => {
     expect(localAtual()).toBe('/etapas/novo')
     await usuario.click(await screen.findByRole('button', { name: 'Cancelar' }))
     await usuario.click(await screen.findByRole('button', { name: 'Novo produto' }))
-    expect(localAtual()).toBe('/produtos/novo')
+    expect(localAtual()).toBe('/produtos/novo?projetoId=p1')
   })
 
   it('planejamento físico: exporta o cronograma do projeto em 3 planilhas (metas, etapas, produtos)', async () => {

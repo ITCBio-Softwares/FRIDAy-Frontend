@@ -59,7 +59,7 @@ export default function PlanejamentoFisico({ projeto }) {
         {[
           ['meta', 'Nova meta', { projetoId: projeto.id }],
           ['etapa', 'Nova etapa', {}],
-          ['produto', 'Novo produto', {}],
+          ['produto', 'Novo produto', { projetoId: projeto.id }],
         ].map(([form, rotulo, prefill]) => (
           <button
             key={form}
