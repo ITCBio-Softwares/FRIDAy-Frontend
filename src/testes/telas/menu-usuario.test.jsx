@@ -84,29 +84,13 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     expect(document.documentElement.dataset.tema).toBe('escuro')
   })
 
-  it('"Horas de sessão" começa em 9 e grava um novo valor ao apertar Enter', async () => {
+  it('mostra a validade da sessão só como informação, sem campo para editar', async () => {
     logarComo(GABRIELA)
     const { usuario } = renderizarNaRota(rotas, '/inicio')
     const menu = await abrirMenu(usuario)
-    const campo = within(menu).getByLabelText('Horas de sessão:')
-    await waitFor(() => expect(campo).toHaveValue(9)) // vem de GET /configuracoes/sistema
-    await usuario.clear(campo)
-    await usuario.type(campo, '24{Enter}')
-    expect(await screen.findByRole('status')).toHaveTextContent('Horas de sessão salvas')
-    expect((await servicos.configuracoes.sistema()).tokenValidadeHoras).toBe(24) // gravado no Backend (PUT)
-  })
-
-  it('"Horas de sessão" recusa valor fora de 1 a 168 e não grava', async () => {
-    logarComo(GABRIELA)
-    const { usuario } = renderizarNaRota(rotas, '/inicio')
-    const menu = await abrirMenu(usuario)
-    const campo = within(menu).getByLabelText('Horas de sessão:')
-    await waitFor(() => expect(campo).toHaveValue(9))
-    await usuario.clear(campo)
-    await usuario.type(campo, '500{Enter}')
-    expect(await within(menu).findByText(/O máximo é 168 horas/)).toBeInTheDocument()
-    expect(campo).toHaveAttribute('aria-invalid', 'true')
-    expect((await servicos.configuracoes.sistema()).tokenValidadeHoras).toBe(9) // nada foi gravado
+    expect(await within(menu).findByText('Sessão ativa · validade padrão: 9 horas')).toBeInTheDocument() // GET /configuracoes/sistema
+    expect(within(menu).queryByLabelText(/Horas de sessão/)).not.toBeInTheDocument()
+    expect(within(menu).queryByRole('spinbutton')).not.toBeInTheDocument()
   })
 
   it('sem sessão (abriu pela URL), o menu oferece o tema e "Entrar"', async () => {

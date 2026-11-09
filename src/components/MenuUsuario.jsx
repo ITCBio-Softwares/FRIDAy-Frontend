@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import PerfilModal from './PerfilModal'
-import { BotaoTema, CampoHorasSessao } from './PreferenciasDoMenu'
+import { BotaoTema, ValidadeDaSessao } from './PreferenciasDoMenu'
 
-// Ícone do usuário na Topbar, perto do sino de alertas: abre um pop-up com o tema (claro/escuro), "Editar informações", as horas de sessão (validade do token) e "Sair" —
+// Ícone do usuário na Topbar, perto do sino de alertas: abre um pop-up com o tema (claro/escuro), "Editar informações", a validade da sessão (só leitura) e "Sair" —
 // mesmo padrão de abrir/fechar (clique fora ou Esc) do FiltroDeProjetos.jsx do Dashboard.
 export default function MenuUsuario() {
   const { usuario, logout } = useAuth()
@@ -92,7 +92,7 @@ export default function MenuUsuario() {
               >
                 Editar informações
               </button>
-              <CampoHorasSessao />
+              <ValidadeDaSessao />
               <button
                 type="button"
                 onClick={sair}

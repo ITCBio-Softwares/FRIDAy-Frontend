@@ -7,7 +7,7 @@ import { useAuth } from './useAuth'
 import { PreferenciasContext } from './usePreferencias'
 
 // Preferências de quem usa o sistema, vindas do Backend (com o login). A validade do token (`/configuracoes/sistema`)
-// não passa por aqui: o campo "Horas de sessão" do menu a consulta só quando aparece (components/PreferenciasDoMenu.jsx).
+// não passa por aqui: o texto "Validade padrão" do menu (só leitura) a consulta só quando aparece (components/PreferenciasDoMenu.jsx).
 //  - tema (`GET`/`PUT /usuarios/me/preferencias`): do usuário logado. O localStorage guarda só uma cópia, para a tela de
 //    login e o primeiro desenho já saírem no tema certo; quando o Backend responde, a resposta dele vale.
 // O tema vai para o atributo `data-tema` da raiz do documento, que o index.css usa para trocar as cores.
