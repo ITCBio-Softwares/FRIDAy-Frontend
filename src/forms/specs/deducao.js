@@ -33,6 +33,20 @@ export const deducao = {
       obrigatorio: true,
       padrao: 'A_PAGAR',
     },
+    // Lembrete de pagamento (Backend: `data_prevista_pagamento` + `lembrar_pagamento`). Só faz sentido para o que ainda
+    // vai ser pago: com a situação PAGO os dois campos somem (o Backend recusa data prevista e lembrete em lançamento pago).
+    {
+      chave: 'dataPrevistaPagamento',
+      rotulo: 'Data prevista de pagamento (opcional)',
+      tipo: 'data',
+      mostrarSe: (d) => d.situacaoFinanceira !== 'PAGO',
+    },
+    {
+      chave: 'lembrarPagamento',
+      rotulo: 'Lembrar do pagamento (avisa perto da data prevista)',
+      tipo: 'booleano',
+      mostrarSe: (d) => d.situacaoFinanceira !== 'PAGO',
+    },
     { chave: 'situacaoEnvio', rotulo: 'Situação de envio (opcional)', tipo: 'select', opcoes: situacaoEnvioOpcoes },
     { chave: 'situacaoNotaFiscal', rotulo: 'Situação da nota fiscal (opcional)', tipo: 'select', opcoes: situacaoNotaFiscalOpcoes },
     { chave: 'competencia', rotulo: 'Competência', tipo: 'mes', maxLen: 7 },
@@ -47,6 +61,13 @@ export const deducao = {
   paraPayload: (payload) => {
     const valor = somarValores(payload.itens ?? [], 'valor')
     return { ...payload, valor }
+  },
+  // Mesmas regras do Backend para o lembrete: precisa da data prevista, e ela não pode ser anterior a hoje.
+  validar: (d) => {
+    if (d.situacaoFinanceira === 'PAGO' || !d.lembrarPagamento) return {}
+    if (!d.dataPrevistaPagamento) return { dataPrevistaPagamento: 'Para lembrar do pagamento, informe a data prevista' }
+    if (d.dataPrevistaPagamento < hoje()) return { dataPrevistaPagamento: 'A data prevista não pode ser anterior a hoje' }
+    return {}
   },
   // Dedução que deixa a fatia no negativo é permitida: só avisa antes de gravar (sem bloquear).
   avisoAoSalvar: ({ dados, inicial, emEdicao, listas }) => {

@@ -448,6 +448,7 @@ export default function PaginaFormulario({ formKey }) {
   const spec = FORM_SPECS[formKey]
   const { id } = useParams()
   const [params] = useSearchParams()
+  const location = useLocation()
   const registroQ = useRegistro(spec.recurso, id)
 
   // As listas dos selects (aqui, não dentro de Formulario) porque `paraFormulario` — a reconstrução de
@@ -502,6 +503,7 @@ export default function PaginaFormulario({ formKey }) {
   const inicial = id
     ? {
         ...(spec.paraFormulario ? spec.paraFormulario(registroQ.data, listas) : registroQ.data),
+        ...(location.state?.preencher ?? {}), // atalhos que abrem a edição já com algum campo trocado (ex.: lembrete de pagamento)
         ...(spec.escopoLimiar ? { [CAMPO_LIMIARES]: limiaresExistentes(spec, id, limiaresQ.data) } : {}),
       }
     : {

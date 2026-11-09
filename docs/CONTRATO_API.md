@@ -120,6 +120,8 @@ Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.
 | `data_lancamento` | string `AAAA-MM-DD` | sim |  | editável |  |
 | `itens` | undefined | não |  | editável |  |
 | `situacao_financeira` | string (enum) | sim |  | editável | `A_PAGAR`, `PAGO` |
+| `data_prevista_pagamento` | string `AAAA-MM-DD` | não |  | editável |  |
+| `lembrar_pagamento` | boolean | não |  | editável |  |
 | `situacao_envio` | string (enum) | não |  | editável | `A_RECEBER`, `RECEBIDO` |
 | `situacao_nota_fiscal` | string (enum) | não |  | editável | `AGUARDANDO_NOTA_FISCAL`, `NOTA_FISCAL_OK`, `AGUARDANDO_CC`, `CARTA_CORRECAO_OK` |
 | `competencia` | string `AAAA-MM` | não | ≤ 7 caracteres | editável |  |

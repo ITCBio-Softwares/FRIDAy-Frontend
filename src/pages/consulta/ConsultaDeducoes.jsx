@@ -209,7 +209,13 @@ export default function ConsultaDeducoes() {
       {deducoesQ.isSuccess && (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
           {visiveis.map((d) => (
-            <CartaoDeducao key={d.id} d={d} cor={corPorPosicao(projetos, d.projetoId)} aoEditar={() => ui.openForm('deducao', d)} />
+            <CartaoDeducao
+              key={d.id}
+              d={d}
+              cor={corPorPosicao(projetos, d.projetoId)}
+              aoEditar={() => ui.openForm('deducao', d)}
+              aoCriarLembrete={() => ui.openForm('deducao', d, { lembrarPagamento: true })}
+            />
           ))}
         </div>
       )}

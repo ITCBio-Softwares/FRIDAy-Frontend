@@ -172,6 +172,11 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 - **Tema e validade da sessão** (`components/PreferenciasDoMenu.jsx`, no menu do usuário da barra superior): o tema vai para `PUT /usuarios/me/preferencias`; a validade do token JWT é só leitura (`GET /configuracoes/sistema`, lido quando o menu abre). Editar a validade (`PUT /configuracoes/sistema`) vale para todos os usuários e fica para uma tela de administrador, que depende de o Backend ter perfil de usuário.
 - O campo **Coordenador** do projeto (`tipo: 'responsavel'`) escolhe uma pessoa do cadastro e manda `coordenador_id` (o Backend copia o nome para `coordenador`); projeto antigo só com o texto aparece como "sem cadastro" e, sem mexer, não perde o nome. O campo **Responsáveis** da etapa (`tipo: 'listaResponsaveis'`) manda `responsaveis_ids` (N–N) e a leitura traz `responsaveis` completos; só entram pessoas ativas (422 senão). `PUT /etapas/{id}/responsaveis` sincroniza o lote por fora do formulário (`servicos.etapas.sincronizarResponsaveis`). Detalhes em `docs/CONFIGURACOES.md`.
 
+### Lembrete de pagamento do lançamento (Backend)
+
+- O formulário de lançamento (`forms/specs/deducao.js`) tem **Data prevista de pagamento** (`data_prevista_pagamento`) e **Lembrar do pagamento** (`lembrar_pagamento`). Só aparecem com situação diferente de PAGO. Mesmas regras do Backend: lembrar exige a data, e ela não pode ser anterior a hoje; ao mudar para PAGO o Backend apaga o lembrete.
+- Na **Consulta de Lançamentos**, o cartão de um lançamento "a pagar" sem lembrete traz **Criar lembrete de pagamento**: abre a edição com o lembrete já marcado (ainda não salvo; `ui.openForm(chave, registro, preencher)` passa os campos pelo `state` da rota). Com lembrete criado, o cartão mostra "Lembrete de pagamento: data".
+
 ### `src/data/`
 
 | Arquivo | Para que serve |

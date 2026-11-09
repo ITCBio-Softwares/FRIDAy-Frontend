@@ -73,6 +73,15 @@ function validar(tabela, dados, { criando, idAtual }) {
   if (tabela === 'notificacoes' && dados.intervaloNotificacao != null && !(Number(dados.intervaloNotificacao) > 0))
     campos.intervaloNotificacao = 'Input should be greater than 0'
   if (tabela === 'deducoes' && dados.valor != null && Number(dados.valor) <= 0) campos.valor = 'Input should be greater than 0'
+  if (tabela === 'deducoes' && dados.lembrarPagamento === true) {
+    // validar_regras_lembrete_e_previsao do DeducaoBase: pago não tem lembrete; lembrete pede data prevista, não passada.
+    if (dados.situacaoFinanceira === 'PAGO')
+      campos.lembrarPagamento = 'Value error, Não é permitido ativar lembrete de pagamento para uma despesa que já consta como PAGO.'
+    else if (!dados.dataPrevistaPagamento)
+      campos.dataPrevistaPagamento = 'Value error, Para ativar o lembrete de pagamento, informe a data prevista de pagamento.'
+    else if (dados.dataPrevistaPagamento < new Date().toISOString().slice(0, 10))
+      campos.dataPrevistaPagamento = 'Value error, A data prevista para lembrete de pagamento não pode ser anterior à data de hoje.'
+  }
   if ((tabela === 'usuarios' || tabela === 'responsaveis') && dados.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(dados.email))
     campos.email = 'value is not a valid email address'
   if (tabela === 'usuarios' && dados.senha && !campos.senha) {

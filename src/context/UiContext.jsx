@@ -25,16 +25,17 @@ export function UiProvider({ children }) {
   //   openForm('projeto')                      -> /projetos/novo
   //   openForm('projeto', registro)            -> /projetos/{id}/editar (se o registro tiver `id`)
   //   openForm('rubrica', { projetoId })       -> /rubricas/novo?projetoId=...  (sem `id`: cria já preenchido)
+  //   openForm('deducao', registro, { lembrarPagamento: true }) -> edita já com esses campos trocados (ainda não salvos)
   // A tela de origem vai em `state.voltar`, para o formulário devolver a pessoa para lá ao terminar.
   const localAtual = useRef(location)
   useEffect(() => {
     localAtual.current = location // o callback abaixo fica estável e ainda vê a tela atual
   }, [location])
   const openForm = useCallback(
-    (chave, registro = null) => {
+    (chave, registro = null, preencher = null) => {
       const voltar = localAtual.current.pathname + localAtual.current.search
       const destino = registro?.id != null ? caminhoEdicao(chave, registro.id) : caminhoNovo(chave, registro ?? {})
-      navigate(destino, { state: { voltar } })
+      navigate(destino, { state: { voltar, ...(preencher ? { preencher } : {}) } })
     },
     [navigate]
   )
