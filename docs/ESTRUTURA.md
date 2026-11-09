@@ -177,6 +177,11 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 - O formulário de lançamento (`forms/specs/deducao.js`) tem **Data prevista de pagamento** (`data_prevista_pagamento`) e **Lembrar do pagamento** (`lembrar_pagamento`). Só aparecem com situação diferente de PAGO. Mesmas regras do Backend: lembrar exige a data, e ela não pode ser anterior a hoje; ao mudar para PAGO o Backend apaga o lembrete.
 - Na **Consulta de Lançamentos**, o cartão de um lançamento "a pagar" sem lembrete traz **Criar lembrete de pagamento**: abre a edição com o lembrete já marcado (ainda não salvo; `ui.openForm(chave, registro, preencher)` passa os campos pelo `state` da rota). Com lembrete criado, o cartão mostra "Lembrete de pagamento: data".
 
+### "Ir para o item" nos alertas
+
+- Cada alerta (janela de resumo ao entrar e central do sino) tem **Ir para o item** quando há para onde ir (`destino` em `montarAlerta`, calculado por `destinoDoAlerta` em `data/notificacoes.js`): projeto (`/projetos/:id`), rubrica e lançamento (aba Orçamento com a rubrica destacada, `?aba=financeiro&rubrica=`), meta, etapa e produto (aba Cronograma, `?aba=plano`). Elemento removido leva ao projeto; projeto removido não mostra o link.
+- Na janela de resumo, ir para o item **deixa os alertas que restam na central** (mesmo efeito de "Ler depois"); na central, só fecha a janela.
+
 ### `src/data/`
 
 | Arquivo | Para que serve |

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useNotificacoes, useSalvarRegistro } from '../hooks/useDados'
 import { useAdiadas, useNaoLidas } from '../hooks/useAdiadas'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
@@ -121,6 +122,7 @@ function ResumoDeAlertas({ candidatas, aoTerminar }) {
               alerta={alerta}
               aoDarCiencia={() => darCienciaDe(alerta)}
               aoMudarIntervalo={() => setMudandoId(alerta.id)}
+              aoIr={lerDepois}
             />
           ))}
         </ul>
@@ -149,7 +151,7 @@ function ResumoDeAlertas({ candidatas, aoTerminar }) {
 
 // Um alerta da janela-resumo: borda e fundo na cor do limiar (como os cartões da central de alertas), o que foi
 // atingido, o intervalo e os botões do próprio alerta.
-function CartaoDoResumo({ alerta, aoDarCiencia, aoMudarIntervalo }) {
+function CartaoDoResumo({ alerta, aoDarCiencia, aoMudarIntervalo, aoIr }) {
   const cor = alerta.cor ?? COR_PADRAO
   return (
     <li
@@ -164,7 +166,18 @@ function CartaoDoResumo({ alerta, aoDarCiencia, aoMudarIntervalo }) {
         <strong style={{ color: `color-mix(in srgb, ${cor} 62%, var(--color-ink))` }}>{alerta.limiar}</strong> de seu {alerta.metrica}. Novo
         aviso a cada <strong>{rotuloIntervalo(alerta.intervalo)}</strong>.
       </p>
-      <div className="mt-2.5 flex justify-end gap-2">
+      <div className="mt-2.5 flex flex-wrap justify-end gap-2">
+        {alerta.destino && (
+          <Link
+            to={alerta.destino}
+            onClick={aoIr}
+            title="Abre o item e deixa os alertas que restam na central, no sino"
+            aria-label={`Ir para o item: ${alerta.tipoElemento} ${alerta.elemento}`}
+            className="rounded-md border border-border bg-surface px-3 py-1 text-sm font-medium text-muted-1 outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-[var(--cor-alerta)]"
+          >
+            Ir para o item
+          </Link>
+        )}
         <button
           type="button"
           onClick={aoMudarIntervalo}

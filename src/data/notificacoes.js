@@ -140,6 +140,33 @@ function elementoDoLimiar(limiar, { projetos, rubricas, metas, etapas, produtos,
   return { artigo, tipo, nome: nome ?? 'elemento removido' }
 }
 
+// Para onde o "Ir para o item" leva: o projeto do limiar, já na aba e no elemento certos (rubrica e lançamento abrem a
+// aba Orçamento com a rubrica destacada; meta, etapa e produto abrem o Cronograma). Elemento que não existe mais leva
+// ao projeto; sem projeto, não há destino.
+export function destinoDoAlerta(limiar, { projetos, rubricas, metas, etapas, produtos, deducoes }) {
+  if (!limiar.projetoId || !projetos.some((p) => p.id === limiar.projetoId)) return null
+  const projeto = `/projetos/${limiar.projetoId}`
+  const id = limiar.escopoId
+  const existe = (lista) => lista.some((i) => i.id === id)
+  if (!id) return projeto
+  switch (limiar.escopo) {
+    case 'RUBRICA':
+      return existe(rubricas) ? `${projeto}?aba=financeiro&rubrica=${id}` : projeto
+    case 'DEDUCAO': {
+      const lancamento = deducoes.find((d) => d.id === id)
+      return lancamento?.rubricaId ? `${projeto}?aba=financeiro&rubrica=${lancamento.rubricaId}` : projeto
+    }
+    case 'META':
+      return existe(metas) ? `${projeto}?aba=plano` : projeto
+    case 'ETAPA':
+      return existe(etapas) ? `${projeto}?aba=plano` : projeto
+    case 'PRODUTO':
+      return existe(produtos) ? `${projeto}?aba=plano` : projeto
+    default:
+      return projeto
+  }
+}
+
 // Junta a notificação ao limiar e ao elemento: tudo o que o diálogo de alerta mostra.
 // Sem limiar (ou com limiar inativo) não há o que dizer: devolve null e a notificação é ignorada.
 export function montarAlerta(notificacao, limiares, dados) {
@@ -154,6 +181,7 @@ export function montarAlerta(notificacao, limiares, dados) {
     artigoElemento: artigo,
     tipoElemento: tipo,
     elemento: nome,
+    destino: destinoDoAlerta(limiar, dados), // "Ir para o item"; null se não houver para onde ir
     // "de seu prazo (cronograma) / orçamento (financeiro)"
     metrica: limiar.carater === 'CRONOGRAMA' ? 'prazo' : 'orçamento',
     // Para o histórico do sino

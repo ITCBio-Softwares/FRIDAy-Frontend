@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { caracterLimiarOpcoes } from '../data/enums'
 import { formatarData, rotuloDe } from '../data/formatadores'
 import { darCiencia, montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
@@ -72,7 +73,7 @@ function FiltrosDeAlertas({ filtro, aoMudar, projetos }) {
 }
 
 // Um card por notificação já entregue. Só o texto; borda e fundo na cor do limiar (como o alerta de entrada).
-function CartaoAlerta({ a, naoLida }) {
+function CartaoAlerta({ a, naoLida, aoIr }) {
   const cor = a.cor ?? COR_PADRAO
   const caraterRotulo = rotuloDe(caracterLimiarOpcoes, a.carater).toLowerCase()
   const fem = a.artigoElemento === 'A'
@@ -110,6 +111,18 @@ function CartaoAlerta({ a, naoLida }) {
       <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará notificações periódicas até
       que {esse} {a.tipoElemento} seja {concluido}. O intervalo entre as notificações foi definido para{' '}
       <strong>{rotuloIntervalo(a.intervalo)}</strong>.
+      {a.destino && (
+        <div className="mt-2">
+          <Link
+            to={a.destino}
+            onClick={aoIr}
+            aria-label={`Ir para o item: ${a.tipoElemento} ${a.elemento}`}
+            className="inline-block rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
+          >
+            Ir para o item
+          </Link>
+        </div>
+      )}
     </li>
   )
 }
@@ -117,7 +130,7 @@ function CartaoAlerta({ a, naoLida }) {
 // Conteúdo do sino: o histórico das notificações que o sistema já entregou, da mais recente para a mais antiga,
 // 10 de cada vez.
 // Conteúdo da janela de alertas: a lista (10 por vez, com "Ver mais") das notificações já entregues.
-export function AlertasPeek() {
+export function AlertasPeek({ aoIr }) {
   const [limite, setLimite] = useState(POR_PAGINA)
   const [filtro, setFiltro] = useState(SEM_FILTRO)
   const entreguesQ = useNotificacoesEntregues(filtro)
@@ -155,7 +168,7 @@ export function AlertasPeek() {
       <>
         <ul aria-label="Notificações entregues" className="flex flex-col gap-2.5">
           {alertas.slice(0, limite).map((a) => (
-            <CartaoAlerta key={a.id} a={a} naoLida={adiadas.includes(a.id) && !a.resolvido} />
+            <CartaoAlerta key={a.id} a={a} naoLida={adiadas.includes(a.id) && !a.resolvido} aoIr={aoIr} />
           ))}
         </ul>
         {alertas.length > limite && (
@@ -191,7 +204,7 @@ export default function AlertasModal({ aoFechar }) {
           ✕
         </button>
       </div>
-      <AlertasPeek />
+      <AlertasPeek aoIr={aoFechar} />
     </Modal>
   )
 }
