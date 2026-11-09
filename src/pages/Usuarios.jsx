@@ -5,6 +5,7 @@ import { useExportarPlanilha } from '../hooks/useExportarPlanilha'
 import { paginar } from '../data/paginacao'
 import { useAtualizarParcial, useUsuarios } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
+import { useAuth } from '../context/useAuth'
 import Icon from '../components/Icon'
 import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
@@ -13,6 +14,7 @@ import { BotaoIcone } from '../components/Botoes'
 
 export default function Usuarios() {
   const ui = useUi()
+  const { usuario: logado } = useAuth()
   const consulta = useUsuarios()
   const atualizar = useAtualizarParcial('usuarios')
   // Ordenado por nome (não pela ordem que a API devolve, que muda quando o backend reordena por
@@ -119,8 +121,8 @@ export default function Usuarios() {
                         role="switch"
                         aria-checked={u.status === 'ATIVO'}
                         onClick={() => alternarStatus(u)}
-                        disabled={atualizar.isPending}
-                        title={u.status === 'ATIVO' ? 'Inativar' : 'Ativar'}
+                        disabled={atualizar.isPending || u.id === logado?.id}
+                        title={u.id === logado?.id ? 'Você não pode inativar sua própria conta' : u.status === 'ATIVO' ? 'Inativar' : 'Ativar'}
                         aria-label={`${u.status === 'ATIVO' ? 'Inativar' : 'Ativar'} ${u.nome}`}
                         className="relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50"
                         style={{ background: u.status === 'ATIVO' ? 'var(--color-ok)' : 'var(--color-border)' }}

@@ -5,6 +5,7 @@ import Financiadores from '../../pages/Financiadores'
 import Projetos from '../../pages/Projetos'
 import { localAtual, renderizarNaRota, textoDaPlanilha } from '../suporte/utilitarios'
 import Usuarios from '../../pages/Usuarios'
+import { logarComoGabriela } from '../suporte/sessao'
 import { servicos } from '../../api/servicos'
 
 describe('Financiadores', () => {
@@ -122,6 +123,15 @@ describe('Usuarios', () => {
       await waitFor(async () => expect((await servicos.usuarios.obter('u2')).status).toBe('INATIVO'))
       expect(await screen.findByRole('status')).toHaveTextContent(/inativado/)
       expect(await screen.findByRole('switch', { name: 'Ativar Rafael Tavares' })).toHaveAttribute('aria-checked', 'false')
+    })
+
+    it('o switch da própria conta fica desabilitado, com a explicação, e o dos outros continua livre', async () => {
+      logarComoGabriela()
+      renderizarNaRota(rotas, '/usuarios')
+      const proprio = await screen.findByRole('switch', { name: 'Inativar Gabriela Lima' })
+      expect(proprio).toBeDisabled()
+      expect(proprio).toHaveAttribute('title', 'Você não pode inativar sua própria conta')
+      expect(screen.getByRole('switch', { name: 'Inativar Rafael Tavares' })).toBeEnabled()
     })
 
     it('clicar no switch de um usuário inativo reativa na hora', async () => {
