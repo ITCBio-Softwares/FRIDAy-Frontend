@@ -55,9 +55,19 @@ export const AFETA = {
     C.rubricasEtapa,
   ],
   // Salvar a rubrica refaz as fatias por etapa; o aprovado dela entra no saldo do projeto e no dashboard.
-  rubricas: [C.rubricas, C.projetos, C.rubricasEtapa, C.deducoes, C.dashboard, C.limiares, C.notificacoes, C.notificacoesEntregues],
+  rubricas: [
+    C.rubricas,
+    C.projetos,
+    C.rubricasEtapa,
+    C.etapasFinanceiro,
+    C.deducoes,
+    C.dashboard,
+    C.limiares,
+    C.notificacoes,
+    C.notificacoesEntregues,
+  ],
   // A dedução muda o saldo da fatia, o executado da rubrica e do projeto, o dashboard e os alertas.
-  deducoes: [C.deducoes, C.rubricasEtapa, C.rubricas, C.projetos, C.dashboard, C.notificacoes, C.notificacoesEntregues],
+  deducoes: [C.deducoes, C.rubricasEtapa, C.etapasFinanceiro, C.rubricas, C.projetos, C.dashboard, C.notificacoes, C.notificacoesEntregues],
   // Excluir uma meta inativa as etapas e os produtos dela.
   metas: [C.metas, C.etapas, C.produtos, CRONOGRAMA_DO_PROJETO, C.limiares, C.notificacoes, C.notificacoesEntregues],
   etapas: [C.etapas, C.produtos, CRONOGRAMA_DO_PROJETO, C.limiares, C.notificacoes, C.notificacoesEntregues],

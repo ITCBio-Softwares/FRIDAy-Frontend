@@ -126,6 +126,11 @@ export const servicos = {
     // As duas mexem nas etapas e nas fatias (repasse de sobra): descartam as listas cruas dessas coleções.
     encerrar: (id, corpo) => gravando(api.post(`/etapas-financeiro/${id}/encerrar`, corpo), '/etapas-financeiro', '/rubricas-etapa'),
     reabrir: (id) => gravando(api.post(`/etapas-financeiro/${id}/reabrir`), '/etapas-financeiro', '/rubricas-etapa'),
+    // Resumo contábil da etapa (`GET /etapas-financeiro/{id}/resumo`): { etapa, totais, rubricas }, cada rubrica com
+    // `rubricaId`, `nome`, `valorBase`, `sobraRecebida`, `orcado`, `deduzido`, `executado` e `saldo`. Aqui "deduzido" e
+    // "saldo" contam só os lançamentos PAGOS (diferente do "Lançado" das telas, que soma também os a pagar): é o saldo
+    // que o encerramento da etapa confere (a soma do repasse tem que fechar com ele).
+    resumo: (id) => api.get(`/etapas-financeiro/${id}/resumo`),
   },
   // Fatia de uma rubrica geral numa etapa financeira — auto-gerada na maior parte do tempo (ver
   // PaginaFormulario.jsx); só o ajuste manual por etapa edita um registro existente. Sem filtro por

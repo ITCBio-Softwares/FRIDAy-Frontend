@@ -154,6 +154,7 @@ export const CHAVES_DECIMAL = new Set([
   'valorBase',
   'orcado',
   'deduzido',
+  'executado',
   'saldo',
 ])
 

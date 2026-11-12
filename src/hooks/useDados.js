@@ -40,6 +40,15 @@ export const useNotificacoesEntregues = (filtros = {}, opcoes) =>
 export const useDashboard = (instituicao) =>
   useQuery({ queryKey: [CHAVES.dashboard, instituicao ?? null], queryFn: () => servicos.dashboard(instituicao) })
 
+// Resumo contábil de uma etapa financeira (só pagos): o saldo que o encerramento confere (ver ModalEncerrarEtapa).
+export const useResumoEtapa = (id, opcoes) =>
+  useQuery({
+    queryKey: [CHAVES.etapasFinanceiro, id, 'resumo'],
+    queryFn: () => servicos.etapasFinanceiro.resumo(id),
+    enabled: !!id,
+    ...opcoes,
+  })
+
 export const useDeducoes = (opcoes) => useLista(CHAVES.deducoes, servicos.deducoes.listar, opcoes)
 
 // Todos os limiares de um projeto (qualquer escopo), pela rota /limiares — não pela lista embutida em

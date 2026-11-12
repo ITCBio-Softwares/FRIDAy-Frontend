@@ -1,18 +1,21 @@
 import { useEffect, useState } from 'react'
 import { formatarMoeda, hojeLocal, rotuloEtapaFinanceiro } from '../../data/formatadores'
-import { etapaAtual, situacaoDaEtapa, somarValores } from '../../data/financeiro'
+import { arredondarCentavos, etapaAtual, situacaoDaEtapa, somarValores } from '../../data/financeiro'
 import {
   useContas,
   useDeducoes,
   useEncerrarEtapa,
   useEtapasFinanceiro,
   useReabrirEtapa,
+  useResumoEtapa,
   useRubricasDoProjeto,
   useRubricasEtapa,
 } from '../../hooks/useDados'
 import { useUi } from '../../context/useUi'
 import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
+import Modal from '../../components/Modal'
+import { BotaoSecundario } from '../../components/Botoes'
 import DetalheRubrica from './execucao/DetalheRubrica'
 import { DialogoConfirmacao } from '../../components/Dialogos'
 import ModalEncerrarEtapa from './ModalEncerrarEtapa'
@@ -82,6 +85,9 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   }, [rubricaDestaque, rubricasQ.isSuccess])
 
   const encerrar = useEncerrarEtapa()
+  // O backend confere o repasse contra o saldo do resumo da etapa (só lançamentos pagos), então o modal de encerrar
+  // parte dele, e não do "Lançado" dos cartões (que soma também os a pagar).
+  const resumoQ = useResumoEtapa(dialogoEtapa === 'encerrar' ? abaAtual?.id : null)
   const reabrir = useReabrirEtapa()
 
   const encerrarEtapa = (variaveis) =>
@@ -240,17 +246,35 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
         />
       )}
 
-      {dialogoEtapa === 'encerrar' && abaAtual && (
+      {dialogoEtapa === 'encerrar' && abaAtual && !resumoQ.isSuccess && (
+        <Modal aoFechar={() => setDialogoEtapa(null)} ariaLabelledBy="titulo-encerrar-etapa" className="w-full max-w-md p-6">
+          <h2 id="titulo-encerrar-etapa" className="mb-3 text-lg font-semibold">
+            Encerrar {rotuloEtapaFinanceiro(abaAtual).toLowerCase()}?
+          </h2>
+          {resumoQ.isError ? (
+            <ErroCarga erro={resumoQ.error} aoTentarNovamente={resumoQ.refetch} />
+          ) : (
+            <Carregando texto="Calculando o saldo da etapa…" />
+          )}
+          <div className="mt-4 flex justify-end">
+            <BotaoSecundario onClick={() => setDialogoEtapa(null)}>Cancelar</BotaoSecundario>
+          </div>
+        </Modal>
+      )}
+      {dialogoEtapa === 'encerrar' && abaAtual && resumoQ.isSuccess && (
         <ModalEncerrarEtapa
           etapa={abaAtual}
           proximaEtapa={etapas.find((e) => e.numero === abaAtual.numero + 1)}
-          linhas={rubricasEtapaDoProjeto
-            .filter((re) => re.etapaFinanceiroId === abaAtual.id)
-            .map((re) => ({
-              rubricaId: re.rubricaId,
-              nome: rubricas.find((r) => r.id === re.rubricaId)?.nome ?? '—',
-              saldo: Number(re.saldo ?? 0),
-            }))}
+          linhas={resumoQ.data.rubricas.map((r) => ({ rubricaId: r.rubricaId, nome: r.nome, saldo: Number(r.saldo ?? 0) }))}
+          aPagar={Math.max(
+            0,
+            arredondarCentavos(
+              somarValores(
+                rubricasEtapaDoProjeto.filter((re) => re.etapaFinanceiroId === abaAtual.id),
+                'deduzido'
+              ) - Number(resumoQ.data.totais.deduzido ?? 0)
+            )
+          )}
           ocupado={encerrar.isPending}
           erro={encerrar.error?.message}
           aoConfirmar={(corpo) => encerrarEtapa({ id: abaAtual.id, corpo })}

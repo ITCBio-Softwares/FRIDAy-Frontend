@@ -50,17 +50,19 @@ describe('Aba Orçamento: etapas financeiras', () => {
     await usuario.click(await screen.findByRole('button', { name: /Encerrar etapa 2/i }))
 
     const modal = await screen.findByRole('alertdialog', { name: /Encerrar etapa 2/i })
-    expect(modal).toHaveTextContent(/171\.750,00/) // saldo restante da etapa
+    // saldo restante = aprovado − PAGO (o que o backend confere); os 12.000,00 a pagar da etapa não entram
+    expect(modal).toHaveTextContent(/183\.750,00/)
+    expect(within(modal).getByRole('note')).toHaveTextContent(/12\.000,00 em lançamentos a pagar/)
     expect(within(modal).getByRole('radio', { name: /Sim, repassar/ })).toBeChecked()
     expect(within(modal).getByRole('radio', { name: /Igualmente/ })).toBeChecked()
-    // 171.750 / 4 rubricas = 42.937,50 cada
-    expect(within(modal).getAllByText(/42\.937,50/).length).toBeGreaterThanOrEqual(4)
+    // 183.750 / 4 rubricas = 45.937,50 cada
+    expect(within(modal).getAllByText(/45\.937,50/).length).toBeGreaterThanOrEqual(4)
 
     await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(await sobraDaFatia('rub-equip-e3')).toBe(42937.5)
-    expect(await sobraDaFatia('rub-mat-e3')).toBe(42937.5)
-    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'encerrada', sobraRepassada: 171750 })
+    expect(await sobraDaFatia('rub-equip-e3')).toBe(45937.5)
+    expect(await sobraDaFatia('rub-mat-e3')).toBe(45937.5)
+    expect(await etapaDe('prj-exemplo-e2')).toMatchObject({ status: 'encerrada', sobraRepassada: 183750 })
   })
 
   it('distribuição manual: a soma precisa fechar com o saldo, senão não deixa encerrar', async () => {
@@ -72,18 +74,39 @@ describe('Aba Orçamento: etapas financeiras', () => {
     await usuario.click(within(modal).getByRole('radio', { name: /manualmente/ }))
     const equip = within(modal).getByRole('textbox', { name: 'Repasse para Equipamentos' })
     await usuario.clear(equip)
-    await usuario.type(equip, '50000') // 7.062,50 a mais que os 42.937,50 de antes
-    expect(within(modal).getByRole('alert')).toHaveTextContent(/passou .*7\.062,50/)
+    await usuario.type(equip, '50000') // 4.062,50 a mais que os 45.937,50 de antes
+    expect(within(modal).getByRole('alert')).toHaveTextContent(/passou .*4\.062,50/)
     expect(within(modal).getByRole('button', { name: 'Encerrar etapa' })).toBeDisabled()
 
     const bolsas = within(modal).getByRole('textbox', { name: 'Repasse para Bolsas de Pesquisa' })
     await usuario.clear(bolsas)
-    await usuario.type(bolsas, '35875') // 42.937,50 − 7.062,50
+    await usuario.type(bolsas, '41875') // 45.937,50 − 4.062,50
     expect(within(modal).queryByRole('alert')).not.toBeInTheDocument()
     await usuario.click(within(modal).getByRole('button', { name: 'Encerrar etapa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
     expect(await sobraDaFatia('rub-equip-e3')).toBe(50000)
-    expect(await sobraDaFatia('rub-bolsas-e3')).toBe(35875)
+    expect(await sobraDaFatia('rub-bolsas-e3')).toBe(41875)
+  })
+
+  // Regressão: o front calculava o saldo do encerramento somando também os lançamentos a pagar, e o backend (que confere
+  // o repasse contra o saldo só dos pagos) recusava com 400 sempre que a etapa tinha algum lançamento a pagar.
+  it('o repasse usa o saldo do resumo da etapa (só pagos); somar também os a pagar é recusado', async () => {
+    const resumo = await servicos.etapasFinanceiro.resumo('prj-exemplo-e2')
+    expect(Number(resumo.totais.saldo)).toBe(183750)
+    expect(resumo.rubricas).toHaveLength(4)
+    const comAPagar = Number(resumo.totais.saldo) - 12000 // o que as telas chamam de saldo (lançado = pago + a pagar)
+    await expect(
+      servicos.etapasFinanceiro.encerrar('prj-exemplo-e2', {
+        repassar: true,
+        distribuicao: resumo.rubricas.map((r) => ({ rubricaId: r.rubricaId, valor: comAPagar / 4 })),
+      })
+    ).rejects.toMatchObject({ status: 400, message: expect.stringMatching(/não confere com o saldo disponível/) })
+  })
+
+  it('a projeção da etapa aberta mostra o mesmo saldo que o encerramento vai conferir', async () => {
+    const { usuario } = abrirOrcamento()
+    await usuario.click(await abaEtapa(2))
+    expect(await screen.findByText(/Projeção da Etapa 3/)).toHaveTextContent(/183\.750,00/)
   })
 
   it('"Não repassar" encerra sem mexer na etapa seguinte', async () => {

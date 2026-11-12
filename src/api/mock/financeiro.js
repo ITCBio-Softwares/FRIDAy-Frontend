@@ -1,21 +1,9 @@
 import { ApiError } from '../client'
 import { arredondarCentavos, somarValores } from '../../data/financeiro'
 import { formatarData } from '../../data/formatadores'
-import {
-  achar,
-  agora,
-  crud,
-  deduzidoDaRubricaEtapa,
-  dividirRubricaPorEtapas,
-  excluir,
-  fatiasDaEtapa,
-  ler,
-  naoEncontrado,
-  tabelas,
-  temDeducoes,
-} from './crud'
+import { achar, agora, crud, dividirRubricaPorEtapas, excluir, fatiasDaEtapa, ler, naoEncontrado, tabelas, temDeducoes } from './crud'
 
-// Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico. Repassa o saldo ATUAL de cada rubrica (aprovado da etapa − deduzido,
+// Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico. Repassa o saldo ATUAL de cada rubrica (aprovado da etapa − pago,
 // pode ser negativo — reduz a etapa seguinte, estouro de uma rubrica reduz a mesma rubrica) pra `sobraRecebida` da fatia
 // correspondente na próxima etapa (mesma rubrica), pulando as marcadas `ajustadoManualmente`.
 function proximaEtapa(etapaFinanceiroId) {
@@ -24,7 +12,48 @@ function proximaEtapa(etapaFinanceiroId) {
   return doProjeto.find((ef) => ef.numero === atual.numero + 1) ?? null
 }
 
-const saldoAtualDaFatia = (re) => Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - deduzidoDaRubricaEtapa(re.id)
+// Só os lançamentos ativos e PAGOS: é o que o backend real desconta no saldo da etapa ao encerrar e no resumo.
+const pagoDaFatia = (re) =>
+  tabelas.deducoes
+    .filter((d) => d.rubricaEtapaId === re.id && d.ativo !== false && d.situacaoFinanceira === 'PAGO')
+    .reduce((s, d) => s + Number(d.valor ?? 0), 0)
+const saldoAtualDaFatia = (re) => Number(re.valorBase ?? 0) + Number(re.sobraRecebida ?? 0) - pagoDaFatia(re)
+
+// GET /etapas-financeiro/{id}/resumo: totais e uma linha por rubrica da etapa; `deduzido` (= `executado`) e `saldo`
+// contam só o que já foi pago.
+export function resumoEtapaFinanceiro(id) {
+  const etapa = achar('etapasFinanceiro', id)
+  if (!etapa) throw naoEncontrado()
+  const rubricas = fatiasDaEtapa(id).map((re) => {
+    const rubrica = achar('rubricas', re.rubricaId)
+    const valorBase = Number(re.valorBase ?? 0)
+    const sobraRecebida = Number(re.sobraRecebida ?? 0)
+    const deduzido = arredondarCentavos(pagoDaFatia(re))
+    const orcado = arredondarCentavos(valorBase + sobraRecebida)
+    return {
+      rubricaId: re.rubricaId,
+      rubricaEtapaId: re.id,
+      nome: rubrica?.nome ?? 'Rubrica',
+      categoria: rubrica?.categoria ?? '',
+      valorBase,
+      sobraRecebida,
+      orcado,
+      deduzido,
+      executado: deduzido,
+      saldo: arredondarCentavos(orcado - deduzido),
+    }
+  })
+  const soma = (campo) => arredondarCentavos(somarValores(rubricas, campo))
+  const totais = {
+    valorBase: soma('valorBase'),
+    sobraRecebida: soma('sobraRecebida'),
+    orcado: soma('orcado'),
+    deduzido: soma('deduzido'),
+    executado: soma('executado'),
+    saldo: soma('saldo'),
+  }
+  return { etapa: ler('etapasFinanceiro', etapa), totais, rubricas }
+}
 
 // Encerra a etapa: registra o saldo final (soma do saldo de cada rubrica nela) e, se houver próxima etapa e a
 // pessoa pediu (`repassar`), soma `distribuicao` ([{ rubricaId, valor }]) às fatias da próxima — a soma dos
@@ -45,7 +74,10 @@ export function encerrarEtapaFinanceiro(id, corpo = {}) {
     repasse = corpo.distribuicao ?? fatias.map((re) => ({ rubricaId: re.rubricaId, valor: arredondarCentavos(saldoAtualDaFatia(re)) }))
     const soma = arredondarCentavos(somarValores(repasse, 'valor'))
     if (Math.abs(soma - saldoTotal) > 0.01) {
-      throw new ApiError(400, `A distribuição do saldo precisa somar ${saldoTotal.toFixed(2)} (soma recebida: ${soma.toFixed(2)}).`)
+      throw new ApiError(
+        400,
+        `A soma da distribuição (R$ ${soma.toFixed(2)}) não confere com o saldo disponível da etapa (R$ ${saldoTotal.toFixed(2)}).`
+      )
     }
     for (const r of repasse) {
       const alvo = tabelas.rubricasEtapa.find((x) => x.etapaFinanceiroId === seguinte.id && x.rubricaId === r.rubricaId)

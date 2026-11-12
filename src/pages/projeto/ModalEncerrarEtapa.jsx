@@ -11,8 +11,9 @@ const CLASSE_INPUT = 'w-32 rounded-md border border-border px-2 py-1 text-right 
 // — e como: igualmente entre as rubricas ou editando o valor de cada uma à mão (a soma tem que fechar com o
 // saldo). Na última etapa não há para onde repassar: o saldo fica como saldo final do projeto e encerrar só
 // marca a etapa como concluída. `aoConfirmar({ repassar, distribuicao })` recebe o que o backend espera.
-// `linhas`: [{ rubricaId, nome, saldo }], uma por rubrica da etapa.
-export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupado, erro, aoConfirmar, aoCancelar }) {
+// `linhas`: [{ rubricaId, nome, saldo }], uma por rubrica da etapa, com o saldo do resumo do backend (aprovado − PAGO).
+// `aPagar`: quanto há em lançamentos ainda a pagar na etapa; não entra no saldo nem no repasse, só é avisado.
+export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, aPagar = 0, ocupado, erro, aoConfirmar, aoCancelar }) {
   const [repassar, setRepassar] = useState(true)
   const [modo, setModo] = useState('igual') // 'igual' | 'manual'
   const total = arredondarCentavos(somarValores(linhas, 'saldo'))
@@ -52,6 +53,12 @@ export default function ModalEncerrarEtapa({ etapa, proximaEtapa, linhas, ocupad
           {formatarMoeda(total)}
         </div>
       </div>
+
+      {aPagar > 0 && (
+        <p role="note" className="mb-3 text-xs text-muted-2">
+          Há {formatarMoeda(aPagar)} em lançamentos a pagar nesta etapa. O saldo e o repasse consideram só o que já foi pago.
+        </p>
+      )}
 
       {!proximaEtapa ? (
         <p className="mb-3 text-sm text-muted-2">

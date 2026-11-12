@@ -1,6 +1,7 @@
 import { formatarData, formatarMoeda, rotuloEtapaFinanceiro } from '../../../data/formatadores'
 import { situacaoDaEtapa, somarValores, statusDaEtapa } from '../../../data/financeiro'
 import { useUi } from '../../../context/useUi'
+import { useResumoEtapa } from '../../../hooks/useDados'
 import { CartaoFatiaRubrica } from './CartaoFatiaRubrica'
 import { CartaoKpi } from './KpisTotal'
 
@@ -24,6 +25,9 @@ export function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoA
   const podeReabrir = etapa.status === 'encerrada'
   const status = statusDaEtapa(etapa)
   const situacao = situacaoDaEtapa(etapa)
+  // A projeção usa o mesmo saldo que o backend confere ao encerrar (só lançamentos pagos).
+  const resumoQ = useResumoEtapa(etapa.status === 'aberta' && proxima ? etapa.id : null)
+  const saldoProjetado = resumoQ.data ? Number(resumoQ.data.totais.saldo ?? 0) : null
 
   return (
     <>
@@ -62,11 +66,11 @@ export function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoA
         </div>
       )}
 
-      {etapa.status === 'aberta' && proxima && (
+      {etapa.status === 'aberta' && proxima && saldoProjetado !== null && (
         <div className="mb-4 rounded-[9px] border border-border-soft bg-app-bg p-3 text-center text-sm">
           Projeção da {rotuloEtapaFinanceiro(proxima)}: se esta etapa fosse encerrada agora, o saldo repassado seria{' '}
-          <span className="font-mono font-medium" style={{ color: saldoEtapa < 0 ? 'var(--color-critical)' : undefined }}>
-            {formatarMoeda(saldoEtapa)}
+          <span className="font-mono font-medium" style={{ color: saldoProjetado < 0 ? 'var(--color-critical)' : undefined }}>
+            {formatarMoeda(saldoProjetado)}
           </span>
           .
         </div>
