@@ -47,7 +47,7 @@ describe('FORM_SPECS', () => {
     expect(semExclusao).toEqual(['usuario'])
   })
 
-  it('o Gantt está escondido: a etapa volta para a listagem de projetos', () => {
+  it('a etapa volta para a listagem de projetos', () => {
     expect(FORM_SPECS.etapa.lista).toBe('/projetos')
   })
 

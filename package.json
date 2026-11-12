@@ -1,5 +1,5 @@
 {
-  "name": "sigpro-frontend",
+  "name": "friday-frontend",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -22,7 +22,6 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.104.0",
-    "frappe-gantt": "^1.2.2",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.4",

@@ -14,7 +14,7 @@ import {
   obterProjeto,
   proximoNumero,
 } from './listagens'
-import { cronogramaDoProjeto, tarefasGantt } from './cronograma'
+import { cronogramaDoProjeto } from './cronograma'
 import { buscarDashboard } from './dashboard'
 
 // ÚNICO lugar que conhece as URLs do backend e monta, por recurso, o que as telas chamam.
@@ -23,7 +23,7 @@ import { buscarDashboard } from './dashboard'
 // Cada peça tem o seu arquivo:
 //   colecoes.js    paginação por skip/limit, esconder inativos, CRUD genérico
 //   listagens.js   listagens com nomes no lugar de ids (financiador, projeto, meta)
-//   cronograma.js  árvore meta/etapa do projeto e tarefas do Gantt
+//   cronograma.js  árvore meta/etapa do projeto
 //   dashboard.js   números do Dashboard (GET /dashboard, ou calculados aqui quando a rota não existe)
 //
 // O que o backend define (src/routers, src/services, src/schemas, docs/diagrams/schema.dbml):
@@ -212,6 +212,4 @@ export const servicos = {
   logs: { listar: () => listarTudo('/logs') },
 
   dashboard: buscarDashboard,
-  // Tarefas do Gantt: [{ id, name, start, end, progress, dependencies, projetoId }]
-  cronograma: tarefasGantt,
 }

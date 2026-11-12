@@ -3,7 +3,7 @@
 // o primeiro desenho de quem já está logado (F5) sair no tema certo. A tela de login (e as de quem ainda não entrou) é sempre clara. Os controles ficam no menu do usuário
 // (components/PreferenciasDoMenu.jsx).
 
-export const CHAVE_TEMA = 'sigpro:tema'
+export const CHAVE_TEMA = 'friday:tema'
 
 export const TEMAS = [
   { valor: 'claro', rotulo: 'Claro' },

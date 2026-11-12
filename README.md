@@ -34,7 +34,6 @@ Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha
 | `VITE_MOCK_DADOS` | Só com `VITE_USE_MOCKS=true`: `demo` troca a base de testes pela base de demonstração (`src/api/mock/fixturesDemo.js`, mais rica); qualquer outro valor (ou ausente) usa `fixtures.js`. Ligada por padrão em `.env.mock` (`npm run dev:mock`). |
 | `VITE_API_CASE` | `snake` (padrão) ou `camel`: formato das chaves JSON da API. O front usa camelCase e converte sozinho. |
 | `VITE_RECURSO_LIMIARES` | `true` mostra o atalho "Novo limiar de alerta" no hub de cadastro (`/novo`), escondido por padrão. O "+" do Painel de Risco do projeto não depende dela. Precisa de novo build. |
-| `VITE_RECURSO_GANTT` | `true` reativa a página Cronograma Gantt, que está **escondida por enquanto** (some do menu e `/cronograma` redireciona para o início). Precisa de novo build. |
 | `VITE_RECURSO_HISTORICO` | `true` (padrão no `.env`) mostra a página "Histórico de atividades" (ícone de relógio na barra superior, lê `GET /logs`). `false` a esconde. Precisa de novo build. |
 | `VITE_PERMITIR_MOCKS_EM_PRODUCAO` | `npm run build` **falha** se `VITE_USE_MOCKS=true`, para não publicar dados fictícios sem querer. Defina `true` só para uma demonstração de propósito. |
 | `VITE_MOCK_LATENCIA_MS` | Só para o backend falso: atraso simulado das respostas (padrão 300 ms). |

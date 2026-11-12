@@ -57,16 +57,12 @@ describe('leitura e adaptadores', () => {
     })
   })
 
-  it('cronograma e Gantt vêm de metas e etapas; a meta herda o período das etapas', async () => {
+  it('o cronograma do projeto vem de metas e etapas', async () => {
     const nos = await servicos.projetos.cronograma('p1')
     expect(nos.filter((n) => n.tipo === 'meta').map((n) => n.rotulo)).toEqual([
       'Meta 1 — Coleta e triagem de amostras',
       'Meta 2 — Caracterização dos compostos',
     ])
-    const gantt = await servicos.cronograma()
-    const meta1 = gantt.find((t) => t.id === 'meta-m1')
-    expect(meta1).toMatchObject({ start: '2025-03-01', end: '2025-09-30' })
-    expect(gantt.every((t) => t.start <= t.end)).toBe(true)
   })
 
   it('dashboard (calculado no front, o backend não tem a rota): geral e por instituição', async () => {

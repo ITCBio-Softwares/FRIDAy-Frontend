@@ -21,7 +21,6 @@ export const CHAVES = {
   notificacoesEntregues: 'notificacoes-entregues',
   deducoes: 'deducoes',
   dashboard: 'dashboard',
-  cronograma: 'cronograma',
 }
 
 // Marca, em AFETA, a árvore meta/etapa que a aba Cronograma do projeto guarda sob `['projetos', id, 'cronograma']`:
@@ -49,7 +48,6 @@ export const AFETA = {
     C.produtos,
     C.deducoes,
     C.dashboard,
-    C.cronograma,
     C.limiares,
     C.notificacoes,
     C.notificacoesEntregues,
@@ -61,14 +59,14 @@ export const AFETA = {
   // A dedução muda o saldo da fatia, o executado da rubrica e do projeto, o dashboard e os alertas.
   deducoes: [C.deducoes, C.rubricasEtapa, C.rubricas, C.projetos, C.dashboard, C.notificacoes, C.notificacoesEntregues],
   // Excluir uma meta inativa as etapas e os produtos dela.
-  metas: [C.metas, C.etapas, C.produtos, C.cronograma, CRONOGRAMA_DO_PROJETO, C.limiares, C.notificacoes, C.notificacoesEntregues],
-  etapas: [C.etapas, C.produtos, C.cronograma, CRONOGRAMA_DO_PROJETO, C.limiares, C.notificacoes, C.notificacoesEntregues],
+  metas: [C.metas, C.etapas, C.produtos, CRONOGRAMA_DO_PROJETO, C.limiares, C.notificacoes, C.notificacoesEntregues],
+  etapas: [C.etapas, C.produtos, CRONOGRAMA_DO_PROJETO, C.limiares, C.notificacoes, C.notificacoesEntregues],
   produtos: [C.produtos, C.limiares, C.notificacoes, C.notificacoesEntregues],
   limiares: [C.limiares, C.notificacoes, C.notificacoesEntregues],
   notificacoes: [C.notificacoes, C.notificacoesEntregues],
   usuarios: [C.usuarios],
   // Renomear ou apagar um responsável mexe no nome de coordenador dos projetos e nas etapas em que ele atua.
-  responsaveis: [C.responsaveis, C.projetos, C.etapas, C.cronograma, CRONOGRAMA_DO_PROJETO],
+  responsaveis: [C.responsaveis, C.projetos, C.etapas, CRONOGRAMA_DO_PROJETO],
   configuracaoSistema: [C.configuracaoSistema],
   preferencias: [C.preferencias],
   // Encerrar e reabrir mexem nas etapas e nas sobras repassadas às fatias; as deduções mostram o número da etapa.

@@ -11,9 +11,6 @@ export const ligado = (valor) =>
   )
 
 export const RECURSOS = Object.freeze({
-  // Página "Cronograma Gantt" (/cronograma): some do menu e a URL redireciona para /dashboard. A aba
-  // "Cronograma" do projeto (árvore de metas e etapas) é outra tela e continua ativa.
-  gantt: ligado(import.meta.env.VITE_RECURSO_GANTT),
   // Atalho "Novo limiar de alerta" no hub /novo. O "+" do Painel de Risco do projeto não depende desta chave.
   limiares: ligado(import.meta.env.VITE_RECURSO_LIMIARES),
   // Página "Histórico de atividades" (/historico) e o relógio na barra superior; lê GET /logs. Ligada em .env e .env.mock,

@@ -1,11 +1,10 @@
 import { statusMetaOuEtapaOpcoes } from '../../data/enums'
-import { RECURSOS } from '../../config/recursos'
 import { ordemDeDatas } from '../auxiliares'
 
 export const etapa = {
   titulo: 'Nova Etapa',
   recurso: 'etapas',
-  lista: RECURSOS.gantt ? '/cronograma' : '/projetos', // o Gantt está escondido (src/config/recursos.js)
+  lista: '/projetos',
   ajuda: 'Etapa operacional de uma meta, com prazos planejados e reais. Produtos ligados a ela ficam sem etapa se ela for inativada.',
   campos: [
     // Só do front: serve para a lista de metas mostrar as do projeto escolhido (a etapa pertence a uma meta, não ao projeto

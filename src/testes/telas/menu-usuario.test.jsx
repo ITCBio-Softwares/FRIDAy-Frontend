@@ -53,7 +53,7 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     await usuario.click(within(menu).getByRole('button', { name: 'Sair' }))
     expect(await screen.findByText('Tela de login')).toBeInTheDocument()
     expect(localAtual()).toBe('/login')
-    expect(localStorage.getItem('sigpro_sessao')).toBeNull()
+    expect(localStorage.getItem('friday_sessao')).toBeNull()
   })
 
   it('o botão de tema alterna claro e escuro, troca o ícone (sol/lua) e lembra a escolha', async () => {
@@ -66,7 +66,7 @@ describe('menu do usuário (ícone ao lado do sino)', () => {
     expect(document.documentElement.dataset.tema).toBe('escuro')
     const escuro = within(menu).getByRole('button', { name: 'Tema: Escuro' })
     expect(escuro.querySelector('img')).toHaveAttribute('src', ICONES.lua)
-    expect(localStorage.getItem('sigpro:tema')).toBe('escuro') // cópia local, para a tela de login
+    expect(localStorage.getItem('friday:tema')).toBe('escuro') // cópia local, para a tela de login
     expect(screen.getByRole('group', { name: 'Menu do usuário' })).toBeInTheDocument() // o menu continua aberto
     // quem manda é o Backend (PUT /usuarios/me/preferencias)
     await waitFor(async () => expect((await servicos.preferencias.obter()).tema).toBe('escuro'))
@@ -137,7 +137,7 @@ describe('Editar informações', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Informações atualizadas')
     expect(screen.queryByRole('dialog', { name: 'Editar informações' })).not.toBeInTheDocument()
     expect((await servicos.usuarios.listar()).find((u) => u.id === 'u1').nome).toBe('Gabriela L. Souza')
-    expect(JSON.parse(localStorage.getItem('sigpro_sessao')).usuario.nome).toBe('Gabriela L. Souza')
+    expect(JSON.parse(localStorage.getItem('friday_sessao')).usuario.nome).toBe('Gabriela L. Souza')
   })
 
   it('senha em branco mantém a senha atual', async () => {

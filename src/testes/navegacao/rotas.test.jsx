@@ -3,15 +3,6 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { gravarSessao } from '../../api/sessao'
 
-// O Gantt usa a biblioteca frappe-gantt (SVG), que o jsdom não desenha: aqui basta saber que a página abre.
-vi.mock('frappe-gantt', () => ({
-  default: class GanttSimulado {
-    constructor(container) {
-      container.textContent = 'Gráfico de Gantt (simulado)'
-    }
-  },
-}))
-
 const ir = (caminho) => window.history.pushState({}, '', caminho)
 
 // Por padrão abre o app já com sessão (as rotas do sistema exigem login); `{ logado: false }` abre sem ela.
@@ -22,7 +13,7 @@ const SESSAO = {
 
 async function abrirApp(caminho, { logado = true, sessaoBruta } = {}) {
   gravarSessao(logado ? SESSAO : null)
-  if (sessaoBruta) localStorage.setItem('sigpro_sessao', sessaoBruta)
+  if (sessaoBruta) localStorage.setItem('friday_sessao', sessaoBruta)
   ir(caminho)
   const { default: App } = await import('../../App')
   return render(<App />)
@@ -118,50 +109,24 @@ describe('rotas do app', () => {
   })
 })
 
-describe('Gantt escondido (src/config/recursos.js)', () => {
-  it('a URL /cronograma redireciona para o Dashboard', async () => {
+describe('barra lateral e cronograma', () => {
+  it('a URL /cronograma não existe mais: mostra o 404', async () => {
     await abrirApp('/cronograma')
-    expect(await screen.findByRole('button', { name: 'Todos' }, { timeout: 5000 })).toBeInTheDocument()
-    expect(window.location.pathname).toBe('/dashboard')
+    expect(await screen.findByText('Página não encontrada', undefined, { timeout: 5000 })).toBeInTheDocument()
   })
 
-  it('a barra lateral não mostra o Gantt e mostra os outros módulos', async () => {
+  it('a barra lateral mostra os módulos do sistema', async () => {
     await abrirApp('/dashboard')
     const menu = await screen.findByRole('navigation')
-    expect(within(menu).queryByRole('link', { name: 'Cronograma Gantt' })).not.toBeInTheDocument()
     for (const nome of ['Usuários e Auditoria', 'Financiadores', 'Listagem de Projetos']) {
       expect(within(menu).getByRole('link', { name: nome })).toBeInTheDocument()
     }
     expect(within(menu).queryByRole('link', { name: 'Novo elemento' })).not.toBeInTheDocument()
   })
 
-  it('no detalhe do projeto a aba "Cronograma" continua (não é a página do Gantt)', async () => {
+  it('no detalhe do projeto a aba "Cronograma" continua ativa', async () => {
     await abrirApp('/projetos/p1?aba=plano')
     expect(await screen.findByText('Meta 1 — Coleta e triagem de amostras')).toBeInTheDocument()
-  })
-
-  it('com VITE_RECURSO_GANTT=true a página volta: menu e rota', async () => {
-    vi.stubEnv('VITE_RECURSO_GANTT', 'true')
-    vi.resetModules()
-    await abrirApp('/cronograma')
-    expect(await screen.findByText('Gráfico de Gantt (simulado)')).toBeInTheDocument()
-    expect(window.location.pathname).toBe('/cronograma')
-    // na própria página o item do menu é o "atual": fica sem link, marcado com aria-current
-    const menu = screen.getByRole('navigation')
-    expect(within(menu).getByLabelText('Cronograma Gantt')).toHaveAttribute('aria-current', 'page')
-  })
-
-  it('com a chave ligada, o Gantt aparece como link nas outras telas', async () => {
-    vi.stubEnv('VITE_RECURSO_GANTT', 'true')
-    vi.resetModules()
-    await abrirApp('/dashboard')
-    const menu = await screen.findByRole('navigation')
-    expect(within(menu).getByRole('link', { name: 'Cronograma Gantt' })).toHaveAttribute('href', '/cronograma')
-  })
-
-  it('a chave vem desligada por padrão', async () => {
-    const { RECURSOS } = await import('../../config/recursos')
-    expect(RECURSOS.gantt).toBe(false)
   })
 })
 
@@ -175,15 +140,23 @@ describe('login obrigatório (ExigeLogin)', () => {
   })
 
   // Um teste por rota: o roteador do app é criado uma vez por carga do módulo, e cada teste recarrega o módulo.
-  it.each(['/dashboard', '/projetos', '/projetos/p1', '/financiadores', '/contas', '/usuarios', '/consulta-financeira', '/novo', '/projetos/novo', '/cronograma'])(
-    'sem sessão, %s leva ao login e não mostra o menu do sistema',
-    async (caminho) => {
-      await abrirApp(caminho, { logado: false })
-      await telaDeLogin()
-      expect(window.location.pathname).toBe('/login')
-      expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
-    }
-  )
+  it.each([
+    '/dashboard',
+    '/projetos',
+    '/projetos/p1',
+    '/financiadores',
+    '/contas',
+    '/usuarios',
+    '/consulta-financeira',
+    '/novo',
+    '/projetos/novo',
+    '/cronograma',
+  ])('sem sessão, %s leva ao login e não mostra o menu do sistema', async (caminho) => {
+    await abrirApp(caminho, { logado: false })
+    await telaDeLogin()
+    expect(window.location.pathname).toBe('/login')
+    expect(screen.queryByRole('navigation')).not.toBeInTheDocument()
+  })
 
   it('uma URL que não existe também leva ao login, em vez de mostrar o 404', async () => {
     await abrirApp('/pagina-que-nao-existe', { logado: false })
@@ -235,7 +208,7 @@ describe('login obrigatório (ExigeLogin)', () => {
     await usuario.click(screen.getByRole('button', { name: 'Sair' }))
     await telaDeLogin()
     expect(window.location.pathname).toBe('/login')
-    expect(localStorage.getItem('sigpro_sessao')).toBeNull()
+    expect(localStorage.getItem('friday_sessao')).toBeNull()
     // pelo botão "voltar" do navegador ou digitando a URL, o sistema continua fechado
     window.history.pushState({}, '', '/projetos')
     window.dispatchEvent(new PopStateEvent('popstate'))

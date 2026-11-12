@@ -8,10 +8,7 @@ import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 // Estas telas são as de quem ainda não entrou (o setup de testes começa com a Gabriela logada).
 beforeEach(() => gravarSessao(null))
 
-const rotas = [
-  <Route key="l" path="/login" element={<Login />} />,
-  <Route key="d" path="/dashboard" element={<p>Painel de teste</p>} />,
-]
+const rotas = [<Route key="l" path="/login" element={<Login />} />, <Route key="d" path="/dashboard" element={<p>Painel de teste</p>} />]
 
 // Contas do mock de testes (docs/SENHAS_MOCK.md): u1 e u2 ativos, u3 inativo.
 const preencher = async (usuario, email, senha) => {
@@ -43,7 +40,7 @@ describe('Login', () => {
     await preencher(usuario, 'gabriela@exemplo.org', 'SenhaForte1')
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
     await screen.findByText('Painel de teste')
-    const sessao = JSON.parse(localStorage.getItem('sigpro_sessao'))
+    const sessao = JSON.parse(localStorage.getItem('friday_sessao'))
     expect(sessao.token).toBeTruthy()
     expect(sessao.usuario).toMatchObject({ id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org' })
     expect(JSON.stringify(sessao)).not.toMatch(/senha/i)
@@ -61,7 +58,7 @@ describe('Login', () => {
     await preencher(usuario, 'rafael@exemplo.org', 'SenhaForte2')
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
     await waitFor(() => expect(localAtual()).toBe('/dashboard'))
-    expect(JSON.parse(localStorage.getItem('sigpro_sessao')).usuario.id).toBe('u2')
+    expect(JSON.parse(localStorage.getItem('friday_sessao')).usuario.id).toBe('u2')
   })
 
   it('senha errada: mostra o erro num alerta e continua no login, sem guardar sessão', async () => {
@@ -70,7 +67,7 @@ describe('Login', () => {
     await usuario.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('E-mail ou senha incorretos.')
     expect(localAtual()).toBe('/login')
-    expect(localStorage.getItem('sigpro_sessao')).toBeNull()
+    expect(localStorage.getItem('friday_sessao')).toBeNull()
   })
 
   it('e-mail que não existe dá a mesma mensagem da senha errada (não revela se o e-mail existe)', async () => {

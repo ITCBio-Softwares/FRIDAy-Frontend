@@ -4,7 +4,7 @@ server {
     listen 80;
     server_name exemplo.ufpe.br;
 
-    root /var/www/sigpro-frontend;
+    root /var/www/friday-frontend;
     index index.html;
 
     # Assets com hash no nome (gerados pelo Vite) podem ser guardados por muito tempo

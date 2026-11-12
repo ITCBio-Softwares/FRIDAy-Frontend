@@ -5,7 +5,7 @@ Guia rápido de cada pasta e arquivo do projeto, para você se localizar sozinha
 ## Visão geral
 
 ```
-SIGPRO-Frontend/
+FRIDAy-Frontend/
 ├── index.html
 ├── package.json
 ├── vite.config.js
@@ -24,7 +24,7 @@ SIGPRO-Frontend/
     ├── api/           (cliente HTTP, rotas do backend, backend falso)
     │   └── mock/
     ├── components/
-    ├── config/        (chaves de recursos, ex.: Gantt escondido)
+    ├── config/        (chaves de recursos escondidos)
     ├── context/
     ├── data/
     ├── forms/
@@ -48,12 +48,12 @@ SIGPRO-Frontend/
 | Arquivo | Para que serve |
 |---|---|
 | `index.html` | Página HTML real que o navegador carrega (`lang="pt-BR"`), com o `<div id="root">`. Todas as fontes são locais, em WOFF2 (`src/assets/fonts/`); não há mais chamada ao Google Fonts. |
-| `package.json` | Dependências (React, React Router, TanStack Query, Tailwind, Recharts, frappe-gantt) e comandos: `npm run dev`, `build`, `lint`, `preview`, `test`, `test:watch`, `contrato` e `validar-backend`. Dev: Vitest, Testing Library e jsdom. |
-| `vite.config.js` | Configuração do Vite: plugins do React e do Tailwind, um `resolve.alias` para o CSS da `frappe-gantt` (que não o declara em `exports`) e a seção `test` do Vitest (ambiente jsdom, arquivo de setup, backend falso sem latência e ambiente fixado para não depender do `.env` de quem roda). |
+| `package.json` | Dependências (React, React Router, TanStack Query, Tailwind, Recharts) e comandos: `npm run dev`, `build`, `lint`, `preview`, `test`, `test:watch`, `contrato` e `validar-backend`. Dev: Vitest, Testing Library e jsdom. |
+| `vite.config.js` | Configuração do Vite: plugins do React e do Tailwind, e a seção `test` do Vitest (ambiente jsdom, arquivo de setup, backend falso sem latência e ambiente fixado para não depender do `.env` de quem roda). |
 | `vercel.json` | Redirect de rotas para o `index.html` na Vercel (ver seção Deploy do `README.md`). |
 | `deploy/nginx.conf.example` | Exemplo de servidor Nginx: `try_files` com fallback para o `index.html` e cache dos assets. Não é usado pelo build; é para copiar e ajustar. |
 | `.oxlintrc.json` | Configuração do linter (`oxlint`). |
-| `.env` | Variáveis de ambiente (`VITE_API_URL`, `VITE_USE_MOCKS`, `VITE_API_CASE`, `VITE_RECURSO_GANTT` e `VITE_MOCK_LATENCIA_MS`), explicadas no `README.md`. Versionado, sem segredos; ajustes só da sua máquina vão em `.env.local` (ignorado pelo Git). |
+| `.env` | Variáveis de ambiente (`VITE_API_URL`, `VITE_USE_MOCKS`, `VITE_API_CASE` e `VITE_MOCK_LATENCIA_MS`), explicadas no `README.md`. Versionado, sem segredos; ajustes só da sua máquina vão em `.env.local` (ignorado pelo Git). |
 | `scripts/gerar-contrato.mjs` | `npm run contrato`: lê `src/forms/formSpecs.js` e gera `docs/CONTRATO_API.md`, o contrato de envio dos formulários para o backend. Nunca edite o `.md` à mão. |
 | `scripts/validar-backend.mjs` | `npm run validar-backend`: lê `enums.py`, `schemas/*.py` e `models/*.py` do repositório do backend (pasta vizinha `../SIGPRO---Backend` ou `BACKEND_PATH`, **somente leitura**) e confere enums, campos, obrigatoriedade e limites de cada formulário. Lista erros do front, avisos, inconsistências do próprio backend e o que o front **adiantou** (propostas que dependem do backend). |
 | `README.md` | Como rodar, variáveis de ambiente, como conectar ao backend, como fazer deploy (com os redirects por hospedagem) e como rodar os testes. |
@@ -82,7 +82,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 | Arquivo | Para que serve |
 |---|---|
 | `main.jsx` | Ponto de entrada. Só monta o `<App />`. |
-| `App.jsx` | Provedores, `QueryClient` (não tenta de novo erros 4xx), rotas com `lazy` (as do sistema atrás de `ExigeLogin`), geração das duas rotas de cada formulário a partir de `FORM_SPECS`, redirect de `/cronograma` enquanto o Gantt está escondido e a página 404. |
+| `App.jsx` | Provedores, `QueryClient` (não tenta de novo erros 4xx), rotas com `lazy` (as do sistema atrás de `ExigeLogin`), geração das duas rotas de cada formulário a partir de `FORM_SPECS`, e a página 404. |
 | `index.css` | Tema visual: `@font-face` das fontes locais, cores e espaçamentos como variáveis (`--color-accent`, `--color-high`...) no bloco `@theme`. Texto: **Manrope** (`font-sans`); títulos: **Nunito Sans** (`font-serif` e `font-titulo`, e `h1` a `h3`); valores e códigos: **IBM Plex Mono** (`font-mono`). |
 | `assets/fonts/` | Manrope, Nunito Sans e IBM Plex Mono, todas em **WOFF2** (SIL OFL; o arquivo de licença de cada uma acompanha a fonte). Manrope e Nunito Sans foram reduzidas a subconjuntos latinos (Latin básico, Latin-1, Latin Estendido-A, pontuação, moedas, setas e símbolos matemáticos) com `pyftsubset`, mantendo os eixos variáveis da Nunito Sans; a IBM Plex Mono traz só os pesos 400 e 500 (`font-mono`). |
 | `assets/logo/` | Logo do FRIDAy com fundo transparente, em **WebP** redimensionado para 2× o tamanho em que aparece na barra lateral: `friday-logo.webp` (símbolo + nome, 296 px de largura; menu aberto) e `friday-marca.webp` (só o símbolo, 68×68; menu recolhido). `friday-logo-dm.png` e `friday-marca-dm.png` (versões para fundo escuro) não são importados por nenhum arquivo e ficaram como estavam. |
@@ -98,7 +98,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 | `chaves.js` | `CHAVES`: a chave de cache de cada coleção (hooks e formulários usam a mesma, então o dado é baixado uma vez só); `AFETA`: para cada recurso, o que precisa ser baixado de novo quando ele é gravado (inclui as chaves aninhadas por prefixo e as listas cruas); `invalidarRecurso` e `invalidarRecursos` (uma única chamada de invalidação). Na dúvida, a chave entra em `AFETA`: invalidar a mais custa uma requisição, invalidar a menos mostra dado velho. |
 | `queryClient.js` | O `QueryClient` único do app (`staleTime` de 30 s, sem refetch ao focar a janela, nova tentativa só em falha de rede/5xx). Fica fora do `App.jsx` porque `colecaoCrua` também lê dele; os testes usam o mesmo (`setup.js` o limpa a cada teste). |
 | `listagens.js` | Listagens que o backend devolve só com ids e as telas mostram com nomes: projetos (com o financiador), metas, etapas, produtos (projeto e meta), rubricas com projeto, **lançamentos (`listarDeducoes`, junta rubrica → projeto → financiador)**, `obterProjeto` (detalhe com financiador e limiares) e `proximoNumero` (sugere o número de meta e etapa). |
-| `cronograma.js` | Árvore meta → etapa do projeto (aba Cronograma, ex-Planejamento Físico) e tarefas do Gantt, montadas a partir das coleções de metas e etapas. |
+| `cronograma.js` | Árvore meta → etapa do projeto (aba Cronograma, ex-Planejamento Físico) montada a partir das coleções de metas e etapas. |
 | `dashboard.js` | Números do Dashboard: usa `GET /dashboard` (o Backend já tem); se der 404/405/501 **calcula** (`dashboardLocal`, escondendo rubricas inativas), por instituição, orçado, executado, saldo, distribuição por financiador, lançamentos por mês e por categoria da rubrica — visão geral e uma por projeto (`deducoesPorMes.{dados,categorias,porProjeto}`, gráfico Lançamentos ocorridas por mês) — valor orçado das rubricas por projeto e natureza da despesa (`rubricasPorNatureza`, gráfico de barras empilhadas) e saldo (orçado − gasto anterior − executado) por projeto e natureza, agrupado por categoria (`saldoPorCategoria`, toggle do gráfico Saldo Restante por Projeto), com as listas. "Executado" (KPI, `execucaoPorProjeto` e `saldoPorCategoria`) lê `rubrica.valorExecutado`, já calculado pelo backend (soma só lançamentos pagas e ativas — RubricaService) — só `deducoesPorMes` ainda soma a lista crua de `/deducoes`, porque precisa da quebra por mês/natureza. |
 | `mock/fixtures.js` | Dados fictícios no formato dos schemas do backend (`titulo` da meta, `data_fim` e `instituicao` do projeto, `projeto_id` do produto, `status_financeiro`...). Não têm consumo nem saldo, porque o backend não os expõe. |
 | `mock/fixturesDemo.js` | Base **de demonstração** (selecionada por `VITE_MOCK_DADOS=demo`, usada por `npm run dev:mock`): 9 projetos com nomes realistas baseados no seed do backend (etapas financeiras, repasses, Etapa Única, etapa vencida sem encerrar, projeto finalizado), 37 rubricas, ~226 lançamentos com itens, 46 limiares e 14 notificações. Gerada de forma determinística; `testes/api/fixtures.test.js` confere a integridade. Os testes continuam usando `fixtures.js`. |
@@ -112,7 +112,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 | `PreferenciasContext.jsx` | Tema da pessoa logada: `GET`/`PUT /usuarios/me/preferencias` (a escolha de agora vale mais que a guardada; o `localStorage` guarda só uma cópia, para a tela de login já sair no tema certo). Aplica `data-tema` na raiz do documento. Provedor dentro do `AuthProvider` (`App.jsx` e `testes/suporte/Raiz.jsx`). |
 | `usePreferencias.js` | O contexto de preferências e o hook `usePreferencias()`, separados do provedor pelo mesmo motivo de `useUi.js`. |
 | `useUi.js` | O contexto de interface e o hook `useUi()` que o lê. Fica fora de `UiContext.jsx` para esse arquivo exportar só o provedor (`UiProvider`). As telas importam `useUi` daqui. |
-| `AuthContext.jsx` | Sessão de quem está logado (`{ token, usuario }`, guardada por `api/sessao.js` no `localStorage`, chave `sigpro_sessao`). Expõe `login(email, senha)` (`POST /login`; guarda o JWT que vem em `token`), `logout()` (apaga a sessão e limpa o cache de consultas) e `atualizarUsuario()`. Ao abrir o app com sessão guardada, confere em `GET /usuarios/me`: 401/403 derrubam a sessão. Também derruba a sessão quando o `client.js` avisa que uma rota protegida respondeu 401. |
+| `AuthContext.jsx` | Sessão de quem está logado (`{ token, usuario }`, guardada por `api/sessao.js` no `localStorage`, chave `friday_sessao`). Expõe `login(email, senha)` (`POST /login`; guarda o JWT que vem em `token`), `logout()` (apaga a sessão e limpa o cache de consultas) e `atualizarUsuario()`. Ao abrir o app com sessão guardada, confere em `GET /usuarios/me`: 401/403 derrubam a sessão. Também derruba a sessão quando o `client.js` avisa que uma rota protegida respondeu 401. |
 | `useAuth.js` | O contexto de autenticação e o hook `useAuth()`, separados do provedor pelo mesmo motivo de `useUi.js`. |
 
 ### `src/forms/`
@@ -140,8 +140,8 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 |---|---|
 | `Icon.jsx` | Ícone por nome, a partir de `ICONES` (`icones.js`). Nome desconhecido não desenha nada e, em desenvolvimento, avisa no console. Traz também `IconeColorido`, que pinta um PNG com a cor pedida (usado em prioridade e status de produto). |
 | `icones.js` | Importa todos os ícones de `src/assets/icons/` (o build os confere e versiona) e exporta `ICONES` (nome → URL, com os apelidos `download` = `exportar` e `produto` = `produtos`), `MASCARAS` (os nomes que servem de máscara para o `IconeColorido`: só os PNG) e `temMascara(nome)`. Fica fora de `Icon.jsx` para o arquivo exportar só componentes. |
-| `assets/icons/` | Todos os ícones: PNG com nome do arquivo de origem (traço preto, transparentes; servem de máscara) e SVG (`cronograma`, `limiar`, `menu`, `sino`, `usuario`; não servem). `meta`, `etapa` e `produto` (a prancheta, que é o ícone de produto em todo o sistema) vêm daqui. |
-| `Sidebar.jsx` | Menu lateral recolhível, com os links dos módulos; o item da tela atual fica sem link (`aria-current`), e módulos com chave desligada em `config/recursos.js` (Gantt) não aparecem. |
+| `assets/icons/` | Todos os ícones: PNG com nome do arquivo de origem (traço preto, transparentes; servem de máscara) e SVG (`limiar`, `menu`, `sino`, `usuario`; não servem). `meta`, `etapa` e `produto` (a prancheta, que é o ícone de produto em todo o sistema) vêm daqui. |
+| `Sidebar.jsx` | Menu lateral recolhível, com os links dos módulos; o item da tela atual fica sem link (`aria-current`). |
 | `Topbar.jsx` | Título da tela (inclui as telas de formulário), botão de início e sino (conta só os **não lidos**). Ao lado do sino fica o `MenuUsuario`. O sino mostra o selo com as notificações deixadas para "Ler depois" (`useNaoLidas`); com não lidas, o clique leva à página inicial com a pilha de alertas no centro da tela (`ui.reverNaoLidas`: vai à página inicial), sem elas abre a janela de alertas. |
 | `ExigeLogin.jsx` | Guarda de rota: mostra os filhos só com sessão; sem ela vai para `/login` com `state.de` (a tela pedida). Quem nunca acessou (`ultimoLoginEm` vazio) vai para `/primeiro-acesso`. Usada em `AppLayout.jsx` e na rota `*`. |
 | `EsqueciSenhaModal.jsx` | "Esqueci a senha" do login: pede o e-mail e chama `POST /auth/esqueci-senha`; mostra a mensagem genérica do Backend. |
@@ -198,7 +198,7 @@ Arquivos servidos como estão, por caminho absoluto (ex: `/favicon.png`). Só fi
 
 | Arquivo | Para que serve |
 |---|---|
-| `recursos.js` | Chaves de recursos: telas prontas mas escondidas do usuário, congeladas (`Object.freeze`) em `RECURSOS`. **`gantt`** (`VITE_RECURSO_GANTT`): página Cronograma Gantt (`/cronograma`); desligada, some do menu e a URL redireciona para `/dashboard` (a aba "Cronograma" do projeto é outra tela e fica ativa). **`limiares`** (`VITE_RECURSO_LIMIARES`): atalho "Novo limiar de alerta" no hub `/novo`; o "+" do Painel de Risco do projeto não depende dela. **`historico`** (`VITE_RECURSO_HISTORICO`, ligada em `.env` e `.env.mock`): página Histórico de atividades (`/historico`, `pages/Historico.jsx`), aberta pelo relógio da barra superior; lê `GET /logs` (trilha de auditoria do backend; o mock imita o formato em `fixturesDemo.js`); desligada, a URL redireciona para `/dashboard`. Uma chave liga com `true` ou `1` (qualquer caixa, espaços ignorados, função `ligado`); outro valor ou variável ausente deixa desligada. O valor é lido no build: mudar exige gerar de novo. Consultam as chaves: `Sidebar.jsx`, `App.jsx` (rota) e `NovoElemento.jsx`. Teste: `recursos.test.js`. |
+| `recursos.js` | Chaves de recursos: telas prontas mas escondidas do usuário, congeladas (`Object.freeze`) em `RECURSOS`. **`limiares`** (`VITE_RECURSO_LIMIARES`): atalho "Novo limiar de alerta" no hub `/novo`; o "+" do Painel de Risco do projeto não depende dela. **`historico`** (`VITE_RECURSO_HISTORICO`, ligada em `.env` e `.env.mock`): página Histórico de atividades (`/historico`, `pages/Historico.jsx`), aberta pelo relógio da barra superior; lê `GET /logs` (trilha de auditoria do backend; o mock imita o formato em `fixturesDemo.js`); desligada, a URL redireciona para `/dashboard`. Uma chave liga com `true` ou `1` (qualquer caixa, espaços ignorados, função `ligado`); outro valor ou variável ausente deixa desligada. O valor é lido no build: mudar exige gerar de novo. Consultam as chaves: `Sidebar.jsx`, `App.jsx` (rota) e `NovoElemento.jsx`. Teste: `recursos.test.js`. |
 
 ### Testes (`npm test`)
 
@@ -213,7 +213,7 @@ Vitest + Testing Library + jsdom. Usam o backend falso (sem latência) e são re
 | `api/cache.test.js` | Chaves de cache, invalidação seletiva (`AFETA`, `invalidarRecurso`) e `colecaoCrua` (reaproveita a lista e baixa de novo depois de uma gravação). |
 | `desempenho.test.jsx` | Conta as requisições GET ao backend falso para carregar Dashboard, Visão Geral e Orçamento do projeto, Consulta de Lançamentos, novo lançamento e salvar rubrica, com tetos (`TETOS`) que acusam regressões. `LISTAR_GETS=1` mostra quais são. |
 | `api/fixtures.test.js` | Coerência da base de demonstração (`fixturesDemo.js`). |
-| `navegacao/rotas.test.jsx` | Rotas do app: raiz (vai direto para `/dashboard`), 404, precedência de `/projetos/novo`, **Gantt escondido** (menu, redirect) e reativação pela chave. |
+| `navegacao/rotas.test.jsx` | Rotas do app: raiz (vai direto para `/dashboard`), 404, precedência de `/projetos/novo`, **chaves de recursos** (menu e redirect). |
 | `navegacao/layout.test.jsx` | Barra superior (alertas). |
 | `navegacao/recursos.test.js` | Chaves de recursos escondidos (`config/recursos.js`). |
 | `navegacao/hospedagem.test.js` | Conteúdo dos arquivos de redirect (`_redirects`, `.htaccess`, `vercel.json`, exemplo do Nginx). |

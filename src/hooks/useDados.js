@@ -39,7 +39,6 @@ export const useNotificacoesEntregues = (filtros = {}, opcoes) =>
 // Números do painel; com `instituicao` (ITCBIO ou UFPE), só dos projetos dela.
 export const useDashboard = (instituicao) =>
   useQuery({ queryKey: [CHAVES.dashboard, instituicao ?? null], queryFn: () => servicos.dashboard(instituicao) })
-export const useGantt = (opcoes) => useLista(CHAVES.cronograma, servicos.cronograma, opcoes)
 
 export const useDeducoes = (opcoes) => useLista(CHAVES.deducoes, servicos.deducoes.listar, opcoes)
 
@@ -68,7 +67,6 @@ export const useDadosFinanceirosRubrica = (id) =>
   useQuery({ queryKey: [CHAVES.rubricas, id, 'dados-financeiros'], queryFn: () => servicos.rubricas.dadosFinanceiros(id), enabled: !!id })
 export const useCronogramaDoProjeto = (id) =>
   useQuery({ queryKey: [CHAVES.projetos, id, 'cronograma'], queryFn: () => servicos.projetos.cronograma(id) })
-
 
 // Criar (sem id) ou atualizar (com id) um registro de qualquer recurso de servicos.js. Depois de gravar,
 // invalida só o que esse recurso afeta (AFETA em api/chaves.js): várias telas mostram o mesmo dado (um projeto

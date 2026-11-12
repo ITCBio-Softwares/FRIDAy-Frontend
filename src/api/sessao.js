@@ -1,6 +1,6 @@
 // Sessão de quem está logado: { token, usuario }, guardada no localStorage para sobreviver a um F5.
 // Fica em api/ porque o client.js precisa do token em toda chamada e o AuthContext (React) é quem manda nela.
-const CHAVE_SESSAO = 'sigpro_sessao'
+const CHAVE_SESSAO = 'friday_sessao'
 
 // Sem localStorage (aba anônima bloqueada, ambiente sem navegador), a sessão vale só em memória, até o F5.
 let emMemoria = null

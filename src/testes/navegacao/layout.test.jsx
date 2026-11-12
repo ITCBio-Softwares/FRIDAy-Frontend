@@ -36,11 +36,6 @@ describe('Sidebar', () => {
     for (const nome of LINKS) expect(screen.getByRole('link', { name: nome }), nome).toBeInTheDocument()
   })
 
-  it('não mostra o Cronograma Gantt enquanto o recurso está desligado', () => {
-    renderizarNaRota(rotas, '/qualquer-lugar')
-    expect(screen.queryByRole('link', { name: 'Cronograma Gantt' })).not.toBeInTheDocument()
-  })
-
   it('marca o item da tela atual (aria-current) e o tira da lista de links', () => {
     renderizarNaRota(rotas, '/contas')
     expect(screen.getByLabelText('Contas')).toHaveAttribute('aria-current', 'page')
@@ -108,7 +103,6 @@ describe('Ícones', () => {
       'contas',
       'projetos',
       'filtro',
-      'cronograma',
       'menu',
       'sino',
       'novo',
@@ -136,7 +130,7 @@ describe('Ícones', () => {
   })
 
   it('só os PNG servem de máscara para o IconeColorido', () => {
-    expect(temMascara('cronograma')).toBe(false)
+    expect(temMascara('historico')).toBe(false)
     expect(temMascara('editar')).toBe(true)
   })
 })

@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
 import Icon, { IconeColorido } from './Icon'
 import { temMascara } from './icones'
-import { RECURSOS } from '../config/recursos'
 import { coresModulo } from '../data/cores'
 import logoCompleto from '../assets/logo/friday-logo.png'
 import logoMarca from '../assets/logo/friday-marca.png'
@@ -19,11 +18,8 @@ const links = [
   { to: '/contas', label: 'Contas', icon: 'contas', corKey: 'contas' },
   { to: '/projetos', label: 'Listagem de Projetos', icon: 'projetos' },
   { to: '/consulta-financeira', label: 'Consulta Financeira', icon: 'filtro' },
-  { to: '/cronograma', label: 'Cronograma Gantt', icon: 'cronograma', recurso: 'gantt' },
   { to: '/responsaveis', label: 'Responsáveis', icon: 'responsaveis' },
-]
-  .filter((link) => !link.recurso || RECURSOS[link.recurso])
-  .map((link) => ({ ...link, ...coresModulo[link.corKey ?? link.icon] }))
+].map((link) => ({ ...link, ...coresModulo[link.corKey ?? link.icon] }))
 
 // Selo "NOVO" ao lado de um link recém-adicionado — some sozinho quando alguém remover
 // `novo: true` do link, não precisa de outra limpeza.
@@ -31,7 +27,7 @@ function SeloNovo() {
   return <span className="rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Novo</span>
 }
 
-// 'cronograma' é SVG e só os PNG servem de máscara: não dá pra colorir com IconeColorido.
+// Só os PNG servem de máscara: os SVG não dá pra colorir com IconeColorido.
 function IconeDoLink({ link, size }) {
   return temMascara(link.icon) ? <IconeColorido name={link.icon} cor={link.cor} size={size} /> : <Icon name={link.icon} size={size} />
 }
