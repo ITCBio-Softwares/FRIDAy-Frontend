@@ -7,7 +7,7 @@ import { BR, CAMPOS, CHAVES_DECIMAL, FILTROS, OBRIGATORIOS, PADROES, PAIS, UNICO
 // Tabelas em memória do backend falso e o CRUD genérico: validação dos campos, listar/filtrar/paginar, ler no
 // formato de saída do backend e as regras de exclusão. Encerrar/reabrir etapa financeira fica em financeiro.js.
 // Qual conjunto de dados fictícios usar: o enxuto dos testes (padrão) ou o completo de demonstração
-// (VITE_MOCK_DADOS=demo, ligado em .env.mock por `npm run dev:mock`) — ver src/api/mock/fixturesDemo.js.
+// (VITE_MOCK_DADOS=demo, com VITE_USE_MOCKS=true) — ver src/api/mock/fixturesDemo.js.
 const fx = import.meta.env.VITE_MOCK_DADOS === 'demo' ? fixturesDemo : fixturesTeste
 
 // Além das tabelas de CAMPOS, o singleton das configurações do sistema e as preferências (tema) por usuário.

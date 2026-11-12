@@ -13,7 +13,7 @@ export const ligado = (valor) =>
 export const RECURSOS = Object.freeze({
   // Atalho "Novo limiar de alerta" no hub /novo. O "+" do Painel de Risco do projeto não depende desta chave.
   limiares: ligado(import.meta.env.VITE_RECURSO_LIMIARES),
-  // Página "Histórico de atividades" (/historico) e o relógio na barra superior; lê GET /logs. Ligada em .env e .env.mock,
+  // Página "Histórico de atividades" (/historico) e o relógio na barra superior; lê GET /logs. Ligada em .env,
   // desligue com VITE_RECURSO_HISTORICO=false.
   historico: ligado(import.meta.env.VITE_RECURSO_HISTORICO),
 })

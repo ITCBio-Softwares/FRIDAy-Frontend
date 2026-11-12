@@ -70,7 +70,7 @@ const router = createBrowserRouter(
         <Route path="/consulta-financeira/deducoes" element={<ConsultaDeducoes />} />
         <Route path="/consulta-financeira/rubricas" element={<ConsultaRubricas />} />
         <Route path="/deducoes" element={<RedirecionaDeducoes />} />
-        {/* Histórico de atividades: só com VITE_RECURSO_HISTORICO (hoje, .env.mock) */}
+        {/* Histórico de atividades: só com VITE_RECURSO_HISTORICO (ligada no .env) */}
         <Route path="/historico" element={RECURSOS.historico ? <Historico /> : <Navigate to="/dashboard" replace />} />
         <Route path="/novo" element={<NovoElemento />} />
 

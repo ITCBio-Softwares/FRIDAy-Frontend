@@ -19,7 +19,7 @@ Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha
 
 **Todas as telas exigem login.** A primeira página é o login; sem sessão, qualquer rota leva até ele, e uma sessão expirada (401) volta para ele.
 
-- Com `VITE_USE_MOCKS=true` (por exemplo, no seu `.env.local`) o app roda **sem backend**, com dados fictícios em memória: o que você cria, edita ou exclui vale até recarregar a página. Acrescente `VITE_MOCK_DADOS=demo` para a base de demonstração, mais rica. O repositório não traz mais um `.env.mock` nem um documento com as senhas do mock: elas ficam só nas fixtures (`src/api/mock`), que guardam o hash de cada senha.
+- Com `VITE_USE_MOCKS=true` (por exemplo, no seu `.env.local`) o app roda **sem backend**, com dados fictícios em memória: o que você cria, edita ou exclui vale até recarregar a página. Acrescente `VITE_MOCK_DADOS=demo` para a base de demonstração, mais rica. As contas do mock ficam em `src/api/mock` (fixtures), que guardam só o hash de cada senha.
 - Com o backend real, os usuários vêm do seed dele (`uv run python scripts/popular_banco.py`, no repositório do backend). No **primeiro login** de cada usuário o sistema pede para definir uma senha nova (tela de primeiro acesso); a senha da tabela deixa de valer para ele.
 - "Esqueci a senha" envia um link por e-mail (o backend monta `FRONTEND_URL/redefinir-senha?token=...`). O tema (claro/escuro) e as horas de sessão ficam no menu do usuário, no canto superior direito.
 

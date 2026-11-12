@@ -10,7 +10,7 @@ beforeEach(() => gravarSessao(null))
 
 const rotas = [<Route key="l" path="/login" element={<Login />} />, <Route key="d" path="/dashboard" element={<p>Painel de teste</p>} />]
 
-// Contas do mock de testes (docs/SENHAS_MOCK.md): u1 e u2 ativos, u3 inativo.
+// Contas do mock de testes (usuarios de src/api/mock/fixtures.js): u1 e u2 ativos, u3 inativo.
 const preencher = async (usuario, email, senha) => {
   await usuario.type(screen.getByLabelText('E-mail'), email)
   await usuario.type(screen.getByLabelText('Senha'), senha)

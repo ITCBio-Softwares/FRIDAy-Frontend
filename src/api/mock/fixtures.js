@@ -1517,7 +1517,7 @@ export const produtos = [
 ]
 
 // `senhaHash` = sha256(senha + ':' + pimenta) — ver hashSenha em src/api/mock/handler.js. As senhas em
-// texto claro (só pra login manual/testes) estão em docs/SENHAS_MOCK.md; nunca ficam aqui no código.
+// texto claro não ficam no repositório.
 export const usuarios = [
   {
     id: 'u1',

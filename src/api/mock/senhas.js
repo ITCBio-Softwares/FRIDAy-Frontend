@@ -1,7 +1,7 @@
 // Hash de senha do backend falso: SHA-256 (Web Crypto, já disponível no browser e no jsdom dos testes) com uma
 // "pimenta" fixa. NÃO é segurança de verdade (o backend real usa bcrypt com salt por usuário, ver
 // src/core/security.py no repositório irmão): só evita guardar a senha em texto puro na memória do mock.
-// As senhas em texto claro dos usuários do mock estão em docs/SENHAS_MOCK.md, nunca no código.
+// As senhas em texto claro nunca ficam no código: só o hash.
 const PIMENTA_MOCK = 'sigpro-mock-pimenta-v1'
 
 export async function hashSenha(senha) {

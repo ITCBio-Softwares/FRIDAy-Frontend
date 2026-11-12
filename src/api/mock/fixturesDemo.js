@@ -1,4 +1,4 @@
-// Dados fictícios COMPLETOS para visualizar o front (npm run dev:mock, VITE_MOCK_DADOS=demo).
+// Dados fictícios COMPLETOS para visualizar o front (VITE_USE_MOCKS=true com VITE_MOCK_DADOS=demo).
 // Os testes automatizados NÃO usam este arquivo: eles ficam com src/api/mock/fixtures.js, mais enxuto.
 //
 // Baseado no seed do backend (scripts/popular_banco.py): os 9 projetos, os financiadores, as rubricas, as
@@ -24,7 +24,7 @@ const pad = (n) => String(n).padStart(2, '0')
 // Usuários (os do seed do backend, sem senha)
 // ---------------------------------------------------------------------------------------------------------
 // `senhaHash` = sha256(senha + ':' + pimenta) — ver hashSenha em src/api/mock/handler.js. As senhas em
-// texto claro (pra login manual nesta base de demonstração) estão em docs/SENHAS_MOCK.md.
+// texto claro não ficam no repositório.
 export const usuarios = [
   {
     id: 'u-admin',
