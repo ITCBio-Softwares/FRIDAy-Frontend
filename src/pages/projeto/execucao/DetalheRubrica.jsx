@@ -1,5 +1,5 @@
 import { categoriaRubricaOpcoes, naturezaDespesaOpcoes, situacaoFinanceiraOpcoes } from '../../../data/enums'
-import { formatarData, formatarMoeda, rotuloDe } from '../../../data/formatadores'
+import { formatarData, formatarMoeda, rotuloDe, rotuloEtapaFinanceiro } from '../../../data/formatadores'
 import { corSemaforo } from '../../../data/cores'
 import Icon, { IconeColorido } from '../../../components/Icon'
 import Modal from '../../../components/Modal'
@@ -17,8 +17,17 @@ function Item({ rotulo, children }) {
 const periodo = (inicio, fim) => (inicio || fim ? `${formatarData(inicio)} a ${formatarData(fim)}` : '—')
 
 // Center peek com o detalhe de uma rubrica: especificações (categoria, natureza, vigência, valores) e a
-// lista completa de deduções. Abre ao clicar no cartão em ExecucaoFinanceira.jsx (fora dos botões internos).
-export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, aoEditarDeducao, aoNovaDeducao, aoFechar }) {
+// lista de deduções (as da etapa aberta, quando há uma; senão todas, com o número da etapa em cada uma). Abre ao clicar no cartão em ExecucaoFinanceira.jsx (fora dos botões internos).
+export default function DetalheRubrica({
+  rubrica: r,
+  deducoes,
+  etapa,
+  mostrarEtapa,
+  aoEditarRubrica,
+  aoEditarDeducao,
+  aoNovaDeducao,
+  aoFechar,
+}) {
   return (
     <Modal aoFechar={aoFechar} z={55} ariaLabelledBy="titulo-detalhe-rubrica" className="flex max-h-[85vh] w-full max-w-lg flex-col p-6">
       <div className="mb-1 flex items-start justify-between gap-3">
@@ -50,7 +59,9 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
 
         <div className="mt-4">
           <div className="mb-1.5 flex items-center justify-between">
-            <span className="text-xs font-semibold text-muted-2">Lançamentos ({deducoes.length})</span>
+            <span className="text-xs font-semibold text-muted-2">
+              Lançamentos{etapa ? ` da ${rotuloEtapaFinanceiro(etapa)}` : ''} ({deducoes.length})
+            </span>
             <button
               type="button"
               onClick={aoNovaDeducao}
@@ -71,6 +82,9 @@ export default function DetalheRubrica({ rubrica: r, deducoes, aoEditarRubrica, 
                   className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-border-soft px-2.5 py-1.5 text-sm"
                 >
                   <span className="font-mono text-xs text-muted-3">{d.competencia ?? formatarData(d.dataLancamento)}</span>
+                  {mostrarEtapa && d.etapaFinanceiroNumero != null && (
+                    <span className="rounded-full bg-app-bg px-2 py-0.5 text-xs text-muted-2">Etapa {d.etapaFinanceiroNumero}</span>
+                  )}
                   <span className="min-w-0 flex-1 truncate" title={d.observacao ?? ''}>
                     {d.notaFiscal || rotuloDe(situacaoFinanceiraOpcoes, d.situacaoFinanceira)}
                   </span>

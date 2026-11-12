@@ -60,19 +60,21 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
   for (const re of rubricasEtapaDoProjeto)
     deduzidoPorRubrica.set(re.rubricaId, (deduzidoPorRubrica.get(re.rubricaId) ?? 0) + Number(re.deduzido ?? 0))
   const carregandoFatias = !rubricasQ.isSuccess || !rubricasEtapaQ.isSuccess
-  const deducoesDaRubricaDetalhada = deducoes.filter((d) => d.rubricaId === detalheId)
+  const mostrarAbas = etapas.length > 1
+  const abaAtual = mostrarAbas && aba !== 'total' ? etapas.find((e) => e.id === aba) : null
+  // Dentro de uma aba de etapa, o detalhe da rubrica mostra só os lançamentos DESSA etapa; na aba Total, todos
+  // (cada um com o número da etapa).
+  const deducoesDaRubricaDetalhada = deducoes.filter((d) => d.rubricaId === detalheId && (!abaAtual || d.etapaFinanceiroId === abaAtual.id))
   const rubricaDetalhada = rubricas.find((r) => r.id === detalheId)
-  // Ao lançar uma dedução a partir de uma rubrica geral, sugere a fatia da etapa em que estamos hoje.
+  // Ao lançar uma dedução a partir de uma rubrica geral, sugere a fatia da etapa da aba aberta; na aba Total
+  // (sem etapa escolhida), a da etapa em que estamos hoje.
   const fatiaSugerida = (rubricaId) => {
-    const alvo = etapaAtual(etapas, hoje())
+    const alvo = abaAtual ?? etapaAtual(etapas, hoje())
     return rubricasEtapaDoProjeto.find((re) => re.rubricaId === rubricaId && re.etapaFinanceiroId === alvo?.id)?.id
   }
 
   // Conta efetiva da rubrica: a dela, ou a do projeto quando ela não tem uma própria.
   const contaDaRubrica = (r) => (contasQ.data ?? []).find((c) => c.id === (r.contaId ?? projeto.contaId))?.nome ?? null
-
-  const mostrarAbas = etapas.length > 1
-  const abaAtual = mostrarAbas && aba !== 'total' ? etapas.find((e) => e.id === aba) : null
 
   useEffect(() => {
     if (!rubricaDestaque || !rubricasQ.isSuccess) return
@@ -220,6 +222,8 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
         <DetalheRubrica
           rubrica={rubricaDetalhada}
           deducoes={deducoesDaRubricaDetalhada}
+          etapa={abaAtual}
+          mostrarEtapa={mostrarAbas && !abaAtual}
           aoFechar={() => setDetalheId(null)}
           aoEditarRubrica={() => {
             setDetalheId(null)
