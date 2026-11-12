@@ -12,16 +12,14 @@ Precisa de **Node 22.22.2 ou mais novo** (o `.nvmrc` fixa a versão: com o [nvm]
 
 ```bash
 npm install
-npm run dev:mock   # sem backend, com dados fictícios de demonstração (usa o .env.mock)
-# ou, com o backend de pé em http://localhost:8080 (o .env já aponta para ele):
-npm run dev
+npm run dev        # com o backend de pé em http://localhost:8080 (o .env já aponta para ele)
 ```
 
 Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha). O `.env` é versionado (sem segredos); ajustes só da sua máquina vão em `.env.local`, que o Git ignora.
 
 **Todas as telas exigem login.** A primeira página é o login; sem sessão, qualquer rota leva até ele, e uma sessão expirada (401) volta para ele.
 
-- Com `npm run dev:mock` (ou `VITE_USE_MOCKS=true`) o app roda **sem backend**, com dados fictícios em memória: o que você cria, edita ou exclui vale até recarregar a página. Entre com `admin@sigpro.org` / `Admin@2026` (as demais contas de demonstração estão em [`docs/SENHAS_MOCK.md`](./docs/SENHAS_MOCK.md)).
+- Com `VITE_USE_MOCKS=true` (por exemplo, no seu `.env.local`) o app roda **sem backend**, com dados fictícios em memória: o que você cria, edita ou exclui vale até recarregar a página. Acrescente `VITE_MOCK_DADOS=demo` para a base de demonstração, mais rica. O repositório não traz mais um `.env.mock` nem um documento com as senhas do mock: elas ficam só nas fixtures (`src/api/mock`), que guardam o hash de cada senha.
 - Com o backend real, os usuários vêm do seed dele (`uv run python scripts/popular_banco.py`, no repositório do backend). No **primeiro login** de cada usuário o sistema pede para definir uma senha nova (tela de primeiro acesso); a senha da tabela deixa de valer para ele.
 - "Esqueci a senha" envia um link por e-mail (o backend monta `FRONTEND_URL/redefinir-senha?token=...`). O tema (claro/escuro) e as horas de sessão ficam no menu do usuário, no canto superior direito.
 
@@ -31,7 +29,7 @@ Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha
 |---|---|
 | `VITE_API_URL` | URL base da API. Em dev, sem ela, usa `http://localhost:8080`. **Em produção é obrigatória** (definida no momento do `npm run build`). |
 | `VITE_USE_MOCKS` | `true` usa os dados fictícios de `src/api/mock`; `false` (ou ausente) fala com a API de verdade. |
-| `VITE_MOCK_DADOS` | Só com `VITE_USE_MOCKS=true`: `demo` troca a base de testes pela base de demonstração (`src/api/mock/fixturesDemo.js`, mais rica); qualquer outro valor (ou ausente) usa `fixtures.js`. Ligada por padrão em `.env.mock` (`npm run dev:mock`). |
+| `VITE_MOCK_DADOS` | Só com `VITE_USE_MOCKS=true`: `demo` troca a base de testes pela base de demonstração (`src/api/mock/fixturesDemo.js`, mais rica); qualquer outro valor (ou ausente) usa `fixtures.js`. Desligada por padrão. |
 | `VITE_API_CASE` | `snake` (padrão) ou `camel`: formato das chaves JSON da API. O front usa camelCase e converte sozinho. |
 | `VITE_RECURSO_LIMIARES` | `true` mostra o atalho "Novo limiar de alerta" no hub de cadastro (`/novo`), escondido por padrão. O "+" do Painel de Risco do projeto não depende dela. Precisa de novo build. |
 | `VITE_RECURSO_HISTORICO` | `true` (padrão no `.env`) mostra a página "Histórico de atividades" (ícone de relógio na barra superior, lê `GET /logs`). `false` a esconde. Precisa de novo build. |
@@ -48,7 +46,7 @@ Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha
    - **Gravação em lote:** as etapas financeiras só se gravam em `POST /etapas-financeiro/sincronizar` e os limiares do projeto em `PUT /limiares/projeto/{id}/sincronizar`. Não há `POST`/`PUT`/`DELETE` soltos de etapa financeira, de limiar nem de fatia de rubrica (`/rubricas-etapa` só tem `GET`).
    - **Fatias das rubricas:** o backend as gera e recalcula sozinho ao criar a rubrica, mudar o valor aprovado e sincronizar as etapas. O front não grava fatia.
    - **Outras rotas usadas:** `GET /dashboard`, `GET /logs` (histórico), `GET/PUT /usuarios/me/preferencias` (tema), `GET/PUT /configuracoes/sistema` (horas de sessão), `/notificacoes` e `/limiares` (alertas), `.../encerrar` e `.../reabrir` da etapa financeira.
-   - **Ainda não existem no backend:** `GET /usuarios/exportar` (o front gera o CSV) e as rotas listadas em [`docs/ROTAS.md`](./docs/ROTAS.md) (filtros de lançamento por conta/etapa/projeto, validações do encerrar, resumo da etapa e prévia da divisão). As abas do Dashboard são a **instituição** do projeto (`ITCBIO` ou `UFPE`).
+   - **Existem no backend, mas o front ainda não usa:** a lixeira (`/lixeira`, com restauração), a exportação personalizada (`/exportar/*`), os destinatários de e-mail dos alertas (`/configuracoes/destinatarios-email`), o resumo da etapa financeira (`/etapas-financeiro/{id}/resumo`), a prévia da divisão de uma rubrica (`/rubricas/previa-divisao`), os elementos monitoráveis do projeto, o upload de logo do financiador e a rotina diária de cronograma. As planilhas e a divisão por etapa são calculadas no próprio front. **Não existe no backend:** `GET /usuarios/exportar` (o front gera o CSV). As abas do Dashboard são a **instituição** do projeto (`ITCBIO` ou `UFPE`).
 4. Erros de validação no formato do FastAPI (`422` com `detail: [{ loc, msg }]`) aparecem sob o campo certo do formulário; recusas de exclusão (`409`) aparecem no diálogo de confirmação.
 5. O CORS do backend precisa liberar a origem do front (o `.env.example` dele já libera `localhost:3000`, `5173` e `8080`; ao publicar, inclua a origem de produção) e expor o header `Content-Disposition` para o download de arquivos. O `FRONTEND_URL` do backend deve apontar para o endereço do front, para o link de recuperação de senha funcionar.
 6. `npm run test:integracao` roda fluxos de **escrita** contra o backend real (sem mock; `INTEGRACAO_API_URL`, padrão `http://localhost:8080`). Ele entra com `admin@sigpro.org` (ou `INTEGRACAO_EMAIL` e `INTEGRACAO_SENHA`) e **grava no banco**: use só um banco de desenvolvimento, nunca o de produção.
