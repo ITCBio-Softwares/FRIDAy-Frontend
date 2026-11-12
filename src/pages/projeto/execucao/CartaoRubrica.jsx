@@ -7,10 +7,10 @@ import { ResumoFinanceiro } from '../../../components/ResumoFinanceiro'
 
 // Cartão da rubrica geral (aba Total): só o nome, a categoria, a conta e os dados financeiros, no mesmo formato
 // do cartão da Consulta de Rubricas. As deduções e o "Novo lançamento" ficam no center peek (DetalheRubrica), que
-// abre ao clicar no cartão. Orçado e "Pago" vêm de GET /rubricas/{id}/dados-financeiros (pago = só o executado pago
+// abre ao clicar no cartão. Aprovado e "Pago" vêm de GET /rubricas/{id}/dados-financeiros (pago = só o executado pago
 // e ativo); enquanto carrega, ou se falhar, saem da mesma conta com os campos da rubrica. "Deduzido" (`deduzido`) é
 // tudo que foi lançado nas etapas, pago ou não, somando as fatias da rubrica (o mesmo "Deduzido" das abas das
-// etapas); o saldo é orçado − deduzido, para a aba Total acompanhar as etapas.
+// etapas); o saldo é aprovado − deduzido, para a aba Total acompanhar as etapas.
 export function CartaoRubrica({ rubrica: r, conta, deduzido, destacada, aoAbrir }) {
   const ui = useUi()
   const dadosQ = useDadosFinanceirosRubrica(r.id)

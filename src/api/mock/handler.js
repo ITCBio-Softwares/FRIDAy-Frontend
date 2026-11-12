@@ -134,7 +134,7 @@ export async function tratar(metodo, caminho, corpo) {
   if (recurso === 'limiares' && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
 
   // GET /rubricas/{id}/dados-financeiros e /projetos/{id}/dados-financeiros (FinanceiroService do backend):
-  // orçado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).
+  // aprovado, total executado (só deduções ativas e PAGO), saldo e porcentagem executada (2 casas).
   if ((recurso === 'rubricas' || recurso === 'projetos') && id && acao === 'dados-financeiros' && metodo === 'GET') {
     const item = tabelas[recurso].find((x) => x.id === id && x.ativo !== false)
     if (!item) throw naoEncontrado()

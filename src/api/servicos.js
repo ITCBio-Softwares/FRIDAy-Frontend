@@ -103,7 +103,7 @@ export const servicos = {
   rubricas: {
     ...crud('/rubricas'),
     listar: listarRubricas,
-    // Criar a rubrica, ou mudar o valor orçado dela, faz o backend gerar e recalcular as fatias por etapa.
+    // Criar a rubrica, ou mudar o valor aprovado dela, faz o backend gerar e recalcular as fatias por etapa.
     criar: (dados) => gravando(api.post('/rubricas', dados), '/rubricas', '/rubricas-etapa'),
     atualizar: (id, dados) => gravando(api.put(`/rubricas/${id}`, dados), '/rubricas', '/rubricas-etapa'),
     // Conciliação da rubrica: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
@@ -116,7 +116,7 @@ export const servicos = {
     listar: crud('/etapas-financeiro').listar,
     obter: crud('/etapas-financeiro').obter,
     // `corpo`: { projetoId, etapas: [{ id?, numero?, dataInicio, dataFim, valorDistribuido }] }. Atômico: valida a soma
-    // (= valor orçado do projeto), as datas (dentro da vigência do projeto, em sequência e sem sobreposição) e apaga as
+    // (= valor aprovado do projeto), as datas (dentro da vigência do projeto, em sequência e sem sobreposição) e apaga as
     // etapas omitidas (409 se já tiverem deduções). Casa por `id` e, sem ele, por `numero`. Devolve as etapas gravadas.
     sincronizar: (projetoId, etapas) =>
       gravando(api.post('/etapas-financeiro/sincronizar', { projetoId, etapas }), '/etapas-financeiro', '/rubricas-etapa'),

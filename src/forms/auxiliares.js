@@ -29,7 +29,7 @@ function validarVigenciaDasEtapas(projeto, linhas) {
 }
 
 // Restrição de integridade do modelo de etapas financeiras: a soma do que cada etapa recebe do financiador
-// tem que fechar com o valor orçado do projeto —
+// tem que fechar com o valor aprovado do projeto —
 // diferente do "Saldo a alocar" das rubricas, que é só um aviso, não bloqueia. Sem nenhuma etapa
 // preenchida, não valida nada aqui: o projeto nasce com a Etapa Única automática.
 export function validarEtapasFinanceiro(d) {
@@ -48,13 +48,13 @@ export function validarEtapasFinanceiro(d) {
   const diferenca = arredondarCentavos((Number(d.valorOrcado) || 0) - soma)
   return diferenca !== 0
     ? {
-        etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor orçado do projeto.`,
+        etapasFinanceiro: `A soma das etapas (${soma.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}) precisa ser igual ao valor aprovado do projeto.`,
       }
     : {}
 }
 
 // Linhas do campo de etapas ao editar um projeto: as etapas que ele já tem. Uma única etapa que ainda acompanha o
-// valor orçado (a "Etapa Única" automática, não encerrada) não vira linha — o campo vazio já a representa.
+// valor aprovado (a "Etapa Única" automática, não encerrada) não vira linha — o campo vazio já a representa.
 export function linhasDasEtapas(projeto, etapasFinanceiro) {
   const doProjeto = (etapasFinanceiro ?? []).filter((e) => e.projetoId === projeto.id).sort((a, b) => a.numero - b.numero)
   if (doProjeto.length === 0) return []

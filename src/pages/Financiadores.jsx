@@ -70,7 +70,7 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, aoNovaConta, ao
 
       {/* empurra o rodapé pro final do cartão, não importa o tamanho da descrição acima (cartões esticam
           até a altura do maior da linha, na grade) */}
-      {/* rodapé de altura fixa: contagem + botão na primeira linha e o valor orçado, sem quebrar, na segunda */}
+      {/* rodapé de altura fixa: contagem + botão na primeira linha e o valor aprovado, sem quebrar, na segunda */}
       <div className="mt-auto border-t border-border-faint pt-3">
         <div className="flex h-9 items-center justify-between gap-3">
           <div className="text-sm font-semibold">
@@ -86,7 +86,7 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, aoNovaConta, ao
           )}
         </div>
         <div className="mt-1 truncate font-mono text-xs text-muted-4">
-          {projetos.length > 0 ? `${formatarMoeda(orcado)} orçados` : 'Nenhum projeto vinculado'}
+          {projetos.length > 0 ? `${formatarMoeda(orcado)} aprovados` : 'Nenhum projeto vinculado'}
         </div>
         {f.ativo !== false && (
           <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">

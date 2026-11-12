@@ -16,7 +16,7 @@ const estiloSituacao = {
   encerrada: { rotulo: 'Encerrada', cor: 'var(--color-muted-3)' },
 }
 
-// Resumo das etapas financeiras do projeto: situação, vigência e preview do saldo (orçado − deduzido).
+// Resumo das etapas financeiras do projeto: situação, vigência e preview do saldo (aprovado − deduzido).
 function ResumoDasEtapas({ projetoId, rubricas }) {
   const etapasQ = useEtapasFinanceiro()
   const fatiasQ = useRubricasEtapa()
@@ -55,7 +55,7 @@ function ResumoDasEtapas({ projetoId, rubricas }) {
                 />
               </div>
               <div className="flex justify-between text-xs text-muted-2">
-                <span>Orçado {formatarMoeda(orcado)}</span>
+                <span>Aprovado {formatarMoeda(orcado)}</span>
                 <span className="font-mono font-semibold" style={{ color: saldo < 0 ? 'var(--color-critical)' : 'var(--color-ink)' }}>
                   Saldo {formatarMoeda(saldo)}
                 </span>
@@ -117,7 +117,7 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
             </div>
           )}
           <div className="mb-1.5 text-muted-2">
-            Valor orçado:{' '}
+            Valor aprovado:{' '}
             <span className="font-mono font-semibold text-ink">
               {dados ? formatarMoeda(dados.valorOrcado) : projeto.valorOrcado != null ? formatarMoeda(projeto.valorOrcado) : '—'}
             </span>

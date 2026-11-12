@@ -30,7 +30,7 @@ describe('formulários de cadastro (role form)', () => {
     const form = screen.getByRole('form', { name: 'Novo Projeto' })
     const nome = within(form).getByRole('textbox', { name: /Nome oficial/ })
     expect(nome).toHaveAttribute('aria-required', 'true')
-    expect(within(form).getByRole('textbox', { name: /Valor orçado/ })).toBeInTheDocument()
+    expect(within(form).getByRole('textbox', { name: /Valor aprovado/ })).toBeInTheDocument()
     expect(within(form).getByRole('checkbox', { name: 'Projeto ativo' })).toBeChecked()
     // a lista de status é suspensa: fechada, mostra o valor padrão; as opções só aparecem ao clicar
     expect(within(form).getByRole('button', { name: /Status/ })).toHaveTextContent('Em Processo')

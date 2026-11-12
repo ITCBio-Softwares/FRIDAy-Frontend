@@ -19,7 +19,7 @@ export function enriquecerRubricas(rubricas, projetos = [], contas = [], financi
       contaId: conta?.id ?? null,
       conta: conta?.nome ?? null,
       gasto: Number(r.valorExecutado ?? 0),
-      // `saldoDisponivel` (orçado − executado) já vem calculado pelo backend em toda rubrica
+      // `saldoDisponivel` (aprovado − executado) já vem calculado pelo backend em toda rubrica
       saldo: r.saldoDisponivel != null ? Number(r.saldoDisponivel) : null,
     }
   })
@@ -40,7 +40,7 @@ export function filtrarRubricas(rubricas, { busca = '', projetoId = '', financia
 
 export const ordenacaoRubricasOpcoes = [
   { valor: 'nome', rotulo: 'Nome' },
-  { valor: 'orcado_desc', rotulo: 'Maior valor orçado' },
+  { valor: 'orcado_desc', rotulo: 'Maior valor aprovado' },
   { valor: 'saldo_asc', rotulo: 'Menor saldo' },
   { valor: 'saldo_desc', rotulo: 'Maior saldo' },
 ]

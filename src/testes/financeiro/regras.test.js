@@ -58,7 +58,7 @@ describe('financeiro', () => {
   })
 
   describe('saldoDaRubricaEtapa', () => {
-    it('orçado (valor-base + sobra recebida) menos deduzido', () => {
+    it('aprovado (valor-base + sobra recebida) menos deduzido', () => {
       expect(saldoDaRubricaEtapa({ valorBase: 40625, sobraRecebida: 10000, deduzido: 20000 })).toBe(30625)
     })
     it('pode ficar negativo (sobra recebida negativa, "a pagar" de outra etapa)', () => {
@@ -210,7 +210,7 @@ describe('consultaRubricas', () => {
   })
 
   describe('ordenarRubricas', () => {
-    it('ordena por nome, valor orçado e saldo', () => {
+    it('ordena por nome, valor aprovado e saldo', () => {
       expect(ordenarRubricas(lista, 'nome').map((r) => r.id)).toEqual(['r3', 'r1', 'r2'])
       expect(ordenarRubricas(lista, 'orcado_desc').map((r) => r.id)).toEqual(['r3', 'r1', 'r2'])
       expect(ordenarRubricas(lista, 'saldo_asc').map((r) => r.id)).toEqual(['r2', 'r1', 'r3'])

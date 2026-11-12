@@ -22,9 +22,9 @@ describe('Dashboard: abas por instituição executora', () => {
   it('os números da aba são calculados só com os projetos da instituição', async () => {
     const { usuario } = renderizarNaRota(rotas, '/dashboard')
     const valorDe = (rotulo) => screen.getByText(rotulo).previousElementSibling
-    // Inclui os 5 projetos do seed_financeiro_mock (ver src/api/mock/fixtures.js): geral orçado
+    // Inclui os 5 projetos do seed_financeiro_mock (ver src/api/mock/fixtures.js): geral aprovado
     // 6.900.000 - executado 2.133.000; ITCBIO (PROJ-03 + EXEMPLO-3ETAPAS + CARCINI-POLOS +
-    // TESTE-ARREDONDAMENTO) orçado 3.750.000 - executado 1.473.250.
+    // TESTE-ARREDONDAMENTO) aprovado 3.750.000 - executado 1.473.250.
     await waitFor(() => expect(valorDe('Saldo global')).toHaveTextContent(/4\.767\.000/))
     expect(valorDe('Total pago')).toHaveTextContent(/2\.133\.000/)
     await usuario.click(screen.getByRole('button', { name: 'ITCBIO' }))

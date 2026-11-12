@@ -99,7 +99,7 @@ export default function ExecucaoFinanceira({ projeto, rubricaDestaque }) {
       },
     })
 
-  // A Alocar = valor orçado no projeto − soma dos valores orçados das rubricas.
+  // A Alocar = valor aprovado no projeto − soma dos valores aprovados das rubricas.
   const saldoAAlocar =
     projeto.valorOrcado != null && rubricasQ.isSuccess ? Number(projeto.valorOrcado) - somarValores(rubricas, 'valorOrcado') : null
   const rubricasFiltradas = rubricas.filter((r) => r.nome.toLowerCase().includes(busca.toLowerCase()))

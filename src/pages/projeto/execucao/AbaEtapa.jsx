@@ -10,7 +10,7 @@ import { CartaoKpi } from './KpisTotal'
 export function AbaEtapa({ etapa, etapas, rubricas, rubricasEtapa, deducoes, aoAbrirDetalhe, aoEncerrar, aoReabrir }) {
   const ui = useUi()
   const rubricaPorId = new Map(rubricas.map((r) => [r.id, r]))
-  // Separado em dois KPIs (em vez do único "orçado" de antes): o que a etapa recebeu ao nascer e o que
+  // Separado em dois KPIs (em vez do único "aprovado" de antes): o que a etapa recebeu ao nascer e o que
   // ganhou (ou perdeu, se negativo) de repasse da etapa anterior já encerrada — ver CartaoKpi abaixo.
   const distribuidoEtapa = somarValores(rubricasEtapa, 'valorBase')
   const recebidoEtapa = somarValores(rubricasEtapa, 'sobraRecebida')

@@ -63,7 +63,7 @@ export async function sincronizarLimiares(spec, dados, elementoId) {
 // atômica (`POST /etapas-financeiro/sincronizar`), que atualiza as etapas com o mesmo `id` (ou número), cria as novas e
 // apaga as que saíram da lista (o servidor recusa se já têm deduções). Campo vazio = só a "Etapa Única" automática
 // (100%, vigência do projeto): é criada se o projeto ainda não tem etapa e, se for a única e ainda estiver aberta,
-// acompanha o valor orçado e a vigência do projeto. Devolve `true` quando mexeu nas etapas. As fatias das rubricas o
+// acompanha o valor aprovado e a vigência do projeto. Devolve `true` quando mexeu nas etapas. As fatias das rubricas o
 // backend recalcula sozinho, na mesma transação (a divisão não é feita aqui: não há `POST`/`PUT` de fatia).
 export async function sincronizarEtapasFinanceiro(spec, dados, projetoId) {
   if (spec.recurso !== 'projetos' || !projetoId) return false

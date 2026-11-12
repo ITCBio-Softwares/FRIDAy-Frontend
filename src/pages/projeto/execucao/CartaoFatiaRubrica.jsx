@@ -38,7 +38,7 @@ export function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoA
         </button>
       </div>
       <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
-        <dt className="text-muted-3">Orçado nesta etapa</dt>
+        <dt className="text-muted-3">Aprovado nesta etapa</dt>
         <dd className="text-right font-mono">{formatarMoeda(re.orcado)}</dd>
         <dt className="text-muted-3">Lançado</dt>
         <dd className="text-right font-mono">{formatarMoeda(re.deduzido)}</dd>
@@ -46,10 +46,10 @@ export function CartaoFatiaRubrica({ rubrica: r, rubricaEtapa: re, deducoes, aoA
         <dd
           className="text-right font-mono font-semibold"
           style={{ color: saldo < 0 ? 'var(--color-critical)' : undefined }}
-          title={saldo < 0 ? 'Acima do orçado' : undefined}
+          title={saldo < 0 ? 'Acima do aprovado' : undefined}
         >
           {saldo < 0 && <span aria-hidden="true">⚠ </span>}
-          {saldo < 0 && <span className="sr-only">Acima do orçado: </span>}
+          {saldo < 0 && <span className="sr-only">Acima do aprovado: </span>}
           {formatarMoeda(saldo)}
         </dd>
       </dl>

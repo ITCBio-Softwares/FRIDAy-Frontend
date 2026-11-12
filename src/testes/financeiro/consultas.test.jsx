@@ -43,13 +43,13 @@ describe('ConsultaFinanceira', () => {
   })
 
   describe('Consulta de Rubricas', () => {
-    it('lista as rubricas com orçado, gasto, saldo e a conta (a do projeto quando a rubrica não tem)', async () => {
+    it('lista as rubricas com aprovado, gasto, saldo e a conta (a do projeto quando a rubrica não tem)', async () => {
       renderizarNaRota(rotas, '/consulta-financeira/rubricas')
       const reagentes = (await screen.findAllByRole('article')).find((a) => within(a).queryByRole('heading', { name: 'Reagentes' }))
       expect(reagentes).toHaveTextContent('PROJ-01')
       expect(reagentes).toHaveTextContent('CARCINI-BNB')
       expect(reagentes).not.toHaveTextContent('herdada')
-      expect(reagentes).toHaveTextContent(/250\.000,00/) // orçado
+      expect(reagentes).toHaveTextContent(/250\.000,00/) // aprovado
       expect(reagentes).toHaveTextContent(/48\.500,00/) // gasto: só o executado (o gasto anterior não entra)
       expect(reagentes).toHaveTextContent(/201\.500,00/) // saldo
     })

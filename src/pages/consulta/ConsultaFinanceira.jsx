@@ -11,7 +11,7 @@ const opcoes = [
   {
     to: '/consulta-financeira/rubricas',
     titulo: 'Rubricas',
-    descricao: 'As rubricas de todos os projetos, com valor orçado, pago e saldo: filtros por conta, projeto, financiador e categoria.',
+    descricao: 'As rubricas de todos os projetos, com valor aprovado, pago e saldo: filtros por conta, projeto, financiador e categoria.',
   },
 ]
 

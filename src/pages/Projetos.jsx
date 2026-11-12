@@ -15,7 +15,7 @@ import { BotaoEditar, BotaoIcone } from '../components/Botoes'
 import { CampoDeBusca } from '../components/CaixaDeBusca'
 import { ResumoFinanceiro } from '../components/ResumoFinanceiro'
 
-// Orçado, gasto e saldo do projeto, no mesmo formato do cartão de rubrica da Consulta Financeira. Vêm de
+// Aprovado, gasto e saldo do projeto, no mesmo formato do cartão de rubrica da Consulta Financeira. Vêm de
 // GET /projetos/{id}/dados-financeiros; enquanto carrega, ou se a rota falhar, saem da mesma conta com os
 // campos do próprio projeto (gasto = só o executado pago e ativo, saldo = `saldoDisponivel`).
 function DadosFinanceirosDoProjeto({ projeto: p }) {

@@ -88,12 +88,12 @@ describe('Projetos: filtro por financiador', () => {
     }
   })
 
-  it('cada cartão mostra orçado, pago e saldo vindos da rota de dados financeiros do projeto', async () => {
+  it('cada cartão mostra aprovado, pago e saldo vindos da rota de dados financeiros do projeto', async () => {
     renderizarNaRota(rotas, '/projetos')
     const cartao = await screen.findByRole('button', { name: /Ver detalhes do projeto PROJ-01/ })
-    // orçado 1.200.000, gasto (só o pago e ativo) 48.500, saldo 1.151.500
+    // aprovado 1.200.000, gasto (só o pago e ativo) 48.500, saldo 1.151.500
     await waitFor(() => expect(cartao).toHaveTextContent(/Pago\s*R\$\s*48\.500,00/))
-    expect(cartao).toHaveTextContent(/Orçado\s*R\$\s*1\.200\.000,00/)
+    expect(cartao).toHaveTextContent(/Aprovado\s*R\$\s*1\.200\.000,00/)
     expect(cartao).toHaveTextContent(/Saldo\s*R\$\s*1\.151\.500,00/)
   })
 })

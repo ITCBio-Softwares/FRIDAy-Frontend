@@ -54,7 +54,7 @@ export const AFETA = {
     C.etapasFinanceiro,
     C.rubricasEtapa,
   ],
-  // Salvar a rubrica refaz as fatias por etapa; o orçado dela entra no saldo do projeto e no dashboard.
+  // Salvar a rubrica refaz as fatias por etapa; o aprovado dela entra no saldo do projeto e no dashboard.
   rubricas: [C.rubricas, C.projetos, C.rubricasEtapa, C.deducoes, C.dashboard, C.limiares, C.notificacoes, C.notificacoesEntregues],
   // A dedução muda o saldo da fatia, o executado da rubrica e do projeto, o dashboard e os alertas.
   deducoes: [C.deducoes, C.rubricasEtapa, C.rubricas, C.projetos, C.dashboard, C.notificacoes, C.notificacoesEntregues],

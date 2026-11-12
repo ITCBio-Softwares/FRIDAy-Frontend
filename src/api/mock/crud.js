@@ -249,7 +249,7 @@ function checarEtapaAberta(tabela, dados, itemAtual) {
   }
 }
 
-// RubricaService do backend: criar a rubrica, ou mudar o valor orçado dela, gera ou recalcula uma fatia por etapa
+// RubricaService do backend: criar a rubrica, ou mudar o valor aprovado dela, gera ou recalcula uma fatia por etapa
 // financeira do projeto (proporcional ao valor distribuído de cada etapa), sem tocar na sobra recebida.
 export function dividirRubricaPorEtapas(rubrica) {
   const etapas = tabelas.etapasFinanceiro.filter((e) => e.projetoId === rubrica.projetoId)

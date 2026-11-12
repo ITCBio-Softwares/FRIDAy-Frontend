@@ -27,7 +27,7 @@ export function dividirPorEtapas(valorTotal, etapasFinanceiro) {
   return fatias
 }
 
-// Saldo atual de uma fatia (rubrica numa etapa): orçado (valor-base + sobra recebida) menos o que já foi
+// Saldo atual de uma fatia (rubrica numa etapa): aprovado (valor-base + sobra recebida) menos o que já foi
 // deduzido nela. Pode ficar negativo — é o que o cartão da etapa mostra em vermelho.
 export function saldoDaRubricaEtapa(rubricaEtapa) {
   const orcado = Number(rubricaEtapa.valorBase ?? 0) + Number(rubricaEtapa.sobraRecebida ?? 0)

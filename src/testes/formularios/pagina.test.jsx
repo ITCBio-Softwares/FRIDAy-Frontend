@@ -22,7 +22,7 @@ describe('formulário de dedução: rubrica, etapa e saldo', () => {
     expect((await screen.findByRole('status', { name: 'Saldo restante da rubrica' })).textContent).toBe('—') // nada escolhido
 
     await escolher(usuario, /^Reagentes \(PROJ-01\)$/) // projeto com uma etapa só: sem "Etapa N" no nome
-    // Reagentes: orçado 250.000 − dedução de 48.500
+    // Reagentes: aprovado 250.000 − dedução de 48.500
     await waitFor(() => expect(screen.getByRole('status', { name: 'Saldo restante da rubrica' })).toHaveTextContent(/201\.500,00/))
   })
 

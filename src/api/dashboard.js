@@ -21,7 +21,7 @@ function adaptarDashboard(r = {}) {
       nome: f.nome ?? f.financiador,
       valor: Number(f.valor),
     })),
-    // Orçado x executado por projeto [{ projetoId, projeto, orcado, executado }].
+    // Aprovado x executado por projeto [{ projetoId, projeto, orcado, executado }].
     execucaoPorProjeto: (r.execucaoPorProjeto ?? []).map((t) => ({
       projetoId: t.projetoId,
       projeto: t.projeto,
@@ -35,7 +35,7 @@ function adaptarDashboard(r = {}) {
       categorias: r.deducoesPorMes?.categorias ?? [],
       porProjeto: r.deducoesPorMes?.porProjeto ?? {},
     },
-    // Valor orçado de cada rubrica, por projeto e por natureza da despesa (gráfico de barras empilhadas).
+    // Valor aprovado de cada rubrica, por projeto e por natureza da despesa (gráfico de barras empilhadas).
     rubricasPorNatureza: {
       dados: r.rubricasPorNatureza?.dados ?? [],
       naturezas: r.rubricasPorNatureza?.naturezas ?? [],
@@ -46,8 +46,8 @@ function adaptarDashboard(r = {}) {
   }
 }
 
-// Orçado, executado e saldo (executado = gasto anterior + deduções), a distribuição do orçamento por
-// financiador, a evolução do executado por competência e o orçado x executado de cada projeto (o backend
+// Aprovado, executado e saldo (executado = gasto anterior + deduções), a distribuição do orçamento por
+// financiador, a evolução do executado por competência e o aprovado x executado de cada projeto (o backend
 // não guarda orçamento por trimestre, então o gráfico é por projeto).
 async function dashboardLocal(instituicao) {
   const [todosProjetos, financiadores, rubricas, deducoes, rubricasEtapa] = await Promise.all([
@@ -136,7 +136,7 @@ async function dashboardLocal(instituicao) {
     ),
   }
 
-  // Valor orçado por projeto e por natureza da despesa, para o gráfico de barras empilhadas.
+  // Valor aprovado por projeto e por natureza da despesa, para o gráfico de barras empilhadas.
   const naturezas = [] // ordem de primeira aparição, sem repetir
   const porProjeto = new Map() // projetoId -> Map(natureza -> soma do valorOrcado)
   for (const r of rubricasDoRecorte) {
@@ -168,7 +168,7 @@ async function dashboardLocal(instituicao) {
     executado: executadoPorProjeto.get(p.id) ?? 0,
   }))
 
-  // Saldo (orçado − gasto anterior − deduções) de cada rubrica, por projeto e por natureza, agrupado por
+  // Saldo (aprovado − gasto anterior − deduções) de cada rubrica, por projeto e por natureza, agrupado por
   // categoria: o toggle do gráfico Saldo Restante por Projeto filtra pra uma categoria e empilha as barras
   // de cada projeto pelas naturezas dela.
   const saldoPorCategoria = {}

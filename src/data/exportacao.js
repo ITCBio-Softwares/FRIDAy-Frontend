@@ -31,7 +31,7 @@ export function linhasExportacaoContas(contas) {
 
 export function linhasExportacaoFinanciadores(financiadores, projetos) {
   return [
-    ['Nome', 'Sigla', 'Site', 'Projetos', 'Total orçado', 'Status'],
+    ['Nome', 'Sigla', 'Site', 'Projetos', 'Total aprovado', 'Status'],
     ...financiadores.map((f) => {
       const doFinanciador = projetos.filter((p) => p.financiadorId === f.id)
       const orcado = somarValores(doFinanciador, 'valorOrcado')
@@ -42,7 +42,7 @@ export function linhasExportacaoFinanciadores(financiadores, projetos) {
 
 export function linhasExportacaoProjetos(projetos) {
   return [
-    ['Nome', 'Apelido', 'Financiador', 'Instituição', 'Data início', 'Data fim', 'Valor orçado', 'Status'],
+    ['Nome', 'Apelido', 'Financiador', 'Instituição', 'Data início', 'Data fim', 'Valor aprovado', 'Status'],
     ...projetos.map((p) => [
       p.nome ?? '',
       p.apelido ?? '',
@@ -58,7 +58,7 @@ export function linhasExportacaoProjetos(projetos) {
 
 export function linhasExportacaoRubricas(rubricas) {
   return [
-    ['Rubrica', 'Projeto', 'Financiador', 'Conta', 'Categoria', 'Valor orçado', 'Pago', 'Saldo'],
+    ['Rubrica', 'Projeto', 'Financiador', 'Conta', 'Categoria', 'Valor aprovado', 'Pago', 'Saldo'],
     ...rubricas.map((r) => [
       r.nome,
       r.projeto ?? '',

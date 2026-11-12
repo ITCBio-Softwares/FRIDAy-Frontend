@@ -5,7 +5,7 @@ import { formatarMoeda } from '../../data/formatadores'
 import { dividirPorEtapas } from '../../data/financeiro'
 
 // Saldo restante da fatia (rubrica na etapa) escolhida, ao lado do select do formulário de dedução; sem fatia
-// escolhida, mostra "—". O saldo vem de `montarFatias` (data/financeiro.js): orçado da etapa − deduzido.
+// escolhida, mostra "—". O saldo vem de `montarFatias` (data/financeiro.js): aprovado da etapa − deduzido.
 export function SaldoDaRubrica({ fatia }) {
   const saldo = fatia?.saldo ?? null
 

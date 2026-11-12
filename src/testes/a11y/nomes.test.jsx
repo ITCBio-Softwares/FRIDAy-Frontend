@@ -62,7 +62,7 @@ const TELAS = [
     'projeto: visão geral',
     <Route key="h" path="/projetos/:id" element={<ProjetoDetalhe />} />,
     '/projetos/p1',
-    () => screen.findByText('Valor orçado:'),
+    () => screen.findByText('Valor aprovado:'),
   ],
   [
     'projeto: orçamento',

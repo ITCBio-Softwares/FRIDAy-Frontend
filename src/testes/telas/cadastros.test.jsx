@@ -17,14 +17,14 @@ describe('Financiadores', () => {
   describe('Financiadores', () => {
     // 5 financiadores agora (3 originais + ITCBio/EPESA do seed_financeiro_mock, ver
     // src/api/mock/fixtures.js); BNB ganha mais 2 projetos (EXEMPLO-3ETAPAS, CARCINI-POLOS).
-    it('mostra um cartão por financiador, com contagem de projetos e total orçado', async () => {
+    it('mostra um cartão por financiador, com contagem de projetos e total aprovado', async () => {
       renderizarNaRota(rotas, '/financiadores')
       const cartoes = await screen.findAllByRole('article')
       expect(cartoes).toHaveLength(5)
       expect(screen.getByText('5 de 5 financiadores')).toBeInTheDocument()
       const bnb = cartoes.find((c) => within(c).queryByText('Banco do Nordeste do Brasil'))
       expect(within(bnb).getByText('3 projetos')).toBeInTheDocument()
-      expect(within(bnb).getByText(/4\.400\.000,00 orçados/)).toBeInTheDocument()
+      expect(within(bnb).getByText(/4\.400\.000,00 aprovados/)).toBeInTheDocument()
     })
 
     it('a busca filtra por várias palavras, por sigla, e vai para a URL', async () => {

@@ -113,7 +113,7 @@ describe('etapas financeiras do projeto', () => {
     expect(await sincronizarEtapasFinanceiro({ recurso: 'projetos' }, {}, null)).toBe(false)
   })
 
-  it('campo vazio: a Etapa Única aberta acompanha o valor orçado e a vigência do projeto', async () => {
+  it('campo vazio: a Etapa Única aberta acompanha o valor aprovado e a vigência do projeto', async () => {
     // O projeto já foi salvo com os valores novos quando as etapas são sincronizadas (o servidor confere a soma e as datas).
     await servicos.projetos.atualizar('p1', { dataInicio: '2025-04-01', dataFim: '2027-03-31', valorOrcado: 1500000 })
     const mexeu = await sincronizarEtapasFinanceiro(
@@ -204,10 +204,10 @@ describe('POST /etapas-financeiro/sincronizar (como o backend)', () => {
     }
   })
 
-  it('a soma das etapas tem que fechar com o valor orçado do projeto (400)', async () => {
+  it('a soma das etapas tem que fechar com o valor aprovado do projeto (400)', async () => {
     const erro = await erroDe(servicos.etapasFinanceiro.sincronizar('p1', [e(1, 700000, '2025-03-01', '2027-02-28')]))
     expect(erro.status).toBe(400)
-    expect(erro.message).toMatch(/A soma das etapas \(700000\.00\) precisa ser igual ao valor orçado do projeto \(1200000\.00\)/)
+    expect(erro.message).toMatch(/A soma das etapas \(700000\.00\) precisa ser igual ao valor aprovado do projeto \(1200000\.00\)/)
   })
 
   it('datas: dentro da vigência do projeto e em sequência, sem sobreposição (400)', async () => {

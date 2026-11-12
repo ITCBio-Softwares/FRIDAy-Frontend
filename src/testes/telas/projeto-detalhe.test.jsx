@@ -17,7 +17,7 @@ describe('Detalhe do projeto', () => {
     expect(screen.getByText('Instituição:')).toBeInTheDocument()
     expect(screen.getByText('UFPE')).toBeInTheDocument()
     expect(screen.getByText('Em Execução')).toBeInTheDocument()
-    expect(screen.getByText('Valor orçado:')).toBeInTheDocument()
+    expect(screen.getByText('Valor aprovado:')).toBeInTheDocument()
     expect(screen.getByText(/1\.200\.000,00/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Editar PROJ-01' })).toBeInTheDocument()
     // Os limiares vêm de uma consulta à parte (GET /limiares?projeto_id=), não embutidos no projeto: esperam.
@@ -85,11 +85,11 @@ describe('Detalhe do projeto', () => {
     renderizarNaRota(rotas, '/projetos/p1?aba=financeiro')
     const busca = await screen.findByRole('search', { name: 'Buscar rubricas' })
     expect(within(busca).getByRole('searchbox', { name: 'Buscar rubrica' })).toBeInTheDocument()
-    // orçado 1.200.000 − (400.000 + 250.000 + 120.000) = 430.000 (as rubricas chegam depois da aba abrir)
+    // aprovado 1.200.000 − (400.000 + 250.000 + 120.000) = 430.000 (as rubricas chegam depois da aba abrir)
     expect(await screen.findByText(/430\.000,00/)).toBeInTheDocument()
     const cartao = await screen.findByRole('button', { name: 'Ver detalhes da rubrica Reagentes' })
     expect(within(cartao).getByText('Material de Consumo')).toBeInTheDocument()
-    await waitFor(() => expect(cartao).toHaveTextContent(/Orçado\s*R\$\s*250\.000,00/))
+    await waitFor(() => expect(cartao).toHaveTextContent(/Aprovado\s*R\$\s*250\.000,00/))
     expect(cartao).toHaveTextContent(/Lançado\s*R\$\s*48\.500,00/)
     expect(cartao).toHaveTextContent(/Pago\s*R\$\s*48\.500,00/)
     expect(cartao).toHaveTextContent(/Saldo\s*R\$\s*201\.500,00/)
@@ -265,12 +265,12 @@ describe('Detalhe do projeto', () => {
     renderizarNaRota(rotas, '/projetos/prj-exemplo')
     expect(await screen.findByText('Etapas Financeiras')).toBeInTheDocument()
     expect(await screen.findByLabelText('Etapa 1: Encerrada')).toHaveTextContent(/Saldo/)
-    expect(screen.getByLabelText(/^Etapa 3: /)).toHaveTextContent(/Orçado/)
+    expect(screen.getByLabelText(/^Etapa 3: /)).toHaveTextContent(/Aprovado/)
   })
 
   it('visão geral: executado, saldo e porcentagem vêm da rota de dados financeiros do projeto', async () => {
     renderizarNaRota(rotas, '/projetos/p1')
-    // só a dedução paga de Reagentes (48.500) conta como executado; orçado 1.200.000
+    // só a dedução paga de Reagentes (48.500) conta como executado; aprovado 1.200.000
     expect(await screen.findByText('Pago:')).toBeInTheDocument()
     expect(screen.getByText('Pago:').parentElement).toHaveTextContent(/48\.500,00 \(4,04%\)/)
     expect(screen.getByText('Saldo:').parentElement).toHaveTextContent(/1\.151\.500,00/)

@@ -78,7 +78,7 @@ describe('Backend real', () => {
       { numero: 1, dataInicio: '2026-01-01', dataFim: '2026-06-30', valorDistribuido: 600 },
       { numero: 2, dataInicio: '2026-07-01', dataFim: '2026-12-31', valorDistribuido: 400 },
     ]
-    // Regras do servidor: soma = valor orçado, vigência dentro do projeto e sem sobreposição.
+    // Regras do servidor: soma = valor aprovado, vigência dentro do projeto e sem sobreposição.
     const somaErrada = [etapas[0], { ...etapas[1], valorDistribuido: 300 }]
     expect((await servicos.etapasFinanceiro.sincronizar(ids.proj, somaErrada).catch((e) => e)).status).toBe(400)
     const sobreposta = [etapas[0], { ...etapas[1], dataInicio: '2026-06-01' }]
@@ -97,7 +97,7 @@ describe('Backend real', () => {
     expect(fatiasDaRubrica.map((f) => num(f.valorBase))).toEqual([600, 400])
     const [f1, f2] = fatiasDaRubrica
     expect(f1.ajustadoManualmente).toBe(false)
-    // Mudar o valor orçado recalcula as fatias.
+    // Mudar o valor aprovado recalcula as fatias.
     await servicos.rubricas.atualizar(r.id, { valorOrcado: 500 })
     expect((await listarTudo(`/rubricas-etapa?rubrica_id=${r.id}`)).map((f) => num(f.valorBase)).sort((x, y) => y - x)).toEqual([300, 200])
     await servicos.rubricas.atualizar(r.id, { valorOrcado: 1000 })

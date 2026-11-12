@@ -52,14 +52,14 @@ describe('projeto: etapas financeiras no formulário', () => {
     expect(fatias.reduce((s, re) => s + num(re.valorBase), 0)).toBeCloseTo(400000, 2)
   })
 
-  it('a soma das etapas precisa fechar com o valor orçado do projeto', async () => {
+  it('a soma das etapas precisa fechar com o valor aprovado do projeto', async () => {
     const { usuario } = renderizarNaRota(destinos, '/projetos/p1/editar')
     await screen.findByText(/única "Etapa Única"/)
     await usuario.click(screen.getByRole('button', { name: '+ Adicionar etapa' }))
     await preencherVigencia(usuario, 1, '2025-03-01', '2027-02-28')
     await usuario.type(screen.getByRole('textbox', { name: 'Valor distribuído na etapa 1' }), '700000')
     await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
-    expect(await screen.findByText(/A soma das etapas .* precisa ser igual ao valor orçado/)).toBeInTheDocument()
+    expect(await screen.findByText(/A soma das etapas .* precisa ser igual ao valor aprovado/)).toBeInTheDocument()
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 

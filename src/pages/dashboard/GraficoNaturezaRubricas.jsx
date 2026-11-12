@@ -15,7 +15,7 @@ const INDICE_DA_NATUREZA = new Map(naturezaDespesaOpcoes.map((o, i) => [o.valor,
 const CORES_POR_NATUREZA = distribuirCores(naturezaDespesaOpcoes.length)
 const corDaNatureza = (n) => CORES_POR_NATUREZA[INDICE_DA_NATUREZA.get(n) ?? 0]
 
-// Barras empilhadas: valor orçado das rubricas de cada projeto, por natureza da despesa.
+// Barras empilhadas: valor aprovado das rubricas de cada projeto, por natureza da despesa.
 // `dados`/`naturezas` vêm de src/api/dashboard.js (rubricasPorNatureza). Um checkbox por projeto filtra
 // quais barras aparecem; guarda só quem foi DESMARCADO (não quem está marcado), pra projeto novo (ex. ao
 // trocar de aba de instituição) já nascer marcado, sem precisar sincronizar o estado quando `dados` muda.

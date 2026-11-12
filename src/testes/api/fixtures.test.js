@@ -63,7 +63,7 @@ describe('base de demonstração (fixturesDemo)', () => {
     })
   })
 
-  it('as etapas de cada projeto somam o valor orçado e as fatias de cada rubrica somam o valor total', () => {
+  it('as etapas de cada projeto somam o valor aprovado e as fatias de cada rubrica somam o valor total', () => {
     for (const proj of fx.projetos) {
       const etapas = fx.etapasFinanceiro.filter((x) => x.projetoId === proj.id)
       expect(centavos(soma(etapas, (x) => x.valorDistribuido)), proj.apelido).toBe(centavos(proj.valorOrcado))

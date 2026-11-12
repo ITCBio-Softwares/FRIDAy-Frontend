@@ -275,7 +275,7 @@ describe('dedução em etapa encerrada', () => {
 })
 
 describe('dados financeiros (conciliação calculada no backend)', () => {
-  it('rubrica e projeto devolvem orçado, total executado, saldo e porcentagem', async () => {
+  it('rubrica e projeto devolvem aprovado, total executado, saldo e porcentagem', async () => {
     const [rubrica] = await servicos.rubricas.listar()
     const dados = await servicos.rubricas.dadosFinanceiros(rubrica.id)
     expect(Number(dados.saldo)).toBe(Number(dados.valorOrcado) - Number(dados.totalExecutado))
@@ -295,7 +295,7 @@ describe('fatia de rubrica: deduzido/saldo recalculados no front (contorno do bu
     expect(fatia).toMatchObject({ orcado: '118750.00', deduzido: 108750, saldo: 10000 })
   })
 
-  it('fatia sem nenhuma dedução fica com deduzido zero e saldo igual ao orçado', async () => {
+  it('fatia sem nenhuma dedução fica com deduzido zero e saldo igual ao aprovado', async () => {
     const fatia = (await servicos.rubricasEtapa.listar()).find((f) => f.id === 'rub-serv-e3')
     expect(fatia.deduzido).toBe(0)
     expect(fatia.saldo).toBe(Number(fatia.orcado))

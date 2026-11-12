@@ -15,7 +15,7 @@ import {
   temDeducoes,
 } from './crud'
 
-// Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico. Repassa o saldo ATUAL de cada rubrica (orçado da etapa − deduzido,
+// Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico. Repassa o saldo ATUAL de cada rubrica (aprovado da etapa − deduzido,
 // pode ser negativo — reduz a etapa seguinte, estouro de uma rubrica reduz a mesma rubrica) pra `sobraRecebida` da fatia
 // correspondente na próxima etapa (mesma rubrica), pulando as marcadas `ajustadoManualmente`.
 function proximaEtapa(etapaFinanceiroId) {
@@ -102,7 +102,7 @@ function validarLoteDeEtapas(projeto, etapas) {
     if (soma !== centavos(projeto.valorOrcado)) {
       throw new ApiError(
         400,
-        `A soma das etapas (${textoDecimal(soma)}) precisa ser igual ao valor orçado do projeto (${textoDecimal(centavos(projeto.valorOrcado))}).`
+        `A soma das etapas (${textoDecimal(soma)}) precisa ser igual ao valor aprovado do projeto (${textoDecimal(centavos(projeto.valorOrcado))}).`
       )
     }
   }

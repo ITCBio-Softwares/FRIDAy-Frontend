@@ -35,7 +35,7 @@ export const projeto = {
     },
     { chave: 'dataInicio', secao: 'dados', rotulo: 'Início da vigência', tipo: 'data' },
     { chave: 'dataFim', secao: 'dados', rotulo: 'Término da vigência', tipo: 'data' },
-    { chave: 'valorOrcado', secao: 'dados', rotulo: 'Valor orçado (R$)', tipo: 'float', min: 0 },
+    { chave: 'valorOrcado', secao: 'dados', rotulo: 'Valor aprovado (R$)', tipo: 'float', min: 0 },
     { chave: 'status', secao: 'dados', rotulo: 'Status', tipo: 'multiSelect', opcoes: statusProjetoOpcoes, padrao: ['EM_PROCESSO'] },
     { chave: 'linkPasta', secao: 'dados', rotulo: 'Link da pasta compartilhada', tipo: 'url' },
     { chave: 'descricao', secao: 'dados', rotulo: 'Descrição', tipo: 'area' },
@@ -55,7 +55,7 @@ export const projeto = {
     ...validarEtapasFinanceiro(d),
   }),
   // Ao editar, as etapas financeiras que o projeto já tem voltam para o campo (uma só "Etapa Única" automática,
-  // que acompanha o valor orçado do projeto, fica de fora: o campo vazio significa "só a Etapa Única").
+  // que acompanha o valor aprovado do projeto, fica de fora: o campo vazio significa "só a Etapa Única").
   paraFormulario: (registro, listas) => ({
     ...registro,
     coordenadorId: registro.coordenadorId ?? (registro.coordenador ? COORDENADOR_LEGADO : ''),

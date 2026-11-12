@@ -5,7 +5,7 @@ import { InputNumerico } from './InputNumerico'
 // Etapas financeiras do projeto (parcelas do financiador): cada linha vira uma EtapaFinanceiro, uma vez que
 // o projeto for salvo (mesmo mecanismo pós-save de `novosLimiares`/`criarLimiaresNovos`, ver
 // PaginaFormulario.jsx). `opcoes.valorOrcado` (resolvido em montarOpcoesDoCampo, formSpecs.js) é o valor
-// orçado que o projeto tem preenchido agora, usado só pra mostrar o percentual e a soma restante ao vivo —
+// aprovado que o projeto tem preenchido agora, usado só pra mostrar o percentual e a soma restante ao vivo —
 // sem nenhuma etapa preenchida, o projeto nasce com uma "Etapa Única" (100%) automática.
 export function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, aoMudar }) {
   const linhas = valor ?? []
@@ -20,7 +20,7 @@ export function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, ao
       <legend className="mb-1.5 text-sm text-muted-1">{campo.rotulo}</legend>
       {linhas.length === 0 && (
         <p className="text-sm text-muted-4">
-          Nenhuma etapa adicionada: o projeto tem uma única "Etapa Única" (100% do orçado). Adicione etapas para dividir o valor em
+          Nenhuma etapa adicionada: o projeto tem uma única "Etapa Única" (100% do aprovado). Adicione etapas para dividir o valor em
           parcelas; as rubricas serão redistribuídas.
         </p>
       )}
@@ -96,8 +96,8 @@ export function EtapasFinanceiroProjeto({ campo, valor, desabilitado, opcoes, ao
       {linhas.length > 0 && (
         <p className="mt-2 text-sm" style={{ color: restante === 0 ? 'var(--color-ok)' : 'var(--color-critical)' }}>
           {restante === 0
-            ? 'A soma das etapas bate com o valor orçado.'
-            : `Falta distribuir ${formatarMoeda(restante)} (soma das etapas tem que fechar com o valor orçado).`}
+            ? 'A soma das etapas bate com o valor aprovado.'
+            : `Falta distribuir ${formatarMoeda(restante)} (soma das etapas tem que fechar com o valor aprovado).`}
         </p>
       )}
     </fieldset>

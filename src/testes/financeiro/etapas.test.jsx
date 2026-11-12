@@ -116,7 +116,7 @@ describe('Aba Orçamento: etapas financeiras', () => {
 describe('Aba Orçamento: visão Total', () => {
   const reais = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-  it('os KPIs somam o deduzido de todas as etapas (pago ou não) e mostram também o pago; o saldo geral é orçado − deduzido', async () => {
+  it('os KPIs somam o deduzido de todas as etapas (pago ou não) e mostram também o pago; o saldo geral é aprovado − deduzido', async () => {
     // uma dedução "a pagar": entra no deduzido, mas não no pago
     await servicos.deducoes.criar({
       rubricaEtapaId: 'rub-equip-e2',
@@ -166,7 +166,7 @@ describe('Aba Orçamento: visão Total', () => {
       'title',
       expect.stringMatching(/dinheiro que efetivamente saiu/)
     )
-    expect(screen.getByText('Saldo geral').parentElement).toHaveAttribute('title', expect.stringMatching(/orçado menos o lançado/))
+    expect(screen.getByText('Saldo geral').parentElement).toHaveAttribute('title', expect.stringMatching(/aprovado menos o lançado/))
 
     const cartao = await screen.findByRole('button', { name: /Ver detalhes da rubrica Equipamentos/ })
     await waitFor(() =>
