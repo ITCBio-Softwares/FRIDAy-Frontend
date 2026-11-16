@@ -63,7 +63,25 @@ function filtrarCampos(tabela, corpo = {}) {
   return Object.fromEntries(Object.entries(corpo).filter(([k]) => CAMPOS[tabela].includes(k)))
 }
 
+// Períodos que não podem acabar antes de começar (validar_periodo dos schemas do backend). Na edição `dados` já traz o
+// registro mesclado com o corpo, então enviar só uma das datas confere contra a outra, já gravada (o service do backend
+// faz a mesma conta): responde 422 com a mensagem, sem gravar nada.
+const PERIODOS = {
+  etapas: [
+    ['dataInicioPrevista', 'dataFimPrevista', 'A data de término prevista não pode ser anterior à data de início prevista.'],
+    ['dataInicioReal', 'dataFimReal', 'A data de término real não pode ser anterior à data de início real.'],
+  ],
+  produtos: [
+    ['dataInicioPrevista', 'dataEntregaPrevista', 'A data de entrega prevista não pode ser anterior à data de início prevista.'],
+    ['dataInicioReal', 'dataEntregaReal', 'A data de entrega real não pode ser anterior à data de início real.'],
+  ],
+  projetos: [['dataInicio', 'dataFim', 'A data de término (data_fim) não pode ser anterior à data de início (data_inicio).']],
+}
+
 function validar(tabela, dados, { criando, idAtual }) {
+  for (const [inicio, fim, mensagem] of PERIODOS[tabela] ?? []) {
+    if (dados[inicio] && dados[fim] && dados[fim] < dados[inicio]) throw new ApiError(422, mensagem)
+  }
   const campos = {}
   const exigidos = OBRIGATORIOS[tabela]
   for (const [chave, minimo] of Object.entries(exigidos)) {

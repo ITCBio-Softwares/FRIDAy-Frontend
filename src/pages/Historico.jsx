@@ -13,7 +13,9 @@ const acoes = [
   { valor: 'INATIVOU', rotulo: 'Inativação', cor: 'var(--color-accent-amber)', fundo: 'var(--color-accent-amber-soft)' },
   { valor: 'EXCLUIU', rotulo: 'Exclusão', cor: 'var(--color-accent-rose)', fundo: 'var(--color-accent-rose-soft)' },
   { valor: 'EXPORTOU', rotulo: 'Exportação', cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
+  { valor: 'REATIVOU', rotulo: 'Reativação', cor: 'var(--color-ok)', fundo: 'var(--color-ok-soft)' },
   { valor: 'DISPARAR_ALERTA', rotulo: 'Alerta', cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
+  { valor: 'RESOLVER_ALERTA', rotulo: 'Alerta resolvido', cor: 'var(--color-muted-3)', fundo: 'var(--color-app-bg)' },
 ]
 const acaoDe = (valor) =>
   acoes.find((a) => a.valor === valor) ?? { rotulo: valor, cor: 'var(--color-muted-3)', fundo: 'var(--color-app-bg)' }

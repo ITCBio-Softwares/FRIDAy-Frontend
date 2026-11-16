@@ -35,6 +35,20 @@ describe('Histórico de atividades', () => {
     expect(await screen.findByText('Criou lançamentos: Folha de bolsistas')).toBeInTheDocument()
   })
 
+  it('mostra rótulos legíveis para as ações Reativação e Alerta resolvido (REATIVOU e RESOLVER_ALERTA do backend)', async () => {
+    tabelas.logs.push(
+      { id: 'log-4', ocorridoEm: '2026-09-04T09:00:00', usuarioId: 'u1', usuarioNome: 'Gabriela Lima', acao: 'REATIVOU', entidade: 'financiadores', entidadeId: null, descricao: 'Reativou financiadores: Fomento X', ipOrigem: null },
+      { id: 'log-5', ocorridoEm: '2026-09-05T09:00:00', usuarioId: null, usuarioNome: null, acao: 'RESOLVER_ALERTA', entidade: 'NOTIFICACAO', entidadeId: null, descricao: 'Monitoramento encerrado pela conclusão de ETAPA', ipOrigem: null }
+    )
+    renderizarNaRota(rotas, '/historico')
+    const tabela = await screen.findByRole('table', { name: /histórico de atividades/i })
+    const linhas = within(tabela).getAllByRole('row')
+    expect(linhas.some((l) => l.textContent.includes('Reativação') && l.textContent.includes('Fomento X'))).toBe(true)
+    expect(linhas.some((l) => l.textContent.includes('Alerta resolvido'))).toBe(true)
+    expect(within(tabela).queryByText('REATIVOU')).not.toBeInTheDocument()
+    expect(within(tabela).queryByText('RESOLVER_ALERTA')).not.toBeInTheDocument()
+  })
+
   it('filtra por usuário e por ação', async () => {
     const { usuario } = renderizarNaRota(rotas, '/historico')
     await screen.findByRole('table')
