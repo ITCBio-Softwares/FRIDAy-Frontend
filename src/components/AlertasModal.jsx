@@ -105,12 +105,25 @@ function CartaoAlerta({ a, naoLida, aoIr }) {
           </button>
         )}
       </div>
-      {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> de
-      seu {caraterRotulo} no dia <strong>{formatarData(a.ultimoEnvio)}</strong>.{' '}
-      {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
-      <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará notificações periódicas até
-      que {esse} {a.tipoElemento} seja {concluido}. O intervalo entre as notificações foi definido para{' '}
-      <strong>{rotuloIntervalo(a.intervalo)}</strong>.
+      {a.carater === 'PAGAMENTO' ? (
+        <>
+          {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> estava a{' '}
+          <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong> ou menos da data prevista de pagamento no dia{' '}
+          <strong>{formatarData(a.ultimoEnvio)}</strong>. Essa antecedência estava marcada como alerta{' '}
+          <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará lembretes periódicos até
+          que {esse} {a.tipoElemento} seja pago. O intervalo entre as notificações foi definido para{' '}
+          <strong>{rotuloIntervalo(a.intervalo)}</strong>.
+        </>
+      ) : (
+        <>
+          {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong>{' '}
+          de seu {caraterRotulo} no dia <strong>{formatarData(a.ultimoEnvio)}</strong>.{' '}
+          {a.carater === 'CRONOGRAMA' ? 'Esse valor estava marcado' : 'Essa porcentagem estava marcada'} como alerta{' '}
+          <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema enviará notificações periódicas
+          até que {esse} {a.tipoElemento} seja {concluido}. O intervalo entre as notificações foi definido para{' '}
+          <strong>{rotuloIntervalo(a.intervalo)}</strong>.
+        </>
+      )}
       {a.destino && (
         <div className="mt-2">
           <Link

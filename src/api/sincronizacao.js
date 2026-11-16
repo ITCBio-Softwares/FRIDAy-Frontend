@@ -13,6 +13,9 @@ export function resolverProjetoId(spec, dados, listas, elementoId) {
   if (spec.escopoLimiar === 'PROJETO') return elementoId
   if (dados.projetoId) return dados.projetoId
   if (spec.escopoLimiar === 'ETAPA' && dados.metaId) return (listas.metas ?? []).find((m) => m.id === dados.metaId)?.projetoId
+  // Lançamento: só tem a fatia (rubrica + etapa financeira), que já sabe o projeto.
+  if (spec.escopoLimiar === 'DEDUCAO' && dados.rubricaEtapaId)
+    return (listas.fatias ?? []).find((f) => f.id === dados.rubricaEtapaId)?.projetoId ?? null
   return null
 }
 
@@ -24,6 +27,9 @@ export function projetoIdParaLimiares(spec, id, registro, listas) {
   if (!registro) return null
   if (registro.projetoId) return registro.projetoId
   if (spec.escopoLimiar === 'ETAPA' && registro.metaId) return (listas.metas ?? []).find((m) => m.id === registro.metaId)?.projetoId
+  if (spec.escopoLimiar === 'DEDUCAO' && registro.rubricaEtapaId) {
+    return (listas.fatias ?? []).find((f) => f.id === registro.rubricaEtapaId)?.projetoId ?? null
+  }
   return null
 }
 
@@ -38,13 +44,15 @@ export function limiaresExistentes(spec, id, limiares) {
     .map((l) => ({ id: l.id, carater: l.carater, valor: String(l.valor), nome: l.nome, cor: l.cor }))
 }
 
-// O campo `novosLimiares` (ver components/formulario/campos/ListaLimiares.jsx) só existe no formulário do projeto: o
-// backend só grava limiares do projeto inteiro, e em lote (`PUT /limiares/projeto/{id}/sincronizar`). As linhas com
-// `id` são limiares já existentes (só nome, valor e cor podem ter mudado); as sem `id`, do "+ Adicionar limiar", são
-// novas. Tudo vai numa chamada só. Linhas novas em branco (ninguém preencheu nada) são ignoradas.
-export async function sincronizarLimiares(spec, dados, elementoId) {
-  if (spec.escopoLimiar !== 'PROJETO' || !elementoId) return
+// O campo `novosLimiares` (ver components/formulario/campos/ListaLimiares.jsx) existe nos formulários de projeto, rubrica,
+// meta, etapa, produto e lançamento: o `escopoLimiar` do formulário diz o que os limiares dele monitoram (o próprio elemento
+// salvo é o alvo, `escopoId`). O backend grava em lote (`PUT /limiares/projeto/{id}/sincronizar`): as linhas com `id` são
+// limiares já existentes (só nome, valor e cor podem ter mudado; escopo e alvo não mudam); as sem `id`, do "+ Adicionar
+// limiar", são novas. Tudo vai numa chamada só. Linhas novas em branco (ninguém preencheu nada) são ignoradas.
+export async function sincronizarLimiares(spec, dados, elementoId, listas = {}) {
+  if (!spec.escopoLimiar || !elementoId) return
   const linhas = dados[CAMPO_LIMIARES] ?? []
+  const escopo = spec.escopoLimiar
   const lote = linhas
     .filter((l) => l.id || (l.nome?.trim() && l.valor !== '' && l.carater && l.cor))
     .map((l) => ({
@@ -52,10 +60,14 @@ export async function sincronizarLimiares(spec, dados, elementoId) {
       nome: l.nome.trim(),
       valor: Number(l.valor),
       carater: l.carater,
+      escopo,
+      escopoId: escopo === 'PROJETO' ? null : elementoId,
       cor: l.cor,
       ativo: true,
     }))
-  if (lote.length > 0) await servicos.limiares.sincronizar(elementoId, lote)
+  if (lote.length === 0) return
+  const projetoId = resolverProjetoId(spec, dados, listas, elementoId)
+  if (projetoId) await servicos.limiares.sincronizar(projetoId, lote)
 }
 
 // O campo `etapasFinanceiro` do projeto (ver EtapasFinanceiroProjeto em components/campos) lista as etapas

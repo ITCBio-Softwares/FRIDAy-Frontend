@@ -1,3 +1,4 @@
+import { caraterEmDias } from './limiares'
 import { formatarMoeda, rotuloEtapa, rotuloMeta, rotuloProjeto } from './formatadores'
 
 // Notificações de limiar (backend: /notificacoes). O backend guarda só a configuração de disparo
@@ -182,8 +183,8 @@ export function montarAlerta(notificacao, limiares, dados) {
     tipoElemento: tipo,
     elemento: nome,
     destino: destinoDoAlerta(limiar, dados), // "Ir para o item"; null se não houver para onde ir
-    // "de seu prazo (cronograma) / orçamento (financeiro)"
-    metrica: limiar.carater === 'CRONOGRAMA' ? 'prazo' : 'orçamento',
+    // "de seu prazo (cronograma) / orçamento (financeiro) / pagamento"
+    metrica: METRICA_DO_CARATER[limiar.carater] ?? 'orçamento',
     // Para o histórico do sino
     carater: limiar.carater,
     valor: Number(limiar.valor),
@@ -192,9 +193,11 @@ export function montarAlerta(notificacao, limiares, dados) {
   }
 }
 
-// Valor do limiar como a pessoa lê: orçamento é porcentagem consumida, cronograma é antecedência em dias.
+const METRICA_DO_CARATER = { CRONOGRAMA: 'prazo', FINANCEIRO: 'orçamento', PAGAMENTO: 'pagamento' }
+
+// Valor do limiar como a pessoa lê: orçamento é porcentagem consumida; cronograma e pagamento são antecedência em dias.
 export const rotuloValorLimiar = (carater, valor) =>
-  carater === 'CRONOGRAMA'
+  caraterEmDias(carater)
     ? rotuloIntervalo(valor)
     : `${valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`
 

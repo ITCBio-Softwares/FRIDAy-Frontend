@@ -71,7 +71,7 @@ export const limiar = {
       opcoes: 'rubricas',
       filtrarPor: 'projetoId',
       virtual: true,
-      mostrarSe: (d) => d.carater === 'FINANCEIRO',
+      mostrarSe: (d) => d.carater === 'FINANCEIRO' || d.carater === 'PAGAMENTO',
     },
     {
       chave: 'valorDias',
@@ -80,7 +80,7 @@ export const limiar = {
       obrigatorio: true,
       min: 1,
       virtual: true,
-      mostrarSe: (d) => d.carater === 'CRONOGRAMA',
+      mostrarSe: (d) => d.carater === 'CRONOGRAMA' || d.carater === 'PAGAMENTO',
     },
     {
       chave: 'valorPercentual',
@@ -116,7 +116,7 @@ export const limiar = {
   paraFormulario: (registro, listas) => {
     const base = {
       ...registro,
-      valorDias: registro.carater === 'CRONOGRAMA' ? registro.valor : undefined,
+      valorDias: registro.carater === 'CRONOGRAMA' || registro.carater === 'PAGAMENTO' ? registro.valor : undefined,
       valorPercentual: registro.carater === 'FINANCEIRO' ? registro.valor : undefined,
       rubricaSelecionada: registro.escopo === 'RUBRICA' ? registro.escopoId : undefined,
     }

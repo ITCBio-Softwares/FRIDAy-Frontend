@@ -1,4 +1,4 @@
-import { api, ApiError } from './client'
+import { api } from './client'
 import { crud, gravando, listarTudo } from './colecoes'
 import {
   listarComProjeto,
@@ -33,21 +33,23 @@ import { buscarDashboard } from './dashboard'
 //   rubricas, deduções, produtos, metas e etapas; em alertas é exclusão física.
 // O dashboard e as planilhas (XLSX) têm reserva no próprio front: as planilhas são geradas no navegador (data/planilha.js).
 
-// O backend só grava limiares em lote e só os do projeto inteiro: `PUT /limiares/projeto/{id}/sincronizar` com
-// `{ limiares: [{ id?, nome, valor, carater, cor, ativo }] }` (com `id` atualiza, sem `id` cria; o que ficar de fora não
-// muda). Não há `POST`, `PUT` nem `DELETE` de um limiar. `criar` e `atualizar` abaixo montam esse lote por cima do que
-// o projeto já tem, para as telas continuarem chamando um limiar por vez; limiar de rubrica, meta, etapa ou produto
-// (que o backend ainda lê, mas não grava) é recusado aqui mesmo.
+// O backend grava limiares em lote, de qualquer escopo: `PUT /limiares/projeto/{id}/sincronizar` com
+// `{ limiares: [{ id?, nome, valor, carater, escopo?, escopoId?, cor, ativo }] }` (com `id` atualiza, sem `id` cria; o que
+// ficar de fora não muda). `escopo` é PROJETO (padrão), RUBRICA, META, ETAPA, PRODUTO ou DEDUCAO (lançamento) e
+// `escopoId` é obrigatório fora de PROJETO; os dois são imutáveis depois de criado. Não há `POST`, `PUT` nem `DELETE` de
+// um limiar: `criar` e `atualizar` abaixo montam o lote com o limiar mexido para as telas continuarem chamando um por vez.
 function limiares() {
   const base = crud('/limiares')
-  const itemDoLote = (l) => ({ id: l.id, nome: l.nome, valor: l.valor, carater: l.carater, cor: l.cor, ativo: l.ativo ?? true })
-  const doProjetoInteiro = (lista) => lista.filter((l) => l.escopo === 'PROJETO' && !l.escopoId)
-  const recusa = () => {
-    throw new ApiError(
-      400,
-      'O backend só grava limiares do projeto inteiro; os de rubrica, meta, etapa ou produto não podem ser alterados.'
-    )
-  }
+  const itemDoLote = (l) => ({
+    id: l.id,
+    nome: l.nome,
+    valor: l.valor,
+    carater: l.carater,
+    escopo: l.escopo ?? 'PROJETO',
+    escopoId: l.escopo && l.escopo !== 'PROJETO' ? (l.escopoId ?? null) : null,
+    cor: l.cor,
+    ativo: l.ativo ?? true,
+  })
   const porProjeto = (projetoId) => listarTudo(`/limiares?projeto_id=${projetoId}`)
   const sincronizar = (projetoId, lote) => gravando(api.put(`/limiares/projeto/${projetoId}/sincronizar`, { limiares: lote }), '/limiares')
   return {
@@ -57,18 +59,14 @@ function limiares() {
     porProjeto,
     sincronizar,
     criar: async (dados) => {
-      if ((dados.escopo ?? 'PROJETO') !== 'PROJETO') recusa()
-      const existentes = doProjetoInteiro(await porProjeto(dados.projetoId))
-      const novo = itemDoLote({ ...dados, id: undefined })
-      const salvos = await sincronizar(dados.projetoId, [...existentes.map(itemDoLote), novo])
-      return salvos[salvos.length - 1]
+      const salvos = await sincronizar(dados.projetoId, [itemDoLote({ ...dados, id: undefined })])
+      return salvos[0]
     },
     atualizar: async (id, dados) => {
       const atual = await base.obter(id)
-      if (atual.escopo !== 'PROJETO') recusa()
-      const existentes = doProjetoInteiro(await porProjeto(atual.projetoId))
-      const lote = existentes.map((l) => itemDoLote(l.id === id ? { ...l, ...dados } : l))
-      return (await sincronizar(atual.projetoId, lote)).find((l) => l.id === id)
+      // Escopo e alvo não mudam: vão sempre os do limiar gravado, mesmo que o formulário mande outros.
+      const item = itemDoLote({ ...atual, ...dados, id, escopo: atual.escopo, escopoId: atual.escopoId })
+      return (await sincronizar(atual.projetoId, [item]))[0]
     },
   }
 }
@@ -81,6 +79,8 @@ export const servicos = {
     ...crud('/financiadores'),
     listar: () => listarFinanciadores(),
     listarComInativos: () => listarFinanciadores(true),
+    // Reativa o financiador inativo e as contas inativadas junto com ele (`POST /financiadores/{id}/reativar`).
+    reativar: (id) => gravando(api.post(`/financiadores/${id}/reativar`), '/financiadores', '/contas', '/projetos'),
   },
   // Conta bancária (de quem é o dinheiro): pertence a um financiador (ITCBio também é um, pra poder "possuir"
   // contas próprias).
@@ -88,11 +88,15 @@ export const servicos = {
     ...crud('/contas'),
     listar: () => listarContas(),
     listarComInativos: () => listarContas(true),
+    // `POST /contas/{id}/reativar`: 400 se o financiador da conta está inativo (reative o financiador primeiro).
+    reativar: (id) => gravando(api.post(`/contas/${id}/reativar`), '/contas'),
   },
   projetos: {
     ...crud('/projetos'),
     listar: () => listarProjetos(),
     listarComInativos: () => listarProjetos(true),
+    // Reativa o projeto inativo e o financiador dele, se estiver inativo (`POST /projetos/{id}/reativar`).
+    reativar: (id) => gravando(api.post(`/projetos/${id}/reativar`), '/projetos', '/financiadores'),
     obter: obterProjeto,
     // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/projetos/${id}/dados-financeiros`),

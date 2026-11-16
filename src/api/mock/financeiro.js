@@ -1,6 +1,7 @@
 import { ApiError } from '../client'
 import { arredondarCentavos, somarValores } from '../../data/financeiro'
 import { formatarData } from '../../data/formatadores'
+import { caraterValidoParaEscopo } from '../../data/limiares'
 import { achar, agora, crud, dividirRubricaPorEtapas, excluir, fatiasDaEtapa, ler, naoEncontrado, tabelas, temDeducoes } from './crud'
 
 // Encerrar/reabrir etapa financeira: únicas rotas que não são CRUD genérico. Repassa o saldo ATUAL de cada rubrica (aprovado da etapa − pago,
@@ -207,27 +208,60 @@ export function sincronizarEtapasFinanceiro(corpo = {}) {
   return salvas
 }
 
-// PUT /limiares/projeto/{id}/sincronizar (LimiarProjetoService do backend): único jeito de gravar limiares, e só os do
-// projeto inteiro (escopo PROJETO). Itens com `id` atualizam; sem `id` criam. O que ficar de fora da lista não muda
-// (para inativar, mande o item com `ativo: false`). Valida o lote antes de gravar (422 para id repetido ou que não é
-// um limiar de escopo PROJETO deste projeto; 404 se o projeto não existe).
+// PUT /limiares/projeto/{id}/sincronizar (LimiarProjetoService do backend): único jeito de gravar limiares, de qualquer
+// escopo (PROJETO, RUBRICA, META, ETAPA, PRODUTO ou DEDUCAO). Itens com `id` atualizam; sem `id` criam. O que ficar de
+// fora da lista não muda (para inativar, mande o item com `ativo: false`). Valida o lote antes de gravar: 404 se o
+// projeto não existe; 422 para id repetido, que não é deste projeto ou com escopo/alvo diferente do gravado; 400 para
+// `escopoId` ausente, alvo de outro projeto ou combinação escopo x caráter que nenhum monitor avalia.
 export function sincronizarLimiaresDoProjeto(projetoId, corpo = {}) {
   if (!achar('projetos', projetoId)) throw new ApiError(404, `Projeto com ID '${projetoId}' não encontrado.`)
   const itens = corpo.limiares ?? []
-  const raiz = tabelas.limiares.filter((l) => l.projetoId === projetoId && l.escopo === 'PROJETO' && !l.escopoId)
+  const doProjeto = tabelas.limiares.filter((l) => l.projetoId === projetoId)
   const vistos = new Set()
   for (const item of itens) {
+    const escopo = item.escopo ?? 'PROJETO'
+    if (escopo === 'PROJETO' && item.escopoId)
+      throw new ApiError(422, "O campo 'escopo_id' não deve ser informado quando o escopo é PROJETO.")
     if (!item.id) continue
     if (vistos.has(item.id)) throw new ApiError(422, `ID de limiar duplicado no payload: '${item.id}'.`)
     vistos.add(item.id)
-    if (!raiz.some((l) => l.id === item.id)) {
-      throw new ApiError(422, `Limiar com ID '${item.id}' não pertence ao escopo PROJETO deste projeto ou não existe.`)
+    if (!doProjeto.some((l) => l.id === item.id)) {
+      throw new ApiError(422, `Limiar com ID '${item.id}' não pertence a este projeto ou não existe.`)
     }
+  }
+  for (const item of itens) {
+    const escopo = item.escopo ?? 'PROJETO'
+    const existente = item.id ? doProjeto.find((l) => l.id === item.id) : null
+    if (existente) {
+      if (escopo !== existente.escopo || (item.escopoId ?? null) !== (existente.escopoId ?? null)) {
+        throw new ApiError(422, `O escopo e o alvo do limiar '${item.id}' não podem ser alterados.`)
+      }
+    }
+    if (item.carater && !caraterValidoParaEscopo(escopo, item.carater)) {
+      throw new ApiError(400, `O caráter ${item.carater} não é suportado para limiares de escopo ${escopo}.`)
+    }
+    if (!existente && escopo !== 'PROJETO') conferirAlvoDoLimiar(projetoId, escopo, item.escopoId)
   }
   return itens.map((item) => {
     const dados = { nome: item.nome, valor: item.valor, carater: item.carater, cor: item.cor, ativo: item.ativo ?? true }
     return item.id
       ? crud('PUT', 'limiares', item.id, dados)
-      : crud('POST', 'limiares', undefined, { ...dados, projetoId, escopo: 'PROJETO', escopoId: null })
+      : crud('POST', 'limiares', undefined, { ...dados, projetoId, escopo: item.escopo ?? 'PROJETO', escopoId: item.escopoId ?? null })
   })
+}
+
+// validar_escopo_projeto do backend: o alvo precisa existir e ser deste projeto.
+function conferirAlvoDoLimiar(projetoId, escopo, escopoId) {
+  if (!escopoId) throw new ApiError(400, `O campo 'escopo_id' é obrigatório quando o escopo é ${escopo}.`)
+  const projetoDo = {
+    RUBRICA: (r) => r.projetoId,
+    META: (m) => m.projetoId,
+    PRODUTO: (p) => p.projetoId,
+    ETAPA: (e) => achar('metas', e.metaId)?.projetoId,
+    DEDUCAO: (d) => achar('rubricas', achar('rubricasEtapa', d.rubricaEtapaId)?.rubricaId ?? d.rubricaId)?.projetoId,
+  }[escopo]
+  const tabela = { RUBRICA: 'rubricas', META: 'metas', PRODUTO: 'produtos', ETAPA: 'etapas', DEDUCAO: 'deducoes' }[escopo]
+  const alvo = achar(tabela, escopoId)
+  if (!alvo) throw new ApiError(404, `Alvo '${escopoId}' do escopo ${escopo} não encontrado.`)
+  if (projetoDo(alvo) !== projetoId) throw new ApiError(400, `O alvo '${escopoId}' não pertence a este projeto.`)
 }
