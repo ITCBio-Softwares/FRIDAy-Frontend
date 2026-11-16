@@ -19,12 +19,15 @@ const criarTabelas = () => ({
 
 export const tabelas = criarTabelas()
 let sequencia = 1000
+// Contas inativadas junto com o financiador (cascata da lixeira do backend): só estas voltam quando ele é reativado.
+const contasEmCascata = new Set()
 
 // Volta as tabelas às fixtures (usado entre os testes automatizados). Muda o objeto no lugar: quem importou
 // `tabelas` continua vendo o mesmo objeto.
 export function reiniciarTabelas() {
   Object.assign(tabelas, criarTabelas())
   sequencia = 1000
+  contasEmCascata.clear()
 }
 
 export const achar = (tabela, id) => tabelas[tabela].find((i) => i.id === id)
@@ -327,6 +330,9 @@ export function crud(metodo, tabela, id, corpo, params) {
 
   const item = achar(tabela, id)
   if (!item) throw naoEncontrado()
+  // Como o backend: financiador e projeto inativos respondem 404 em GET, PUT e DELETE (só a conta ainda abre). O caminho
+  // de volta é `POST /{recurso}/{id}/reativar` (ver reativarRegistro).
+  if (['financiadores', 'projetos'].includes(tabela) && item.ativo === false) throw naoEncontrado()
   if (metodo === 'GET') return tabela === 'projetos' ? detalharProjeto(item) : ler(tabela, item)
   if (metodo === 'PATCH' || metodo === 'PUT') {
     const dados = filtrarCampos(tabela, corpo)
@@ -423,6 +429,15 @@ export function excluir(tabela, item) {
       throw new ApiError(409, `Não é permitido excluir esta etapa pois ela possui ${produtosAtivos} produto(s) vinculado(s).`)
     }
   }
+  // Inativar o financiador inativa, em cascata, as contas ativas dele.
+  if (tabela === 'financiadores') {
+    for (const c of tabelas.contas) {
+      if (c.financiadorId === item.id && c.ativo !== false) {
+        c.ativo = false
+        contasEmCascata.add(c.id)
+      }
+    }
+  }
   if (['projetos', 'financiadores', 'contas', 'rubricas', 'deducoes', 'produtos', 'metas', 'etapas'].includes(tabela)) {
     item.ativo = false // soft delete
     return
@@ -434,4 +449,38 @@ export const fatiasDaEtapa = (etapaId) => tabelas.rubricasEtapa.filter((re) => r
 export const temDeducoes = (etapaId) => {
   const ids = new Set(fatiasDaEtapa(etapaId).map((re) => re.id))
   return tabelas.deducoes.some((d) => d.ativo !== false && ids.has(d.rubricaEtapaId))
+}
+
+// POST /financiadores|projetos|contas/{id}/reativar (ReativacaoService do backend): reaproveita as regras da lixeira. O projeto
+// reativa também o financiador, se estiver inativo; o financiador reativa as contas que foram inativadas junto com ele; a conta
+// exige o financiador ativo (400). Reativar um registro já ativo devolve o registro (200).
+export function reativarRegistro(tabela, id) {
+  const item = achar(tabela, id)
+  if (!item) throw new ApiError(404, `${{ financiadores: 'Financiador', projetos: 'Projeto', contas: 'Conta' }[tabela]} não encontrado.`)
+  if (item.ativo !== false) return tabela === 'projetos' ? detalharProjeto(item) : ler(tabela, item)
+
+  if (tabela === 'contas') {
+    const financiador = achar('financiadores', item.financiadorId)
+    if (!financiador || financiador.ativo === false) {
+      throw new ApiError(
+        400,
+        `Não é possível restaurar esta conta diretamente. Você precisa primeiro restaurar o Financiador '${financiador?.nome ?? 'desconhecido'}'.`
+      )
+    }
+  }
+  item.ativo = true
+  item.atualizadoEm = agora()
+  if (tabela === 'projetos' && item.financiadorId) {
+    const financiador = achar('financiadores', item.financiadorId)
+    if (financiador && financiador.ativo === false) financiador.ativo = true
+  }
+  if (tabela === 'financiadores') {
+    for (const c of tabelas.contas) {
+      if (c.financiadorId === item.id && contasEmCascata.has(c.id)) {
+        c.ativo = true
+        contasEmCascata.delete(c.id)
+      }
+    }
+  }
+  return tabela === 'projetos' ? detalharProjeto(item) : ler(tabela, item)
 }

@@ -10,6 +10,7 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { BotaoReativar } from '../components/BotaoReativar'
 import { CaixaDeBusca } from '../components/CaixaDeBusca'
 
 // Cartão retangular e compacto, sem ícone nem imagem: financiador no alto, o nome e os dados da conta (banco,
@@ -26,9 +27,13 @@ function CartaoConta({ conta: c, aoEditar, cor }) {
         background: cor ? `color-mix(in srgb, ${cor.cor} 14%, var(--color-surface))` : 'var(--color-surface)',
       }}
     >
-      <BotaoEditar rotulo={`Editar ${c.nome}`} onClick={aoEditar} className="absolute right-3 top-3" />
+      {c.ativo === false ? (
+        <BotaoReativar recurso="contas" id={c.id} tipo="Conta" nome={c.nome} feminino className="absolute right-3 top-3" />
+      ) : (
+        <BotaoEditar rotulo={`Editar ${c.nome}`} onClick={aoEditar} className="absolute right-3 top-3" />
+      )}
 
-      <div className="min-w-0 pr-9 text-xs font-medium uppercase tracking-wide text-muted-3">
+      <div className={`min-w-0 text-xs font-medium uppercase tracking-wide text-muted-3 ${c.ativo === false ? 'pr-24' : 'pr-9'}`}>
         {c.financiador}
         {c.ativo === false && <span className="ml-2 rounded-full bg-app-bg px-2 py-0.5 font-semibold normal-case">Inativa</span>}
       </div>

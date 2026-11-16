@@ -14,6 +14,7 @@ import { Carregando, ErroCarga } from '../components/Estados'
 import Paginacao from '../components/Paginacao'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { BotaoReativar } from '../components/BotaoReativar'
 import { CaixaDeBusca } from '../components/CaixaDeBusca'
 
 // `aoNovaConta`/`aoNovoProjeto`: criar já a partir do financiador (o formulário abre com ele preenchido), em vez de ir ao
@@ -49,7 +50,11 @@ function CartaoFinanciador({ financiador: f, projetos, aoEditar, aoNovaConta, ao
             {f.ativo === false && <span className="rounded-full bg-app-bg px-2 py-0.5 font-semibold">Inativo</span>}
           </div>
         </div>
-        <BotaoEditar rotulo={`Editar ${f.nome}`} onClick={aoEditar} />
+        {f.ativo === false ? (
+          <BotaoReativar recurso="financiadores" id={f.id} tipo="Financiador" nome={f.nome} />
+        ) : (
+          <BotaoEditar rotulo={`Editar ${f.nome}`} onClick={aoEditar} />
+        )}
       </div>
 
       <p className="mt-2.5 line-clamp-3 min-h-[3lh] text-sm text-muted-3">{f.descricao || 'Sem descrição.'}</p>

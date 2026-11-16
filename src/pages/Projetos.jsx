@@ -12,6 +12,7 @@ import { paginar } from '../data/paginacao'
 import Paginacao from '../components/Paginacao'
 import { useFiltrosNaUrl } from '../hooks/useFiltrosNaUrl'
 import { BotaoEditar, BotaoIcone } from '../components/Botoes'
+import { BotaoReativar } from '../components/BotaoReativar'
 import { CampoDeBusca } from '../components/CaixaDeBusca'
 import { ResumoFinanceiro } from '../components/ResumoFinanceiro'
 
@@ -152,13 +153,17 @@ export default function Projetos() {
                   </span>
                 )}
               </div>
-              <BotaoEditar
-                rotulo={`Editar ${rotuloProjeto(p)}`}
-                onClick={(e) => {
-                  e.stopPropagation()
-                  ui.openForm('projeto', p)
-                }}
-              />
+              {p.ativo === false ? (
+                <BotaoReativar recurso="projetos" id={p.id} tipo="Projeto" nome={rotuloProjeto(p)} />
+              ) : (
+                <BotaoEditar
+                  rotulo={`Editar ${rotuloProjeto(p)}`}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    ui.openForm('projeto', p)
+                  }}
+                />
+              )}
             </div>
             <div className="text-muted-1">{p.financiador}</div>
             <div className="mb-2.5 font-mono text-xs text-muted-4">

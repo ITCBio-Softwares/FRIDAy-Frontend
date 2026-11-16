@@ -1,7 +1,7 @@
 import { hashSenha, verificarSenha } from './senhas'
 import { tokenAtual } from '../sessao'
 import { ApiError } from '../client'
-import { achar, agora, comoBackend, crud, fatiar, ler, naoEncontrado, reiniciarTabelas, tabelas } from './crud'
+import { achar, agora, comoBackend, crud, fatiar, ler, naoEncontrado, reativarRegistro, reiniciarTabelas, tabelas } from './crud'
 import {
   encerrarEtapaFinanceiro,
   reabrirEtapaFinanceiro,
@@ -135,7 +135,7 @@ export async function tratar(metodo, caminho, corpo) {
   // As fatias só se leem: o backend as gera e recalcula sozinho (não há POST, PUT nem DELETE de fatia).
   if (recurso === 'rubricasEtapa' && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
 
-  // Os limiares só se gravam em lote, por projeto (e só os do projeto inteiro): não há POST, PUT nem DELETE de um limiar.
+  // Os limiares só se gravam em lote, por projeto : não há POST, PUT nem DELETE de um limiar.
   if (recurso === 'limiares' && id === 'projeto' && rota.split('/').filter(Boolean)[3] === 'sincronizar' && metodo === 'PUT')
     return comoBackend(sincronizarLimiaresDoProjeto(acao, corpo))
   if (recurso === 'limiares' && metodo !== 'GET') throw new ApiError(405, 'Method Not Allowed')
@@ -171,6 +171,10 @@ export async function tratar(metodo, caminho, corpo) {
     lista.sort((a, b) => b.ocorridoEm.localeCompare(a.ocorridoEm))
     return fatiar(lista, params)
   }
+
+  // Reativar um registro inativo direto do card (financiadores, projetos e contas).
+  if (['financiadores', 'projetos', 'contas'].includes(recurso) && id && acao === 'reativar' && metodo === 'POST')
+    return comoBackend(reativarRegistro(recurso, id))
 
   if (tabelas[recurso]) {
     const resultado = crud(metodo, recurso, id, corpo, params)

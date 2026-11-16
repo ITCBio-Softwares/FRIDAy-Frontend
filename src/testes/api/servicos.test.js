@@ -178,7 +178,8 @@ describe('exclusão: travas e inativação', () => {
     const projeto = await servicos.projetos.criar({ nome: 'Projeto Temporário', financiadorId: financiador.id, valorOrcado: 10 })
     await servicos.projetos.remover(projeto.id)
     expect((await servicos.projetos.listar()).map((p) => p.id)).not.toContain(projeto.id)
-    expect((await servicos.projetos.obter(projeto.id)).ativo).toBe(false) // o registro continua no banco
+    expect((await servicos.projetos.listarComInativos()).find((p) => p.id === projeto.id)?.ativo).toBe(false) // o registro continua no banco
+    expect((await erroDe(servicos.projetos.obter(projeto.id))).status).toBe(404) // mas, como no backend, não abre inativo
     // como no backend: a trava do financiador conta todos os projetos, inclusive os inativados
     expect((await erroDe(servicos.financiadores.remover(financiador.id))).status).toBe(409)
   })

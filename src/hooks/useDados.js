@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
-import { CHAVES, invalidarRecurso } from '../api/chaves'
+import { CHAVES, invalidarRecurso, invalidarRecursos } from '../api/chaves'
 
 // Um hook por dado que as telas consomem. Cada um devolve o resultado do React Query:
 // { data, isPending, isError, error, refetch }. As telas tratam carregando/erro/vazio
@@ -128,5 +128,24 @@ export function useReabrirEtapa() {
   return useMutation({
     mutationFn: (id) => servicos.etapasFinanceiro.reabrir(id),
     onSuccess: () => invalidarRecurso(cliente, 'etapasFinanceiro'),
+  })
+}
+
+// Reativar um financiador, projeto ou conta inativo (POST /recurso/{id}/reativar), direto do card. Reativar um projeto
+// pode reativar o financiador dele, e reativar um financiador reativa as contas que caíram junto: além do próprio
+// recurso, invalida os que o outro lado afeta (AFETA em api/chaves.js já traz o Dashboard e os alertas).
+const REATIVAR_AFETA = {
+  financiadores: ['financiadores', 'contas', 'projetos'],
+  projetos: ['projetos', 'financiadores'],
+  contas: ['contas'],
+}
+export function useReativarRegistro() {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: ({ recurso, id }) => servicos[recurso].reativar(id),
+    onSuccess: (_resposta, { recurso, id }) => {
+      cliente.removeQueries({ queryKey: [CHAVES[recurso] ?? recurso, id] })
+      invalidarRecursos(cliente, REATIVAR_AFETA[recurso] ?? [recurso])
+    },
   })
 }
