@@ -149,3 +149,22 @@ export function useReativarRegistro() {
     },
   })
 }
+
+// "Quero ser notificado sobre esse projeto" (visão geral): estado da pessoa logada e o toggle. Mexer nele pode ligar o e-mail
+// e mudar "todos os projetos", então também atualiza as preferências do menu e o estado dos outros projetos.
+export const useAlertasDoProjeto = (id) =>
+  useQuery({ queryKey: [CHAVES.projetos, id, 'alertas'], queryFn: () => servicos.projetos.alertas(id), enabled: !!id })
+
+export function useDefinirAlertasDoProjeto(id) {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: (notificar) => servicos.projetos.definirAlertas(id, notificar),
+    onSuccess: (resposta) => {
+      cliente.setQueryData([CHAVES.projetos, id, 'alertas'], resposta)
+      cliente.invalidateQueries({ queryKey: [CHAVES.preferencias] })
+      cliente.invalidateQueries({
+        predicate: ({ queryKey: [raiz, outro, terceiro] }) => raiz === CHAVES.projetos && outro !== id && terceiro === 'alertas',
+      })
+    },
+  })
+}

@@ -36,8 +36,12 @@ export function ReceberAlertasPorEmail() {
   const chave = [CHAVES.preferencias, usuario?.id]
   const preferencia = useQuery({ queryKey: chave, queryFn: servicos.preferencias.obter, retry: false })
   const alterar = useMutation({
-    mutationFn: (receberAlertasEmail) => servicos.preferencias.atualizar({ receberAlertasEmail }),
-    onSuccess: (resposta) => cliente.setQueryData(chave, resposta),
+    mutationFn: (dados) => servicos.preferencias.atualizar(dados),
+    onSuccess: (resposta) => {
+      cliente.setQueryData(chave, resposta)
+      // O toggle de cada projeto (Visão Geral) depende destas duas escolhas.
+      cliente.invalidateQueries({ predicate: ({ queryKey: [raiz, , terceiro] }) => raiz === CHAVES.projetos && terceiro === 'alertas' })
+    },
   })
   if (preferencia.data?.receberAlertasEmail === undefined) return null
   return (
@@ -47,7 +51,7 @@ export function ReceberAlertasPorEmail() {
           type="checkbox"
           checked={preferencia.data.receberAlertasEmail}
           disabled={alterar.isPending}
-          onChange={(e) => alterar.mutate(e.target.checked)}
+          onChange={(e) => alterar.mutate({ receberAlertasEmail: e.target.checked })}
           className="mt-0.5 h-4 w-4 accent-accent"
         />
         <span>
@@ -55,6 +59,23 @@ export function ReceberAlertasPorEmail() {
           <span className="block text-xs text-muted-3">Enviados para {usuario?.email}</span>
         </span>
       </label>
+      {preferencia.data.receberAlertasEmail && (
+        <label className="ml-6 mt-2 flex items-start gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={preferencia.data.todosOsProjetos !== false}
+            disabled={alterar.isPending}
+            onChange={(e) => alterar.mutate({ todosOsProjetos: e.target.checked })}
+            className="mt-0.5 h-4 w-4 accent-accent"
+          />
+          <span>
+            Receber de todos os projetos
+            <span className="block text-xs text-muted-3">
+              Desmarcado, só os projetos em que você marcou &quot;Quero ser notificado&quot;.
+            </span>
+          </span>
+        </label>
+      )}
       {alterar.isError && (
         <p role="alert" className="mt-1 text-xs text-critical">
           Não foi possível salvar: {alterar.error.message}

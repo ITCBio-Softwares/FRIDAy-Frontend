@@ -85,23 +85,65 @@ export async function tratar(metodo, caminho, corpo) {
       comoBackend({
         tema: guardada()?.tema ?? 'claro',
         receberAlertasEmail: logado.receberAlertasEmail === true,
+        todosOsProjetos: logado.todosOsProjetos !== false,
         atualizadoEm: guardada()?.atualizadoEm ?? null,
       })
     if (metodo === 'GET') return resposta()
     if (metodo === 'PUT') {
-      const extras = Object.keys(corpo ?? {}).filter((k) => !['tema', 'receberAlertasEmail'].includes(k))
+      const extras = Object.keys(corpo ?? {}).filter((k) => !['tema', 'receberAlertasEmail', 'todosOsProjetos'].includes(k))
       if (extras.length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', { [extras[0]]: 'Extra inputs are not permitted' })
       if (corpo?.tema != null && !['claro', 'escuro'].includes(corpo.tema))
         throw new ApiError(422, 'Alguns campos estão inválidos.', { tema: "Input should be 'claro' or 'escuro'" })
       if (corpo?.receberAlertasEmail != null && typeof corpo.receberAlertasEmail !== 'boolean')
         throw new ApiError(422, 'Alguns campos estão inválidos.', { receberAlertasEmail: 'Input should be a valid boolean' })
+      if (corpo?.todosOsProjetos != null && typeof corpo.todosOsProjetos !== 'boolean')
+        throw new ApiError(422, 'Alguns campos estão inválidos.', { todosOsProjetos: 'Input should be a valid boolean' })
       if (corpo?.tema != null) {
         const atual = guardada()
         if (atual) Object.assign(atual, { tema: corpo.tema, atualizadoEm: agora() })
         else tabelas.preferencias.push({ usuarioId: logado.id, tema: corpo.tema, atualizadoEm: agora() })
       }
       if (corpo?.receberAlertasEmail != null) logado.receberAlertasEmail = corpo.receberAlertasEmail
+      if (corpo?.todosOsProjetos != null) {
+        if (corpo.todosOsProjetos && !logado.receberAlertasEmail) logado.receberAlertasEmail = true
+        logado.todosOsProjetos = corpo.todosOsProjetos
+      }
       return resposta()
+    }
+  }
+
+  // Alertas por e-mail de um projeto, da pessoa logada (DestinatarioEmailService): `GET`/`PUT /projetos/{id}/alertas/me`.
+  // Ligar sem ter os alertas ligados liga o e-mail e passa a receber só deste projeto; desligar quando recebia de todos
+  // passa a escolher e deixa marcados os outros projetos ativos; desligar escolhendo só tira a marca.
+  if (recurso === 'projetos' && id && acao === 'alertas' && rota.split('/').filter(Boolean)[3] === 'me') {
+    const projeto = achar('projetos', id)
+    if (!projeto || projeto.ativo === false) throw new ApiError(404, 'Projeto não encontrado.')
+    logado.projetosAlertas ??= []
+    const estado = () => ({
+      notificar: logado.receberAlertasEmail === true && (logado.todosOsProjetos !== false || logado.projetosAlertas.includes(id)),
+      receberAlertasEmail: logado.receberAlertasEmail === true,
+      todosOsProjetos: logado.todosOsProjetos !== false,
+    })
+    if (metodo === 'GET') return comoBackend(estado())
+    if (metodo === 'PUT') {
+      if (typeof corpo?.notificar !== 'boolean') throw new ApiError(422, 'Alguns campos estão inválidos.', { notificar: 'Field required' })
+      const ligado = logado.receberAlertasEmail === true
+      if (corpo.notificar && !ligado) {
+        logado.receberAlertasEmail = true
+        logado.todosOsProjetos = false
+        if (!logado.projetosAlertas.includes(id)) logado.projetosAlertas.push(id)
+      } else if (corpo.notificar && ligado) {
+        if (logado.todosOsProjetos === false && !logado.projetosAlertas.includes(id)) logado.projetosAlertas.push(id)
+      } else if (!corpo.notificar && ligado) {
+        if (logado.todosOsProjetos !== false) {
+          logado.todosOsProjetos = false
+          logado.projetosAlertas = [
+            ...new Set([...logado.projetosAlertas, ...tabelas.projetos.filter((p) => p.ativo !== false && p.id !== id).map((p) => p.id)]),
+          ]
+        }
+        logado.projetosAlertas = logado.projetosAlertas.filter((p) => p !== id)
+      }
+      return comoBackend(estado())
     }
   }
 

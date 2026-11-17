@@ -97,6 +97,10 @@ export const servicos = {
     listarComInativos: () => listarProjetos(true),
     // Reativa o projeto inativo e o financiador dele, se estiver inativo (`POST /projetos/{id}/reativar`).
     reativar: (id) => gravando(api.post(`/projetos/${id}/reativar`), '/projetos', '/financiadores'),
+    // Alertas por e-mail deste projeto para a pessoa logada (`GET`/`PUT /projetos/{id}/alertas/me`): `{ notificar,
+    // receberAlertasEmail, todosOsProjetos }`. Ligar sem ter os alertas ligados liga o e-mail e passa a receber só deste projeto.
+    alertas: (id) => api.get(`/projetos/${id}/alertas/me`),
+    definirAlertas: (id, notificar) => api.put(`/projetos/${id}/alertas/me`, { notificar }),
     obter: obterProjeto,
     // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/projetos/${id}/dados-financeiros`),
@@ -199,8 +203,8 @@ export const servicos = {
     atualizarSistema: (tokenValidadeHoras) => api.put('/configuracoes/sistema', { tokenValidadeHoras }),
   },
   // Preferências da pessoa logada (`GET`/`PUT /usuarios/me/preferencias`): `tema` ('claro' | 'escuro') e
-  // `receberAlertasEmail` (liga ou desliga os alertas por e-mail no e-mail do login). `atualizar` aceita o tema (texto) ou
-  // um objeto parcial, `{ tema?, receberAlertasEmail? }`: só o que vier é alterado.
+  // `receberAlertasEmail` (liga ou desliga os alertas por e-mail no e-mail do login) e `todosOsProjetos` (recebe de todos os
+  // projetos ou só dos marcados). `atualizar` aceita o tema (texto) ou um objeto parcial, `{ tema?, receberAlertasEmail?, todosOsProjetos? }`: só o que vier é alterado.
   preferencias: {
     obter: () => api.get('/usuarios/me/preferencias'),
     atualizar: (dados) => api.put('/usuarios/me/preferencias', typeof dados === 'string' ? { tema: dados } : dados),

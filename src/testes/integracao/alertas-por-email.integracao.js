@@ -11,7 +11,8 @@ beforeAll(async () => {
   gravarSessao({ token: r.accessToken ?? r.token, usuario: r.usuario })
 })
 
-const destinatariosAtivos = async () => (await api.get('/configuracoes/destinatarios-email?apenas_ativos=true&limit=500')).map((d) => d.email)
+const destinatariosAtivos = async () =>
+  (await api.get('/configuracoes/destinatarios-email?apenas_ativos=true&limit=500')).map((d) => d.email)
 
 describe('alertas por e-mail', () => {
   it('criar usuário marcando a opção põe o e-mail do login na lista; sem marcar, não', async () => {
@@ -43,5 +44,27 @@ describe('alertas por e-mail', () => {
   it('o tema continua funcionando', async () => {
     expect((await servicos.preferencias.atualizar({ tema: 'escuro' })).tema).toBe('escuro')
     await servicos.preferencias.atualizar('claro')
+  })
+})
+
+describe('alertas por projeto', () => {
+  it('o toggle do projeto liga o e-mail só para ele; desligar e voltar para todos funcionam', async () => {
+    const [p1, p2] = (await servicos.projetos.listar()).filter((p) => p.ativo !== false)
+    await servicos.preferencias.atualizar({ receberAlertasEmail: false })
+    expect(await servicos.projetos.alertas(p1.id)).toMatchObject({ notificar: false, receberAlertasEmail: false })
+
+    expect(await servicos.projetos.definirAlertas(p1.id, true)).toEqual({
+      notificar: true,
+      receberAlertasEmail: true,
+      todosOsProjetos: false,
+    })
+    expect((await servicos.projetos.alertas(p2.id)).notificar).toBe(false)
+
+    await servicos.preferencias.atualizar({ todosOsProjetos: true })
+    expect((await servicos.projetos.alertas(p2.id)).notificar).toBe(true)
+    expect((await servicos.projetos.definirAlertas(p1.id, false)).notificar).toBe(false)
+    expect((await servicos.projetos.alertas(p2.id)).notificar).toBe(true) // os outros continuam marcados
+    await expect(servicos.projetos.definirAlertas('00000000-0000-0000-0000-000000000000', true)).rejects.toMatchObject({ status: 404 })
+    await servicos.preferencias.atualizar({ receberAlertasEmail: false })
   })
 })
