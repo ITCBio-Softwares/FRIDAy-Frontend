@@ -150,8 +150,8 @@ export function useReativarRegistro() {
   })
 }
 
-// "Quero ser notificado sobre esse projeto" (visão geral): estado da pessoa logada e o toggle. Mexer nele pode ligar o e-mail
-// e mudar "todos os projetos", então também atualiza as preferências do menu e o estado dos outros projetos.
+// "Quero ser notificado sobre esse projeto" (visão geral): estado da pessoa logada e o toggle. Mexer nele pode ligar o canal
+// sistema e mudar "todos os projetos", então também atualiza as preferências do menu, o estado dos outros projetos e a lista de alertas.
 export const useAlertasDoProjeto = (id) =>
   useQuery({ queryKey: [CHAVES.projetos, id, 'alertas'], queryFn: () => servicos.projetos.alertas(id), enabled: !!id })
 
@@ -162,6 +162,7 @@ export function useDefinirAlertasDoProjeto(id) {
     onSuccess: (resposta) => {
       cliente.setQueryData([CHAVES.projetos, id, 'alertas'], resposta)
       cliente.invalidateQueries({ queryKey: [CHAVES.preferencias] })
+      invalidarRecurso(cliente, 'notificacoes') // o sino e a janela de alertas dependem dos projetos que a pessoa recebe
       cliente.invalidateQueries({
         predicate: ({ queryKey: [raiz, outro, terceiro] }) => raiz === CHAVES.projetos && outro !== id && terceiro === 'alertas',
       })

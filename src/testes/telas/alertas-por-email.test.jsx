@@ -47,30 +47,53 @@ describe('alertas por e-mail: cadastro de usuário', () => {
   })
 })
 
-describe('alertas por e-mail: menu do usuário', () => {
-  it('mostra o e-mail do login, começa desligado e a própria pessoa liga e desliga', async () => {
+describe('alertas: menu do usuário (canais)', () => {
+  const abrir = async (usuario) => {
+    await usuario.click(await screen.findByRole('button', { name: 'Menu do usuário' }))
+    return {
+      email: await screen.findByRole('switch', { name: /Por e-mail/ }),
+      sistema: await screen.findByRole('switch', { name: /No sistema/ }),
+    }
+  }
+
+  it('mostra o e-mail do login; começa só com o sistema ligado e a própria pessoa liga e desliga cada canal', async () => {
     logar()
     const { usuario } = renderizarNaRota(rotasMenu, '/inicio')
-    await usuario.click(await screen.findByRole('button', { name: 'Menu do usuário' }))
-    const opcao = await screen.findByRole('switch', { name: /Receber alertas por e-mail/ })
-    expect(opcao).not.toBeChecked()
+    const { email, sistema } = await abrir(usuario)
+    expect(email).not.toBeChecked()
+    expect(sistema).toBeChecked()
     expect(
       within(screen.getByRole('group', { name: 'Menu do usuário' })).getByText('gabriela@exemplo.org', { selector: 'span' })
     ).toBeInTheDocument()
     expect(screen.queryByText(/Enviados para/)).not.toBeInTheDocument()
 
-    await usuario.click(opcao)
-    await waitFor(() => expect(opcao).toBeChecked())
-    expect((await servicos.preferencias.obter()).receberAlertasEmail).toBe(true)
-    await usuario.click(opcao)
-    await waitFor(() => expect(opcao).not.toBeChecked())
-    expect((await servicos.preferencias.obter()).receberAlertasEmail).toBe(false)
+    await usuario.click(email) // e-mail e sistema
+    await waitFor(() => expect(email).toBeChecked())
+    expect(sistema).toBeChecked()
+    await usuario.click(sistema) // só e-mail
+    await waitFor(() => expect(sistema).not.toBeChecked())
+    expect(await servicos.preferencias.obter()).toMatchObject({ receberAlertasEmail: true, receberAlertasSistema: false })
+    await usuario.click(email) // nenhum
+    await waitFor(() => expect(email).not.toBeChecked())
+    expect(await servicos.preferencias.obter()).toMatchObject({ receberAlertasEmail: false, receberAlertasSistema: false })
+    expect(screen.queryByRole('switch', { name: /Receber de todos os projetos/ })).not.toBeInTheDocument()
+  })
+
+  it('desligar o canal sistema esvazia a lista de alertas; religar traz de volta', async () => {
+    logar()
+    const antes = await servicos.notificacoes.listar()
+    expect(antes.length).toBeGreaterThan(0)
+    await servicos.preferencias.atualizar({ receberAlertasSistema: false })
+    expect(await servicos.notificacoes.listar()).toEqual([])
+    expect(await servicos.notificacoes.listarEntregues()).toEqual([])
+    await servicos.preferencias.atualizar({ receberAlertasSistema: true })
+    expect((await servicos.notificacoes.listar()).length).toBe(antes.length)
   })
 
   it('ligar os alertas não muda o tema', async () => {
     logar()
     await servicos.preferencias.atualizar('escuro')
     await servicos.preferencias.atualizar({ receberAlertasEmail: true })
-    expect(await servicos.preferencias.obter()).toMatchObject({ tema: 'escuro', receberAlertasEmail: true })
+    expect(await servicos.preferencias.obter()).toMatchObject({ tema: 'escuro', receberAlertasEmail: true, receberAlertasSistema: true })
   })
 })

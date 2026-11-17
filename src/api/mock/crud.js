@@ -214,7 +214,7 @@ function executadoDaRubrica(rubricaId) {
 // Orçamento nova (contam toda dedução lançada, não só paga — ver deduzidoDaRubricaEtapa acima).
 export function ler(tabela, item) {
   // A senha (e o hash dela) nunca voltam na resposta — UsuarioResponse do backend garante o mesmo.
-  const { senha: _senha, senhaHash: _senhaHash, todosOsProjetos: _todos, projetosAlertas: _marcados, ...resto } = item
+  const { senha: _senha, senhaHash: _senhaHash, todosOsProjetos: _todos, projetosAlertas: _marcados, receberAlertasSistema: _sistema, ...resto } = item
   const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
   if (tabela === 'etapas') {
     // EtapaResponse devolve `responsaveis` (objetos completos); a lista de ids é só a ligação N–N do banco.

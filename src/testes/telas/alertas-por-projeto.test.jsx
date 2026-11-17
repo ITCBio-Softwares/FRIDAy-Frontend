@@ -25,53 +25,73 @@ const rotas = [
 const toggle = () => screen.findByRole('checkbox', { name: /Quero ser notificado sobre esse projeto/ })
 
 describe('toggle "Quero ser notificado sobre esse projeto" (visão geral)', () => {
-  it('aparece desligado quando os alertas por e-mail estão desligados e explica o que acontece ao ligar', async () => {
+  it('por padrão (sistema ligado, de todos os projetos) aparece ligado e diz que recebe de todos', async () => {
     logar()
     renderizarNaRota(rotas, '/projetos/p1')
-    expect(await toggle()).not.toBeChecked()
-    expect(screen.getByText(/ao ligar, você recebe só os deste projeto/)).toBeInTheDocument()
+    expect(await toggle()).toBeChecked()
+    expect(screen.getByText('Você recebe os alertas de todos os projetos.')).toBeInTheDocument()
   })
 
-  it('ligar o toggle liga o e-mail e passa a receber só aquele projeto', async () => {
+  it('desligar um projeto passa a escolher: os outros continuam ligados', async () => {
     logar()
-    const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
-    await usuario.click(await toggle())
-    await waitFor(async () => expect(await toggle()).toBeChecked())
-    expect(await servicos.projetos.alertas('p1')).toEqual({ notificar: true, receberAlertasEmail: true, todosOsProjetos: false })
-    expect(await servicos.projetos.alertas('p2')).toMatchObject({ notificar: false })
-  })
-
-  it('quem recebe de todos os projetos aparece ligado; desligar um passa a escolher e mantém os outros', async () => {
-    logar()
-    await servicos.preferencias.atualizar({ receberAlertasEmail: true })
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
     const caixa = await toggle()
-    expect(caixa).toBeChecked()
-    expect(screen.getByText('Você recebe os alertas de todos os projetos.')).toBeInTheDocument()
     await usuario.click(caixa)
     await waitFor(() => expect(caixa).not.toBeChecked())
     expect(await servicos.projetos.alertas('p1')).toMatchObject({ notificar: false, todosOsProjetos: false })
     expect(await servicos.projetos.alertas('p2')).toMatchObject({ notificar: true })
   })
 
-  it('o menu do usuário mostra "Receber de todos os projetos" e voltar a ele religa o toggle', async () => {
+  it('desligar um projeto some com os alertas dele do sino e ligar traz de volta', async () => {
+    logar()
+    const projetoDe = async () => {
+      const limiares = await servicos.limiares.listar()
+      return new Set((await servicos.notificacoes.listar()).map((n) => limiares.find((l) => l.id === n.limiarId)?.projetoId))
+    }
+    expect((await projetoDe()).has('p1')).toBe(true)
+    await servicos.projetos.definirAlertas('p1', false)
+    expect((await projetoDe()).has('p1')).toBe(false)
+    await servicos.projetos.definirAlertas('p1', true)
+    expect((await projetoDe()).has('p1')).toBe(true)
+  })
+
+  it('sem nenhum canal ligado aparece desligado; ligar liga o sistema só para aquele projeto', async () => {
+    logar()
+    await servicos.preferencias.atualizar({ receberAlertasSistema: false })
+    const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
+    const caixa = await toggle()
+    expect(caixa).not.toBeChecked()
+    expect(screen.getByText(/Seus alertas estão desligados/)).toBeInTheDocument()
+    await usuario.click(caixa)
+    await waitFor(() => expect(caixa).toBeChecked())
+    expect(await servicos.projetos.alertas('p1')).toEqual({
+      notificar: true,
+      receberAlertasEmail: false,
+      receberAlertasSistema: true,
+      todosOsProjetos: false,
+    })
+    expect(await servicos.projetos.alertas('p2')).toMatchObject({ notificar: false })
+  })
+
+  it('o menu mostra "Receber de todos os projetos" e voltar a ele religa o toggle', async () => {
     logar()
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
-    await usuario.click(await toggle()) // só este projeto
+    await usuario.click(await toggle()) // desliga o p1: passa a escolher
     await usuario.click(screen.getByRole('button', { name: 'Menu do usuário' }))
     const todos = await screen.findByRole('switch', { name: /Receber de todos os projetos/ })
     expect(todos).not.toBeChecked()
     await usuario.click(todos)
     await waitFor(() => expect(todos).toBeChecked())
-    expect(await servicos.projetos.alertas('p2')).toMatchObject({ notificar: true, todosOsProjetos: true })
+    expect(await servicos.projetos.alertas('p1')).toMatchObject({ notificar: true, todosOsProjetos: true })
   })
 
-  it('"Receber de todos os projetos" só aparece com os alertas por e-mail ligados', async () => {
+  it('"Receber de todos os projetos" some quando nenhum canal está ligado', async () => {
     logar()
+    await servicos.preferencias.atualizar({ receberAlertasSistema: false })
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
     await toggle()
     await usuario.click(screen.getByRole('button', { name: 'Menu do usuário' }))
-    await screen.findByRole('switch', { name: /Receber alertas por e-mail/ })
+    await screen.findByRole('switch', { name: /No sistema/ })
     expect(screen.queryByRole('switch', { name: /Receber de todos os projetos/ })).not.toBeInTheDocument()
   })
 

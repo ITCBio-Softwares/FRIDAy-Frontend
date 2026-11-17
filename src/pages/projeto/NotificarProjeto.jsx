@@ -1,9 +1,9 @@
 import { useAlertasDoProjeto, useDefinirAlertasDoProjeto } from '../../hooks/useDados'
 
-// Toggle da Visão Geral: "Quero ser notificado sobre esse projeto". É da pessoa logada (cada um tem o seu). Ligar sem ter os
-// alertas por e-mail ligados liga o e-mail no endereço do login e passa a receber só deste projeto; quem recebe de todos os
-// projetos aparece ligado, e desligar um projeto passa a escolher (os outros continuam marcados). Ver "Receber de todos os
-// projetos" no menu do usuário.
+// Toggle da Visão Geral: "Quero ser notificado sobre esse projeto". É da pessoa logada (cada um tem o seu) e vale para os canais que
+// ela usa (e-mail e/ou sistema). Ligar sem nenhum canal ligado liga o sistema e passa a receber só deste projeto; quem recebe de
+// todos os projetos aparece ligado, e desligar um projeto passa a escolher (os outros continuam marcados). Ver "Receber alertas"
+// e "Receber de todos os projetos" no menu do usuário.
 export default function NotificarProjeto({ projetoId }) {
   const estado = useAlertasDoProjeto(projetoId)
   const alterar = useDefinirAlertasDoProjeto(projetoId)
@@ -16,12 +16,13 @@ export default function NotificarProjeto({ projetoId }) {
       </p>
     )
   }
-  const { notificar, receberAlertasEmail, todosOsProjetos } = estado.data
-  const dica = !receberAlertasEmail
-    ? 'Os alertas por e-mail estão desligados; ao ligar, você recebe só os deste projeto.'
-    : notificar && todosOsProjetos
-      ? 'Você recebe os alertas de todos os projetos.'
-      : null
+  const { notificar, receberAlertasEmail, receberAlertasSistema, todosOsProjetos } = estado.data
+  const dica =
+    !receberAlertasEmail && !receberAlertasSistema
+      ? 'Seus alertas estão desligados; ao ligar, você recebe no sistema só os deste projeto.'
+      : notificar && todosOsProjetos
+        ? 'Você recebe os alertas de todos os projetos.'
+        : null
   return (
     <div className="mb-3">
       <label className="flex items-start gap-2 text-sm">
