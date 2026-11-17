@@ -7,7 +7,15 @@ import { useAlertasDoProjeto, useDefinirAlertasDoProjeto } from '../../hooks/use
 export default function NotificarProjeto({ projetoId }) {
   const estado = useAlertasDoProjeto(projetoId)
   const alterar = useDefinirAlertasDoProjeto(projetoId)
-  if (estado.isPending || estado.isError) return null
+  if (estado.isPending) return null
+  // Em vez de sumir sem explicação, diz o que houve (ex.: o Backend ainda não tem a rota, ou o banco não foi migrado).
+  if (estado.isError) {
+    return (
+      <p role="alert" className="mb-3 text-xs text-critical">
+        Não foi possível carregar a opção &quot;Quero ser notificado sobre esse projeto&quot;: {estado.error.message}
+      </p>
+    )
+  }
   const { notificar, receberAlertasEmail, todosOsProjetos } = estado.data
   const dica = !receberAlertasEmail
     ? 'Os alertas por e-mail estão desligados; ao ligar, você recebe só os deste projeto.'

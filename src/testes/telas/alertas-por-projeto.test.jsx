@@ -75,6 +75,18 @@ describe('toggle "Quero ser notificado sobre esse projeto" (visão geral)', () =
     expect(screen.queryByRole('switch', { name: /Receber de todos os projetos/ })).not.toBeInTheDocument()
   })
 
+  it('se o Backend não responde, mostra o motivo em vez de esconder o toggle', async () => {
+    logar()
+    const original = servicos.projetos.alertas
+    servicos.projetos.alertas = () => Promise.reject(new Error('Not Found'))
+    try {
+      renderizarNaRota(rotas, '/projetos/p1')
+      expect(await screen.findByRole('alert')).toHaveTextContent(/Não foi possível carregar.*Not Found/)
+    } finally {
+      servicos.projetos.alertas = original
+    }
+  })
+
   it('projeto inexistente ou inativo responde 404 e cada pessoa tem a sua escolha', async () => {
     logar()
     await expect(servicos.projetos.definirAlertas('nao-existe', true)).rejects.toMatchObject({ status: 404 })
