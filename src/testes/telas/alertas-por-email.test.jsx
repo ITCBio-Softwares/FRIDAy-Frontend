@@ -52,9 +52,12 @@ describe('alertas por e-mail: menu do usuário', () => {
     logar()
     const { usuario } = renderizarNaRota(rotasMenu, '/inicio')
     await usuario.click(await screen.findByRole('button', { name: 'Menu do usuário' }))
-    const opcao = await screen.findByRole('checkbox', { name: /Receber alertas por e-mail/ })
+    const opcao = await screen.findByRole('switch', { name: /Receber alertas por e-mail/ })
     expect(opcao).not.toBeChecked()
-    expect(screen.getByText('Enviados para gabriela@exemplo.org')).toBeInTheDocument()
+    expect(
+      within(screen.getByRole('group', { name: 'Menu do usuário' })).getByText('gabriela@exemplo.org', { selector: 'span' })
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/Enviados para/)).not.toBeInTheDocument()
 
     await usuario.click(opcao)
     await waitFor(() => expect(opcao).toBeChecked())

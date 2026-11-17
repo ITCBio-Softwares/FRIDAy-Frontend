@@ -5,6 +5,7 @@ import { CHAVES } from '../api/chaves'
 import { usePreferencias } from '../context/usePreferencias'
 import { TEMAS } from '../data/preferencias'
 import Icon from './Icon'
+import Interruptor from './Interruptor'
 
 // Preferências pessoais dentro do menu do usuário (MenuUsuario.jsx). Vêm do Backend (ver PreferenciasContext.jsx).
 
@@ -46,35 +47,35 @@ export function ReceberAlertasPorEmail() {
   if (preferencia.data?.receberAlertasEmail === undefined) return null
   return (
     <div className="px-3 py-2">
-      <label className="flex items-start gap-2 text-sm">
-        <input
-          type="checkbox"
-          checked={preferencia.data.receberAlertasEmail}
-          disabled={alterar.isPending}
-          onChange={(e) => alterar.mutate({ receberAlertasEmail: e.target.checked })}
-          className="mt-0.5 h-4 w-4 accent-accent"
-        />
-        <span>
+      <div className="flex items-center justify-between gap-3 text-sm">
+        <span id="rotulo-alertas-email" className="min-w-0">
           Receber alertas por e-mail
-          <span className="block text-xs text-muted-3">Enviados para {usuario?.email}</span>
+          <span className="block truncate text-xs text-muted-3" title={usuario?.email}>
+            {usuario?.email}
+          </span>
         </span>
-      </label>
+        <Interruptor
+          ligado={preferencia.data.receberAlertasEmail}
+          aoMudar={(receberAlertasEmail) => alterar.mutate({ receberAlertasEmail })}
+          disabled={alterar.isPending}
+          aria-labelledby="rotulo-alertas-email"
+        />
+      </div>
       {preferencia.data.receberAlertasEmail && (
-        <label className="ml-6 mt-2 flex items-start gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={preferencia.data.todosOsProjetos !== false}
-            disabled={alterar.isPending}
-            onChange={(e) => alterar.mutate({ todosOsProjetos: e.target.checked })}
-            className="mt-0.5 h-4 w-4 accent-accent"
-          />
-          <span>
+        <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+          <span id="rotulo-todos-projetos" className="min-w-0">
             Receber de todos os projetos
             <span className="block text-xs text-muted-3">
-              Desmarcado, só os projetos em que você marcou &quot;Quero ser notificado&quot;.
+              Desligado, só os projetos em que você marcou &quot;Quero ser notificado&quot;.
             </span>
           </span>
-        </label>
+          <Interruptor
+            ligado={preferencia.data.todosOsProjetos !== false}
+            aoMudar={(todosOsProjetos) => alterar.mutate({ todosOsProjetos })}
+            disabled={alterar.isPending}
+            aria-labelledby="rotulo-todos-projetos"
+          />
+        </div>
       )}
       {alterar.isError && (
         <p role="alert" className="mt-1 text-xs text-critical">

@@ -59,7 +59,7 @@ describe('toggle "Quero ser notificado sobre esse projeto" (visão geral)', () =
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
     await usuario.click(await toggle()) // só este projeto
     await usuario.click(screen.getByRole('button', { name: 'Menu do usuário' }))
-    const todos = await screen.findByRole('checkbox', { name: /Receber de todos os projetos/ })
+    const todos = await screen.findByRole('switch', { name: /Receber de todos os projetos/ })
     expect(todos).not.toBeChecked()
     await usuario.click(todos)
     await waitFor(() => expect(todos).toBeChecked())
@@ -71,8 +71,8 @@ describe('toggle "Quero ser notificado sobre esse projeto" (visão geral)', () =
     const { usuario } = renderizarNaRota(rotas, '/projetos/p1')
     await toggle()
     await usuario.click(screen.getByRole('button', { name: 'Menu do usuário' }))
-    await screen.findByRole('checkbox', { name: /Receber alertas por e-mail/ })
-    expect(screen.queryByRole('checkbox', { name: /Receber de todos os projetos/ })).not.toBeInTheDocument()
+    await screen.findByRole('switch', { name: /Receber alertas por e-mail/ })
+    expect(screen.queryByRole('switch', { name: /Receber de todos os projetos/ })).not.toBeInTheDocument()
   })
 
   it('projeto inexistente ou inativo responde 404 e cada pessoa tem a sua escolha', async () => {
