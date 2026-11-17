@@ -108,6 +108,7 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 | `gasto_anterior` | number | não | ≥ 0 | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
+| `novos_limiares` | undefined | não |  | só do front (não enviado) |  |
 
 ## Lançamento (`deducao`)
 
@@ -129,6 +130,7 @@ Telas do front: `/deducoes/novo` e `/deducoes/:id/editar`.
 | `justificativa` | string | não |  | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
+| `novos_limiares` | undefined | não |  | só do front (não enviado) |  |
 
 ## Meta (`meta`)
 
@@ -142,6 +144,7 @@ Telas do front: `/metas/novo` e `/metas/:id/editar`.
 | `titulo` | string | sim | ≥ 3 caracteres, ≤ 200 caracteres | editável |  |
 | `objetivo` | string | não |  | editável |  |
 | `status` | string (enum) | não |  | editável | `A_INICIAR`, `EM_ANDAMENTO`, `CONCLUIDA`, `PENDENTE` |
+| `novos_limiares` | undefined | não |  | só do front (não enviado) |  |
 
 ## Etapa (`etapa`)
 
@@ -163,6 +166,7 @@ Telas do front: `/etapas/novo` e `/etapas/:id/editar`.
 | `acoes` | string | não |  | editável |  |
 | `justificativa_atraso` | string | não |  | editável |  |
 | `responsaveis_ids` | array de string (ids de responsáveis do cadastro) | não |  | editável |  |
+| `novos_limiares` | undefined | não |  | só do front (não enviado) |  |
 
 ## Produto (`produto`)
 
@@ -182,6 +186,7 @@ Telas do front: `/produtos/novo` e `/produtos/:id/editar`.
 | `data_entrega_real` | string `AAAA-MM-DD` | não |  | editável |  |
 | `link_pasta` | string (URL http/https) | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
+| `novos_limiares` | undefined | não |  | só do front (não enviado) |  |
 
 ## Usuário (`usuario`)
 

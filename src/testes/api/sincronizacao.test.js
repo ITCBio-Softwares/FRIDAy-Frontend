@@ -82,16 +82,56 @@ describe('limiares do elemento', () => {
     expect((await erro(api.put('/limiares/l1', { nome: 'x' }))).status).toBe(405)
   })
 
-  it('servicos.limiares.criar/atualizar montam o lote do projeto; limiar de outro escopo é recusado', async () => {
+  it('servicos.limiares.criar/atualizar gravam limiares de qualquer escopo, sem trocar escopo nem alvo', async () => {
     const novo = await servicos.limiares.criar({ projetoId: 'p1', nome: 'Extra', valor: 70, carater: 'FINANCEIRO', cor: '#E2735F' })
     expect(novo).toMatchObject({ projetoId: 'p1', escopo: 'PROJETO', nome: 'Extra' })
     const editado = await servicos.limiares.atualizar(novo.id, { valor: 71 })
     expect(num(editado.valor)).toBe(71)
+
     const rubrica = (await servicos.limiares.listar()).find((l) => l.escopo === 'RUBRICA')
-    await expect(servicos.limiares.atualizar(rubrica.id, { valor: 1 })).rejects.toMatchObject({ status: 400 })
-    await expect(servicos.limiares.criar({ projetoId: 'p1', escopo: 'META', escopoId: 'm1', nome: 'x', valor: 1 })).rejects.toMatchObject({
+    const rubricaEditada = await servicos.limiares.atualizar(rubrica.id, { valor: 61, escopo: 'PROJETO', escopoId: null })
+    expect(rubricaEditada).toMatchObject({ escopo: 'RUBRICA', escopoId: rubrica.escopoId })
+    expect(num(rubricaEditada.valor)).toBe(61)
+
+    const deMeta = await servicos.limiares.criar({
+      projetoId: 'p1',
+      escopo: 'META',
+      escopoId: 'm1',
+      nome: 'Prazo da meta',
+      valor: 10,
+      carater: 'CRONOGRAMA',
+      cor: '#E2735F',
+    })
+    expect(deMeta).toMatchObject({ escopo: 'META', escopoId: 'm1' })
+    const deLancamento = await servicos.limiares.criar({
+      projetoId: 'p1',
+      escopo: 'DEDUCAO',
+      escopoId: 'd1',
+      nome: 'Pagar d1',
+      valor: 3,
+      carater: 'PAGAMENTO',
+      cor: '#E2735F',
+    })
+    expect(deLancamento).toMatchObject({ escopo: 'DEDUCAO', escopoId: 'd1', carater: 'PAGAMENTO' })
+  })
+
+  it('o lote é validado como no backend: matriz escopo x caráter, alvo obrigatório e alvo de outro projeto', async () => {
+    const base = { projetoId: 'p1', nome: 'x', valor: 1, cor: '#E2735F' }
+    await expect(servicos.limiares.criar({ ...base, escopo: 'ETAPA', escopoId: 'e1', carater: 'FINANCEIRO' })).rejects.toMatchObject({
       status: 400,
     })
+    await expect(servicos.limiares.criar({ ...base, escopo: 'DEDUCAO', escopoId: 'd1', carater: 'CRONOGRAMA' })).rejects.toMatchObject({
+      status: 400,
+    })
+    await expect(servicos.limiares.criar({ ...base, escopo: 'RUBRICA', carater: 'FINANCEIRO' })).rejects.toMatchObject({ status: 400 })
+    await expect(servicos.limiares.criar({ ...base, escopo: 'META', escopoId: 'nao-existe', carater: 'CRONOGRAMA' })).rejects.toMatchObject(
+      { status: 404 }
+    )
+    await expect(
+      api.put('/limiares/projeto/p1/sincronizar', {
+        limiares: [{ id: 'l1', nome: 'x', valor: 1, carater: 'FINANCEIRO', escopo: 'RUBRICA', escopoId: 'r1' }],
+      })
+    ).rejects.toMatchObject({ status: 422 })
   })
 
   it('sem escopo de limiar ou sem id do elemento, não grava nada', async () => {

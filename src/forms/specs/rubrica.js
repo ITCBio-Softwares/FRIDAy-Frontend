@@ -8,6 +8,7 @@ export const rubrica = {
   lista: '/projetos',
   ajuda: 'Linha do orçamento do projeto. Uma rubrica que já tem lançamentos (pagamentos) feitos não pode ser inativada.',
   voltarPara: (d) => (d.projetoId ? `/projetos/${d.projetoId}?aba=financeiro` : '/projetos'),
+  escopoLimiar: 'RUBRICA', // pra onde "+ Adicionar limiar" manda os limiares novos (ver sincronizarLimiares)
   campos: [
     { chave: 'projetoId', rotulo: 'Projeto', tipo: 'select', opcoes: 'projetos', obrigatorio: true, editavelEmEdicao: false },
     { chave: 'nome', rotulo: 'Nome', tipo: 'texto', obrigatorio: true, minLen: 2, maxLen: 200 },
@@ -30,6 +31,7 @@ export const rubrica = {
     { chave: 'gastoAnterior', rotulo: 'Gasto anterior ao sistema (R$)', tipo: 'float', min: 0 },
     { chave: 'observacao', rotulo: 'Observações', tipo: 'area' },
     { chave: 'ativo', rotulo: 'Rubrica ativa', tipo: 'booleano', padrao: true },
+    { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true, escopo: 'RUBRICA' },
   ],
   validar: (d) => ordemDeDatas(d, 'dataInicio', 'dataConclusao', 'A conclusão não pode ser antes do início'),
   // Mudar o valor total recalcula a divisão por etapa: se alguma etapa ficar abaixo do que já foi gasto nela, o

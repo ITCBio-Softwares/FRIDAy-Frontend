@@ -1,15 +1,21 @@
 import { caracterLimiarOpcoes, corLimiarOpcoes } from '../../../data/enums'
 import { CLASSE_INPUT } from './estilos'
 import { InputNumerico } from './InputNumerico'
+import { CARATERES_POR_ESCOPO, caraterEmDias } from '../../../data/limiares'
 
-// Limiares novos a criar junto com este elemento (projeto/rubrica/meta/etapa/produto): cada linha vira um
-// POST /limiares à parte, feito só depois que o elemento salvar com sucesso (ver PaginaFormulario.jsx),
+// Limiares deste elemento (projeto/rubrica/meta/etapa/produto/lançamento): vão em lote para o backend (PUT
+// /limiares/projeto/{id}/sincronizar), só depois que o elemento salvar com sucesso (ver PaginaFormulario.jsx),
 // já com escopo/escopoId resolvidos pelo formulário — por isso cada linha só pede o que o limiar tem de
-// próprio, nos mesmos termos do formulário "Novo Limiar de Alerta": caráter, valor (rótulo conforme o
-// caráter), nome e cor.
+// próprio: caráter, valor (dias de antecedência no cronograma e no pagamento, % no orçamento), nome e cor.
+// `campo.escopo` limita os caráteres ao que aquele escopo suporta (ex.: meta, etapa e produto só têm prazo;
+// lançamento só tem pagamento), a mesma matriz que o backend confere.
 export function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
   const linhas = valor ?? []
   const existentes = linhas.filter((l) => l.id)
+  const permitidos = CARATERES_POR_ESCOPO[campo.escopo ?? 'PROJETO']
+  const caratereOpcoes = caracterLimiarOpcoes.filter((o) => permitidos.includes(o.valor))
+  // Com um caráter só (meta, etapa, produto, lançamento), a linha nova já nasce com ele.
+  const linhaNova = { carater: caratereOpcoes.length === 1 ? caratereOpcoes[0].valor : '', valor: '', nome: '', cor: '' }
   const atualizarLinha = (i, patch) => aoMudar(linhas.map((l, idx) => (idx === i ? { ...l, ...patch } : l)))
   const remover = (i) => aoMudar(linhas.filter((_, idx) => idx !== i))
 
@@ -36,7 +42,7 @@ export function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
                     className={`${CLASSE_INPUT} !w-auto min-w-0 flex-1 bg-white`}
                   >
                     <option value="">Selecione o caráter…</option>
-                    {caracterLimiarOpcoes.map((o) => (
+                    {caratereOpcoes.map((o) => (
                       <option key={o.valor} value={o.valor}>
                         {o.rotulo}
                       </option>
@@ -44,8 +50,8 @@ export function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
                   </select>
                 )}
                 <InputNumerico
-                  aceitaDecimal={linha.carater !== 'CRONOGRAMA'}
-                  placeholder={linha.carater === 'CRONOGRAMA' ? 'Dias' : linha.carater === 'FINANCEIRO' ? '%' : 'Valor'}
+                  aceitaDecimal={!caraterEmDias(linha.carater)}
+                  placeholder={caraterEmDias(linha.carater) ? 'Dias' : linha.carater === 'FINANCEIRO' ? '%' : 'Valor'}
                   valor={linha.valor ?? ''}
                   aoMudar={(v) => atualizarLinha(i, { valor: v })}
                   disabled={desabilitado || !linha.carater}
@@ -100,7 +106,7 @@ export function ListaLimiares({ campo, valor, desabilitado, aoMudar }) {
       {existentes.length > 0 && <div className="mb-1 mt-3 text-sm font-medium text-muted-1">Novo limiar</div>}
       <button
         type="button"
-        onClick={() => aoMudar([...linhas, { carater: '', valor: '', nome: '', cor: '' }])}
+        onClick={() => aoMudar([...linhas, linhaNova])}
         disabled={desabilitado}
         className="mt-2 text-sm font-medium text-accent hover:underline disabled:opacity-50"
       >

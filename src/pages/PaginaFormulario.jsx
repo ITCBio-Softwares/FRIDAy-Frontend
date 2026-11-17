@@ -10,7 +10,7 @@ import {
   sincronizarEtapasFinanceiro,
   sincronizarLimiares,
 } from '../api/sincronizacao'
-import { useExcluirRegistro, useLimiaresDoProjeto, useRegistro, useSalvarRegistro } from '../hooks/useDados'
+import { useExcluirRegistro, useLimiaresDoProjeto, useReativarRegistro, useRegistro, useSalvarRegistro } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { FORM_SPECS, listasNecessarias, montarOpcoesDoCampo, valorPadrao } from '../forms/formSpecs'
 import { prefillDaUrl } from '../forms/rotas'
@@ -106,6 +106,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
   // Só um invalidar, no fim (depois das sincronizações): ver confirmarSalvar.
   const salvar = useSalvarRegistro({ invalidar: false })
   const excluir = useExcluirRegistro()
+  const reativarRegistro = useReativarRegistro()
 
   const [dados, setDados] = useState(inicial)
   // O que conta como "sem alterações": começa igual a `inicial`, mas acompanha preenchimentos automáticos
@@ -118,7 +119,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
 
   const titulo = emEdicao ? nomeDoRegistro(spec, 'Editar ') : spec.titulo
   const sujo = JSON.stringify(dados) !== JSON.stringify(baseline)
-  const enviando = salvar.isPending
+  const enviando = salvar.isPending || reativarRegistro.isPending
   // Excluir, no backend, quase sempre só INATIVA o registro (ativo=false): para a pessoa, o botão é "Inativar" e um
   // registro já inativo se "Reativa". Formulários com `excluir: false` (usuário) não têm nenhum dos dois.
   const inativo = emEdicao && inicial.ativo === false
@@ -233,18 +234,20 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
     )
   }
 
+  // Financiador, projeto e conta têm a rota própria `POST /recurso/{id}/reativar` (com as regras da lixeira); os demais
+  // recursos voltam com `PUT { ativo: true }`. Hoje só a conta abre aqui inativa (o backend dá 404 para financiador e projeto
+  // inativos: eles se reativam no cartão da lista).
   const reativar = () => {
-    salvar.mutate(
-      { recurso: spec.recurso, id, dados: { ativo: true } },
-      {
-        onSuccess: () => {
-          invalidarRecurso(queryClient, spec.recurso)
-          ui.showToast(`${nomeDoRegistro(spec)} reativado`)
-          ir(location.state?.voltar ?? spec.voltarPara?.(dados, id) ?? spec.lista)
-        },
-        onError: (erro) => setErroGeral(erro.message),
-      }
-    )
+    const aoConcluir = {
+      onSuccess: () => {
+        invalidarRecurso(queryClient, spec.recurso)
+        ui.showToast(`${nomeDoRegistro(spec)} reativado`)
+        ir(location.state?.voltar ?? spec.voltarPara?.(dados, id) ?? spec.lista)
+      },
+      onError: (erro) => setErroGeral(erro.message),
+    }
+    if (servicos[spec.recurso].reativar) reativarRegistro.mutate({ recurso: spec.recurso, id }, aoConcluir)
+    else salvar.mutate({ recurso: spec.recurso, id, dados: { ativo: true } }, aoConcluir)
   }
 
   const confirmarExclusao = () => {
@@ -481,7 +484,10 @@ export default function PaginaFormulario({ formKey }) {
         return (
           <div className="mx-auto max-w-[600px] py-10 text-center">
             <h2 className="mb-2 font-serif text-2xl font-semibold">Registro não encontrado</h2>
-            <p className="mb-4 text-muted-2">Ele pode ter sido removido ou o endereço está incorreto.</p>
+            <p className="mb-4 text-muted-2">
+              Ele pode ter sido removido, estar inativo (financiadores e projetos inativos não abrem aqui: reative-os na lista, em
+              &quot;Mostrar inativos&quot;) ou o endereço está incorreto.
+            </p>
             <Link to={spec.lista} className="font-medium text-accent hover:underline">
               Voltar
             </Link>

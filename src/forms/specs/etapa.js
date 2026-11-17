@@ -6,6 +6,7 @@ export const etapa = {
   recurso: 'etapas',
   lista: '/projetos',
   ajuda: 'Etapa operacional de uma meta, com prazos planejados e reais. Produtos ligados a ela ficam sem etapa se ela for inativada.',
+  escopoLimiar: 'ETAPA', // pra onde "+ Adicionar limiar" manda os limiares novos (ver sincronizarLimiares)
   campos: [
     // Só do front: serve para a lista de metas mostrar as do projeto escolhido (a etapa pertence a uma meta, não ao projeto
     // direto). Não vai para o Backend (ver `paraPayload`); ao editar, vem da meta da etapa.
@@ -39,6 +40,7 @@ export const etapa = {
     // Responsáveis da etapa, escolhidos no cadastro global (N–N): vai `responsaveisIds` (ids). O `PUT` substitui a
     // lista inteira (`[]` tira todos), por isso o campo manda sempre todos, não só os novos.
     { chave: 'responsaveisIds', rotulo: 'Responsáveis', tipo: 'listaResponsaveis', requerListas: ['responsaveis'] },
+    { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true, escopo: 'ETAPA' },
   ],
   // Ao editar, os responsáveis que a etapa já tem (objetos completos) voltam para o campo.
   paraFormulario: (registro, listas) => ({

@@ -150,6 +150,47 @@ describe('criação e edição', () => {
   })
 })
 
+describe('etapas: concluir e datas invertidas (bugs do backend corrigidos)', () => {
+  it('concluir uma etapa em andamento grava o status', async () => {
+    const meta = await servicos.metas.criar({ projetoId: 'p1', titulo: 'Meta para concluir' })
+    const etapa = await servicos.etapas.criar({ metaId: meta.id, titulo: 'Etapa a concluir', status: 'EM_ANDAMENTO' })
+    expect((await servicos.etapas.atualizar(etapa.id, { status: 'CONCLUIDA' })).status).toBe('CONCLUIDA')
+  })
+
+  it('datas invertidas na edição respondem 422 e não alteram a etapa; enviar só uma das datas confere com a gravada', async () => {
+    const meta = await servicos.metas.criar({ projetoId: 'p1', titulo: 'Meta de datas' })
+    const etapa = await servicos.etapas.criar({
+      metaId: meta.id,
+      titulo: 'Etapa de datas',
+      dataInicioPrevista: '2026-03-01',
+      dataFimPrevista: '2026-04-01',
+    })
+    expect(
+      (await erroDe(servicos.etapas.atualizar(etapa.id, { dataInicioPrevista: '2026-05-01', dataFimPrevista: '2026-04-01' }))).status
+    ).toBe(422)
+    expect((await erroDe(servicos.etapas.atualizar(etapa.id, { dataInicioPrevista: '2026-06-01' }))).status).toBe(422)
+    expect((await erroDe(servicos.etapas.atualizar(etapa.id, { dataFimPrevista: '2026-02-01' }))).status).toBe(422)
+    expect(await servicos.etapas.obter(etapa.id)).toMatchObject({ dataInicioPrevista: '2026-03-01', dataFimPrevista: '2026-04-01' })
+    expect(await servicos.etapas.listar()).toBeTruthy() // a listagem continua respondendo
+  })
+
+  it('produto e projeto também recusam datas invertidas', async () => {
+    expect((await erroDe(servicos.projetos.atualizar('p1', { dataInicio: '2030-01-01' }))).status).toBe(422)
+    expect(
+      (
+        await erroDe(
+          servicos.produtos.criar({
+            projetoId: 'p1',
+            titulo: 'Produto invertido',
+            dataInicioPrevista: '2026-05-01',
+            dataEntregaPrevista: '2026-04-01',
+          })
+        )
+      ).status
+    ).toBe(422)
+  })
+})
+
 describe('exclusão: travas e inativação', () => {
   it('financiador com projetos não pode ser excluído (409)', async () => {
     const erro = await erroDe(servicos.financiadores.remover('f1'))
@@ -178,7 +219,8 @@ describe('exclusão: travas e inativação', () => {
     const projeto = await servicos.projetos.criar({ nome: 'Projeto Temporário', financiadorId: financiador.id, valorOrcado: 10 })
     await servicos.projetos.remover(projeto.id)
     expect((await servicos.projetos.listar()).map((p) => p.id)).not.toContain(projeto.id)
-    expect((await servicos.projetos.obter(projeto.id)).ativo).toBe(false) // o registro continua no banco
+    expect((await servicos.projetos.listarComInativos()).find((p) => p.id === projeto.id)?.ativo).toBe(false) // o registro continua no banco
+    expect((await erroDe(servicos.projetos.obter(projeto.id))).status).toBe(404) // mas, como no backend, não abre inativo
     // como no backend: a trava do financiador conta todos os projetos, inclusive os inativados
     expect((await erroDe(servicos.financiadores.remover(financiador.id))).status).toBe(409)
   })

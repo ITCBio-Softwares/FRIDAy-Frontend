@@ -7,6 +7,7 @@ export const deducao = {
   recurso: 'deducoes',
   lista: '/projetos',
   ajuda: 'Lançamento financeiro (pagamento) descontado do valor aprovado de uma rubrica. Inativar estorna o valor para o saldo da rubrica.',
+  escopoLimiar: 'DEDUCAO', // pra onde "+ Adicionar limiar" manda os limiares novos (ver sincronizarLimiares)
   campos: [
     // A dedução se aplica a uma FATIA da rubrica (rubrica-etapa): a pessoa escolhe a rubrica e a etapa numa
     // lista só ("Equipamentos — Etapa 2"). O saldo mostrado ao lado é o dessa fatia. `fatias` é uma lista
@@ -54,6 +55,7 @@ export const deducao = {
     { chave: 'justificativa', rotulo: 'Justificativa', tipo: 'area' },
     { chave: 'observacao', rotulo: 'Favorecido e descrição', tipo: 'area' },
     { chave: 'ativo', rotulo: 'Lançamento ativo', tipo: 'booleano', padrao: true },
+    { chave: 'novosLimiares', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true, escopo: 'DEDUCAO' },
   ],
   // `valor` não é preenchido pelo usuário: paraPayload o calcula como a soma dos itens — avisa o
   // validar-backend que isso é intencional, não campo esquecido.

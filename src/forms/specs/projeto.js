@@ -48,7 +48,7 @@ export const projeto = {
       virtual: true,
       requerListas: ['etapasFinanceiro'],
     },
-    { chave: 'novosLimiares', secao: 'alertas', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true },
+    { chave: 'novosLimiares', secao: 'alertas', rotulo: 'Limiares de alerta', tipo: 'limiares', virtual: true, escopo: 'PROJETO' },
   ],
   validar: (d) => ({
     ...ordemDeDatas(d, 'dataInicio', 'dataFim', 'O término não pode ser antes do início'),
