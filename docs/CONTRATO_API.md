@@ -198,6 +198,7 @@ Telas do front: `/usuarios/novo` e `/usuarios/:id/editar`. Sem exclusão (a cont
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 150 caracteres | editável |  |
 | `email` | string (e-mail) | sim |  | editável |  |
 | `senha` | string | só ao criar | ≥ 8 caracteres, ≤ 100 caracteres | não enviado |  |
+| `receber_alertas_email` | boolean | não |  | não enviado |  |
 
 ## Rotas assumidas pelo front
 

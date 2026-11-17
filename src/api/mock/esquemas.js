@@ -95,7 +95,7 @@ export const CAMPOS = {
     'linkPasta',
     'ativo',
   ],
-  usuarios: ['nome', 'email', 'status', 'senha'],
+  usuarios: ['nome', 'email', 'status', 'senha', 'receberAlertasEmail'],
   notificacoes: ['limiarId', 'intervaloNotificacao', 'ultimoEnvio', 'resolvido', 'resolvidoEm'],
   logs: [], // somente leitura (trilha de auditoria, logs_auditoria do backend)
 }
@@ -134,7 +134,7 @@ export const PADROES = {
   metas: { status: 'A_INICIAR', ativo: true },
   etapas: { status: 'A_INICIAR', ativo: true, responsaveisIds: [] },
   produtos: { metaId: null, etapaId: null, status: 'PLANEJADO', ativo: true },
-  usuarios: { status: 'ATIVO' },
+  usuarios: { status: 'ATIVO', receberAlertasEmail: false },
   notificacoes: { ultimoEnvio: null, resolvido: false, resolvidoEm: null },
   logs: {},
 }

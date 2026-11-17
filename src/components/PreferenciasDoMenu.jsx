@@ -1,4 +1,5 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useAuth } from '../context/useAuth'
 import { servicos } from '../api/servicos'
 import { CHAVES } from '../api/chaves'
 import { usePreferencias } from '../context/usePreferencias'
@@ -23,6 +24,42 @@ export function BotaoTema() {
         <Icon name={escuro ? 'lua' : 'sol'} size={18} />
         Tema: {rotulo}
       </button>
+    </div>
+  )
+}
+
+// Liga ou desliga os alertas do sistema (orçamento, prazo e pagamento) por e-mail. Vale para o e-mail de login da própria
+// pessoa e só ela muda isso (nem o cadastro de usuários edita a de outra pessoa). Usa a mesma consulta de preferências do tema.
+export function ReceberAlertasPorEmail() {
+  const { usuario } = useAuth()
+  const cliente = useQueryClient()
+  const chave = [CHAVES.preferencias, usuario?.id]
+  const preferencia = useQuery({ queryKey: chave, queryFn: servicos.preferencias.obter, retry: false })
+  const alterar = useMutation({
+    mutationFn: (receberAlertasEmail) => servicos.preferencias.atualizar({ receberAlertasEmail }),
+    onSuccess: (resposta) => cliente.setQueryData(chave, resposta),
+  })
+  if (preferencia.data?.receberAlertasEmail === undefined) return null
+  return (
+    <div className="px-3 py-2">
+      <label className="flex items-start gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={preferencia.data.receberAlertasEmail}
+          disabled={alterar.isPending}
+          onChange={(e) => alterar.mutate(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-accent"
+        />
+        <span>
+          Receber alertas por e-mail
+          <span className="block text-xs text-muted-3">Enviados para {usuario?.email}</span>
+        </span>
+      </label>
+      {alterar.isError && (
+        <p role="alert" className="mt-1 text-xs text-critical">
+          Não foi possível salvar: {alterar.error.message}
+        </p>
+      )}
     </div>
   )
 }

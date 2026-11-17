@@ -17,5 +17,14 @@ export const usuario = {
       maxLen: 100,
       mostrarSe: (_d, emEdicao) => !emEdicao,
     },
+    // Só na criação: o e-mail de login passa a receber os alertas do sistema. Depois de criado, só o próprio usuário muda
+    // isso (menu do usuário, "Receber alertas por e-mail"), então o campo some na edição.
+    {
+      chave: 'receberAlertasEmail',
+      rotulo: 'Receber alertas por e-mail (orçamento, prazo e pagamento, no e-mail de login)',
+      tipo: 'booleano',
+      padrao: false,
+      mostrarSe: (_d, emEdicao) => !emEdicao,
+    },
   ],
 }

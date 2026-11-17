@@ -198,10 +198,12 @@ export const servicos = {
     sistema: () => api.get('/configuracoes/sistema'),
     atualizarSistema: (tokenValidadeHoras) => api.put('/configuracoes/sistema', { tokenValidadeHoras }),
   },
-  // Tema da pessoa logada (`GET`/`PUT /usuarios/me/preferencias`, `{ tema: 'claro' | 'escuro' }`).
+  // Preferências da pessoa logada (`GET`/`PUT /usuarios/me/preferencias`): `tema` ('claro' | 'escuro') e
+  // `receberAlertasEmail` (liga ou desliga os alertas por e-mail no e-mail do login). `atualizar` aceita o tema (texto) ou
+  // um objeto parcial, `{ tema?, receberAlertasEmail? }`: só o que vier é alterado.
   preferencias: {
     obter: () => api.get('/usuarios/me/preferencias'),
-    atualizar: (tema) => api.put('/usuarios/me/preferencias', { tema }),
+    atualizar: (dados) => api.put('/usuarios/me/preferencias', typeof dados === 'string' ? { tema: dados } : dados),
   },
   usuarios: {
     ...crud('/usuarios'),

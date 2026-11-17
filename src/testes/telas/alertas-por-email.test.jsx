@@ -1,0 +1,73 @@
+import { describe, expect, it } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import { Route } from 'react-router-dom'
+import MenuUsuario from '../../components/MenuUsuario'
+import { servicos } from '../../api/servicos'
+import { gravarSessao } from '../../api/sessao'
+import { renderizarNaRota } from '../suporte/utilitarios'
+
+const destinos = [<Route key="u" path="/usuarios" element={<p>Tela de usuários</p>} />]
+const rotasMenu = [<Route key="m" path="/inicio" element={<MenuUsuario />} />]
+const GABRIELA = { id: 'u1', nome: 'Gabriela Lima', email: 'gabriela@exemplo.org', status: 'ATIVO', ultimoLoginEm: '2026-09-01T10:00:00' }
+const logar = () => gravarSessao({ token: `mock-token-${GABRIELA.id}`, usuario: GABRIELA })
+
+describe('alertas por e-mail: cadastro de usuário', () => {
+  it('o formulário de criação tem a opção, desligada por padrão, e a envia ao criar', async () => {
+    const { usuario } = renderizarNaRota(destinos, '/usuarios/novo')
+    const opcao = screen.getByRole('checkbox', { name: /Receber alertas por e-mail/ })
+    expect(opcao).not.toBeChecked()
+    await usuario.type(screen.getByRole('textbox', { name: /Nome/ }), 'Pessoa Alertada')
+    await usuario.type(screen.getByRole('textbox', { name: /E-mail/ }), 'alertada@exemplo.org')
+    await usuario.type(screen.getByLabelText(/Senha/), 'SenhaForte1')
+    await usuario.click(opcao)
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
+    await usuario.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Salvar' }))
+    await screen.findByText('Tela de usuários')
+    const criado = (await servicos.usuarios.listar()).find((u) => u.email === 'alertada@exemplo.org')
+    expect(criado.receberAlertasEmail).toBe(true)
+  })
+
+  it('sem marcar, o usuário nasce sem receber alertas', async () => {
+    const criado = await servicos.usuarios.criar({ nome: 'Sem Alerta', email: 'semalerta@exemplo.org', senha: 'SenhaForte1' })
+    expect(criado.receberAlertasEmail).toBe(false)
+  })
+
+  it('na edição a opção não aparece, e o PUT do cadastro não altera o recebimento de ninguém', async () => {
+    const criado = await servicos.usuarios.criar({
+      nome: 'Edição',
+      email: 'edicao@exemplo.org',
+      senha: 'SenhaForte1',
+      receberAlertasEmail: true,
+    })
+    renderizarNaRota(destinos, `/usuarios/${criado.id}/editar`)
+    await screen.findByRole('textbox', { name: /Nome/ })
+    expect(screen.queryByRole('checkbox', { name: /Receber alertas por e-mail/ })).not.toBeInTheDocument()
+    const depois = await servicos.usuarios.atualizar(criado.id, { receberAlertasEmail: false })
+    expect(depois.receberAlertasEmail).toBe(true)
+  })
+})
+
+describe('alertas por e-mail: menu do usuário', () => {
+  it('mostra o e-mail do login, começa desligado e a própria pessoa liga e desliga', async () => {
+    logar()
+    const { usuario } = renderizarNaRota(rotasMenu, '/inicio')
+    await usuario.click(await screen.findByRole('button', { name: 'Menu do usuário' }))
+    const opcao = await screen.findByRole('checkbox', { name: /Receber alertas por e-mail/ })
+    expect(opcao).not.toBeChecked()
+    expect(screen.getByText('Enviados para gabriela@exemplo.org')).toBeInTheDocument()
+
+    await usuario.click(opcao)
+    await waitFor(() => expect(opcao).toBeChecked())
+    expect((await servicos.preferencias.obter()).receberAlertasEmail).toBe(true)
+    await usuario.click(opcao)
+    await waitFor(() => expect(opcao).not.toBeChecked())
+    expect((await servicos.preferencias.obter()).receberAlertasEmail).toBe(false)
+  })
+
+  it('ligar os alertas não muda o tema', async () => {
+    logar()
+    await servicos.preferencias.atualizar('escuro')
+    await servicos.preferencias.atualizar({ receberAlertasEmail: true })
+    expect(await servicos.preferencias.obter()).toMatchObject({ tema: 'escuro', receberAlertasEmail: true })
+  })
+})

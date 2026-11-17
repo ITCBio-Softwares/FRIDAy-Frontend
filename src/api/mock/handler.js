@@ -77,21 +77,31 @@ export async function tratar(metodo, caminho, corpo) {
   }
   if (recurso === 'usuarios' && id === 'me' && !acao && metodo === 'GET') return comoBackend(ler('usuarios', logado))
 
-  // Preferências do usuário logado (UsuarioPreferenciaService): `tema` claro (padrão) ou escuro; `extra="forbid"`.
+  // Preferências do usuário logado (UsuarioPreferenciaService): `tema` claro (padrão) ou escuro e `receberAlertasEmail`
+  // (liga/desliga o e-mail de login na lista de destinatários de alertas); `extra="forbid"`.
   if (recurso === 'usuarios' && id === 'me' && acao === 'preferencias') {
     const guardada = () => tabelas.preferencias.find((p) => p.usuarioId === logado.id)
-    if (metodo === 'GET') return comoBackend({ tema: guardada()?.tema ?? 'claro', atualizadoEm: guardada()?.atualizadoEm ?? null })
+    const resposta = () =>
+      comoBackend({
+        tema: guardada()?.tema ?? 'claro',
+        receberAlertasEmail: logado.receberAlertasEmail === true,
+        atualizadoEm: guardada()?.atualizadoEm ?? null,
+      })
+    if (metodo === 'GET') return resposta()
     if (metodo === 'PUT') {
-      const extras = Object.keys(corpo ?? {}).filter((k) => k !== 'tema')
+      const extras = Object.keys(corpo ?? {}).filter((k) => !['tema', 'receberAlertasEmail'].includes(k))
       if (extras.length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', { [extras[0]]: 'Extra inputs are not permitted' })
       if (corpo?.tema != null && !['claro', 'escuro'].includes(corpo.tema))
         throw new ApiError(422, 'Alguns campos estão inválidos.', { tema: "Input should be 'claro' or 'escuro'" })
+      if (corpo?.receberAlertasEmail != null && typeof corpo.receberAlertasEmail !== 'boolean')
+        throw new ApiError(422, 'Alguns campos estão inválidos.', { receberAlertasEmail: 'Input should be a valid boolean' })
       if (corpo?.tema != null) {
         const atual = guardada()
         if (atual) Object.assign(atual, { tema: corpo.tema, atualizadoEm: agora() })
         else tabelas.preferencias.push({ usuarioId: logado.id, tema: corpo.tema, atualizadoEm: agora() })
       }
-      return comoBackend({ tema: guardada()?.tema ?? 'claro', atualizadoEm: guardada()?.atualizadoEm ?? null })
+      if (corpo?.receberAlertasEmail != null) logado.receberAlertasEmail = corpo.receberAlertasEmail
+      return resposta()
     }
   }
 

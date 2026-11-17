@@ -357,6 +357,8 @@ export function crud(metodo, tabela, id, corpo, params) {
     validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
     checarPais(tabela, dados)
     if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
+    // Depois de criado, só o próprio usuário muda o recebimento de alertas (preferências); o PUT do cadastro ignora o campo.
+    if (tabela === 'usuarios') delete dados.receberAlertasEmail
     checarEtapaAberta(tabela, dados, item)
     if (tabela === 'responsaveis') normalizarResponsavel(dados)
     if (tabela === 'etapas' && 'responsaveisIds' in dados) {
