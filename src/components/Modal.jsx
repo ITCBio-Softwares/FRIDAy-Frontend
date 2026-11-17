@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom'
 import { useModalAcessivel } from '../hooks/useModalAcessivel'
 
 // z-index tem que ser uma classe literal pro Tailwind reconhecer em tempo de build (gerar a partir de uma
@@ -25,7 +26,9 @@ export default function Modal({
 }) {
   const ref = useModalAcessivel(true)
 
-  return (
+  // Vai para o <body> (portal): um modal aberto dentro de um cartão esmaecido (opacity, overflow) herdaria a transparência
+  // e ficaria preso ao cartão, como o "Reativar" dos cartões inativos.
+  return createPortal(
     <div
       className={`fixed inset-0 ${Z[z]} flex items-center justify-center bg-black/30 p-6 backdrop-blur-sm`}
       onClick={aoFechar && fecharNoClique ? (e) => e.target === e.currentTarget && aoFechar() : undefined}
@@ -52,6 +55,7 @@ export default function Modal({
       >
         {children}
       </Caixa>
-    </div>
+    </div>,
+    document.body
   )
 }

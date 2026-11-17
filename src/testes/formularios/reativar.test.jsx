@@ -144,3 +144,15 @@ describe('Reativar', () => {
     expect(screen.queryByRole('button', { name: 'Reativar' })).not.toBeInTheDocument()
   })
 })
+
+describe('diálogo do Reativar', () => {
+  it('abre fora do cartão esmaecido (no body), para não herdar a transparência dele', async () => {
+    const criado = await servicos.financiadores.criar({ nome: 'Fomento Esmaecido', sigla: 'FES' })
+    await servicos.financiadores.remover(criado.id)
+    const { usuario } = renderizarNaRota(rotas, '/financiadores?inativos=1')
+    const cartao = (await screen.findByText('Fomento Esmaecido')).closest('article')
+    await usuario.click(within(cartao).getByRole('button', { name: 'Reativar Fomento Esmaecido' }))
+    const dialogo = await screen.findByRole('alertdialog')
+    expect(cartao).not.toContainElement(dialogo)
+  })
+})
