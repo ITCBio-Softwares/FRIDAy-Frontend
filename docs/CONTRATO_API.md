@@ -105,6 +105,7 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_conclusao` | string `AAAA-MM-DD` | não |  | editável |  |
 | `valor_orcado` | number | não | ≥ 0 | editável |  |
+| `divisao_etapas` | undefined | não |  | só do front (não enviado) |  |
 | `gasto_anterior` | number | não | ≥ 0 | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |

@@ -186,6 +186,13 @@ export function sincronizarEtapasFinanceiro(corpo = {}) {
   validarLoteDeEtapas(projeto, lote)
 
   const existentes = tabelas.etapasFinanceiro.filter((e) => e.projetoId === projeto.id)
+  // Estrutura das etapas antes do lote (quais e quanto cada uma recebe): se mudar, a divisão manual das rubricas volta ao automático.
+  const estrutura = (lista) =>
+    lista
+      .map((e) => `${e.id}:${Number(e.valorDistribuido ?? 0)}`)
+      .sort()
+      .join('|')
+  const estruturaAntes = estrutura(existentes)
   const idsDoLote = new Set(lote.map((e) => e.id).filter(Boolean))
   const numerosDoLote = new Set(lote.map((e) => e.numero))
   for (const etapa of existentes) {
@@ -204,7 +211,10 @@ export function sincronizarEtapasFinanceiro(corpo = {}) {
       : crud('POST', 'etapasFinanceiro', undefined, { projetoId: projeto.id, ...dados })
   })
   // Como o EtapaFinanceiroSincronizador: depois de gravar o lote, recalcula as fatias de todas as rubricas ativas do projeto.
-  for (const rubrica of tabelas.rubricas.filter((r) => r.projetoId === projeto.id && r.ativo !== false)) dividirRubricaPorEtapas(rubrica)
+  // A divisão manual só é descartada quando as etapas mudaram; salvar o projeto sem mexer nelas a preserva.
+  const preservarManual = estruturaAntes === estrutura(tabelas.etapasFinanceiro.filter((e) => e.projetoId === projeto.id))
+  for (const rubrica of tabelas.rubricas.filter((r) => r.projetoId === projeto.id && r.ativo !== false))
+    dividirRubricaPorEtapas(rubrica, { preservarManual })
   return salvas
 }
 

@@ -4,6 +4,7 @@ import InputSenha from './campos/InputSenha'
 import { ItensDeducao } from './campos/ItensDeducao'
 import { EtapasFinanceiroProjeto } from './campos/EtapasFinanceiroProjeto'
 import { ListaLimiares } from './campos/ListaLimiares'
+import { DivisaoDasEtapas } from './campos/DivisaoDasEtapas'
 import { ListaResponsaveis } from './campos/ListaResponsaveis'
 import { SelecaoResponsavel } from './campos/SelecaoResponsavel'
 import { ListaSuspensaMultipla } from './campos/ListaSuspensaMultipla'
@@ -13,7 +14,8 @@ const AUTOCOMPLETE = { email: 'email', senha: 'new-password' }
 
 // Um campo de formulário dirigido por uma entrada de FORM_SPECS (src/forms/formSpecs.js).
 // `opcoes` = { lista: [{ valor, rotulo }], mensagemVazia } para selects.
-export default function CampoFormulario({ campo, valor, erro, desabilitado, opcoes, aoMudar }) {
+// `contexto` = { dados, listas }: os campos que dependem de outros (a divisão da rubrica usa o valor total e as etapas) o recebem.
+export default function CampoFormulario({ campo, valor, erro, desabilitado, opcoes, aoMudar, contexto }) {
   const id = `campo-${campo.chave}`
   const props = {
     id,
@@ -80,6 +82,8 @@ export default function CampoFormulario({ campo, valor, erro, desabilitado, opco
     controle = <ListaResponsaveis campo={campo} valor={valor} desabilitado={desabilitado} opcoes={opcoes} aoMudar={aoMudar} />
   } else if (campo.tipo === 'limiares') {
     controle = <ListaLimiares campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
+  } else if (campo.tipo === 'divisaoEtapas') {
+    return <DivisaoDasEtapas campo={campo} valor={valor} erro={erro} desabilitado={desabilitado} aoMudar={aoMudar} contexto={contexto} />
   } else if (campo.tipo === 'itensDeducao') {
     controle = <ItensDeducao campo={campo} valor={valor} desabilitado={desabilitado} aoMudar={aoMudar} />
   } else if (campo.tipo === 'etapasFinanceiroProjeto') {
