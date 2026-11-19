@@ -4,6 +4,8 @@ Front-end do FRIDAy, sistema de gestão física e financeira de convênios/TEDs 
 
 O que o sistema tem hoje: login (com primeiro acesso e recuperação de senha), Dashboard por instituição, cadastros (financiadores, contas, responsáveis, usuários, projetos), detalhe do projeto (visão geral com painel de risco, orçamento por etapa financeira com encerramento e reabertura, cronograma físico com metas, etapas e produtos), consulta financeira de lançamentos e rubricas, histórico de atividades, alertas de limiares (com "Ler depois") e tema claro/escuro.
 
+O que mudou na versão 1.1 (notificações personalizáveis, agendador diário e divisão manual da rubrica): [VERSAO_1.1.md](./docs/VERSAO_1.1.md).
+
 Novo no projeto? Veja [ESTRUTURA.md](./docs/ESTRUTURA.md) para um guia de cada pasta e arquivo do repositório. Para publicar no Render, veja [DEPLOY.md](./docs/DEPLOY.md).
 
 ## Rodando localmente
