@@ -15,6 +15,7 @@ const acoes = [
   { valor: 'EXPORTOU', rotulo: 'Exportação', cor: 'var(--color-accent-violet)', fundo: 'var(--color-accent-violet-soft)' },
   { valor: 'REATIVOU', rotulo: 'Reativação', cor: 'var(--color-ok)', fundo: 'var(--color-ok-soft)' },
   { valor: 'DISPARAR_ALERTA', rotulo: 'Alerta', cor: 'var(--color-accent-coral)', fundo: 'var(--color-accent-coral-soft)' },
+  { valor: 'EXECUTAR_ROTINA', rotulo: 'Rotina de alertas', cor: 'var(--color-muted-3)', fundo: 'var(--color-app-bg)' },
   { valor: 'RESOLVER_ALERTA', rotulo: 'Alerta resolvido', cor: 'var(--color-muted-3)', fundo: 'var(--color-app-bg)' },
 ]
 const acaoDe = (valor) =>

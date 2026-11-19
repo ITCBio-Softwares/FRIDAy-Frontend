@@ -36,6 +36,9 @@ export const useNotificacoes = (opcoes) => useLista(CHAVES.notificacoes, servico
 // `filtros`: { projetoId, carater, dataInicio, dataFim } — o backend filtra (GET /notificacoes).
 export const useNotificacoesEntregues = (filtros = {}, opcoes) =>
   useQuery({ queryKey: [CHAVES.notificacoesEntregues, filtros], queryFn: () => servicos.notificacoes.listarEntregues(filtros), ...opcoes })
+// Situação do agendador da rotina diária de alertas (ligado?, horário e última execução): rodapé da janela de alertas.
+export const useStatusDaRotina = (opcoes) =>
+  useQuery({ queryKey: [CHAVES.notificacoes, 'rotina-status'], queryFn: servicos.notificacoes.statusDaRotina, retry: false, ...opcoes })
 // Números do painel; com `instituicao` (ITCBIO ou UFPE), só dos projetos dela.
 export const useDashboard = (instituicao) =>
   useQuery({ queryKey: [CHAVES.dashboard, instituicao ?? null], queryFn: () => servicos.dashboard(instituicao) })

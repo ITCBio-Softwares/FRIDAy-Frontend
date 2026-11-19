@@ -105,6 +105,17 @@ export async function tratar(metodo, caminho, corpo) {
   if (recurso === 'projetos' && id && acao === 'alertas' && rota.split('/').filter(Boolean)[3] === 'me')
     return comoBackend(alertasDoProjeto(logado, id, metodo, corpo))
 
+  // Situação do agendador da rotina diária de alertas (RotinaAgendadaService.status): ligado, horário e a última execução.
+  if (recurso === 'notificacoes' && id === 'rotina-diaria' && acao === 'status' && metodo === 'GET') {
+    const hoje = new Date().toISOString().slice(0, 10)
+    return comoBackend({
+      agendadorAtivo: true,
+      horario: '07:00',
+      fuso: 'America/Sao_Paulo',
+      ultimaExecucao: { data: hoje, concluidaEm: `${hoje}T07:00:03`, alertasDisparados: 2 },
+    })
+  }
+
   // As notificações da lista (sino e janela de alertas) respeitam o canal sistema e os projetos da pessoa logada.
   if (recurso === 'notificacoes' && !id && metodo === 'GET')
     return comoBackend(filtrarNotificacoes(crud(metodo, recurso, id, corpo, params), logado))

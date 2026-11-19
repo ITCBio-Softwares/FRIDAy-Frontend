@@ -177,6 +177,9 @@ export const servicos = {
   notificacoes: {
     ...crud('/notificacoes'),
     listar: () => listarTudo('/notificacoes?resolvido=false'),
+    // Situação do agendador da rotina diária de alertas (`GET /notificacoes/rotina-diaria/status`): `{ agendadorAtivo, horario,
+    // fuso, ultimaExecucao: { data, concluidaEm, alertasDisparados } | null }`. Prazos e pagamentos só alertam se ela rodar.
+    statusDaRotina: () => api.get('/notificacoes/rotina-diaria/status'),
     // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
     // Filtros do backend (GET /notificacoes): projetoId, carater, dataInicio e dataFim (AAAA-MM-DD, comparados ao
     // dia do último envio). Vazios não vão na consulta.

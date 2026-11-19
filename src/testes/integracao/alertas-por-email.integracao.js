@@ -89,3 +89,12 @@ describe('canais de alerta e projetos', () => {
     await servicos.preferencias.atualizar({ todosOsProjetos: true, receberAlertasSistema: true })
   })
 })
+
+describe('rotina diária de alertas', () => {
+  it('o status do agendador responde com horário e fuso (e a última execução, se já rodou)', async () => {
+    const s = await servicos.notificacoes.statusDaRotina()
+    expect(s).toMatchObject({ horario: expect.stringMatching(/^\d{2}:\d{2}$/), fuso: expect.any(String) })
+    expect(typeof s.agendadorAtivo).toBe('boolean')
+    if (s.ultimaExecucao) expect(s.ultimaExecucao.alertasDisparados).toBeGreaterThanOrEqual(0)
+  })
+})

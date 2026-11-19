@@ -4,7 +4,7 @@ import { caracterLimiarOpcoes } from '../data/enums'
 import { formatarData, rotuloDe } from '../data/formatadores'
 import { darCiencia, montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
 import { useAdiadas } from '../hooks/useAdiadas'
-import { useNotificacoesEntregues, useProjetos } from '../hooks/useDados'
+import { useNotificacoesEntregues, useProjetos, useStatusDaRotina } from '../hooks/useDados'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { Carregando, ErroCarga } from './Estados'
 import { EtiquetaDoLimiar } from './EtiquetaDoLimiar'
@@ -205,6 +205,27 @@ export function AlertasPeek({ aoIr }) {
   )
 }
 
+// Rodapé da janela de alertas: diz quando a verificação automática de prazos, pagamentos e orçamento rodou pela última vez, ou que
+// ela está desligada neste servidor (aí esses alertas só saem se alguém chamar a rotina à mão). Se o servidor não informa, some.
+function StatusDaRotina() {
+  const statusQ = useStatusDaRotina()
+  const s = statusQ.data
+  if (!s) return null
+  const ultima = s.ultimaExecucao
+  const hora = ultima?.concluidaEm ? String(ultima.concluidaEm).slice(11, 16) : null
+  return (
+    <p className="mt-4 border-t border-border-faint pt-3 text-xs text-muted-3">
+      {!s.agendadorAtivo
+        ? 'A verificação diária automática de prazos e pagamentos está desligada neste servidor: esses alertas só saem quando a rotina é executada manualmente.'
+        : `Prazos, pagamentos e orçamento são verificados todo dia às ${s.horario}. ${
+            ultima
+              ? `Última verificação: ${formatarData(ultima.data)}${hora ? ` às ${hora}` : ''} (${ultima.alertasDisparados} ${ultima.alertasDisparados === 1 ? 'alerta' : 'alertas'}).`
+              : 'Ainda não rodou neste servidor.'
+          }`}
+    </p>
+  )
+}
+
 // Janela (center peek) do sino do menu superior, aberta pelo UiProvider. Esc, clique fora ou ✕ fecham.
 export default function AlertasModal({ aoFechar }) {
   return (
@@ -218,6 +239,7 @@ export default function AlertasModal({ aoFechar }) {
         </button>
       </div>
       <AlertasPeek aoIr={aoFechar} />
+      <StatusDaRotina />
     </Modal>
   )
 }
