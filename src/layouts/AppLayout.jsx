@@ -5,6 +5,7 @@ import Topbar from '../components/Topbar'
 import { Carregando } from '../components/Estados'
 import NotificacoesAoEntrar from '../components/NotificacoesAoEntrar'
 import ExigeLogin from '../components/ExigeLogin'
+import IntervaloPorLink from '../components/IntervaloPorLink'
 
 // Moldura de todas as telas do sistema (menu, barra superior, alertas). Exige sessão: sem login, vai para /login.
 export default function AppLayout() {
@@ -21,6 +22,7 @@ export default function AppLayout() {
           </main>
         </div>
         <NotificacoesAoEntrar />
+        <IntervaloPorLink />
       </div>
     </ExigeLogin>
   )
