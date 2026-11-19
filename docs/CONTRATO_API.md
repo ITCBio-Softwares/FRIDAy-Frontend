@@ -105,6 +105,7 @@ Telas do front: `/rubricas/novo` e `/rubricas/:id/editar`.
 | `data_inicio` | string `AAAA-MM-DD` | não |  | editável |  |
 | `data_conclusao` | string `AAAA-MM-DD` | não |  | editável |  |
 | `valor_orcado` | number | não | ≥ 0 | editável |  |
+| `divisao_etapas` | undefined | não |  | só do front (não enviado) |  |
 | `gasto_anterior` | number | não | ≥ 0 | editável |  |
 | `observacao` | string | não |  | editável |  |
 | `ativo` | boolean | não |  | editável |  |
@@ -198,6 +199,7 @@ Telas do front: `/usuarios/novo` e `/usuarios/:id/editar`. Sem exclusão (a cont
 | `nome` | string | sim | ≥ 2 caracteres, ≤ 150 caracteres | editável |  |
 | `email` | string (e-mail) | sim |  | editável |  |
 | `senha` | string | só ao criar | ≥ 8 caracteres, ≤ 100 caracteres | não enviado |  |
+| `receber_alertas_email` | boolean | não |  | não enviado |  |
 
 ## Rotas assumidas pelo front
 

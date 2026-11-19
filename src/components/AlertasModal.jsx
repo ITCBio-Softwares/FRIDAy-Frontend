@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import { caracterLimiarOpcoes } from '../data/enums'
 import { formatarData, rotuloDe } from '../data/formatadores'
 import { darCiencia, montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
-import { useAdiadas } from '../hooks/useAdiadas'
-import { useNotificacoesEntregues, useProjetos } from '../hooks/useDados'
+import { useAdiadas, useNaoLidas } from '../hooks/useAdiadas'
+import { useNotificacoesEntregues, useProjetos, useSalvarRegistro, useStatusDaRotina } from '../hooks/useDados'
+import { useUi } from '../context/useUi'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { Carregando, ErroCarga } from './Estados'
 import { EtiquetaDoLimiar } from './EtiquetaDoLimiar'
 import Modal from './Modal'
+import MudancaDeIntervalo from './MudancaDeIntervalo'
 import { CampoDeFiltro, CLASSE_FILTRO, SelectDeFiltro } from './CampoDeFiltro'
 
 const COR_PADRAO = '#488399'
@@ -74,6 +76,23 @@ function FiltrosDeAlertas({ filtro, aoMudar, projetos }) {
 
 // Um card por notificação já entregue. Só o texto; borda e fundo na cor do limiar (como o alerta de entrada).
 function CartaoAlerta({ a, naoLida, aoIr }) {
+  const ui = useUi()
+  const salvar = useSalvarRegistro()
+  const [mudando, setMudando] = useState(false)
+  const [erro, setErro] = useState(null)
+  const salvarIntervalo = (dias) => {
+    setErro(null)
+    salvar.mutate(
+      { recurso: 'notificacoes', id: a.id, dados: { intervaloNotificacao: dias } },
+      {
+        onSuccess: () => {
+          setMudando(false)
+          ui.showToast(`Intervalo alterado para ${dias} ${dias === 1 ? 'dia' : 'dias'}.`)
+        },
+        onError: (e) => setErro(e.campos?.intervaloNotificacao ?? e.message),
+      }
+    )
+  }
   const cor = a.cor ?? COR_PADRAO
   const caraterRotulo = rotuloDe(caracterLimiarOpcoes, a.carater).toLowerCase()
   const fem = a.artigoElemento === 'A'
@@ -114,6 +133,14 @@ function CartaoAlerta({ a, naoLida, aoIr }) {
           que {esse} {a.tipoElemento} seja pago. O intervalo entre as notificações foi definido para{' '}
           <strong>{rotuloIntervalo(a.intervalo)}</strong>.
         </>
+      ) : a.carater === 'FINANCEIRO' ? (
+        <>
+          {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong>{' '}
+          de seu orçamento no dia <strong>{formatarData(a.ultimoEnvio)}</strong>. Essa porcentagem estava marcada como alerta{' '}
+          <strong style={{ color: `color-mix(in srgb, ${cor} 62%, black)` }}>{a.limiar}</strong>. O sistema repete o aviso enquanto o
+          consumo estiver nesse limite ou acima. O intervalo entre as notificações foi definido para{' '}
+          <strong>{rotuloIntervalo(a.intervalo)}</strong>.
+        </>
       ) : (
         <>
           {a.artigoElemento} {a.tipoElemento} <strong>{a.elemento}</strong> atingiu <strong>{rotuloValorLimiar(a.carater, a.valor)}</strong>{' '}
@@ -124,17 +151,41 @@ function CartaoAlerta({ a, naoLida, aoIr }) {
           <strong>{rotuloIntervalo(a.intervalo)}</strong>.
         </>
       )}
-      {a.destino && (
-        <div className="mt-2">
-          <Link
-            to={a.destino}
-            onClick={aoIr}
-            aria-label={`Ir para o item: ${a.tipoElemento} ${a.elemento}`}
-            className="inline-block rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
-          >
-            Ir para o item
-          </Link>
+      {(a.destino || !a.resolvido) && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          {a.destino && (
+            <Link
+              to={a.destino}
+              onClick={aoIr}
+              aria-label={`Ir para o item: ${a.tipoElemento} ${a.elemento}`}
+              className="inline-block rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
+            >
+              Ir para o item
+            </Link>
+          )}
+          {!a.resolvido && (
+            <button
+              type="button"
+              onClick={() => setMudando(true)}
+              aria-label={`Mudar intervalo do alerta ${a.limiar}`}
+              className="rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
+            >
+              Mudar intervalo
+            </button>
+          )}
         </div>
+      )}
+      {mudando && (
+        <MudancaDeIntervalo
+          alerta={a}
+          salvando={salvar.isPending}
+          erro={erro}
+          aoSalvar={salvarIntervalo}
+          aoCancelar={() => {
+            setMudando(false)
+            setErro(null)
+          }}
+        />
       )}
     </li>
   )
@@ -205,19 +256,65 @@ export function AlertasPeek({ aoIr }) {
   )
 }
 
+// Rodapé da janela de alertas: diz quando a verificação automática de prazos, pagamentos e orçamento rodou pela última vez, ou que
+// ela está desligada neste servidor (aí esses alertas só saem se alguém chamar a rotina à mão). Se o servidor não informa, some.
+function StatusDaRotina() {
+  const statusQ = useStatusDaRotina()
+  const s = statusQ.data
+  if (!s) return null
+  const ultima = s.ultimaExecucao
+  const hora = ultima?.concluidaEm ? String(ultima.concluidaEm).slice(11, 16) : null
+  return (
+    <p className="mt-4 border-t border-border-faint pt-3 text-xs text-muted-3">
+      {!s.agendadorAtivo
+        ? 'A verificação diária automática de prazos e pagamentos está desligada neste servidor: esses alertas só saem quando a rotina é executada manualmente.'
+        : `Prazos, pagamentos e orçamento são verificados todo dia às ${s.horario}. ${
+            ultima
+              ? `Última verificação: ${formatarData(ultima.data)}${hora ? ` às ${hora}` : ''} (${ultima.alertasDisparados} ${ultima.alertasDisparados === 1 ? 'alerta' : 'alertas'}).`
+              : 'Ainda não rodou neste servidor.'
+          }`}
+    </p>
+  )
+}
+
 // Janela (center peek) do sino do menu superior, aberta pelo UiProvider. Esc, clique fora ou ✕ fecham.
 export default function AlertasModal({ aoFechar }) {
+  const ui = useUi()
+  const naoLidas = useNaoLidas()
+  const n = naoLidas.length
   return (
     <Modal aoFechar={aoFechar} z={50} ariaLabelledBy="titulo-peek-alertas" className="max-h-[90vh] w-full max-w-3xl overflow-y-auto p-6">
-      <div className="mb-5 flex items-center justify-between">
-        <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
-          Alertas
-        </h2>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
+            Alertas
+          </h2>
+          {n > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={ui.abrirResumo}
+                title="Abre o resumo dos alertas não lidos"
+                className="rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
+              >
+                Resumo ({n} {n === 1 ? 'não lido' : 'não lidos'})
+              </button>
+              <button
+                type="button"
+                onClick={() => naoLidas.forEach((x) => darCiencia(x.id))}
+                className="rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-muted-1 hover:bg-app-bg"
+              >
+                Marcar todos como lidos
+              </button>
+            </>
+          )}
+        </div>
         <button type="button" onClick={aoFechar} aria-label="Fechar" className="text-lg text-muted-3 hover:text-ink">
           ✕
         </button>
       </div>
       <AlertasPeek aoIr={aoFechar} />
+      <StatusDaRotina />
     </Modal>
   )
 }

@@ -9,7 +9,7 @@ export function UiProvider({ children }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [alertasAberto, setAlertasAberto] = useState(false)
-  const [revisao, setRevisao] = useState(0) // a cada clique no sino com não lidas, recomeça a fila no centro da tela
+  const [revisao, setRevisao] = useState(0) // a cada clique em "Resumo" na central, recomeça a fila no centro da tela
   const [toastMsg, setToastMsg] = useState(null)
   const timerToast = useRef(null)
 
@@ -46,13 +46,10 @@ export function UiProvider({ children }) {
       showToast,
       openAlertas: () => setAlertasAberto(true),
       revisao,
-      // Leva a pessoa à página inicial, com a pilha de alertas (as não lidas) na tela.
-      reverNaoLidas: () => {
-        navigate('/dashboard')
-        setRevisao((n) => n + 1)
-      },
+      // Abre a janela-resumo com os alertas não lidos por cima da tela atual (botão "Resumo" da central de alertas).
+      abrirResumo: () => setRevisao((n) => n + 1),
     }),
-    [openForm, showToast, revisao, navigate]
+    [openForm, showToast, revisao]
   )
 
   return (

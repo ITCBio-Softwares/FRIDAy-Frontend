@@ -1,4 +1,5 @@
 import { COORDENADOR_LEGADO } from './auxiliares'
+import { fatiasParaPayload } from '../data/divisaoRubrica'
 
 const REGEX_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const REGEX_MES = /^\d{4}-(0[1-9]|1[0-2])$/
@@ -28,6 +29,7 @@ function validarCampo(campo, valor, emEdicao) {
   const exigido = campo.obrigatorio === true || (campo.obrigatorio === 'criacao' && !emEdicao)
 
   if (campo.tipo === 'booleano') return null
+  if (campo.tipo === 'divisaoEtapas') return null // a soma é conferida em `validar` do formulário (precisa das etapas)
   if (campo.tipo === 'listaResponsaveis') return null // só se escolhe quem já está no cadastro: não há texto a validar
   if (campo.tipo === 'limiares') {
     // Linha "começada" (algum campo preenchido) exige os 4; uma linha totalmente vazia é descartada em
@@ -106,7 +108,7 @@ export function validarFormulario(spec, dados, emEdicao, listas = {}) {
     const erro = validarCampo(campo, dados[campo.chave], emEdicao)
     if (erro) erros[campo.chave] = erro
   }
-  const cruzados = spec.validar ? spec.validar(dados) : {}
+  const cruzados = spec.validar ? spec.validar(dados, listas) : {}
   for (const [chave, mensagem] of Object.entries(cruzados)) {
     if (!erros[chave]) erros[chave] = mensagem
   }
@@ -124,6 +126,13 @@ export function montarPayload(spec, dados, emEdicao, listas = {}) {
     // salvar (ver criarLimiaresNovos em PaginaFormulario.jsx); `etapasFinanceiroProjeto` vira POST
     // /etapas-financeiro à parte do mesmo jeito (ver criarEtapasFinanceiro).
     if (campo.tipo === 'limiares' || campo.tipo === 'etapasFinanceiroProjeto') continue
+    // A divisão da rubrica entre as etapas vira `fatias` (manual) ou `redistribuicaoAutomatica` (voltar ao automático).
+    if (campo.tipo === 'divisaoEtapas') {
+      if (dados[campo.chave]?.manual) payload.fatias = fatiasParaPayload(dados[campo.chave])
+      else if (emEdicao && (listas.rubricasEtapa ?? []).some((f) => f.rubricaId === dados.id && f.ajustadoManualmente))
+        payload.redistribuicaoAutomatica = true
+      continue
+    }
     const bruto = dados[campo.chave]
     let valor
 

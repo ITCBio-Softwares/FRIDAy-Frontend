@@ -26,18 +26,33 @@ describe('AlertasModal', () => {
       expect(cards[2]).toHaveTextContent('no dia 01/09/2026')
     })
 
-    it('o texto do card segue o modelo: periodicidade, conclusão e intervalo', async () => {
+    it('o texto do card de orçamento diz que o aviso se repete enquanto o consumo estiver no limite', async () => {
       renderizarNaRota(rotas, '/')
       const card = (await screen.findAllByRole('listitem'))[1]
       expect(card).toHaveTextContent(
-        'O sistema enviará notificações periódicas até que esse projeto seja marcado como concluído. O intervalo entre as notificações foi definido para 7 dias.'
+        'O sistema repete o aviso enquanto o consumo estiver nesse limite ou acima. O intervalo entre as notificações foi definido para 7 dias.'
       )
     })
 
-    it('não tem botões: é só leitura', async () => {
+    it('o único botão dos cards é "Mudar intervalo" (alerta já resolvido não tem)', async () => {
       renderizarNaRota(rotas, '/')
-      await screen.findByRole('list', { name: 'Notificações entregues' })
-      await waitFor(() => expect(screen.queryByRole('button')).not.toBeInTheDocument())
+      const lista = await screen.findByRole('list', { name: 'Notificações entregues' })
+      const botoes = within(lista).getAllByRole('button')
+      expect(botoes.length).toBeGreaterThan(0)
+      expect(botoes.every((b) => /^Mudar intervalo do alerta/.test(b.getAttribute('aria-label')))).toBe(true)
+    })
+
+    it('"Mudar intervalo" no card da central muda o intervalo do alerta, também depois do primeiro aviso', async () => {
+      const { usuario } = renderizarNaRota(rotas, '/')
+      const lista = await screen.findByRole('list', { name: 'Notificações entregues' })
+      const card = within(lista).getAllByRole('listitem')[1]
+      await usuario.click(within(card).getByRole('button', { name: /Mudar intervalo/ }))
+      const dialogo = await screen.findByRole('dialog')
+      expect(dialogo).toHaveTextContent('Intervalo atual: 7 dias')
+      await usuario.type(within(dialogo).getByRole('textbox'), '2')
+      await usuario.click(within(dialogo).getByRole('button', { name: 'Salvar' }))
+      await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Intervalo alterado para 2 dias.'))
+      await waitFor(() => expect(within(lista).getAllByRole('listitem')[1]).toHaveTextContent('definido para 2 dias'))
     })
 
     it('mostra 10 cards de início e libera mais 10 a cada "Ver mais"', async () => {

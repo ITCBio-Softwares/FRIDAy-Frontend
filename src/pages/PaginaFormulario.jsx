@@ -16,7 +16,7 @@ import { FORM_SPECS, listasNecessarias, montarOpcoesDoCampo, valorPadrao } from 
 import { prefillDaUrl } from '../forms/rotas'
 import { campoEditavel, campoVisivel, montarPayload, validarFormulario } from '../forms/validacao'
 import CampoFormulario from '../components/formulario/CampoFormulario'
-import { DivisaoPorEtapa, SaldoDaRubrica } from '../components/formulario/PreviasDoFormulario'
+import { SaldoDaRubrica } from '../components/formulario/PreviasDoFormulario'
 import { DialogoAviso, DialogoConfirmacao } from '../components/Dialogos'
 import { Carregando, ErroCarga } from '../components/Estados'
 import { BotaoPrimario, BotaoSecundario } from '../components/Botoes'
@@ -61,7 +61,7 @@ const DialogoDescartar = ({ aoConfirmar, aoCancelar }) => (
 )
 
 // Campos de lista (várias linhas): não são validados ao sair do foco, só ao salvar (ver `validarAoSair`).
-const TIPOS_DE_LISTA = ['etapasFinanceiroProjeto', 'limiares', 'itensDeducao']
+const TIPOS_DE_LISTA = ['etapasFinanceiroProjeto', 'limiares', 'itensDeducao', 'divisaoEtapas']
 
 // Índice das seções de um formulário longo: um botão por seção que rola até ela, com o número de erros que ela tem.
 function IndiceDeSecoes({ secoes, campos, erros }) {
@@ -291,6 +291,7 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
         desabilitado={semOpcoes || !campoEditavel(campo, emEdicao)}
         opcoes={opcoes}
         aoMudar={alterar(campo.chave)}
+        contexto={{ dados, listas }}
       />
     )
     // `mostrarSaldo`: o saldo restante da rubrica escolhida aparece ao lado do select (dedução).
@@ -300,17 +301,6 @@ function Formulario({ spec, id, inicial, listas, falhaAoCarregar }) {
         <div key={campo.chave} className="flex flex-col gap-4 sm:flex-row sm:items-start" onBlur={(e) => validarAoSair(campo, e)}>
           <div className="min-w-0 flex-1">{controle}</div>
           <SaldoDaRubrica fatia={fatia} />
-        </div>
-      )
-    }
-    // `mostrarDivisaoEtapas`: preview de como o valor total da rubrica se divide pelas etapas
-    // financeiras do projeto escolhido (DivisaoPorEtapa) — logo abaixo do campo de valor.
-    if (campo.mostrarDivisaoEtapas) {
-      const etapasDoProjeto = (listas.etapasFinanceiro ?? []).filter((ef) => ef.projetoId === dados.projetoId)
-      return (
-        <div key={campo.chave} className="min-w-0" onBlur={(e) => validarAoSair(campo, e)}>
-          {controle}
-          <DivisaoPorEtapa valorOrcado={Number(dados[campo.chave]) || 0} etapasFinanceiro={etapasDoProjeto} />
         </div>
       )
     }

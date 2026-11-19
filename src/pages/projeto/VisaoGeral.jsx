@@ -8,6 +8,7 @@ import { Carregando, ErroCarga } from '../../components/Estados'
 import Icon from '../../components/Icon'
 import { BotaoIcone } from '../../components/Botoes'
 import PainelDeRisco from './PainelDeRisco'
+import NotificarProjeto from './NotificarProjeto'
 
 const hoje = hojeLocal
 const estiloSituacao = {
@@ -96,6 +97,7 @@ export default function VisaoGeral({ projeto, aoAbrirRubrica }) {
           <div className="mb-3 font-mono text-xs text-muted-4">
             {formatarData(projeto.dataInicio)} - {formatarData(projeto.dataFim)}
           </div>
+          <NotificarProjeto projetoId={projeto.id} />
           {projeto.status?.length > 0 && (
             <div className="mb-2 flex flex-wrap gap-1.5">
               {projeto.status.map((s) => (

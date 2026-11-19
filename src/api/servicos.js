@@ -97,6 +97,10 @@ export const servicos = {
     listarComInativos: () => listarProjetos(true),
     // Reativa o projeto inativo e o financiador dele, se estiver inativo (`POST /projetos/{id}/reativar`).
     reativar: (id) => gravando(api.post(`/projetos/${id}/reativar`), '/projetos', '/financiadores'),
+    // Alertas deste projeto para a pessoa logada (`GET`/`PUT /projetos/{id}/alertas/me`): `{ notificar, receberAlertasEmail,
+    // receberAlertasSistema, todosOsProjetos }`. Ligar sem nenhum canal ligado liga o sistema e passa a receber só deste projeto.
+    alertas: (id) => api.get(`/projetos/${id}/alertas/me`),
+    definirAlertas: (id, notificar) => api.put(`/projetos/${id}/alertas/me`, { notificar }),
     obter: obterProjeto,
     // Conciliação do projeto: { valorOrcado, totalExecutado, saldo, porcentagemExecutada } (calculada no backend).
     dadosFinanceiros: (id) => api.get(`/projetos/${id}/dados-financeiros`),
@@ -173,6 +177,9 @@ export const servicos = {
   notificacoes: {
     ...crud('/notificacoes'),
     listar: () => listarTudo('/notificacoes?resolvido=false'),
+    // Situação do agendador da rotina diária de alertas (`GET /notificacoes/rotina-diaria/status`): `{ agendadorAtivo, horario,
+    // fuso, ultimaExecucao: { data, concluidaEm, alertasDisparados } | null }`. Prazos e pagamentos só alertam se ela rodar.
+    statusDaRotina: () => api.get('/notificacoes/rotina-diaria/status'),
     // Histórico do sino: as que o sistema já entregou (`ultimoEnvio`), resolvidas ou não.
     // Filtros do backend (GET /notificacoes): projetoId, carater, dataInicio e dataFim (AAAA-MM-DD, comparados ao
     // dia do último envio). Vazios não vão na consulta.
@@ -198,10 +205,13 @@ export const servicos = {
     sistema: () => api.get('/configuracoes/sistema'),
     atualizarSistema: (tokenValidadeHoras) => api.put('/configuracoes/sistema', { tokenValidadeHoras }),
   },
-  // Tema da pessoa logada (`GET`/`PUT /usuarios/me/preferencias`, `{ tema: 'claro' | 'escuro' }`).
+  // Preferências da pessoa logada (`GET`/`PUT /usuarios/me/preferencias`): `tema` ('claro' | 'escuro') e os alertas: canais
+  // `receberAlertasEmail` (e-mail do login; padrão desligado) e `receberAlertasSistema` (sino e janela de alertas; padrão ligado),
+  // cada um liga e desliga sozinho (só e-mail, só sistema, os dois ou nenhum), e `todosOsProjetos` (de todos os projetos ou só dos
+  // marcados, vale para os dois canais). `atualizar` aceita o tema (texto) ou um objeto parcial: só o que vier é alterado.
   preferencias: {
     obter: () => api.get('/usuarios/me/preferencias'),
-    atualizar: (tema) => api.put('/usuarios/me/preferencias', { tema }),
+    atualizar: (dados) => api.put('/usuarios/me/preferencias', typeof dados === 'string' ? { tema: dados } : dados),
   },
   usuarios: {
     ...crud('/usuarios'),

@@ -48,7 +48,7 @@ async function esperarQuieto() {
 
 const TETOS = {
   Dashboard: 7,
-  'Projeto / Visão Geral': 11,
+  'Projeto / Visão Geral': 12, // +1: GET /projetos/{id}/alertas/me, o estado do toggle "Quero ser notificado"
   'Projeto / Orçamento': 12,
   'Consulta de Lançamentos': 7,
   'Novo lançamento': 5,

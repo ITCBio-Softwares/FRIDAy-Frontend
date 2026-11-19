@@ -2,6 +2,7 @@ import { ApiError } from '../client'
 import * as fixturesTeste from './fixtures'
 import * as fixturesDemo from './fixturesDemo'
 import { dividirPorEtapas } from '../../data/financeiro'
+import { aplicarPlano, ehManual, planejarManual, planejarReescala } from './divisao'
 import { BR, CAMPOS, CHAVES_DECIMAL, FILTROS, OBRIGATORIOS, PADROES, PAIS, UNICOS } from './esquemas'
 
 // Tabelas em memória do backend falso e o CRUD genérico: validação dos campos, listar/filtrar/paginar, ler no
@@ -214,7 +215,14 @@ function executadoDaRubrica(rubricaId) {
 // Orçamento nova (contam toda dedução lançada, não só paga — ver deduzidoDaRubricaEtapa acima).
 export function ler(tabela, item) {
   // A senha (e o hash dela) nunca voltam na resposta — UsuarioResponse do backend garante o mesmo.
-  const { senha: _senha, senhaHash: _senhaHash, ...resto } = item
+  const {
+    senha: _senha,
+    senhaHash: _senhaHash,
+    todosOsProjetos: _todos,
+    projetosAlertas: _marcados,
+    receberAlertasSistema: _sistema,
+    ...resto
+  } = item
   const base = { criadoEm: '2026-09-01T10:00:00', atualizadoEm: '2026-09-01T10:00:00', ...resto }
   if (tabela === 'etapas') {
     // EtapaResponse devolve `responsaveis` (objetos completos); a lista de ids é só a ligação N–N do banco.
@@ -272,14 +280,20 @@ function checarEtapaAberta(tabela, dados, itemAtual) {
 
 // RubricaService do backend: criar a rubrica, ou mudar o valor aprovado dela, gera ou recalcula uma fatia por etapa
 // financeira do projeto (proporcional ao valor distribuído de cada etapa), sem tocar na sobra recebida.
-export function dividirRubricaPorEtapas(rubrica) {
+export function dividirRubricaPorEtapas(rubrica, { preservarManual = true } = {}) {
+  // Divisão manual: só reescala (mantém as proporções); se as etapas não batem mais com as fatias, ou `preservarManual` é falso,
+  // volta ao automático e a rubrica deixa de ser "manual".
+  if (preservarManual && ehManual(rubrica.id)) {
+    const plano = planejarReescala(rubrica.id, rubrica.valorOrcado, rubrica.projetoId)
+    if (plano) return aplicarPlano(rubrica, plano, true, novoIdDeFatia, agora)
+  }
   const etapas = tabelas.etapasFinanceiro.filter((e) => e.projetoId === rubrica.projetoId)
   for (const f of dividirPorEtapas(Number(rubrica.valorOrcado) || 0, etapas)) {
     const existente = tabelas.rubricasEtapa.find((re) => re.rubricaId === rubrica.id && re.etapaFinanceiroId === f.etapaFinanceiroId)
     if (existente) Object.assign(existente, { valorBase: f.valorBase, ajustadoManualmente: false, atualizadoEm: agora() })
     else {
       tabelas.rubricasEtapa.push({
-        id: `rubricasEtapa${++sequencia}`,
+        id: novoIdDeFatia(),
         rubricaId: rubrica.id,
         etapaFinanceiroId: f.etapaFinanceiroId,
         valorBase: f.valorBase,
@@ -291,6 +305,7 @@ export function dividirRubricaPorEtapas(rubrica) {
     }
   }
 }
+const novoIdDeFatia = () => `rubricasEtapa${++sequencia}`
 
 // EtapaResponsavelService: só entram responsáveis que existem e estão ativos (ou já estavam ligados à etapa); 422 senão.
 function checarResponsaveisDaEtapa(ids, etapaAtual) {
@@ -339,9 +354,19 @@ export function crud(metodo, tabela, id, corpo, params) {
       if (tabela === 'responsaveis') normalizarResponsavel(dados)
       if (tabela === 'etapas') checarResponsaveisDaEtapa(dados.responsaveisIds, null)
       if (tabela === 'projetos') aplicarCoordenador(dados)
+      // Rubrica com divisão manual: valida antes de criar (soma 100%, etapas encerradas), como o RubricaService.
+      let plano = null
+      if (tabela === 'rubricas' && corpo?.fatias?.length) {
+        if (!tabelas.etapasFinanceiro.some((e) => e.projetoId === dados.projetoId))
+          throw new ApiError(422, 'O projeto não tem etapas financeiras para distribuir a rubrica.')
+        plano = planejarManual(null, dados.valorOrcado, dados.projetoId, corpo.fatias)
+      }
       const novo = { id: `${tabela[0]}${++sequencia}`, ...dados, criadoEm: agora(), atualizadoEm: agora() }
       itens.push(novo)
-      if (tabela === 'rubricas') dividirRubricaPorEtapas(novo)
+      if (tabela === 'rubricas') {
+        if (plano) aplicarPlano(novo, plano, true, novoIdDeFatia, agora)
+        else dividirRubricaPorEtapas(novo)
+      }
       return ler(tabela, novo)
     }
   }
@@ -357,6 +382,8 @@ export function crud(metodo, tabela, id, corpo, params) {
     validar(tabela, { ...item, ...dados }, { criando: false, idAtual: id })
     checarPais(tabela, dados)
     if (tabela === 'usuarios' && dados.senha) dados.senha = undefined // a senha nunca volta
+    // Depois de criado, só o próprio usuário muda o recebimento de alertas (preferências); o PUT do cadastro ignora o campo.
+    if (tabela === 'usuarios') delete dados.receberAlertasEmail
     checarEtapaAberta(tabela, dados, item)
     if (tabela === 'responsaveis') normalizarResponsavel(dados)
     if (tabela === 'etapas' && 'responsaveisIds' in dados) {
@@ -367,13 +394,26 @@ export function crud(metodo, tabela, id, corpo, params) {
     // Como o RubricaEtapaService real: mudar o valor-base sem dizer `ajustadoManualmente` marca a fatia como ajustada à mão.
     if (tabela === 'rubricasEtapa' && 'valorBase' in dados && !('ajustadoManualmente' in dados)) dados.ajustadoManualmente = true
     const valorMudou = tabela === 'rubricas' && 'valorOrcado' in dados && Number(dados.valorOrcado) !== Number(item.valorOrcado)
+    // Rubrica: valida a divisão antes de gravar qualquer coisa (a rubrica não fica com o valor novo e a divisão recusada).
+    let plano = null
+    let voltarAoAutomatico = false
+    if (tabela === 'rubricas') {
+      const valorFinal = dados.valorOrcado ?? item.valorOrcado
+      if (corpo?.fatias?.length) plano = planejarManual(item.id, valorFinal, item.projetoId, corpo.fatias)
+      else if (corpo?.redistribuicaoAutomatica) voltarAoAutomatico = true
+      else if (valorMudou && ehManual(item.id)) planejarReescala(item.id, valorFinal, item.projetoId)
+    }
     const nomeAntigo = item.nome
     Object.assign(item, dados, { atualizadoEm: agora() })
     // Renomear um responsável atualiza o nome de coordenador dos projetos que ele coordena (ProjetoRepository).
     if (tabela === 'responsaveis' && item.nome !== nomeAntigo) {
       for (const p of tabelas.projetos) if (p.coordenadorId === item.id) p.coordenador = item.nome
     }
-    if (valorMudou) dividirRubricaPorEtapas(item)
+    if (tabela === 'rubricas') {
+      if (plano) aplicarPlano(item, plano, true, novoIdDeFatia, agora)
+      else if (voltarAoAutomatico) dividirRubricaPorEtapas(item, { preservarManual: false })
+      else if (valorMudou) dividirRubricaPorEtapas(item)
+    }
     return ler(tabela, item)
   }
   if (metodo === 'DELETE') {

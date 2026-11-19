@@ -1,6 +1,7 @@
 import { hashSenha, verificarSenha } from './senhas'
 import { tokenAtual } from '../sessao'
 import { ApiError } from '../client'
+import { alertasDoProjeto, canais as canaisDeAlerta, definirPreferenciasDeAlertas, filtrarNotificacoes } from './alertas'
 import { achar, agora, comoBackend, crud, fatiar, ler, naoEncontrado, reativarRegistro, reiniciarTabelas, tabelas } from './crud'
 import {
   encerrarEtapaFinanceiro,
@@ -77,23 +78,47 @@ export async function tratar(metodo, caminho, corpo) {
   }
   if (recurso === 'usuarios' && id === 'me' && !acao && metodo === 'GET') return comoBackend(ler('usuarios', logado))
 
-  // Preferências do usuário logado (UsuarioPreferenciaService): `tema` claro (padrão) ou escuro; `extra="forbid"`.
+  // Preferências do usuário logado (UsuarioPreferenciaService): `tema` claro (padrão) ou escuro e os alertas (canais e-mail e
+  // sistema, e `todosOsProjetos`; ver ./alertas); `extra="forbid"`.
   if (recurso === 'usuarios' && id === 'me' && acao === 'preferencias') {
     const guardada = () => tabelas.preferencias.find((p) => p.usuarioId === logado.id)
-    if (metodo === 'GET') return comoBackend({ tema: guardada()?.tema ?? 'claro', atualizadoEm: guardada()?.atualizadoEm ?? null })
+    const resposta = () =>
+      comoBackend({ tema: guardada()?.tema ?? 'claro', ...canaisDeAlerta(logado), atualizadoEm: guardada()?.atualizadoEm ?? null })
+    if (metodo === 'GET') return resposta()
     if (metodo === 'PUT') {
-      const extras = Object.keys(corpo ?? {}).filter((k) => k !== 'tema')
+      const aceitos = ['tema', 'receberAlertasEmail', 'receberAlertasSistema', 'todosOsProjetos']
+      const extras = Object.keys(corpo ?? {}).filter((k) => !aceitos.includes(k))
       if (extras.length > 0) throw new ApiError(422, 'Alguns campos estão inválidos.', { [extras[0]]: 'Extra inputs are not permitted' })
       if (corpo?.tema != null && !['claro', 'escuro'].includes(corpo.tema))
         throw new ApiError(422, 'Alguns campos estão inválidos.', { tema: "Input should be 'claro' or 'escuro'" })
+      definirPreferenciasDeAlertas(logado, corpo)
       if (corpo?.tema != null) {
         const atual = guardada()
         if (atual) Object.assign(atual, { tema: corpo.tema, atualizadoEm: agora() })
         else tabelas.preferencias.push({ usuarioId: logado.id, tema: corpo.tema, atualizadoEm: agora() })
       }
-      return comoBackend({ tema: guardada()?.tema ?? 'claro', atualizadoEm: guardada()?.atualizadoEm ?? null })
+      return resposta()
     }
   }
+
+  // Alertas de um projeto, da pessoa logada (AlertasUsuarioService): `GET`/`PUT /projetos/{id}/alertas/me` (ver ./alertas).
+  if (recurso === 'projetos' && id && acao === 'alertas' && rota.split('/').filter(Boolean)[3] === 'me')
+    return comoBackend(alertasDoProjeto(logado, id, metodo, corpo))
+
+  // Situação do agendador da rotina diária de alertas (RotinaAgendadaService.status): ligado, horário e a última execução.
+  if (recurso === 'notificacoes' && id === 'rotina-diaria' && acao === 'status' && metodo === 'GET') {
+    const hoje = new Date().toISOString().slice(0, 10)
+    return comoBackend({
+      agendadorAtivo: true,
+      horario: '07:00',
+      fuso: 'America/Sao_Paulo',
+      ultimaExecucao: { data: hoje, concluidaEm: `${hoje}T07:00:03`, alertasDisparados: 2 },
+    })
+  }
+
+  // As notificações da lista (sino e janela de alertas) respeitam o canal sistema e os projetos da pessoa logada.
+  if (recurso === 'notificacoes' && !id && metodo === 'GET')
+    return comoBackend(filtrarNotificacoes(crud(metodo, recurso, id, corpo, params), logado))
 
   // Configurações do sistema (ConfiguracaoSistemaService): validade do token JWT, inteiro de 1 a 168 horas.
   if (recurso === 'configuracoes' && id === 'sistema') {

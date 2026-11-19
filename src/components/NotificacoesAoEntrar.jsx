@@ -5,16 +5,16 @@ import { useAdiadas, useNaoLidas } from '../hooks/useAdiadas'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
 import { useUi } from '../context/useUi'
 import { adiar, darCiencia, deveMostrar, lerVistas, montarAlerta, rotuloIntervalo, textoSobre } from '../data/notificacoes'
-import { InputNumerico } from './formulario/campos/InputNumerico'
 import { EtiquetaDoLimiar } from './EtiquetaDoLimiar'
 import Modal from './Modal'
+import MudancaDeIntervalo from './MudancaDeIntervalo'
 
 const COR_PADRAO = '#488399'
 
 // Ao entrar no app (uma vez por carregamento da página), mostra UMA janela-resumo com todas as notificações de limiar
 // que precisam da atenção da pessoa (ver `deveMostrar` em data/notificacoes.js). As que a pessoa deixou para "ler
 // depois" não entram aqui: ficam como não lidas no sino, e cada clique nele leva à página inicial e traz o resumo delas
-// de volta (`ui.revisao`); quando o resumo acaba, abre a central de alertas. Falhas ao carregar não atrapalham quem
+// de volta pelo botão "Resumo" da central (`ui.revisao`); quando o resumo acaba, abre a central de alertas. Falhas ao carregar não atrapalham quem
 // entra: o resumo simplesmente não aparece.
 export default function NotificacoesAoEntrar() {
   const ui = useUi()
@@ -103,6 +103,7 @@ function ResumoDeAlertas({ candidatas, aoTerminar }) {
         <button
           type="button"
           onClick={lerDepois}
+          title="Leva os alertas para a central, no sino, como não lidos"
           className="absolute left-3 top-3 rounded-md border border-border bg-app-bg px-2.5 py-1 text-xs font-medium text-muted-1 outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-muted-3"
         >
           Ler depois
@@ -198,76 +199,5 @@ function CartaoDoResumo({ alerta, aoDarCiencia, aoMudarIntervalo, aoIr }) {
         </button>
       </div>
     </li>
-  )
-}
-
-// Segundo pop-up: intervalo atual e caixa para digitar o novo (dias inteiros, 1 ou mais).
-function MudancaDeIntervalo({ alerta, salvando, erro, aoSalvar, aoCancelar }) {
-  const [texto, setTexto] = useState('')
-  const cor = alerta.cor ?? COR_PADRAO
-  const novo = Number(texto)
-  const valido = texto.trim() !== '' && Number.isInteger(novo) && novo >= 1
-
-  return (
-    <Modal
-      aoFechar={aoCancelar}
-      fecharNoClique={false}
-      z={70}
-      as="form"
-      ariaLabelledBy="titulo-mudanca-intervalo"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (valido && !salvando) aoSalvar(novo)
-      }}
-      className="w-full max-w-sm overflow-hidden border-2"
-      style={{ borderColor: cor, '--cor-alerta': cor }}
-    >
-      <div className="flex flex-col gap-3 px-6 py-5">
-        <h2 id="titulo-mudanca-intervalo" className="text-center font-serif text-xl font-semibold">
-          Mudança de Intervalo
-        </h2>
-        <p className="text-center">
-          Intervalo atual: <strong>{rotuloIntervalo(alerta.intervalo)}</strong>
-        </p>
-        <label className="flex items-center justify-center gap-2">
-          Novo intervalo (dias):
-          <InputNumerico
-            aceitaDecimal={false}
-            valor={texto}
-            aoMudar={setTexto}
-            aria-invalid={texto !== '' && !valido}
-            className="w-24 rounded-md border-2 border-border px-2 py-1 text-center outline-none focus:border-[var(--cor-alerta)]"
-          />
-        </label>
-        {texto !== '' && !valido && (
-          <p role="alert" className="text-center text-sm text-critical">
-            Informe um número inteiro de dias, 1 ou mais.
-          </p>
-        )}
-        {erro && (
-          <p role="alert" className="text-center text-sm text-critical">
-            {erro}
-          </p>
-        )}
-      </div>
-      <div className="grid grid-cols-2 border-t-2" style={{ borderColor: cor }}>
-        <button
-          type="button"
-          onClick={aoCancelar}
-          className="border-r-2 px-4 py-3 font-medium text-ink outline-none hover:brightness-95 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--cor-alerta)]"
-          style={{ borderColor: cor, background: `color-mix(in srgb, ${cor} 16%, var(--color-surface))` }}
-        >
-          Cancelar
-        </button>
-        <button
-          type="submit"
-          disabled={!valido || salvando}
-          className="px-4 py-3 font-semibold outline-none hover:brightness-95 disabled:opacity-50 focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-[var(--foco)]"
-          style={{ background: cor, color: textoSobre(cor), '--foco': textoSobre(cor) }}
-        >
-          {salvando ? 'Salvando…' : 'Salvar'}
-        </button>
-      </div>
-    </Modal>
   )
 }

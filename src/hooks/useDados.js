@@ -36,6 +36,9 @@ export const useNotificacoes = (opcoes) => useLista(CHAVES.notificacoes, servico
 // `filtros`: { projetoId, carater, dataInicio, dataFim } — o backend filtra (GET /notificacoes).
 export const useNotificacoesEntregues = (filtros = {}, opcoes) =>
   useQuery({ queryKey: [CHAVES.notificacoesEntregues, filtros], queryFn: () => servicos.notificacoes.listarEntregues(filtros), ...opcoes })
+// Situação do agendador da rotina diária de alertas (ligado?, horário e última execução): rodapé da janela de alertas.
+export const useStatusDaRotina = (opcoes) =>
+  useQuery({ queryKey: [CHAVES.notificacoes, 'rotina-status'], queryFn: servicos.notificacoes.statusDaRotina, retry: false, ...opcoes })
 // Números do painel; com `instituicao` (ITCBIO ou UFPE), só dos projetos dela.
 export const useDashboard = (instituicao) =>
   useQuery({ queryKey: [CHAVES.dashboard, instituicao ?? null], queryFn: () => servicos.dashboard(instituicao) })
@@ -146,6 +149,26 @@ export function useReativarRegistro() {
     onSuccess: (_resposta, { recurso, id }) => {
       cliente.removeQueries({ queryKey: [CHAVES[recurso] ?? recurso, id] })
       invalidarRecursos(cliente, REATIVAR_AFETA[recurso] ?? [recurso])
+    },
+  })
+}
+
+// "Quero ser notificado sobre esse projeto" (visão geral): estado da pessoa logada e o toggle. Mexer nele pode ligar o canal
+// sistema e mudar "todos os projetos", então também atualiza as preferências do menu, o estado dos outros projetos e a lista de alertas.
+export const useAlertasDoProjeto = (id) =>
+  useQuery({ queryKey: [CHAVES.projetos, id, 'alertas'], queryFn: () => servicos.projetos.alertas(id), enabled: !!id })
+
+export function useDefinirAlertasDoProjeto(id) {
+  const cliente = useQueryClient()
+  return useMutation({
+    mutationFn: (notificar) => servicos.projetos.definirAlertas(id, notificar),
+    onSuccess: (resposta) => {
+      cliente.setQueryData([CHAVES.projetos, id, 'alertas'], resposta)
+      cliente.invalidateQueries({ queryKey: [CHAVES.preferencias] })
+      invalidarRecurso(cliente, 'notificacoes') // o sino e a janela de alertas dependem dos projetos que a pessoa recebe
+      cliente.invalidateQueries({
+        predicate: ({ queryKey: [raiz, outro, terceiro] }) => raiz === CHAVES.projetos && outro !== id && terceiro === 'alertas',
+      })
     },
   })
 }

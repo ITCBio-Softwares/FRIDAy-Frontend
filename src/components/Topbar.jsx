@@ -103,7 +103,7 @@ export default function Topbar() {
         </button>
         {/* Com não lidas ("Ler depois"), o clique leva à página inicial com a pilha de alertas no centro da tela; sem elas, abre a janela de alertas. */}
         <button
-          onClick={naoLidas > 0 ? ui.reverNaoLidas : ui.openAlertas}
+          onClick={ui.openAlertas}
           title={naoLidas > 0 ? `Alertas — ${naoLidas} não ${naoLidas === 1 ? 'lido' : 'lidos'}` : 'Alertas'}
           aria-label={naoLidas > 0 ? `Alertas (${naoLidas} não ${naoLidas === 1 ? 'lido' : 'lidos'})` : 'Alertas'}
           className="relative flex h-9 w-9 items-center justify-center rounded-[9px] border border-border-soft hover:bg-app-bg"
