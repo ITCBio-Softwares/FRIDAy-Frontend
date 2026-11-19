@@ -14,7 +14,7 @@ const COR_PADRAO = '#488399'
 // Ao entrar no app (uma vez por carregamento da página), mostra UMA janela-resumo com todas as notificações de limiar
 // que precisam da atenção da pessoa (ver `deveMostrar` em data/notificacoes.js). As que a pessoa deixou para "ler
 // depois" não entram aqui: ficam como não lidas no sino, e cada clique nele leva à página inicial e traz o resumo delas
-// de volta (`ui.revisao`); quando o resumo acaba, abre a central de alertas. Falhas ao carregar não atrapalham quem
+// de volta pelo botão "Resumo" da central (`ui.revisao`); quando o resumo acaba, abre a central de alertas. Falhas ao carregar não atrapalham quem
 // entra: o resumo simplesmente não aparece.
 export default function NotificacoesAoEntrar() {
   const ui = useUi()
@@ -103,6 +103,7 @@ function ResumoDeAlertas({ candidatas, aoTerminar }) {
         <button
           type="button"
           onClick={lerDepois}
+          title="Leva os alertas para a central, no sino, como não lidos"
           className="absolute left-3 top-3 rounded-md border border-border bg-app-bg px-2.5 py-1 text-xs font-medium text-muted-1 outline-none hover:brightness-95 focus-visible:ring-2 focus-visible:ring-muted-3"
         >
           Ler depois

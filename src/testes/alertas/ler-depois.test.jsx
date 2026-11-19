@@ -8,7 +8,7 @@ import { lerAdiadas } from '../../data/notificacoes'
 import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 
 // "Ler depois" no alerta de entrada: a notificação vira não lida (selo no sino e destaque na janela de alertas) e
-// cada clique no sino a traz de volta para o centro da tela. As fixtures têm duas para mostrar ao entrar: n1 (projeto
+// o botão "Resumo" da central de alertas a traz de volta para o centro da tela (o sino abre a central direto). As fixtures têm duas para mostrar ao entrar: n1 (projeto
 // PROJ-01) e n2 (Meta 2).
 const comAlertas = (
   <>
@@ -73,40 +73,69 @@ describe('Ler depois', () => {
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
-  it('clicar no sino traz o resumo das não lidas de volta para o centro da tela; ao terminar, abre a janela de alertas', async () => {
+  it('clicar no sino abre a central direto, sem o resumo; o botão "Resumo" da central traz o resumo de volta', async () => {
     const { usuario } = renderizarNaRota(rotas, '/')
     await adiarAPilha(usuario)
 
     await usuario.click(await screen.findByRole('button', { name: 'Alertas (2 não lidos)' }))
+    const central = await screen.findByRole('dialog', { name: 'Alertas' })
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument() // nada de resumo na frente
+
+    await usuario.click(within(central).getByRole('button', { name: 'Resumo (2 não lidos)' }))
     const janela = await alerta()
     expect(janela).toHaveTextContent('PROJ-01')
     expect(janela).toHaveTextContent('Meta 2')
-    await usuario.click(screen.getByRole('button', { name: 'Marcar todos como lidos' }))
+    await usuario.click(within(janela).getByRole('button', { name: 'Marcar todos como lidos' }))
 
-    expect(await screen.findByRole('dialog', { name: 'Alertas' })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('dialog', { name: 'Alertas' })).toBeInTheDocument() // a central continua aberta
     expect(lerAdiadas()).toEqual([])
     expect(sino('Alertas')).toBeInTheDocument() // sem selo
     expect(localStorage.getItem('integrabio_notificacoes_vistas')).toContain('n1')
   })
 
-  it('"Ler depois" na revisão mantém toda a pilha como não lida e abre a janela de alertas', async () => {
+  it('"Ler depois" no resumo aberto pela central mantém toda a pilha como não lida', async () => {
     const { usuario } = renderizarNaRota(rotas, '/')
     await adiarAPilha(usuario)
     await usuario.click(await screen.findByRole('button', { name: 'Alertas (2 não lidos)' }))
+    await usuario.click(await screen.findByRole('button', { name: 'Resumo (2 não lidos)' }))
     await alerta()
     await usuario.click(screen.getByRole('button', { name: 'Ler depois' }))
-    await screen.findByRole('dialog', { name: 'Alertas' })
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
+    expect(screen.getByRole('dialog', { name: 'Alertas' })).toBeInTheDocument()
     expect(lerAdiadas()).toEqual(['n1', 'n2'])
     expect(await screen.findByRole('button', { name: 'Alertas (2 não lidos)' })).toBeInTheDocument()
   })
 
-  it('clicar no sino com não lidas leva à página inicial, com a pilha de alertas na tela', async () => {
+  it('clicar no sino com não lidas abre a central na mesma tela (não navega) e mostra o botão "Resumo"', async () => {
     localStorage.setItem('integrabio_notificacoes_adiadas', JSON.stringify(['n1']))
     localStorage.setItem('integrabio_notificacoes_vistas', JSON.stringify({ n2: new Date().toISOString() })) // só a n1 pendente
     const { usuario } = renderizarNaRota(rotas, '/topo')
     await usuario.click(await screen.findByRole('button', { name: 'Alertas (1 não lido)' }))
-    expect(await alerta()).toHaveTextContent('PROJ-01')
-    expect(localAtual()).toBe('/dashboard')
+    const central = await screen.findByRole('dialog', { name: 'Alertas' })
+    expect(within(central).getByRole('button', { name: 'Resumo (1 não lido)' })).toBeInTheDocument()
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(localAtual()).toBe('/topo')
+  })
+
+  it('"Marcar todos como lidos" na central dá ciência de todas as não lidas e some com os botões', async () => {
+    localStorage.setItem('integrabio_notificacoes_adiadas', JSON.stringify(['n1', 'n2']))
+    const { usuario } = renderizarNaRota(rotas, '/topo')
+    await usuario.click(await screen.findByRole('button', { name: 'Alertas (2 não lidos)' }))
+    const central = await screen.findByRole('dialog', { name: 'Alertas' })
+    await usuario.click(within(central).getByRole('button', { name: 'Marcar todos como lidos' }))
+    await waitFor(() => expect(lerAdiadas()).toEqual([]))
+    expect(localStorage.getItem('integrabio_notificacoes_vistas')).toContain('n2')
+    await waitFor(() => expect(within(central).queryByRole('button', { name: /^Resumo/ })).not.toBeInTheDocument())
+    expect(within(central).queryByRole('button', { name: 'Marcar todos como lidos' })).not.toBeInTheDocument()
+  })
+
+  it('sem não lidas a central não tem os botões "Resumo" nem "Marcar todos como lidos"', async () => {
+    const { usuario } = renderizarNaRota(rotas, '/topo')
+    await usuario.click(await screen.findByRole('button', { name: 'Alertas' }))
+    const central = await screen.findByRole('dialog', { name: 'Alertas' })
+    expect(within(central).queryByRole('button', { name: /^Resumo/ })).not.toBeInTheDocument()
+    expect(within(central).queryByRole('button', { name: 'Marcar todos como lidos' })).not.toBeInTheDocument()
   })
 
   it('com nenhuma não lida, o sino abre direto a janela de alertas', async () => {

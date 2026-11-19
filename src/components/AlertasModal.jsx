@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { caracterLimiarOpcoes } from '../data/enums'
 import { formatarData, rotuloDe } from '../data/formatadores'
 import { darCiencia, montarAlerta, rotuloIntervalo, rotuloValorLimiar } from '../data/notificacoes'
-import { useAdiadas } from '../hooks/useAdiadas'
+import { useAdiadas, useNaoLidas } from '../hooks/useAdiadas'
 import { useNotificacoesEntregues, useProjetos, useSalvarRegistro, useStatusDaRotina } from '../hooks/useDados'
 import { useUi } from '../context/useUi'
 import { useElementosDeAlerta } from '../hooks/useElementosDeAlerta'
@@ -279,12 +279,36 @@ function StatusDaRotina() {
 
 // Janela (center peek) do sino do menu superior, aberta pelo UiProvider. Esc, clique fora ou ✕ fecham.
 export default function AlertasModal({ aoFechar }) {
+  const ui = useUi()
+  const naoLidas = useNaoLidas()
+  const n = naoLidas.length
   return (
     <Modal aoFechar={aoFechar} z={50} ariaLabelledBy="titulo-peek-alertas" className="max-h-[90vh] w-full max-w-3xl overflow-y-auto p-6">
-      <div className="mb-5 flex items-center justify-between">
-        <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
-          Alertas
-        </h2>
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+          <h2 id="titulo-peek-alertas" className="font-serif text-lg font-semibold">
+            Alertas
+          </h2>
+          {n > 0 && (
+            <>
+              <button
+                type="button"
+                onClick={ui.abrirResumo}
+                title="Abre o resumo dos alertas não lidos"
+                className="rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-accent hover:bg-accent-soft"
+              >
+                Resumo ({n} {n === 1 ? 'não lido' : 'não lidos'})
+              </button>
+              <button
+                type="button"
+                onClick={() => naoLidas.forEach((x) => darCiencia(x.id))}
+                className="rounded-md border border-border-soft bg-surface px-3 py-1 text-sm font-medium text-muted-1 hover:bg-app-bg"
+              >
+                Marcar todos como lidos
+              </button>
+            </>
+          )}
+        </div>
         <button type="button" onClick={aoFechar} aria-label="Fechar" className="text-lg text-muted-3 hover:text-ink">
           ✕
         </button>
