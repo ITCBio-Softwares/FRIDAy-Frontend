@@ -4,7 +4,7 @@
 >
 > O arquivo é o mesmo nos dois repositórios (`docs/RESUMO_DIARIO_EMAIL.md`). A funcionalidade mexe nos **dois**: Backend (fila, serviço de resumo, e-mail, migração) e Frontend (seletor no menu do usuário, mock, testes).
 >
-> Estado deste documento: **especificação escrita, nenhuma linha da funcionalidade implementada.** Branch de trabalho: `feat/versao-2.0` (criada a partir da `feat/versao-1.1`).
+> Estado deste documento: **especificação escrita e decisões D1 a D7 confirmadas (seção 3.2); nenhuma linha da funcionalidade implementada.** Branch de trabalho: `feat/versao-2.0` (criada a partir da `feat/versao-1.1`).
 
 ## Sumário
 0. [Ponto de partida e convenções](#0-ponto-de-partida-e-convenções)
@@ -160,8 +160,9 @@ Monitor (cronograma.py | pagamento.py | financeiro.py) decide se dispara:
 - **Sem resumo vazio.**
 - Só o canal **e-mail**; sistema não muda.
 
-### 3.2 Recomendadas, **a confirmar com o responsável antes de fechar**
-| # | Pergunta | Recomendação | Por quê |
+### 3.2 Confirmadas (D1 a D7)
+Todas as recomendações abaixo foram **confirmadas** como decisões do projeto.
+| # | Pergunta | Decisão (confirmada) | Por quê |
 |---|---|---|---|
 | D1 | Os alertas de **orçamento** (que disparam na hora, ao salvar um lançamento) entram no resumo de quem escolheu "resumo"? | **Sim.** | Senão a pessoa que pediu "um e-mail por dia" ainda recebe e-mails soltos. |
 | D2 | **Endereços avulsos** podem escolher o modo? | **Sim**: o modo fica na linha de `destinatarios_email` (vale para usuário e avulso). | Uma só fonte de verdade; caixas compartilhadas também se beneficiam. Exige expor `modo_envio` nas rotas de `/configuracoes/destinatarios-email` (e, se quiser, uma tela). |
@@ -171,7 +172,7 @@ Monitor (cronograma.py | pagamento.py | financeiro.py) decide se dispara:
 | D6 | O usuário muda o modo com o e-mail **desligado**? | **Recusar com 422** ("Ligue o canal e-mail antes"). Na mesma requisição que liga o e-mail, aceitar. O seletor no Frontend só aparece com o e-mail ligado. | Evita estado confuso. A linha do destinatário preserva o modo ao desligar o e-mail. |
 | D7 | Quando o usuário **troca de "resumo" para "na hora"** e há itens pendentes? | Os pendentes **ainda saem no próximo resumo** (não se perdem, não saem soltos). | Simples e previsível; documentar na tela. |
 
-> Se o responsável responder diferente de uma recomendação, ajuste a seção correspondente deste documento **antes** de implementar, para o arquivo continuar sendo a fonte de verdade.
+> Se uma decisão mudar, ajuste a seção correspondente deste documento **antes** de implementar, para o arquivo continuar sendo a fonte de verdade.
 
 ---
 
@@ -195,7 +196,7 @@ Monitor (cronograma.py | pagamento.py | financeiro.py) decide se dispara:
 | `criado_em` | `DateTime` | Quando o alerta disparou. |
 | `enviado_em` | `DateTime`, nulo | Preenchido quando o resumo que contém o item foi **enviado com sucesso**. |
 
-- **Único parcial lógico** `(destinatario_id, notificacao_id)` enquanto `enviado_em IS NULL` (decisão D4). SQLite e Postgres tratam índices parciais de forma diferente; **garanta no código** (consultar e atualizar a linha pendente existente) e, se quiser, um índice único parcial só em Postgres. Os testes rodam em SQLite.
+- **Único parcial** `(destinatario_id, notificacao_id)` enquanto `enviado_em IS NULL` (decisão D4). **Garanta no banco, não só no código:** o alerta de orçamento dispara ao salvar um lançamento e pode concorrer com a rotina das 07:00, criando duas linhas pendentes para o mesmo par. Declare o índice único parcial no modelo e na migração com `Index(..., unique=True, postgresql_where=..., sqlite_where=...)`; o SQLAlchemy aceita os dois dialetos, então os testes em SQLite também exercitam a restrição. No código, continue consultando e atualizando a linha pendente existente (caminho normal) e trate a violação do índice como "já existe": releia e atualize.
 - Itens já enviados podem ser apagados depois de alguns dias (limpeza oportunista ao final da rotina) ou mantidos para histórico. Recomendação: **manter 30 dias** e apagar na rotina (`RESUMO_HISTORICO_DIAS`, opcional).
 
 **3) (Opcional) coluna em `execucoes_rotina`:** `resumos_enviados` inteiro, para o rodapé de status e o log de auditoria. Se não criar, registre a contagem só na descrição do log `ENVIAR_RESUMO`.
@@ -216,6 +217,7 @@ se imediatos: envia o e-mail individual como hoje, SÓ para os imediatos
 - **O alerta no sistema (sino) e o `ultimo_envio` não mudam**: o disparo continua sendo um evento único; só o e-mail é redirecionado.
 - Se `imediatos` e `resumo` estão ambos vazios, o `logger.warning` atual ("nenhum destinatário ativo") continua valendo.
 - Refatore **uma vez** (em `NotificacoesMonitoramentoService`) em vez de copiar a lógica nos três monitores: por exemplo `distribuir_alerta(limiar, notificacao, dados_do_item, enviar_imediato)` onde `enviar_imediato(emails)` é a corrotina específica de cada tipo.
+- **Refatore antes de mudar o comportamento:** o primeiro commit leva a lógica de destinatários dos três monitores para `distribuir_alerta` **sem alterar nenhum resultado** (todos os destinatários ainda são tratados como imediatos) e com a suíte antiga passando. Só no commit seguinte entra a separação imediatos × resumo e o enfileiramento. Assim o risco de regressão fica isolado e o diff do enfileiramento fica pequeno.
 
 **Na rotina diária** (`RotinaAgendadaService`): depois dos monitores, em `_executar`, chamar o novo passo:
 ```
@@ -245,7 +247,7 @@ Todos eles já existem como argumentos de `enviar_alerta_*`; reaproveite os mesm
 | `PAGAMENTO` | `deducao_id` | lançamento inativo, `PAGO`, ou projeto/rubrica inativos |
 | `FINANCEIRO` | `escopo` e `escopo_id` do limiar (`PROJETO` ou `RUBRICA`) | rubrica ou projeto inativos |
 
-Versão mínima aceitável: descartar só quando o **projeto** estiver inativo; a versão completa acima evita avisar de algo já resolvido. Em qualquer caso, registre quantos itens foram descartados no log. Os modelos (`Etapa`, `Produto`, `DeducoesMensais`, `Rubrica`, `Meta`) e os enums (`StatusCronograma.CONCLUIDA`, `StatusProduto.ENTREGUE`, `SituacaoFinanceira.PAGO`) estão em `src/models/`; as consultas devem ficar em repositórios (regras da seção 12).
+**Implemente em duas etapas, em commits separados:** (1) versão mínima, descartar só quando o **projeto** estiver inativo; (2) revalidação completa da tabela acima, que evita avisar de algo já resolvido. A etapa 2 é a parte mais trabalhosa e sujeita a erro; separá-la mantém o envio revisável e funcional sem ela. Em qualquer caso, registre quantos itens foram descartados no log. Os modelos (`Etapa`, `Produto`, `DeducoesMensais`, `Rubrica`, `Meta`) e os enums (`StatusCronograma.CONCLUIDA`, `StatusProduto.ENTREGUE`, `SituacaoFinanceira.PAGO`) estão em `src/models/`; as consultas devem ficar em repositórios (regras da seção 12).
 
 ### 4.4 O e-mail
 - **Um e-mail por destinatário** (não uma mensagem com vários destinatários). `EnvioEmailService.enviar_email` hoje coloca **todos** os destinatários no cabeçalho `To`: nos e-mails individuais atuais, isso expõe os endereços entre si. **No resumo, envie individualmente**, uma chamada de `enviar_email([email], ...)` por pessoa.
@@ -265,6 +267,8 @@ Marque `enviado_em` **somente depois** de `enviar_email` devolver `True`. Atenç
 Portanto: com `MAIL_ENABLED=False`, **não envie nem marque** (deixe pendente); trate isso como "e-mail desligado" (`logger.info`), e deixe a retenção (D3) limpar o que ficar velho.
 
 Para obter o resultado da corrotina dentro do código síncrono da rotina (que já roda numa thread sem loop), use `asyncio.run(servico.enviar_resumo_diario(...))` e leia o `bool`. **Não** use `despachar_email_seguro` aqui (ele é "dispare e esqueça" e engole o resultado).
+
+**Cuidado com `asyncio.run`:** ele só funciona porque `rodar_rotina` usa `asyncio.to_thread`, ou seja, **sem loop ativo na thread**. Se `_executar` for chamado de dentro de um loop (um teste assíncrono, uma rota `async`), `asyncio.run` levanta `RuntimeError`. Isole a chamada num único ponto (um método auxiliar do `ResumoDiarioService`) e inclua um teste que cubra o caminho da rotina em thread e o caso chamado de fora de qualquer loop.
 
 ### 4.6 Idempotência e concorrência
 - A rotina inteira já é protegida por `ExecucaoRotina` (uma por dia, `data` única). Reaproveite: o resumo roda **dentro** dessa execução, então não há dois resumos no mesmo dia, mesmo com duas instâncias.
@@ -460,14 +464,18 @@ Um commit por passo (mensagens em português, estilo do projeto), testes junto d
 
 1. **Backend: modelo e migração** (`ModoEnvioEmail`, `modo_envio`, `ItemResumoEmail`, migração) + teste da migração/modelo.
 2. **Backend: preferência** (`email_modo` em `/usuarios/me/preferencias`, `AlertasUsuarioService.definir_modo_email`, `modo_envio` nas rotas de destinatários).
-3. **Backend: enfileiramento** (refatorar o despacho dos três monitores em `NotificacoesMonitoramentoService`; separar imediatos × resumo; `enfileirar_para_resumo`).
+3. **Backend: enfileiramento**, em dois commits:
+   - 3a. **refatoração sem mudança de comportamento:** levar o despacho dos três monitores para `NotificacoesMonitoramentoService.distribuir_alerta`, suíte antiga passando (ver 4.2);
+   - 3b. separar imediatos × resumo e `enfileirar_para_resumo` (com o índice único parcial de 4.1).
 4. **Backend: e-mail** (`resumo_diario.html`, `EnvioEmailService.enviar_resumo_diario`, teste do template).
-5. **Backend: serviço do resumo** (`ResumoDiarioService.enviar_pendentes`, retenção, descarte de obsoletos, paginação de destinatários) e ligação em `RotinaAgendadaService._executar`; auditoria `ENVIAR_RESUMO`; `.architecture.json`.
+5. **Backend: serviço do resumo**, em dois commits:
+   - 5a. `ResumoDiarioService.enviar_pendentes` com retenção, paginação de destinatários, commit por destinatário, descarte mínimo (só projeto inativo) e ligação em `RotinaAgendadaService._executar`; auditoria `ENVIAR_RESUMO`; `.architecture.json`;
+   - 5b. revalidação completa das entidades (etapa, produto, lançamento, rubrica, meta; ver 4.3).
 6. **Frontend: mock + seletor + Histórico + testes**; `npm run validar-backend` e integração contra o Backend desta branch.
 7. **Documentação**: README (os dois), `docs/ESTRUTURA.md`, `docs/VERSAO_2.0.md` (changelog desta versão, no modelo de `docs/VERSAO_1.1.md`).
 8. Push na `feat/versao-2.0`; abrir PR **só se o responsável pedir**.
 
-Confirme as decisões D1 a D7 (seção 3.2) com o responsável **antes do passo 1**.
+As decisões D1 a D7 (seção 3.2) já estão confirmadas; a implementação pode começar pelo passo 1.
 
 ---
 
