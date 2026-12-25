@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import PerfilModal from './PerfilModal'
 import { BotaoTema, ValidadeDaSessao } from './PreferenciasDoMenu'
+import { demoPublica } from '../config/demo'
 
 // Ícone do usuário na Topbar, perto do sino de alertas: abre um pop-up com o tema (claro/escuro), "Editar informações", a validade da sessão (só leitura) e "Sair" —
 // mesmo padrão de abrir/fechar (clique fora ou Esc) do FiltroDeProjetos.jsx do Dashboard.
@@ -93,13 +94,16 @@ export default function MenuUsuario() {
                 Editar informações
               </button>
               <ValidadeDaSessao />
-              <button
-                type="button"
-                onClick={sair}
-                className="block w-full px-3 py-2 text-left text-sm text-[var(--color-critical)] hover:bg-[var(--color-app-bg)]"
-              >
-                Sair
-              </button>
+              {/* Na demonstração pública não há login: sair não teria para onde levar. */}
+              {!demoPublica() && (
+                <button
+                  type="button"
+                  onClick={sair}
+                  className="block w-full px-3 py-2 text-left text-sm text-[var(--color-critical)] hover:bg-[var(--color-app-bg)]"
+                >
+                  Sair
+                </button>
+              )}
             </>
           ) : (
             // Sem sessão (abriu o sistema direto pela URL): não há quem editar nem sair; dá para trocar o tema e entrar.

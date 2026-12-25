@@ -51,7 +51,7 @@ export const usuarios = [
     senhaHash: 'f74298f22209261a6dc4f3349953155d4540e367b8377d1afa92be1d553b884a',
   },
   {
-    // Conta da demonstração pública (CONTA_DEMO em src/config/demo.js): a senha aparece na tela de login da demo.
+    // Visitante da demonstração pública: a demo já abre logada com ele (SESSAO_DEMO em src/config/demo.js).
     id: 'u-visitante',
     nome: 'Visitante da Demonstração',
     email: 'visitante@example.com',

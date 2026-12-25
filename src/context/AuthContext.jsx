@@ -3,6 +3,17 @@ import { useQueryClient } from '@tanstack/react-query'
 import { servicos } from '../api/servicos'
 import { aoExpirarSessao, gravarSessao, lerSessao } from '../api/sessao'
 import { AuthContext } from './useAuth'
+import { demoPublica, SESSAO_DEMO } from '../config/demo'
+
+// Na demonstração pública (src/config/demo.js) ninguém passa pelo login: sem sessão guardada, abre a do visitante.
+// Ela é gravada antes de tudo porque o client.js lê o token da sessão guardada em cada chamada.
+const semLogin = () => (demoPublica() ? SESSAO_DEMO : null)
+function sessaoInicial() {
+  const guardada = lerSessao()
+  if (guardada) return guardada
+  gravarSessao(semLogin())
+  return semLogin()
+}
 
 // Sessão de quem está logado: { token, usuario } (guardada por api/sessao.js). O login é o `POST /login` do
 // backend (docs/LOGIN.md); o token vai em toda chamada (api/client.js) e ExigeLogin.jsx exige `autenticado`
@@ -10,7 +21,7 @@ import { AuthContext } from './useAuth'
 // ainda vale (token vencido ou usuário desativado depois de entrar derrubam a sessão).
 export function AuthProvider({ children }) {
   const cliente = useQueryClient()
-  const [sessao, setSessao] = useState(lerSessao)
+  const [sessao, setSessao] = useState(sessaoInicial)
   const token = sessao?.token
 
   const login = useCallback(async (email, senha) => {
@@ -22,9 +33,10 @@ export function AuthProvider({ children }) {
     return nova
   }, [])
 
+  // Na demo, sair (ou a sessão expirar) volta para o visitante em vez de cair no login.
   const logout = useCallback(() => {
-    gravarSessao(null)
-    setSessao(null)
+    gravarSessao(semLogin())
+    setSessao(semLogin())
     cliente.clear() // os dados em cache eram de quem saiu: a próxima pessoa não pode vê-los
   }, [cliente])
 

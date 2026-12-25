@@ -34,7 +34,7 @@ Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha
 | `VITE_RECURSO_LIMIARES` | `true` mostra o atalho "Novo limiar de alerta" no hub de cadastro (`/novo`), escondido por padrão. O "+" do Painel de Risco do projeto não depende dela. Precisa de novo build. |
 | `VITE_RECURSO_HISTORICO` | `true` (padrão no `.env`) mostra a página "Histórico de atividades" (ícone de relógio na barra superior, lê `GET /logs`). `false` a esconde. Precisa de novo build. |
 | `VITE_PERMITIR_MOCKS_EM_PRODUCAO` | `npm run build` **falha** se `VITE_USE_MOCKS=true`, para não publicar dados fictícios sem querer. Defina `true` só para uma demonstração de propósito. |
-| `VITE_DEMO_PUBLICA` | Só com `VITE_USE_MOCKS=true`: `true` mostra a conta de visitante no login e a faixa "Demonstração" em todas as telas. Ligada no `.env.demo` (`npm run build:demo`, ver [DEMO.md](./docs/DEMO.md)). |
+| `VITE_DEMO_PUBLICA` | Só com `VITE_USE_MOCKS=true`: `true` dispensa o login (o app já abre como o visitante da base de demonstração) e mostra a faixa "Demonstração" em todas as telas. Ligada no `.env.demo` (`npm run build:demo`, ver [DEMO.md](./docs/DEMO.md)). |
 | `VITE_MOCK_LATENCIA_MS` | Só para o backend falso: atraso simulado das respostas (padrão 300 ms). |
 
 ## Conectando ao backend

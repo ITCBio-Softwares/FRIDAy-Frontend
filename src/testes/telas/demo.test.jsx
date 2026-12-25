@@ -1,59 +1,81 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { Route } from 'react-router-dom'
 import Login from '../../pages/Login'
 import AvisoDemo from '../../components/AvisoDemo'
-import { gravarSessao } from '../../api/sessao'
-import { hashSenha } from '../../api/mock/senhas'
+import ExigeLogin from '../../components/ExigeLogin'
+import MenuUsuario from '../../components/MenuUsuario'
+import { gravarSessao, lerSessao } from '../../api/sessao'
 import { usuarios as usuariosDemo } from '../../api/mock/fixturesDemo'
-import { CONTA_DEMO, demoPublica } from '../../config/demo'
-import { renderizarNaRota } from '../suporte/utilitarios'
+import { demoPublica, SESSAO_DEMO } from '../../config/demo'
+import { localAtual, renderizarNaRota } from '../suporte/utilitarios'
 
-// Demonstração pública (npm run build:demo): cartão com a conta de visitante no login e faixa de aviso.
+// Demonstração pública (npm run build:demo): abre já logada como visitante, sem tela de login, com faixa de aviso.
 beforeEach(() => gravarSessao(null))
 afterEach(() => vi.unstubAllEnvs())
 
-const rotas = [<Route key="l" path="/login" element={<Login />} />, <Route key="d" path="/dashboard" element={<AvisoDemo />} />]
+const ligarDemo = () => vi.stubEnv('VITE_DEMO_PUBLICA', 'true')
+
+const rotas = [
+  <Route key="l" path="/login" element={<Login />} />,
+  <Route
+    key="d"
+    path="/dashboard"
+    element={
+      <ExigeLogin>
+        <AvisoDemo />
+        <p>Painel de teste</p>
+        <MenuUsuario />
+      </ExigeLogin>
+    }
+  />,
+]
 
 describe('Demonstração pública', () => {
-  it('fora da demo, o login não mostra a conta de visitante', async () => {
-    renderizarNaRota(rotas, '/login')
-    await screen.findByRole('form', { name: 'Entrar' })
-    expect(screen.queryByRole('region', { name: 'Demonstração' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Entrar como visitante' })).not.toBeInTheDocument()
-  })
-
   it('só liga com o backend falso: VITE_DEMO_PUBLICA sozinha não basta', () => {
-    vi.stubEnv('VITE_DEMO_PUBLICA', 'true')
+    ligarDemo()
     vi.stubEnv('VITE_USE_MOCKS', 'false')
     expect(demoPublica()).toBe(false)
     vi.stubEnv('VITE_USE_MOCKS', 'true')
     expect(demoPublica()).toBe(true)
   })
 
-  it('na demo, o login mostra o e-mail, a senha e o botão Entrar como visitante', async () => {
-    vi.stubEnv('VITE_DEMO_PUBLICA', 'true')
-    renderizarNaRota(rotas, '/login')
-    const cartao = await screen.findByRole('region', { name: 'Demonstração' })
-    expect(cartao).toHaveTextContent(CONTA_DEMO.email)
-    expect(cartao).toHaveTextContent(CONTA_DEMO.senha)
-    expect(screen.getByRole('button', { name: 'Entrar como visitante' })).toBeEnabled()
-  })
-
-  it('a faixa de aviso aparece só na demo', async () => {
-    gravarSessao({ token: 'mock-token-u1', usuario: { id: 'u1', nome: 'Gabriela Lima' } })
-    const { unmount } = renderizarNaRota(rotas, '/dashboard')
-    expect(screen.queryByRole('note')).not.toBeInTheDocument()
-    unmount()
-    vi.stubEnv('VITE_DEMO_PUBLICA', 'true')
+  it('fora da demo, sem sessão, continua indo para o login e sem faixa de aviso', async () => {
     renderizarNaRota(rotas, '/dashboard')
-    expect(await screen.findByRole('note')).toHaveTextContent(/dados são fictícios/)
+    expect(await screen.findByRole('form', { name: 'Entrar' })).toBeInTheDocument()
+    expect(localAtual()).toBe('/login')
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
   })
 
-  it('a conta de visitante existe na base de demonstração, ativa, sem primeiro acesso, com a senha mostrada', async () => {
-    const visitante = usuariosDemo.find((u) => u.email === CONTA_DEMO.email)
-    expect(visitante).toMatchObject({ status: 'ATIVO' })
+  it('na demo, abre direto a tela pedida, logada como visitante e com a faixa de aviso', async () => {
+    ligarDemo()
+    renderizarNaRota(rotas, '/dashboard')
+    expect(await screen.findByText('Painel de teste')).toBeInTheDocument()
+    expect(localAtual()).toBe('/dashboard')
+    expect(screen.getByRole('note')).toHaveTextContent(/dados são fictícios/)
+    expect(lerSessao()).toMatchObject({ token: SESSAO_DEMO.token, usuario: { id: 'u-visitante' } })
+  })
+
+  it('na demo, quem abre /login vai para o dashboard', async () => {
+    ligarDemo()
+    renderizarNaRota(rotas, '/login')
+    expect(await screen.findByText('Painel de teste')).toBeInTheDocument()
+    expect(localAtual()).toBe('/dashboard')
+  })
+
+  it('na demo, o menu do usuário não tem "Sair"', async () => {
+    ligarDemo()
+    const { usuario } = renderizarNaRota(rotas, '/dashboard')
+    await usuario.click(await screen.findByRole('button', { name: 'Menu do usuário' }))
+    const menu = screen.getByRole('group', { name: 'Menu do usuário' })
+    expect(within(menu).getByRole('button', { name: 'Editar informações' })).toBeInTheDocument()
+    expect(within(menu).queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument()
+  })
+
+  it('a sessão da demo aponta para o visitante da base de demonstração, ativo e sem primeiro acesso', () => {
+    const visitante = usuariosDemo.find((u) => u.id === SESSAO_DEMO.usuario.id)
+    expect(visitante).toMatchObject({ email: SESSAO_DEMO.usuario.email, status: 'ATIVO' })
     expect(visitante.ultimoLoginEm).toBeTruthy()
-    expect(visitante.senhaHash).toBe(await hashSenha(CONTA_DEMO.senha))
+    expect(SESSAO_DEMO.token).toBe(`mock-token-${visitante.id}`)
   })
 })
