@@ -16,6 +16,11 @@ dele, e tudo volta ao estado inicial quando a página é recarregada.
 - O build normal (`npm run build`) não lê o `.env.demo` e continua recusando mocks: a demo não afeta a produção.
 - O resultado é uma pasta `dist/` estática. O [`vercel.json`](../vercel.json) já devolve o `index.html` em
   qualquer rota, então dar F5 em `/projetos` funciona.
+- Nesta branch, o `vercel.json` também fixa `"buildCommand": "npm run build:demo"`, que vale mais que o Build
+  Command do painel da Vercel. Assim a demo não depende de configurar o comando à mão. **Não leve essa linha para
+  a `main`**: lá, um deploy na Vercel deve usar o build normal.
+- Se o site publicado mostrar a tela de login comum, sem a faixa "Demonstração", o deploy foi compilado sem o modo
+  demo: ou é de outra branch (a `main`), ou é anterior a este `vercel.json`.
 
 ## Publicar na Vercel
 
