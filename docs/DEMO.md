@@ -53,12 +53,12 @@ Abra o endereço que aparecer (normalmente `http://localhost:4173`), clique em *
    - **Environment Variables:** não precisa de nenhuma. Tudo vem do `.env.demo`.
 5. Clique em **Deploy** e espere um ou dois minutos.
 6. **Branch:** a Vercel publica em produção a branch padrão do repositório (`main`). Enquanto a demo estiver só na
-   branch `claude/epic-carson-2nm05f`, você tem dois caminhos:
+   branch `demo`, você tem dois caminhos:
    - fazer merge dela na `main`. É seguro para a produção, porque o build normal não usa nada da demo. Mas
      lembre que um push na `main` dispara o workflow `deploy.yml`, que recompila a produção no servidor do
      ITCBio;
    - ou, em **Settings → Environments → Production → Branch Tracking** (em versões antigas do painel:
-     **Settings → Git → Production Branch**), trocar a branch para `claude/epic-carson-2nm05f` e fazer um novo
+     **Settings → Git → Production Branch**), trocar a branch para `demo` e fazer um novo
      deploy em **Deployments → ⋯ → Redeploy**.
 
 ### B. Pela Vercel CLI (sem importar o repositório)
@@ -66,8 +66,8 @@ Abra o endereço que aparecer (normalmente `http://localhost:4173`), clique em *
 Na sua máquina, dentro da pasta do `FRIDAy-Frontend`, já na branch da demo:
 
 ```bash
-git fetch origin claude/epic-carson-2nm05f
-git checkout claude/epic-carson-2nm05f
+git fetch origin demo
+git checkout demo
 npm install -g vercel
 vercel login
 vercel
