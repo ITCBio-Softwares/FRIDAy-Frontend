@@ -52,14 +52,21 @@ Abra o endereço que aparecer (normalmente `http://localhost:4173`), clique em *
      `npm run build:demo`. **Output Directory** fica `dist` e **Install Command** fica o padrão.
    - **Environment Variables:** não precisa de nenhuma. Tudo vem do `.env.demo`.
 5. Clique em **Deploy** e espere um ou dois minutos.
-6. **Branch:** a Vercel publica em produção a branch padrão do repositório (`main`). Enquanto a demo estiver só na
-   branch `demo`, você tem dois caminhos:
+6. **Branch:** a Vercel publica em produção a branch padrão do repositório (`main`). Por isso o primeiro build,
+   feito logo depois da importação, **falha**: o script `build:demo` não existe na `main`. É esperado. Para
+   publicar a `demo`, há dois caminhos:
    - fazer merge dela na `main`. É seguro para a produção, porque o build normal não usa nada da demo. Mas
      lembre que um push na `main` dispara o workflow `deploy.yml`, que recompila a produção no servidor do
      ITCBio;
-   - ou, em **Settings → Environments → Production → Branch Tracking** (em versões antigas do painel:
-     **Settings → Git → Production Branch**), trocar a branch para `demo` e fazer um novo
-     deploy em **Deployments → ⋯ → Redeploy**.
+   - ou trocar a branch de produção para `demo`. A Vercel só aceita uma branch que **já tenha um deploy**. Se
+     aparecer *No deployments found for "demo"*, faça qualquer push na `demo` depois de importar o projeto. A
+     Vercel gera um deploy de prévia dela sozinha, e você acompanha em **Deployments**. Com a prévia pronta, há
+     duas opções:
+     - em **Settings → Environments → Production → Branch Tracking** (em versões antigas do painel:
+       **Settings → Git → Production Branch**), trocar a branch para `demo`. Daí em diante, cada push na `demo`
+       vai para o endereço principal;
+     - ou, para publicar só aquele deploy, abrir a prévia em **Deployments** e usar **⋯ → Promote to
+       Production**.
 
 ### B. Pela Vercel CLI (sem importar o repositório)
 
