@@ -51,6 +51,15 @@ export const usuarios = [
     senhaHash: 'f74298f22209261a6dc4f3349953155d4540e367b8377d1afa92be1d553b884a',
   },
   {
+    // Conta da demonstração pública (CONTA_DEMO em src/config/demo.js): a senha aparece na tela de login da demo.
+    id: 'u-visitante',
+    nome: 'Visitante da Demonstração',
+    email: 'visitante@example.com',
+    status: 'ATIVO',
+    ultimoLoginEm: '2026-09-01T10:00:00',
+    senhaHash: '74e17eef7edf0570cdf501cfd851808dfa8384a24306893e202d2911429c69df',
+  },
+  {
     id: 'u-roberto',
     nome: 'Dr. Roberto Cavalcanti',
     email: 'roberto.cavalcanti@itcbio.org',

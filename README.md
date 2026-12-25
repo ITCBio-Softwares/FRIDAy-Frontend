@@ -4,7 +4,7 @@ Front-end do FRIDAy, sistema de gestão física e financeira de convênios/TEDs 
 
 O que o sistema tem hoje: login (com primeiro acesso e recuperação de senha), Dashboard por instituição, cadastros (financiadores, contas, responsáveis, usuários, projetos), detalhe do projeto (visão geral com painel de risco, orçamento por etapa financeira com encerramento e reabertura, cronograma físico com metas, etapas e produtos), consulta financeira de lançamentos e rubricas, histórico de atividades, alertas de limiares (com "Ler depois") e tema claro/escuro.
 
-Novo no projeto? Veja [ESTRUTURA.md](./docs/ESTRUTURA.md) para um guia de cada pasta e arquivo do repositório. Para publicar no Render, veja [DEPLOY.md](./docs/DEPLOY.md).
+Novo no projeto? Veja [ESTRUTURA.md](./docs/ESTRUTURA.md) para um guia de cada pasta e arquivo do repositório. Para publicar no Render, veja [DEPLOY.md](./docs/DEPLOY.md). Para publicar a demonstração pública (dados fictícios, sem backend) na Vercel, veja [DEMO.md](./docs/DEMO.md).
 
 ## Rodando localmente
 
@@ -34,6 +34,7 @@ Abre em `http://localhost:3000` (porta fixa: se estiver ocupada, o comando falha
 | `VITE_RECURSO_LIMIARES` | `true` mostra o atalho "Novo limiar de alerta" no hub de cadastro (`/novo`), escondido por padrão. O "+" do Painel de Risco do projeto não depende dela. Precisa de novo build. |
 | `VITE_RECURSO_HISTORICO` | `true` (padrão no `.env`) mostra a página "Histórico de atividades" (ícone de relógio na barra superior, lê `GET /logs`). `false` a esconde. Precisa de novo build. |
 | `VITE_PERMITIR_MOCKS_EM_PRODUCAO` | `npm run build` **falha** se `VITE_USE_MOCKS=true`, para não publicar dados fictícios sem querer. Defina `true` só para uma demonstração de propósito. |
+| `VITE_DEMO_PUBLICA` | Só com `VITE_USE_MOCKS=true`: `true` mostra a conta de visitante no login e a faixa "Demonstração" em todas as telas. Ligada no `.env.demo` (`npm run build:demo`, ver [DEMO.md](./docs/DEMO.md)). |
 | `VITE_MOCK_LATENCIA_MS` | Só para o backend falso: atraso simulado das respostas (padrão 300 ms). |
 
 ## Conectando ao backend
