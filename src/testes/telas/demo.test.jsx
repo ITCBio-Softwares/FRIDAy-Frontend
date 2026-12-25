@@ -5,6 +5,7 @@ import Login from '../../pages/Login'
 import AvisoDemo from '../../components/AvisoDemo'
 import ExigeLogin from '../../components/ExigeLogin'
 import MenuUsuario from '../../components/MenuUsuario'
+import NotificacoesAoEntrar from '../../components/NotificacoesAoEntrar'
 import { gravarSessao, lerSessao } from '../../api/sessao'
 import { usuarios as usuariosDemo } from '../../api/mock/fixturesDemo'
 import { demoPublica, SESSAO_DEMO } from '../../config/demo'
@@ -70,6 +71,18 @@ describe('Demonstração pública', () => {
     const menu = screen.getByRole('group', { name: 'Menu do usuário' })
     expect(within(menu).getByRole('button', { name: 'Editar informações' })).toBeInTheDocument()
     expect(within(menu).queryByRole('button', { name: 'Sair' })).not.toBeInTheDocument()
+  })
+
+  it('na demo, a janela de alertas não abre sozinha ao entrar (fora dela, abre: ver alertas.test.jsx)', async () => {
+    gravarSessao({ token: 'mock-token-u1', usuario: { id: 'u1', nome: 'Gabriela Lima', ultimoLoginEm: '2026-09-01T10:00:00' } })
+    const rotasAlertas = [<Route key="n" path="/" element={<NotificacoesAoEntrar />} />]
+    const { unmount } = renderizarNaRota(rotasAlertas, '/')
+    expect(await screen.findByRole('alertdialog')).toBeInTheDocument() // controle: com os mesmos dados, abre
+    unmount()
+    ligarDemo()
+    renderizarNaRota(rotasAlertas, '/')
+    await new Promise((resolver) => setTimeout(resolver, 100))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   })
 
   it('a sessão da demo aponta para o visitante da base de demonstração, ativo e sem primeiro acesso', () => {

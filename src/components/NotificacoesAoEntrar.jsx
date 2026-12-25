@@ -8,6 +8,7 @@ import { adiar, darCiencia, deveMostrar, lerVistas, montarAlerta, rotuloInterval
 import { InputNumerico } from './formulario/campos/InputNumerico'
 import { EtiquetaDoLimiar } from './EtiquetaDoLimiar'
 import Modal from './Modal'
+import { demoPublica } from '../config/demo'
 
 const COR_PADRAO = '#488399'
 
@@ -22,7 +23,9 @@ export default function NotificacoesAoEntrar() {
   const adiadas = useAdiadas()
   const naoLidas = useNaoLidas()
   const [vistas] = useState(lerVistas) // foto do que já foi visto ao entrar
-  const candidatas = (notificacoesQ.data ?? []).filter((n) => deveMostrar(n, vistas) && !adiadas.includes(n.id))
+  // Na demonstração pública (src/config/demo.js) a janela não abre sozinha ao entrar: o visitante cai direto no
+  // Dashboard. Os alertas continuam no sino, e o resumo pedido por ele (`ui.revisao`) funciona igual.
+  const candidatas = demoPublica() ? [] : (notificacoesQ.data ?? []).filter((n) => deveMostrar(n, vistas) && !adiadas.includes(n.id))
 
   return (
     <>

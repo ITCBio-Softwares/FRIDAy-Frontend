@@ -12,6 +12,7 @@ dele, e tudo volta ao estado inicial quando a página é recarregada.
 - Com `VITE_DEMO_PUBLICA=true` (e só junto com `VITE_USE_MOCKS=true`, ver `src/config/demo.js`):
   - não há tela de login: o app já abre logado como **Visitante da Demonstração** (`SESSAO_DEMO`), e quem abre
     `/login` vai direto para o Dashboard. O menu do usuário não mostra **Sair**;
+  - a janela de alertas não abre sozinha ao entrar. Os alertas continuam no sino da barra superior;
   - todas as telas ganham uma faixa no topo avisando que os dados são fictícios.
 - O build normal (`npm run build`) não lê o `.env.demo` e continua recusando mocks: a demo não afeta a produção.
 - O resultado é uma pasta `dist/` estática. O [`vercel.json`](../vercel.json) já devolve o `index.html` em
@@ -107,7 +108,7 @@ Para republicar depois de mudar a demo, basta rodar `vercel --prod` de novo na m
 
 1. Abra o endereço numa **janela anônima**. Se aparecer uma tela de login da própria Vercel, vá em
    **Settings → Deployment Protection** e desligue **Vercel Authentication** para a produção.
-2. O site deve abrir direto no Dashboard, sem pedir login. Devem aparecer os alertas e, atrás deles, a faixa
+2. O site deve abrir direto no Dashboard, sem pedir login e sem a janela de alertas, com a faixa
    "Demonstração" no topo.
 3. Abra **Listagem de Projetos** e dê **F5**: a página tem que recarregar, não dar 404.
 4. Crie ou edite alguma coisa e recarregue a página: tudo volta ao estado inicial.
